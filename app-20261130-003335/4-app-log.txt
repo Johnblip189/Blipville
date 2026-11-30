@@ -1,0 +1,9 @@
+[2026-11-30 00:33:01] v1.5.1 2026-11-30T00:32:36Z | started on win32, Python 3.12.10
+[2026-11-30 00:33:11] v1.5.1 2026-11-30T00:32:36Z | selftest: pet Blip state=idle click_at=512,694 layered=True frames_shown=241 failed=False
+[2026-11-30 00:33:11] v1.5.1 2026-11-30T00:32:36Z | selftest: pet Taco state=idle click_at=670,694 layered=True frames_shown=238 failed=False
+[2026-11-30 00:33:12] v1.5.1 2026-11-30T00:32:36Z | selftest: pressed Blip at 110,154
+[2026-11-30 00:33:13] v1.5.1 2026-11-30T00:32:36Z | selftest: menu for Blip
+[2026-11-30 00:33:15] v1.5.1 2026-11-30T00:32:36Z | trophy: First Friend
+[2026-11-30 00:33:19] v1.5.1 2026-11-30T00:32:36Z | selftest: windows=2 perchable=['Untitled - Notepad', 'C:\\ProgramData\\GitHub\\HostedCo']
+[2026-11-30 00:33:19] v1.5.1 2026-11-30T00:32:36Z | selftest: 2 pets, LAYERED=True, version=v1.5.1
+[2026-11-30 00:33:21] v1.5.1 2026-11-30T00:32:36Z | selftest: perched=False state=fall at=179,491

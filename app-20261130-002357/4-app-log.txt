@@ -1,0 +1,9 @@
+[2026-11-30 00:23:25] v1.5.0 2026-11-30T00:23:02Z | started on win32, Python 3.12.10
+[2026-11-30 00:23:34] v1.5.0 2026-11-30T00:23:02Z | selftest: pet Blip state=idle click_at=618,694 layered=True frames_shown=235 failed=False
+[2026-11-30 00:23:34] v1.5.0 2026-11-30T00:23:02Z | selftest: pet Biscuit state=idle click_at=592,694 layered=True frames_shown=237 failed=False
+[2026-11-30 00:23:35] v1.5.0 2026-11-30T00:23:02Z | selftest: pressed Biscuit at 136,154
+[2026-11-30 00:23:35] v1.5.0 2026-11-30T00:23:02Z | trophy: First Friend
+[2026-11-30 00:23:36] v1.5.0 2026-11-30T00:23:02Z | selftest: menu for Biscuit
+[2026-11-30 00:23:42] v1.5.0 2026-11-30T00:23:02Z | selftest: windows=3 perchable=['Untitled - Notepad', 'C:\\ProgramData\\GitHub\\HostedCo', 'System Properties']
+[2026-11-30 00:23:42] v1.5.0 2026-11-30T00:23:02Z | selftest: 2 pets, LAYERED=True, version=v1.5.0
+[2026-11-30 00:23:45] v1.5.0 2026-11-30T00:23:02Z | selftest: perched=False state=fall at=337,500

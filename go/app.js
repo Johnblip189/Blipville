@@ -64,7 +64,7 @@
   const $ = (id) => doc().getElementById(id) || document.getElementById(id);
 
   // ------------------------------------------------------------------ save (per device)
-  let save = { hearts: 0, hatched: [], pets: [], lastDay: null, lastSeen: null, hatsOwned: [], sound: false, peeked: [], nightsWon: 0, cryptids: [], kaiju: [], gifts: [], worlds: [], world: null, legends: [], ghosts: [], badDreams: [], eventKinds: [], merch: [], merchKinds: [], redeemed: [], trophies: [], stats: {}, awakened: [], awakenLevel: {}, rivalsBeaten: [], skins: [], eventPoints: {} };
+  let save = { hearts: 0, hatched: [], pets: [], lastDay: null, lastSeen: null, hatsOwned: [], sound: false, peeked: [], nightsWon: 0, cryptids: [], kaiju: [], gifts: [], worlds: [], world: null, legends: [], ghosts: [], badDreams: [], eventKinds: [], merch: [], merchKinds: [], redeemed: [], trophies: [], stats: {}, awakened: [], awakenLevel: {}, rivalsBeaten: [], skins: [], eventPoints: {}, transfer: null };
   // 💾 save safety: check every field when loading, keep the last good save as a backup, never throw away a damaged save,
   // and tell the player when saving fails instead of failing silently
   const SAVE_DEFAULTS = JSON.parse(JSON.stringify(save)), BAK_KEY = SAVE_KEY + "-backup", BROKEN_KEY = SAVE_KEY + "-broken";
@@ -2308,6 +2308,77 @@
   };
   window.blipvilleSaveCode = { saveCode, readCode };
 
+  // 🚀 Blipville 2 transfer: choose 3 Blips from your town, lock them in, and copy a code to import into Blipville 2.
+  // The code is a copy (your town here is untouched). The checksum catches broken copies; it is not meant to stop determined cheating.
+  const XFER_PREFIX = "BLIPXFER1-", XFER_MAX = 3;
+  const xferSum = (t) => fnvQ("blipville2:" + t).toString(16).padStart(8, "0");
+  function transferCodeFor(list) {
+    const p = list.slice(0, XFER_MAX).map((q) => [String(q.kind), q.color | 0, String(q.name || q.kind).slice(0, 16), q.hat || null, q.hat2 || null,
+      Object.fromEntries(Object.entries(q.tints || {}).filter(([, v]) => v)), Math.round(+q.bond || 0)]);
+    const raw = JSON.stringify({ v: 1, p });
+    const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(raw))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return XFER_PREFIX + b64 + "." + xferSum(raw);
+  }
+  function readTransferCode(text) {
+    text = String(text || "").replace(/\s+/g, "");
+    if (!text.startsWith(XFER_PREFIX)) return null;
+    try {
+      const [body, sum] = text.slice(XFER_PREFIX.length).split(".");
+      let b = body.replace(/-/g, "+").replace(/_/g, "/"); while (b.length % 4) b += "=";
+      const raw = new TextDecoder().decode(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)));
+      if (xferSum(raw) !== sum) return null;
+      const d = JSON.parse(raw);
+      if (d.v !== 1 || !Array.isArray(d.p)) return null;
+      const out = d.p.slice(0, XFER_MAX).map(([kind, color, name, hat, hat2, tints, bond]) => ({ kind: String(kind), color: color | 0, name: String(name || kind).slice(0, 16), hat: hat || null, hat2: hat2 || null, tints: tints || {}, bond: +bond || 0 }));
+      return out.length && out.every((q) => KINDS[q.kind]) ? out : null;
+    } catch (e) { return null; }
+  }
+  let xferPick = [];
+  function openTransfer() {
+    persist(true);
+    const done = readTransferCode(save.transfer), grid_ = $("transferGrid"), lock = $("transferLock"), box = $("transferCode");
+    grid_.innerHTML = ""; lock.classList.remove("armed"); xferPick = [];
+    $("transferDone").hidden = !done; $("transferPick").hidden = !!done;
+    if (done) {
+      box.value = save.transfer;
+      const row = $("transferChosen"); row.innerHTML = "";
+      for (const q of done) {
+        const b = doc().createElement("div"); b.className = "xferCard"; b.appendChild(thumb(q.kind, q.color, false, 4));
+        const n = doc().createElement("span"); n.textContent = q.name; b.appendChild(n); row.appendChild(b);
+      }
+    } else {
+      const refresh = () => {
+        $("transferCount").textContent = `${xferPick.length} / ${XFER_MAX} picked`;
+        lock.disabled = xferPick.length !== XFER_MAX; lock.classList.remove("armed");
+        lock.textContent = xferPick.length === XFER_MAX ? "🔒 Lock in these 3" : `Pick ${XFER_MAX - xferPick.length} more`;
+        [...grid_.children].forEach((c, i) => c.classList.toggle("picked", xferPick.includes(i)));
+      };
+      save.pets.forEach((q, i) => {
+        const b = doc().createElement("button"); b.appendChild(thumb(q.kind, q.color, false, 4));
+        const n = doc().createElement("span"); n.textContent = q.name; b.appendChild(n);
+        b.onclick = () => { const at = xferPick.indexOf(i); if (at >= 0) xferPick.splice(at, 1); else if (xferPick.length < XFER_MAX) xferPick.push(i); else toast("You can only take 3. Tap one to put it back first."); sfx("pop"); refresh(); };
+        grid_.appendChild(b);
+      });
+      if (!save.pets.length) grid_.textContent = "Your town is empty. Adopt some Blips first!";
+      refresh();
+    }
+    openSheet("transferSheet");
+  }
+  function lockTransfer() {
+    if (xferPick.length !== XFER_MAX) return;
+    const lock = $("transferLock");
+    if (!lock.classList.contains("armed")) { lock.classList.add("armed"); lock.textContent = "You can't change this later. Tap again to lock in"; return; }
+    save.transfer = transferCodeFor(xferPick.map((i) => save.pets[i]));
+    persist(true); sfx("coin"); openTransfer();
+  }
+  $("transferBtn").onclick = openTransfer;
+  $("transferLock").onclick = lockTransfer;
+  $("transferCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText(save.transfer); toast("🚀 Transfer code copied! Keep it safe. You'll paste it into Blipville 2.", 4.5); }
+    catch (e) { $("transferCode").select(); toast("🚀 Here's your transfer code. Copy it and keep it safe.", 4); }
+    sfx("coin");
+  };
+
   // worlds: unlock with hearts, then visit any time
   function unlockWorld(w, btn) {
     if (save.hearts < w.cost) { toast(`${w.name} costs ${w.cost} 💖. You have ${save.hearts}. Care for your Blips to earn more!`, 4); return false; }
@@ -3721,7 +3792,7 @@
   $("maintRetry").onclick = () => { $("maintRetry").textContent = "Checking…"; checkStatus().finally(() => { $("maintRetry").textContent = "Check again"; }); };
   checkStatus(); setInterval(checkStatus, 2 * 60 * 1000);
 
-  window.blipvilleGo = { chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
+  window.blipvilleGo = { transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
                          nightShift: NS, checkStatus, sighting: () => sighting, tapSighting: () => sighting && befriend(), checkTrophies, openTrophies, ghostAlpha, openArena, battleCodeFor, readBattleCode, arena: () => arenaBattle, arenaTick, arenaPick, aiMove, musicNow: () => music.name, spawnSighting: () => { nextSighting = 0; }, startSighting: (k, ago = 0) => { startSighting(k); sighting.t0 -= ago; },
                          setSeason: (s) => { seasonOverride = s; weather = []; }, plays: () => plays,
                          startPlay: (type, a, b) => { const t = now(); a.playing = b.playing = true;

@@ -1,5 +1,7 @@
 ## 💜 Blipville 1.5
 
+> **1.5.1:** ✨ Pick 3 Blips to carry into what's next. 🚀
+>
 > **1.5.0:** ✨ Everything since 1.0.14, all in one place. New faces, presents, an event, the Workshop, and a few things still hiding. 💜
 
 ## 💜 Blipville 1.0

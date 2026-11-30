@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=131">
+<link rel="stylesheet" href="style.css?v=132">
 </head>
 <body>
 <canvas id="world"></canvas>
@@ -216,6 +216,23 @@
 
 <button id="caveLeave" class="pill" hidden>⬅ Leave the cave</button>
 
+<div class="sheet" id="transferSheet" hidden>
+  <div class="card">
+    <div class="sheetTitle">🚀 Blipville 2 <span class="muted small" id="transferCount"></span></div>
+    <div id="transferPick">
+      <div class="muted small">Blipville 2 is on its way. Pick <b>3 Blips</b> from your town to take with you. They keep their name, color, hats and friendship. Your town here stays just as it is. <b>You can only choose once</b>, so choose the ones you love most.</div>
+      <div id="transferGrid" class="zooCells xferGrid"></div>
+      <button id="transferLock" class="xferLock" disabled>Pick 3 more</button>
+    </div>
+    <div id="transferDone" hidden>
+      <div class="muted small">Your 3 are locked in. Copy this code and keep it somewhere safe. When Blipville 2 arrives, you'll paste it in to bring them along.</div>
+      <div id="transferChosen" class="xferChosen"></div>
+      <textarea id="transferCode" rows="3" readonly spellcheck="false"></textarea>
+      <button id="transferCopy" class="xferLock">Copy my transfer code</button>
+    </div>
+    <button class="close" data-close>Close</button>
+  </div>
+</div>
 <div class="sheet" id="workshopSheet" hidden>
   <div class="card">
     <div class="sheetTitle">⚙️ Workshop <span class="muted small" id="workshopCount"></span></div>
@@ -352,6 +369,7 @@
       <div class="muted small">Your town saves on this device automatically. To back it up or move it to another phone, browser or the Windows app (right-click a pet → 💾 Save code), copy your save code, then paste it there and tap Load.</div>
       <textarea id="saveCode" rows="2" placeholder="Paste a save code here…" spellcheck="false" autocomplete="off"></textarea>
       <div class="saveRow"><button id="copySave">Copy my save code</button><button id="loadSave">Load this code</button></div>
+      <button id="transferBtn" class="xferBtn">🚀 Take 3 Blips to Blipville 2</button>
       <div class="earlyRow"><input id="secretCode" placeholder="🔑 Secret or 🎟️ merch code" autocomplete="off" spellcheck="false" maxlength="32"><button id="secretGo">Enter</button></div>
       <div id="secretMsg" class="small gold"></div>
     </div>
@@ -374,8 +392,8 @@
   </div>
 </div>
 
-<script src="data.js?v=131"></script>
-<script src="countdown.js?v=131"></script>
-<script src="app.js?v=131"></script>
+<script src="data.js?v=132"></script>
+<script src="countdown.js?v=132"></script>
+<script src="app.js?v=132"></script>
 </body>
 </html>

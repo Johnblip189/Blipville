@@ -7281,7 +7281,7 @@ def sanitize_save(data):
         d["awaken_level"] = {str(k): int(_num(v, 0, 0, 10)) for k, v in d["awaken_level"].items()}
     if "town_saved_at" in d:
         d["town_saved_at"] = _num(d["town_saved_at"], time.time(), 0, time.time() + 60)
-    for k in ("world", "last_day", "mod_code"):
+    for k in ("world", "last_day", "mod_code", "transfer"):
         if k in d and d[k] is not None and not isinstance(d[k], str):
             d[k] = None; fixed.append(k)
     if "town" in d:
@@ -8497,7 +8497,7 @@ SAVE_CODE_KEYS = {"hearts": "hearts", "hatched": "hatched", "hats_owned": "hatsO
                   "ghosts": "ghosts", "trophies": "trophies", "stats": "stats", "awakened": "awakened", "awaken_level": "awakenLevel",
                   "rivals_beaten": "rivalsBeaten", "slot2": "slot2", "skins": "skins", "event_points": "eventPoints", "event_kinds": "eventKinds",
                   "gods": "gods", "bad_dreams": "badDreams", "merch": "merch", "merch_kinds": "merchKinds", "redeemed": "redeemed",
-                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests"}
+                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests", "transfer": "transfer"}
 
 
 def make_save_code(save, town):
@@ -8533,6 +8533,8 @@ def read_save_code(text):
                 v = str(v) if v else None
             elif k == "slot2":
                 v = bool(v)
+            elif k == "transfer":
+                v = str(v)
             else:
                 v = [str(x) for x in v]
             new[k] = v
@@ -8550,6 +8552,141 @@ def read_save_code(text):
         return new
     except Exception:  # noqa: BLE001
         return None
+
+
+# ----------------------------------------------------------------------------- Blipville 2 transfer
+# Pick 3 Blips from your town, lock them in, and copy a code to import into Blipville 2 (same format as the website's).
+# It is a copy: the town here is untouched. The checksum catches broken copies; it is not meant to stop determined cheating.
+XFER_PREFIX, XFER_MAX = "BLIPXFER1-", 3
+
+
+def _xfer_sum(raw):
+    h = 2166136261
+    for b in ("blipville2:" + raw).encode("utf-8"):
+        h = ((h ^ b) * 16777619) & 0xFFFFFFFF
+    return f"{h:08x}"
+
+
+def make_transfer_code(town):
+    import base64
+    p = [[str(q["kind"]), int(q.get("color") or 0), str(q.get("name") or q["kind"])[:16], q.get("hat") or None, q.get("hat2") or None,
+          {n: int(v) for n, v in (q.get("tints") or {}).items() if v}, int(round(float(q.get("bond") or 0)))] for q in town[:XFER_MAX]]
+    raw = json.dumps({"v": 1, "p": p}, ensure_ascii=False, separators=(",", ":"))
+    return XFER_PREFIX + base64.urlsafe_b64encode(raw.encode("utf-8")).decode("ascii").rstrip("=") + "." + _xfer_sum(raw)
+
+
+def read_transfer_code(text):
+    """The (up to) 3 Blips in a transfer code as dicts, or None if it isn't a good one."""
+    import base64
+    text = "".join(str(text or "").split())
+    if not text.startswith(XFER_PREFIX):
+        return None
+    try:
+        body, _, tail = text[len(XFER_PREFIX):].partition(".")
+        raw = base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)).decode("utf-8")
+        if _xfer_sum(raw) != tail:
+            return None
+        d = json.loads(raw)
+        if d.get("v") != 1 or not isinstance(d.get("p"), list):
+            return None
+        out = [{"kind": str(k), "color": int(c or 0), "name": str(n or k)[:16], "hat": h if h in HATS else None,
+                "hat2": h2 if h2 in HATS else None, "tints": {a: int(b) for a, b in (t or {}).items() if a in HATS}, "bond": float(bd or 0)}
+               for k, c, n, h, h2, t, bd in d["p"][:XFER_MAX]]
+        return out if out and all(q["kind"] in VARIANTS for q in out) else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+class TransferWindow:
+    """🚀 Choose 3 Blips from your town to take to Blipville 2. Locked in once chosen."""
+    BG, CARD, TEXT, GOLD = "#1d1a2e", "#2b2547", "#e8e4ff", "#ffd23a"
+
+    def __init__(self, app):
+        from tkinter import messagebox  # noqa: F401
+        self.app = app
+        app.save_town()
+        self.done = read_transfer_code(app.save.get("transfer"))
+        w = self.win = tk.Toplevel(app.root)
+        w.title("Blipville 2 transfer")
+        w.configure(bg=self.BG, padx=16, pady=14)
+        w.resizable(False, False)
+        w.attributes("-topmost", True)
+        lab = dict(bg=self.BG, fg=self.TEXT, font=("Segoe UI", 10), justify="left", wraplength=460, anchor="w")
+        self.btn = dict(relief="flat", bd=0, font=("Segoe UI", 10, "bold"), padx=14, pady=6, cursor="hand2", fg="#ffffff")
+        tk.Label(w, text="🚀 Blipville 2", bg=self.BG, fg=self.GOLD, font=("Segoe UI", 14, "bold"), anchor="w").pack(fill="x")
+        self.msg = tk.Label(w, text="", **lab)
+        if self.done:
+            self.show_done(lab)
+            return
+        tk.Label(w, text="Blipville 2 is on its way. Pick 3 Blips from your town to take with you. They keep their name, color, hats and "
+                         "friendship. Your town here stays just as it is. You can only choose once, so choose the ones you love most.",
+                 **lab).pack(fill="x", pady=(2, 8))
+        self.town = app.town_snapshot()
+        self.vars = []
+        box = tk.Frame(w, bg=self.CARD, padx=10, pady=8)
+        box.pack(fill="x")
+        for i, q in enumerate(self.town):
+            v = tk.IntVar(value=0)
+            self.vars.append(v)
+            tk.Checkbutton(box, text=f"{q['name']}  ({q['kind']})", variable=v, command=lambda i=i: self.changed(i), bg=self.CARD, fg=self.TEXT,
+                           selectcolor="#3b3460", activebackground=self.CARD, activeforeground=self.TEXT, font=("Segoe UI", 10),
+                           anchor="w").grid(row=i // 2, column=i % 2, sticky="w", padx=6)
+        self.count = tk.Label(w, text=f"0 / {XFER_MAX} picked", bg=self.BG, fg=self.GOLD, font=("Segoe UI", 10, "bold"), anchor="w")
+        self.count.pack(fill="x", pady=(8, 4))
+        self.lock = tk.Button(w, text=f"Pick {XFER_MAX} more", command=self.lock_in, state="disabled", bg="#e8457a",
+                              activebackground="#ff6a9a", **self.btn)
+        self.lock.pack(anchor="w")
+        self.msg.pack(fill="x", pady=(8, 0))
+        if not self.town:
+            self.msg.configure(text="Your town is empty. Adopt some Blips first!")
+
+    def picked(self):
+        return [i for i, v in enumerate(self.vars) if v.get()]
+
+    def changed(self, i):
+        picks = self.picked()
+        if len(picks) > XFER_MAX:
+            self.vars[i].set(0)
+            self.msg.configure(text="You can only take 3. Untick one first.", fg="#ff9fc0")
+            picks = self.picked()
+        else:
+            self.msg.configure(text="")
+        n = len(picks)
+        self.count.configure(text=f"{n} / {XFER_MAX} picked")
+        self.lock.configure(state="normal" if n == XFER_MAX else "disabled", text="🔒 Lock in these 3" if n == XFER_MAX else f"Pick {XFER_MAX - n} more")
+
+    def lock_in(self):
+        from tkinter import messagebox
+        picks = self.picked()
+        if len(picks) != XFER_MAX:
+            return
+        names = ", ".join(self.town[i]["name"] for i in picks)
+        if not messagebox.askyesno("Lock in these 3?", f"Take {names} to Blipville 2?\n\nYou can't change this later.", parent=self.win):
+            return
+        self.app.save["transfer"] = make_transfer_code([self.town[i] for i in picks])
+        write_save(self.app.save)
+        self.app.sound.play("coin")
+        self.win.destroy()
+        TransferWindow(self.app)
+
+    def show_done(self, lab):
+        tk.Label(self.win, text="Your 3 are locked in:  " + ",  ".join(f"{q['name']} ({q['kind']})" for q in self.done) +
+                 "\n\nCopy this code and keep it somewhere safe. When Blipville 2 arrives, you'll paste it in to bring them along.",
+                 **lab).pack(fill="x", pady=(2, 8))
+        code = self.app.save["transfer"]
+        box = tk.Text(self.win, height=4, width=60, wrap="char", bg=self.CARD, fg=self.TEXT, relief="flat", font=("Consolas", 9))
+        box.insert("1.0", code)
+        box.configure(state="disabled")
+        box.pack(fill="x")
+        self.code = code
+        tk.Button(self.win, text="📋 Copy my transfer code", command=self.copy, bg="#5a4ae0", activebackground="#7a6aff", **self.btn).pack(anchor="w", pady=(6, 0))
+        self.msg.pack(fill="x", pady=(8, 0))
+
+    def copy(self):
+        self.win.clipboard_clear()
+        self.win.clipboard_append(self.code)
+        self.msg.configure(text="✅ Copied! Keep it safe. You'll paste it into Blipville 2.", fg="#9ad8a8")
+        self.app.sound.play("coin")
 
 
 class SaveCodeWindow:
@@ -8581,6 +8718,7 @@ class SaveCodeWindow:
                               insertbackground=self.TEXT)
         self.theirs.pack(fill="x")
         tk.Button(w, text="📥 Load this code", command=self.load, bg="#e8457a", activebackground="#ff6a9a", **btn).pack(anchor="w", pady=(6, 0))
+        tk.Button(w, text="🚀 Take 3 Blips to Blipville 2…", command=lambda: TransferWindow(app), bg="#3b3460", activebackground="#5a4ae0", **btn).pack(anchor="w", pady=(14, 0))
         self.msg = tk.Label(w, text="", **lab)
         self.msg.pack(fill="x", pady=(8, 0))
 

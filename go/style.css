@@ -480,3 +480,16 @@ button { touch-action: manipulation; }
 #mimicCut { position: fixed; inset: 0; z-index: 170; background: #000; touch-action: none; cursor: pointer; }
 #mimicCut[hidden] { display: none; }
 #mimicCv { width: 100%; height: 100%; display: block; }
+
+/* 🚀 Blipville 2 transfer */
+.xferBtn { display: block; width: 100%; margin-top: 8px; border: 0; border-radius: 12px; padding: 10px; background: #5a4ae0; color: #fff; font: 800 13px var(--font); }
+.xferGrid { margin: 10px 0; max-height: 46vh; overflow-y: auto; }
+.xferGrid button.picked { outline: 3px solid #ffd23a; background: #3b3460; }
+.xferLock { display: block; width: 100%; border: 0; border-radius: 12px; padding: 11px; background: #e8457a; color: #fff; font: 800 14px var(--font); }
+.xferLock:disabled { background: var(--card2); color: var(--muted); }
+.xferLock.armed { background: #ff9f1c; color: #2b1a00; }
+.xferChosen { display: flex; gap: 10px; justify-content: center; margin: 10px 0; }
+.xferCard { display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--card2); border-radius: 14px; padding: 8px 10px; font: 700 11px var(--font); }
+.xferCard canvas { width: 64px; height: 52px; image-rendering: pixelated; }
+#transferCode { width: 100%; box-sizing: border-box; margin: 8px 0; border-radius: 10px; border: 0; background: var(--card2); color: var(--text); font: 11px monospace; padding: 8px; }
+#transferSheet[hidden] { display: none; }

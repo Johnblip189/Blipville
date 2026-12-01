@@ -1,5 +1,7 @@
 ## 💜 Blipville 1.5
 
+> **1.6.1:** ✨ A little more polish. 💜
+>
 > **1.6.0:** ✨ A little polish. 💜
 >
 > **1.5.1:** ✨ Pick 3 Blips to carry into what's next. 🚀

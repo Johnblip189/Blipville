@@ -64,7 +64,7 @@
   const $ = (id) => doc().getElementById(id) || document.getElementById(id);
 
   // ------------------------------------------------------------------ save (per device)
-  let save = { hearts: 0, hatched: [], pets: [], lastDay: null, lastSeen: null, hatsOwned: [], sound: false, peeked: [], nightsWon: 0, cryptids: [], kaiju: [], gifts: [], worlds: [], world: null, legends: [], ghosts: [], badDreams: [], eventKinds: [], merch: [], merchKinds: [], redeemed: [], trophies: [], stats: {}, awakened: [], awakenLevel: {}, rivalsBeaten: [], skins: [], eventPoints: {}, transfer: null };
+  let save = { hearts: 0, hatched: [], pets: [], lastDay: null, lastSeen: null, hatsOwned: [], sound: false, peeked: [], nightsWon: 0, cryptids: [], kaiju: [], gifts: [], worlds: [], world: null, legends: [], ghosts: [], badDreams: [], eventKinds: [], merch: [], merchKinds: [], redeemed: [], trophies: [], stats: {}, awakened: [], awakenLevel: {}, rivalsBeaten: [], skins: [], eventPoints: {}, transfer: null, skyEclipse: false };
   // 💾 save safety: check every field when loading, keep the last good save as a backup, never throw away a damaged save,
   // and tell the player when saving fails instead of failing silently
   const SAVE_DEFAULTS = JSON.parse(JSON.stringify(save)), BAK_KEY = SAVE_KEY + "-backup", BROKEN_KEY = SAVE_KEY + "-broken";
@@ -1237,6 +1237,162 @@
     const p = pick(cand); nextMimic = t + rnd(240, 420);
     startMimicCut(p, () => { p.mimicUntil = now() + 10; });      // a short cutscene, then the Blip starts to slip
   }, 4000);
+  // ☀️🌙 The sky gods. Daybeam and Nightpearl wake a few days apart (SKY_GODS in blip.pyw: an exact drop time, 3 PM Eastern). Once a god has
+  // dropped, the sun (by day) or the moon (at night) starts to glow now and then: tap it to call them. A cutscene plays, they join your town,
+  // and when you have both there's an eclipse. They're found on the website and travel to the Windows app with the save code.
+  const SKYG = D.skyGods || {}, SKY_KINDS = Object.keys(SKYG).filter((k) => SKYG[k] && SKYG[k].at);
+  let skyCall = null, nextSkyCall = now() + rnd(40, 100), skyCutOpen = false;
+  const SKY_HINT = { Daybeam: ["the sun is... waving at us?", "the sun looks extra friendly today", "is the sun winking?!"],
+                     Nightpearl: ["the moon just yawned. i swear", "the moon is humming a lullaby", "the moon keeps looking at us..."] };
+  const skyIsDay = () => { const h = new Date().getHours(); return !(h >= 20 || h < 6); };
+  const skyDropped = (k) => Date.now() >= Date.parse(SKYG[k].at);
+  const anySheetOpen = () => [...doc().querySelectorAll(".sheet")].some((s) => !s.hidden);
+  function sunMoonPos() {                                     // the same spot sky() draws them
+    const d = new Date(), h = d.getHours() + d.getMinutes() / 60, night = h >= 20 || h < 6, dusk = (h >= 17 && h < 20) || (h >= 6 && h < 8);
+    return night ? [W * 0.8, GROUND * 0.18, 22] : [W * 0.8, GROUND * (dusk ? 0.55 : 0.18), 26];
+  }
+  function skyGodStep(t) {
+    if (cave || hereWorld() || skyCutOpen || MCUT.open || CHASE.open) return;
+    if (!skyCall) {
+      if (t < nextSkyCall || anySheetOpen()) return;
+      const cand = SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay());
+      nextSkyCall = t + (cand.length ? rnd(240, 480) : 120);
+      if (!cand.length) return;
+      skyCall = { kind: pick(cand), t0: t, until: t + 50 };
+      const w = pets.find((p) => !["sleep", "held"].includes(p.state)); if (w) say(w, pick(SKY_HINT[skyCall.kind]), 4);
+      sfx("coin"); return;
+    }
+    if (t > skyCall.until) { skyCall = null; return; }
+    const [x, y, r] = sunMoonPos(), k = t - skyCall.t0, pulse = 0.5 + 0.5 * Math.sin(k * 4), c = skyCall.kind === "Daybeam" ? "#ffd23a" : "#bcd0ff";
+    ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 3;
+    for (let i = 0; i < 3; i++) { ctx.globalAlpha = (0.55 - i * 0.14) * (0.45 + 0.55 * pulse); ctx.beginPath(); ctx.arc(x, y, r + 8 + i * 9 + pulse * 5, 0, 7); ctx.stroke(); }
+    ctx.globalAlpha = 0.9; ctx.fillStyle = c;
+    for (let i = 0; i < 6; i++) { const a = k * 1.2 + i * 1.047, sx = x + Math.cos(a) * (r + 26), sy = y + Math.sin(a) * (r + 26); ctx.fillRect(Math.round(sx) - 2, Math.round(sy) - 2, 4, 4); }
+    ctx.restore();
+  }
+  function skyGodAt(px, py) {
+    if (!skyCall || skyCutOpen) return false;
+    const [x, y, r] = sunMoonPos(); return Math.hypot(px - x, py - y) < r + 32;
+  }
+  function skyFound(kind) {
+    save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(kind)) save.merchKinds.push(kind);
+    const p = addPet(kind, { quiet: true }); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]); persist(true);
+    toast(`${kind === "Daybeam" ? "☀️" : "🌙"} ${kind} joined your town!`, 4);
+    if (p) say(p, pick(KINDS[kind].lines), 4);
+    if (SKYG.eclipse_after_both && SKY_KINDS.every((k) => isUnlocked(k)) && !save.skyEclipse) {
+      save.skyEclipse = true; persist(true); setTimeout(() => startSkyCut("Eclipse", () => {}), 700);
+    }
+  }
+  function callSkyGod() { const kind = skyCall.kind; skyCall = null; startSkyCut(kind, () => skyFound(kind)); }
+  // 🎬 the cutscenes: a 320 x 180 pixel picture scaled up, with letterbox bars and subtitles. Each scene is a pure function of time.
+  const SC_W = 320, SC_H = 180, SC_GROUND = 142;
+  const hx = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const mixA = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f), rgb = (a) => `rgb(${a.map((v) => Math.round(v)).join(",")})`;
+  const smoothS = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const lerpS = (a, b, t) => a + (b - a) * t;
+  const SKYSTOPS = [[0, "#0a0a24", "#1a1744"], [0.3, "#3a2a60", "#7a4a7a"], [0.55, "#f0905a", "#ffd08a"], [0.8, "#6fb8ff", "#c8e8ff"], [1, "#6fb8ff", "#c8e8ff"]];
+  function skyGrad(p) {
+    let a = SKYSTOPS[0], b = SKYSTOPS[SKYSTOPS.length - 1];
+    for (let i = 0; i < SKYSTOPS.length - 1; i++) if (p <= SKYSTOPS[i + 1][0]) { a = SKYSTOPS[i]; b = SKYSTOPS[i + 1]; break; }
+    const f = a === b ? 1 : (p - a[0]) / (b[0] - a[0]);
+    return [mixA(hx(a[1]), hx(b[1]), f), mixA(hx(a[2]), hx(b[2]), f)];
+  }
+  const SKYHOUSES = (() => { let s = 77; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    return [[0.25, 118, 26, 11], [0.5, 128, 34, 8], [1, 142, 46, 6]].map(([f, base, w, n]) => ({ f, base, w, hs: Array.from({ length: n }, (_, i) => ({ x: i * (SC_W + 120) / n + r() * 10, w: w * (0.8 + r() * 0.5), h: w * (0.55 + r() * 0.35), c: Math.floor(r() * 4) })) })); })();
+  const HOUSEC = [["#c8a080", "#8a4a3a"], ["#a0b8d0", "#5a3a6a"], ["#d0a0a8", "#7a3a3a"], ["#b0c8a0", "#8a5a3a"]];
+  function skyTown(g, cam, light) {
+    const k = 0.3 + 0.7 * light;
+    for (const L of SKYHOUSES) for (const h of L.hs) {
+      const span = SC_W + 120, x = ((h.x - cam * L.f) % span + span) % span - 60, [bc, rc] = HOUSEC[h.c];
+      const dark = (c) => rgb(mixA(hx(c), [20, 18, 48], 1 - k)), top = L.base - h.h;
+      g.fillStyle = dark(bc); g.fillRect(Math.round(x), Math.round(top), Math.round(h.w), Math.round(h.h));
+      g.fillStyle = dark(rc); for (let i = 0; i < h.w / 2; i += 2) g.fillRect(Math.round(x + i), Math.round(top - i - 2), Math.round(h.w - 2 * i), 2);
+      if (L.f > 0.4) { g.fillStyle = light < 0.5 ? "#ffe08a" : dark("#ffe08a"); g.fillRect(Math.round(x + h.w * 0.2), Math.round(top + h.h * 0.3), 4, 4); g.fillRect(Math.round(x + h.w * 0.65), Math.round(top + h.h * 0.3), 4, 4); }
+    }
+    g.fillStyle = rgb(mixA([60, 106, 74], [14, 24, 40], 1 - k)); g.fillRect(0, SC_GROUND, SC_W, SC_H - SC_GROUND);
+  }
+  const SKYSTARS = Array.from({ length: 60 }, (_, i) => [(i * 53) % SC_W, (i * 29) % 100 + 4, i % 3]);
+  function skySprite(g, kind, cx, cy, s, rot, tt) {          // the Blip's own pixel art, drawn centred on (cx, cy)
+    const gr = grid(kind, 0, { t: tt, state: "idle" }); g.save(); g.translate(Math.round(cx), Math.round(cy)); if (rot) g.rotate(rot);
+    gr.forEach((row, r) => row.forEach((c, i) => { if (c) { g.fillStyle = c; g.fillRect((i - 8) * s, (r - 6.5) * s, s + 0.5, s + 0.5); } })); g.restore();
+  }
+  function skyCloud(g, cx, cy) { g.fillStyle = "#ffffff"; [[0, 0, 11], [-14, 3, 8], [14, 3, 8], [4, -4, 8], [-6, -3, 7]].forEach(([x, y, r]) => { g.beginPath(); g.arc(cx + x, cy + y, r, 0, 7); g.fill(); }); g.fillStyle = "#b8c8e8"; g.fillRect(cx - 24, cy + 10, 48, 3); }
+  const SKYSCENES = {
+    Daybeam: { dur: 21, title: ["DAYBEAM", "joined your town ☀️"], titleAt: 18,
+      subs: [[0.6, 3.4, "", "Every morning, someone has to turn the sun on."], [4.8, 8, "Daybeam", "Rise and shine. You're welcome."], [8.6, 11.4, "Daybeam", "One somersault. Whole sky."], [12, 14.8, "Daybeam", "...i may have missed a spot."], [16, 18, "Daybeam", "Catch me if you can."]],
+      draw(g, t) {
+        const p = smoothS(2, 9, t) * 0.9 + 0.1 * smoothS(9, 14, t), [top, bot] = skyGrad(p), light = smoothS(2, 9, t);
+        const gr = g.createLinearGradient(0, 0, 0, SC_GROUND); gr.addColorStop(0, rgb(top)); gr.addColorStop(1, rgb(bot)); g.fillStyle = gr; g.fillRect(0, 0, SC_W, SC_H);
+        g.fillStyle = "#fff6d8"; SKYSTARS.forEach(([x, y, k]) => { g.globalAlpha = (1 - smoothS(3, 8, t)) * (0.4 + 0.15 * k); g.fillRect(x, y, 1 + (k === 2 ? 1 : 0), 1 + (k === 2 ? 1 : 0)); }); g.globalAlpha = 1;
+        const cam = t > 8.5 && t < 16 ? lerpS(-30, 30, (t - 8.5) / 7.5) : 0;
+        let x = 160, y = 230, rot = 0, cloud = true, sx, sy;
+        if (t < 8.5) { y = lerpS(215, 82, smoothS(3, 7.5, t)); sx = x; sy = y - 6; }
+        else if (t < 16) { const u = (t - 8.5) / 7.5; x = lerpS(-40, 360, u); y = 66 - Math.sin(u * Math.PI) * 26; rot = -u * Math.PI * 4; sx = x - 32; sy = y + 6; }
+        else { const u = smoothS(16, 18.4, t); x = lerpS(300, 150, u); y = lerpS(70, SC_GROUND - 20, u); rot = 0; cloud = u < 0.98; sx = lerpS(268, 262, u); sy = lerpS(76, 34, smoothS(16, 21, t)); }
+        const pulse = 1 + Math.sin(t * 5) * 0.04 + (t > 4.5 && t < 6.5 ? 0.35 * Math.sin((t - 4.5) * Math.PI / 2) : 0);
+        if (t > 2.6) { g.fillStyle = "rgba(255,226,138,.35)"; g.beginPath(); g.arc(sx, sy, 27 * pulse, 0, 7); g.fill(); g.fillStyle = "#ffd23a"; g.beginPath(); g.arc(sx, sy, 20 * pulse, 0, 7); g.fill(); }
+        skyTown(g, cam, light);
+        if (t >= 8.5 && t < 16) for (let i = 0; i < 14; i++) { const age = (t * 1.6 + i * 0.37) % 2.2, u = (t - 8.5) / 7.5 - age * 0.04; g.globalAlpha = Math.max(0, 1 - age / 2.2); g.fillStyle = i % 2 ? "#ffd23a" : "#fff0a0"; g.fillRect(Math.round(lerpS(-40, 360, u)) + Math.round(Math.sin(i * 5) * 4), Math.round(66 - Math.sin(Math.max(0, u) * Math.PI) * 26 + 4 + age * 6), 3, 3); } g.globalAlpha = 1;
+        if (cloud) skyCloud(g, x, y + 26);
+        if (t > 3) skySprite(g, "Daybeam", x, t >= 18.4 ? y + Math.abs(Math.sin((t - 18.4) * 3)) * -3 : y, 3, rot, t);
+      } },
+    Nightpearl: { dur: 21, title: ["NIGHTPEARL", "joined your town 🌙"], titleAt: 18,
+      subs: [[0.6, 3.6, "", "Someone has to turn the sun off, too."], [4.6, 7.6, "Nightpearl", "...five more minutes."], [9.4, 11.8, "Nightpearl", "*thud*   one."], [12, 14.6, "Nightpearl", "*thud*   two.   *thud*   three."], [14.8, 17.2, "Nightpearl", "*thud*   ...that's plenty."], [17.4, 20, "Nightpearl", "Sleep well. I'll be up. ...mostly."]],
+      draw(g, t) {
+        const p = 0.45 - smoothS(0, 5, t) * 0.2 - smoothS(3, 9, t) * 0.25, [top, bot] = skyGrad(Math.max(0, p)), light = Math.max(0.05, 0.6 - smoothS(0, 8, t) * 0.55);
+        const gr = g.createLinearGradient(0, 0, 0, SC_GROUND); gr.addColorStop(0, rgb(top)); gr.addColorStop(1, rgb(bot)); g.fillStyle = gr; g.fillRect(0, 0, SC_W, SC_H);
+        g.fillStyle = "#fff6d8"; SKYSTARS.forEach(([x, y, k]) => { g.globalAlpha = smoothS(4, 10, t) * (0.4 + 0.15 * k); g.fillRect(x, y, 1 + (k === 2 ? 1 : 0), 1 + (k === 2 ? 1 : 0)); }); g.globalAlpha = 1;
+        const rise = smoothS(3, 8, t), mx = 150, my = lerpS(210, 78, rise);
+        g.fillStyle = "#e8eeff"; g.beginPath(); g.arc(mx + 72, my - 30, 22, 0, 7); g.fill();
+        skyTown(g, 0, light);
+        g.fillStyle = "#f4f0c8"; g.beginPath(); g.arc(mx, my, 24, Math.PI * 0.5, Math.PI * 1.5, false); g.arc(mx + 8, my, 20, Math.PI * 1.5, Math.PI * 0.5, true); g.fill();
+        const awake = smoothS(8.6, 10, t), pk = [10, 12.2, 13.1, 15.4], pu = pk.reduce((m, q) => { const d = t - q; return d >= 0 && d < 0.35 ? Math.sin(d / 0.35 * Math.PI) : m; }, 0);
+        if (t > 8.5) { g.fillStyle = "#caa66a"; g.fillRect(mx + 20, my + 2, 16, 8); g.fillStyle = "#e8e0c0"; g.fillRect(mx + 27, my - 14 + pu * 6, 3, 15); }
+        if (t > 2.8) skySprite(g, "Nightpearl", mx - 6, my - 24 + Math.sin(t * 1.4) * 0.8, 3, lerpS(0.5, 0, awake), t);
+        [[10, 60, 30], [12.2, 110, 22], [13.1, 250, 34], [15.4, 290, 20], [15.9, 30, 20], [16.4, 205, 14], [16.9, 80, 50]].forEach(([at, sx, sy]) => { if (t >= at) { const u = smoothS(at, at + 0.9, t), s = 2 + u * 5; g.fillStyle = "#fff0a0"; g.save(); g.translate(lerpS(mx + 30, sx, u), lerpS(my, sy, u)); g.rotate(Math.PI / 4); g.fillRect(-s / 2, -s / 2, s, s); g.restore(); } });
+      } },
+    Eclipse: { dur: 20, title: ["ECLIPSE", "the sun and the moon met 🌗"], titleAt: 17,
+      subs: [[0.8, 3.2, "Daybeam", "Move over."], [3.4, 5.4, "Nightpearl", "...no."], [5.8, 8.2, "Daybeam", "I was here first. Literally. Every day."], [8.4, 10.6, "Nightpearl", "...and i'm here after. Every night."], [11.6, 13.8, "Daybeam", "Ha. Okay. That's... actually pretty."], [14, 15.8, "Nightpearl", "Same time tomorrow?"], [15.9, 17, "Daybeam", "Wouldn't miss it."]],
+      draw(g, t) {
+        const meet = smoothS(6, 11, t), ecl = Math.sin(Math.min(1, Math.max(0, (t - 9) / 4)) * Math.PI), sep = lerpS(86, 5, meet) + (t > 12.5 ? smoothS(13, 18, t) * 81 : 0);
+        const day = [[111, 184, 255], [200, 232, 255]], dark = [[4, 4, 14], [10, 10, 30]];
+        const top = mixA(day[0], dark[0], ecl), bot = mixA(day[1], dark[1], ecl);
+        const gr = g.createLinearGradient(0, 0, 0, SC_GROUND); gr.addColorStop(0, rgb(top)); gr.addColorStop(1, rgb(bot)); g.fillStyle = gr; g.fillRect(0, 0, SC_W, SC_H);
+        g.fillStyle = "#fff6d8"; SKYSTARS.forEach(([x, y, k]) => { g.globalAlpha = ecl * 0.9; g.fillRect(x, y, 1 + (k === 2 ? 1 : 0), 1 + (k === 2 ? 1 : 0)); }); g.globalAlpha = 1;
+        const cy = 60, sunX = 160 + sep, moonX = 160 - sep;
+        g.strokeStyle = `rgba(255,224,138,${0.3 + ecl * 0.7})`; g.lineWidth = 3 + ecl * 3; g.beginPath(); g.arc(sunX, cy, 24 + ecl * 2, 0, 7); g.stroke();
+        g.fillStyle = "#ffd23a"; g.beginPath(); g.arc(sunX, cy, 20, 0, 7); g.fill();
+        g.fillStyle = rgb(mixA([232, 238, 255], [5, 5, 16], ecl)); g.beginPath(); g.arc(moonX, cy, 20, 0, 7); g.fill();
+        skyTown(g, 0, 1 - ecl * 0.85);
+        skyCloud(g, sunX + 46, cy + 28 + Math.sin(t * 1.7) * 2); skySprite(g, "Daybeam", sunX + 46, cy + Math.sin(t * 1.7) * 2, 3, 0, t);
+        skySprite(g, "Nightpearl", moonX - 46, cy + 4 + Math.sin(t * 1.3 + 1) * 2, 3, 0, t);
+      } },
+  };
+  function startSkyCut(which, done) {
+    const S = SKYSCENES[which]; if (!S || skyCutOpen) { if (done) done(); return; }
+    const ov = $("skyCut"), cv = $("skyCv"), g = cv.getContext("2d"), off = doc().createElement("canvas"); off.width = SC_W; off.height = SC_H; const og = off.getContext("2d");
+    ov.hidden = false; skyCutOpen = true; cv.width = view.innerWidth; cv.height = view.innerHeight;
+    let tt = 0, alive = true, last = performance.now(), raf = 0; sfx("whoosh");
+    const finish = () => { if (!alive) return; alive = false; cancelAnimationFrame(raf); ov.hidden = true; skyCutOpen = false; ov.onpointerdown = null; done && done(); };
+    ov.onpointerdown = () => { if (tt > 1.5) finish(); };
+    function frame(nowT) {
+      if (!alive) return; const dt = Math.min(0.05, (nowT - last) / 1000); last = nowT; tt += dt;
+      const t = Math.min(tt, S.dur); og.imageSmoothingEnabled = false; S.draw(og, t);
+      const W2 = cv.width, H2 = cv.height, sc = Math.min(W2 / SC_W, H2 / SC_H), w = SC_W * sc, h = SC_H * sc, x0 = (W2 - w) / 2, y0 = (H2 - h) / 2;
+      g.fillStyle = "#000"; g.fillRect(0, 0, W2, H2); g.imageSmoothingEnabled = false; g.drawImage(off, x0, y0, w, h);
+      const sub = S.subs.find((q) => t >= q[0] && t <= q[1]); let fs = Math.max(14, Math.round(h / 12));
+      if (sub) { g.font = `800 ${fs}px system-ui,sans-serif`; const mw = g.measureText(sub[3]).width, lim = W2 * 0.92; if (mw > lim) fs = Math.max(11, Math.floor(fs * lim / mw)); }
+      if (sub) { g.textAlign = "center"; if (sub[2]) { g.font = `800 ${Math.round(fs * 0.55)}px system-ui,sans-serif`; g.fillStyle = sub[2] === "Daybeam" ? "#ffd23a" : "#bcd0ff"; g.fillText(sub[2].toUpperCase(), W2 / 2, y0 + h - fs * 1.9); }
+        g.font = `800 ${fs}px system-ui,sans-serif`; g.lineWidth = 4; g.strokeStyle = "#000"; g.strokeText(sub[3], W2 / 2, y0 + h - fs * 0.7); g.fillStyle = "#fff"; g.fillText(sub[3], W2 / 2, y0 + h - fs * 0.7); }
+      const ta = Math.min(1, Math.max(0, (t - S.titleAt) / 1)), tb = t > S.dur - 0.7 ? Math.max(0, (S.dur - t) / 0.7) : 1, a = Math.min(ta, tb);
+      if (a > 0) { g.globalAlpha = a * 0.75; g.fillStyle = "#000"; g.fillRect(x0, y0, w, h); g.globalAlpha = a; g.textAlign = "center"; g.fillStyle = "#ffd23a"; g.font = `800 ${Math.round(h / 6)}px system-ui,sans-serif`; g.fillText(S.title[0], W2 / 2, y0 + h * 0.5);
+        g.fillStyle = "#fff"; g.font = `700 ${Math.round(h / 14)}px system-ui,sans-serif`; g.fillText(S.title[1], W2 / 2, y0 + h * 0.62); g.globalAlpha = 1; }
+      if (tt >= S.dur + 0.4) { finish(); return; }
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
   // 🎬 the cutscene when the Mimic shows up: the screen goes dark and glitchy, the chosen Blip turns into the Mimic and tells you what to do.
   // The first one is longer; later ones are short. Tap to skip (after a second).
   const MCUT = { open: false };
@@ -1377,7 +1533,7 @@
     const t = now(), dt = Math.min(0.05, t - last); last = t;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    sky(t);
+    sky(t); skyGodStep(t);
     for (const p of pets) update(p, t, dt);
     tidyCookies();
     socialize(t);
@@ -1401,6 +1557,7 @@
   }
   cv.addEventListener("pointerdown", (e) => {
     pointer = { x: e.clientX, y: e.clientY };
+    if (skyGodAt(e.clientX, e.clientY)) { callSkyGod(); return; }
     if (sightingAt(e.clientX, e.clientY)) { befriend(); return; }
     if (!petAt(e.clientX, e.clientY) && (nexusTap(e.clientX, e.clientY) || caveTap(e.clientX, e.clientY) || griffinTap(e.clientX, e.clientY))) return;
     const p = petAt(e.clientX, e.clientY);
@@ -2209,8 +2366,10 @@
                     ...(isCreator() || isMod() || (save.apexNexusCores || []).length ? [["Nexus ⚡ (wake the Cores)", D.groups.nexus || []]] : []),
                     ["Bad Dreams 🧸 (tap a Puppet Master 5 times… then fend them off)", [...DREAMS]]];
     let found = 0, total = 0, armed = null;     // armed = the locked Blip waiting for a second tap (spoiler check)
-    const how = (k) => (NEXUS_ID[k] ? "⚡ wake its Core" : EGYPT.has(k) ? "🏺 dig it up in Egypt World" : GHOST.has(k) ? "👻 meet it at night" : LEG.has(k) ? `✨ find it in ${LEGEND_WORLD[k]}` : WORLD_OF[k] ? `🌍 unlock ${WORLD_OF[k]}` : GIFTS.has(k) ? "🎁 a limited-time gift" : EVENTK.has(k) ? `🎖️ earn it in ${EVENT.name} (free when it ends)` : RARE.has(k) ? "🥚 hatch from an egg" : KAIJU.has(k) ? "🦖 catch it in the city" : CRYPT.has(k) ? "👣 spot it in town" : `🌙 survive Night ${D.unlocks[k]}`);
-    for (const [title, kinds] of groups) {
+    const how = (k) => (SECRET.has(k) ? (SKYG[k] ? "🌌 a secret... try looking up" : "🕳️ a secret... keep looking") : NEXUS_ID[k] ? "⚡ wake its Core" : EGYPT.has(k) ? "🏺 dig it up in Egypt World" : GHOST.has(k) ? "👻 meet it at night" : LEG.has(k) ? `✨ find it in ${LEGEND_WORLD[k]}` : WORLD_OF[k] ? `🌍 unlock ${WORLD_OF[k]}` : GIFTS.has(k) ? "🎁 a limited-time gift" : EVENTK.has(k) ? `🎖️ earn it in ${EVENT.name} (free when it ends)` : RARE.has(k) ? "🥚 hatch from an egg" : KAIJU.has(k) ? "🦖 catch it in the city" : CRYPT.has(k) ? "👣 spot it in town" : `🌙 survive Night ${D.unlocks[k]}`);
+    const skyHidden = (k) => !!(SKYG[k] && SKYG[k].at) && !skyDropped(k) && !isUnlocked(k);       // the sky gods don't exist in the Collection until they drop
+    for (const [title, allKinds] of groups) {
+      const kinds = allKinds.filter((k) => !skyHidden(k));
       const h = document.createElement("div"); h.className = "zooGroup"; h.textContent = title; grid_.appendChild(h);
       const world = WORLDS.find((w) => w.tab === title);
       if (world && !save.worlds.includes(world.name)) {           // a locked world: one button to unlock its whole tab
@@ -3792,7 +3951,7 @@
   $("maintRetry").onclick = () => { $("maintRetry").textContent = "Checking…"; checkStatus().finally(() => { $("maintRetry").textContent = "Check again"; }); };
   checkStatus(); setInterval(checkStatus, 2 * 60 * 1000);
 
-  window.blipvilleGo = { transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
+  window.blipvilleGo = { sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
                          nightShift: NS, checkStatus, sighting: () => sighting, tapSighting: () => sighting && befriend(), checkTrophies, openTrophies, ghostAlpha, openArena, battleCodeFor, readBattleCode, arena: () => arenaBattle, arenaTick, arenaPick, aiMove, musicNow: () => music.name, spawnSighting: () => { nextSighting = 0; }, startSighting: (k, ago = 0) => { startSighting(k); sighting.t0 -= ago; },
                          setSeason: (s) => { seasonOverride = s; weather = []; }, plays: () => plays,
                          startPlay: (type, a, b) => { const t = now(); a.playing = b.playing = true;

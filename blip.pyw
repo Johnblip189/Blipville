@@ -3538,7 +3538,13 @@ GIFT_UNTIL = GIFT_DROPS[-1]["until"] if GIFT_DROPS else ""
 GIFT_UNTIL_TEXT = GIFT_DROPS[-1]["until_text"] if GIFT_DROPS else ""
 
 # 🕳️ Secret Blips: locked for everyone until found (found = added to merch_kinds, which saves and save codes already carry).
-SECRET_KINDS = {"Error 404", "Mimic"}      # found by tapping a screen corner on the website (see go/app.js)
+SECRET_KINDS = {"Error 404", "Mimic", "Daybeam", "Nightpearl"}      # found on the website (corner tap, a chase, and the sky: see go/app.js)
+
+# ☀️🌙 The sky gods wake up a few days apart. Each drops at an exact moment (3 PM Eastern; in December that is 20:00 UTC) and is then
+# called from the sky: tap the sun by day for Daybeam, tap the moon at night for Nightpearl. After the drop they stay available.
+SKY_GODS = {"Daybeam": {"at": "2026-12-09T20:00:00Z", "when": "day", "cut": "dawn"},
+            "Nightpearl": {"at": "2026-12-09T20:00:00Z", "when": "night", "cut": "quiet"},
+            "eclipse_after_both": True, "drop_note": "3 PM Eastern"}
 
 # 🎂 Cake Day (Dec 8): gift boxes pop up in town all day, so staying active pays. No chance involved (our motto: no
 # gambling): every box gives `hearts`, and some boxes are a guaranteed prize: box number -> the Series 1 figure whose
@@ -4042,6 +4048,10 @@ NEW_ANIMALS.update({
   "lines": ["...", "i look just like you", "don't look at my smile", "i'm you. no, YOU'RE me", "*smiles a little too wide*", "you ran. nobody ever runs"],
   "body": [".oo..........oo.", ".obo........obo.", ".obpo.oooo.opBo.", ".obbBo*bbBobbBo.", "obbbWW*bbbWWbbBo", "obbWWKWbbWWKWbBo", "obbbWWbbbbWWbbBo", "obpbbbbKKbbbbpBo", "oBbKKKKKKKKKKbBo", ".obKNKNKNKNKNBo.", ".oBBKKKKKKKKBBo.", "..ooBBBBBBBBoo.."],
   "colors": [{"name": "Hollow", "o": "#07070f", "b": "#34344c", "l": "#5a5a7a", "p": "#34344c", "W": "#ececf0", "K": "#0a0a14", "N": "#e2e2e6", "e": "#0a0a14"}]}
+})
+NEW_ANIMALS.update({
+ "Daybeam": {"eyes": 5, "move": "walk", "speed": 1.15, "mouth": False, "lines": ["shine on. i always do", "one somersault and i'm across the sky", "i don't set. i take a short break", "bask in it. i can't be caught anyway"], "body": [".y..y..yy..y..y.", "..y..oooooo..y..", "...yobbbbbboy...", "..obrrryyrrrbo..", ".oobbbbbbbbbboo.", "opobllllllllbopo", "opobllllllllbopo", ".oobllllllllboo.", ".obbbbmmmmbbbboy", ".oBbbbbbbbbbbBob", ".oBBbbbbbbbbBBob", "..ooBBBBBBBBoo.."], "colors": [{"name": "Radiant", "o": "#5a3a08", "b": "#ffd23a", "B": "#e8a818", "l": "#fff0b8", "p": "#ff9a3a", "r": "#d03a3a", "y": "#ff9f1c", "m": "#c85a10", "e": "#4a2a04", "f": "#ffffff"}]},
+ "Nightpearl": {"eyes": 5, "move": "walk", "speed": 0.7, "mouth": False, "lines": ["five more minutes...", "*pounds the elixir, slowly, in no hurry*", "the night shift is mine now", "i'll rise when i feel like it"], "body": ["..oo..wwww..oo..", "..opo.w..w.opo..", "..opo.oooo.opo..", ".obbbbbbbbbbbbo.", "obbbbbbbbbbbbbBo", "obbkkkbbbbkkkbbo", "obbbebbbbbbebbBo", "obpbbbbbbbbbbpBo", "oBbbbbbmmbbbbbBo", "wobbbbbllllbbBo.", "woBBbbbbbbbbBBo.", "..ooBBBBBBBBoo.."], "colors": [{"name": "Moonlit", "o": "#1a2040", "b": "#c8d4f0", "B": "#8a9ac8", "l": "#f4f8ff", "w": "#f4f0c8", "k": "#3a4478", "e": "#1a2040", "p": "#e8b8e8", "m": "#5a6498", "f": "#8a9ac8"}], "noeyes": True},
 })
 PROWL_KINDS = list(PROWL)
 
@@ -8878,7 +8888,7 @@ COSMIC_CRIT = 0.25
 # 👻 Phantom (the Phantom Knight's very own type): never super effective, but 1 in 5 hits passes right through it
 PHANTOM_DODGE = 0.2
 TYPE_OF = {"Phantom Knight": "phantom", "Mythkeeper": "cosmic", **{k: "volt" for k in list(GIZMOS) + list(SHOPKEEPERS)}}      # machines are Volt
-FORM_MOVES = {"Lead Javelin": "Javelin Strike", "Diamond Ladybug": "Diamond Dazzle", "Puppet Box": "Pull the Strings", "Puppet Master": "Final Curtain", "Blipmaker": "Creator's Spark", "Byte": "Bug Fix", "Phantom Knight": "Phantom Slash", "Spectral Knight": "Spectral Oath", "Phantom Champion": "Champion's Charge",
+FORM_MOVES = {"Daybeam": "Staff Swing", "Nightpearl": "Pestle Pound", "Lead Javelin": "Javelin Strike", "Diamond Ladybug": "Diamond Dazzle", "Puppet Box": "Pull the Strings", "Puppet Master": "Final Curtain", "Blipmaker": "Creator's Spark", "Byte": "Bug Fix", "Phantom Knight": "Phantom Slash", "Spectral Knight": "Spectral Oath", "Phantom Champion": "Champion's Charge",
               "Phantom Sovereign": "Sovereign's Judgment"}
 ARENA_MOVES = {"spark": ["Ember Pounce", "Sizzle Swipe", "Flare Boop"], "splash": ["Bubble Burst", "Splash Slam", "Tidal Hug"],
                "sprout": ["Leaf Whirl", "Vine Bop", "Petal Storm"], "phantom": ["Phantom Slash", "Soul Strike", "Spectral Lance"],
@@ -8924,6 +8934,8 @@ _NEW_TYPE_OF.update({k: ts[0] for k, ts in EGYPT_TYPES.items()})     # 🏺 the 
 # Dual types: these Blips have 2 types. They take both types' strengths and weaknesses when they're hit (so a hit can be
 # super effective twice, x2.25, or cancel out), and attack with whichever of their 2 types works best. Awakened forms keep them.
 DUAL_TYPES = {
+ # sky gods
+ "Daybeam": ("spark", "cosmic"), "Nightpearl": ("phantom", "cosmic"),
  # kaiju
  "Magmaw": ("spark", "stone"), "Tidal Titan": ("splash", "stone"), "Gigabot": ("volt", "stone"), "Skyray": ("gust", "splash"),
  "Frostback": ("frost", "stone"), "Stormcrab": ("volt", "splash"), "Volthorn": ("volt", "sprout"), "Tundrox": ("frost", "stone"),

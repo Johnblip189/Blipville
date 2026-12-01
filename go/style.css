@@ -493,3 +493,6 @@ button { touch-action: manipulation; }
 .xferCard canvas { width: 64px; height: 52px; image-rendering: pixelated; }
 #transferCode { width: 100%; box-sizing: border-box; margin: 8px 0; border-radius: 10px; border: 0; background: var(--card2); color: var(--text); font: 11px monospace; padding: 8px; }
 #transferSheet[hidden] { display: none; }
+
+#skyCut { position: fixed; inset: 0; z-index: 171; background: #000; touch-action: none; cursor: pointer; }
+#skyCut[hidden] { display: none; }

@@ -79,6 +79,7 @@ data = {
     "gizmoQuests": bl.GIZMO_QUESTS,
     "secretKinds": sorted(bl.SECRET_KINDS),
     "skyGods": bl.SKY_GODS,
+    "questBoard": bl.QUEST_BOARD,
     "month1": bl.MONTH_ONE,
     "kaijuHits": bl.KAIJU_HITS,
     "giftNow": bl.GIFT_NOW,

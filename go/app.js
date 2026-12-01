@@ -64,7 +64,7 @@
   const $ = (id) => doc().getElementById(id) || document.getElementById(id);
 
   // ------------------------------------------------------------------ save (per device)
-  let save = { hearts: 0, hatched: [], pets: [], lastDay: null, lastSeen: null, hatsOwned: [], sound: false, peeked: [], nightsWon: 0, cryptids: [], kaiju: [], gifts: [], worlds: [], world: null, legends: [], ghosts: [], badDreams: [], eventKinds: [], merch: [], merchKinds: [], redeemed: [], trophies: [], stats: {}, awakened: [], awakenLevel: {}, rivalsBeaten: [], skins: [], eventPoints: {}, transfer: null, skyEclipse: false };
+  let save = { hearts: 0, hatched: [], pets: [], lastDay: null, lastSeen: null, hatsOwned: [], sound: false, peeked: [], nightsWon: 0, cryptids: [], kaiju: [], gifts: [], worlds: [], world: null, legends: [], ghosts: [], badDreams: [], eventKinds: [], merch: [], merchKinds: [], redeemed: [], trophies: [], stats: {}, awakened: [], awakenLevel: {}, rivalsBeaten: [], skins: [], eventPoints: {}, transfer: null, skyEclipse: false, board: {} };
   // 💾 save safety: check every field when loading, keep the last good save as a backup, never throw away a damaged save,
   // and tell the player when saving fails instead of failing silently
   const SAVE_DEFAULTS = JSON.parse(JSON.stringify(save)), BAK_KEY = SAVE_KEY + "-backup", BROKEN_KEY = SAVE_KEY + "-broken";
@@ -578,7 +578,7 @@
     if (md >= 922 && md <= 1130) return "autumn";
     return "summer";
   }
-  const hatInShop = (n) => HATS[n].gift ? save.hatsOwned.includes(n) : (!HATS[n].season || HATS[n].season === currentSeason());
+  const hatInShop = (n) => HATS[n].gift ? save.hatsOwned.includes(n) : (HATS[n].at && Date.now() < Date.parse(HATS[n].at)) ? save.hatsOwned.includes(n) : (!HATS[n].season || HATS[n].season === currentSeason());
   // accessory colors: a tint swaps an item's main color (0 = original); a 2nd slot lets a Blip wear two things
   const TINTS = D.accessoryTints || [["Original", null]];
   function tintedColors(hat, tint) {
@@ -2366,8 +2366,9 @@
                     ...(isCreator() || isMod() || (save.apexNexusCores || []).length ? [["Nexus ⚡ (wake the Cores)", D.groups.nexus || []]] : []),
                     ["Bad Dreams 🧸 (tap a Puppet Master 5 times… then fend them off)", [...DREAMS]]];
     let found = 0, total = 0, armed = null;     // armed = the locked Blip waiting for a second tap (spoiler check)
-    const how = (k) => (SECRET.has(k) ? (SKYG[k] ? "🌌 a secret... try looking up" : "🕳️ a secret... keep looking") : NEXUS_ID[k] ? "⚡ wake its Core" : EGYPT.has(k) ? "🏺 dig it up in Egypt World" : GHOST.has(k) ? "👻 meet it at night" : LEG.has(k) ? `✨ find it in ${LEGEND_WORLD[k]}` : WORLD_OF[k] ? `🌍 unlock ${WORLD_OF[k]}` : GIFTS.has(k) ? "🎁 a limited-time gift" : EVENTK.has(k) ? `🎖️ earn it in ${EVENT.name} (free when it ends)` : RARE.has(k) ? "🥚 hatch from an egg" : KAIJU.has(k) ? "🦖 catch it in the city" : CRYPT.has(k) ? "👣 spot it in town" : `🌙 survive Night ${D.unlocks[k]}`);
-    const skyLocked = (k) => !!(SKYG[k] && SKYG[k].at) && !skyDropped(k) && !isUnlocked(k);        // not dropped yet: a shadow only, and it can't be peeked
+    const how = (k) => (SECRET.has(k) ? (SKYG[k] ? "🌌 a secret... try looking up" : (QB.quests || []).some((q) => q.kind === k) ? "📋 check the Quest Board" : "🕳️ a secret... keep looking") : NEXUS_ID[k] ? "⚡ wake its Core" : EGYPT.has(k) ? "🏺 dig it up in Egypt World" : GHOST.has(k) ? "👻 meet it at night" : LEG.has(k) ? `✨ find it in ${LEGEND_WORLD[k]}` : WORLD_OF[k] ? `🌍 unlock ${WORLD_OF[k]}` : GIFTS.has(k) ? "🎁 a limited-time gift" : EVENTK.has(k) ? `🎖️ earn it in ${EVENT.name} (free when it ends)` : RARE.has(k) ? "🥚 hatch from an egg" : KAIJU.has(k) ? "🦖 catch it in the city" : CRYPT.has(k) ? "👣 spot it in town" : `🌙 survive Night ${D.unlocks[k]}`);
+    const dropAt = (k) => (SKYG[k] && SKYG[k].at) || ((QB.quests || []).some((q) => q.kind === k) ? QB.at : "");
+    const skyLocked = (k) => { const at = dropAt(k); return !!at && Date.now() < Date.parse(at) && !isUnlocked(k); };        // not dropped yet: a shadow only, and it can't be peeked
     for (const [title, kinds] of groups) {
       const h = document.createElement("div"); h.className = "zooGroup"; h.textContent = title; grid_.appendChild(h);
       const world = WORLDS.find((w) => w.tab === title);
@@ -3083,6 +3084,7 @@
   const eventOn = () => (EVENT.start <= todayStr() || !!EARLY_EV) && todayStr() <= EVENT.until && !eventPaused();
   function skinLocked(kind, i) {
     const cols = KINDS[kind].colors, col = cols[i % cols.length];
+    if (isCreator()) return false;                         // the owner has every skin
     return !!(col.event || col.unlock) && !(save.skins || []).includes(`${kind}:${col.name}`);
   }
   const eventPts = () => +((save.eventPoints || {})[EVENT.id] || 0);
@@ -3528,6 +3530,51 @@
     openSheet("workshopSheet");
   }
   $("workshopBtn").hidden = false; $("workshopBtn").onclick = openWorkshop;
+  // 📋 The Quest Board (appears at the drop, same day as the sky gods). Story quests: do each step in order; each step counts from when it
+  // starts. The last step brings a new Blip to town. Progress is kept in save.board. Steps use the game's own counters (stat()).
+  const QB = D.questBoard || { quests: [] };
+  const boardOn = () => !!QB.at && Date.now() >= Date.parse(QB.at);
+  function boardStepProgress(q, st) { const s = q.steps[st.step]; return Math.max(0, stat(s.stat) - st.base); }
+  function boardFound(q) {
+    save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(q.kind)) save.merchKinds.push(q.kind);
+    const p = addPet(q.kind, { quiet: true }); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]); persist(true);
+    toast(`📋 ${q.done}`, 5); if (p) say(p, pick(KINDS[q.kind].lines), 4);
+  }
+  function boardCheck() {
+    if (!boardOn()) return;
+    for (const q of QB.quests) {
+      const st = (save.board || {})[q.id]; if (!st || st.done) continue;
+      while (!st.done && boardStepProgress(q, st) >= q.steps[st.step].goal) {
+        st.step++;
+        if (st.step >= q.steps.length) { st.done = true; boardFound(q); }
+        else { st.base = stat(q.steps[st.step].stat); sfx("coin"); toast(`📋 ${q.name}: step ${st.step} of ${q.steps.length} done!`, 3.5); }
+        persist(true); if (!$("boardSheet").hidden) openBoard();
+      }
+    }
+  }
+  function openBoard() {
+    save.board = save.board || {}; const list = $("boardList"); list.innerHTML = "";
+    for (const q of QB.quests) {
+      const st = save.board[q.id], done = !!(st && st.done) || isUnlocked(q.kind);
+      const card = doc().createElement("div"); card.className = "bqCard" + (done ? " done" : "");
+      const head = doc().createElement("div"); head.className = "bqHead"; head.appendChild(thumb(q.kind, 0, !done && !st, 3));
+      const t = doc().createElement("div"); t.innerHTML = "<b></b><small></small>"; t.querySelector("b").textContent = q.name; t.querySelector("small").textContent = q.intro; head.appendChild(t); card.appendChild(head);
+      const steps = doc().createElement("ol"); steps.className = "bqSteps";
+      q.steps.forEach((s, i) => {
+        const li = doc().createElement("li"); const isDone = done || (st && st.step > i), isNow = st && !st.done && st.step === i;
+        li.className = isDone ? "ok" : isNow ? "now" : "";
+        li.textContent = isNow ? `${s.text}: ${boardStepProgress(q, st)}/${s.goal}` : s.text; steps.appendChild(li);
+        if (isNow) { const bar = doc().createElement("div"); bar.className = "bqBar"; const f = doc().createElement("div"); f.style.width = Math.min(100, boardStepProgress(q, st) / s.goal * 100) + "%"; bar.appendChild(f); li.appendChild(bar); }
+      });
+      card.appendChild(steps);
+      if (done) { const d = doc().createElement("div"); d.className = "bqDone"; d.textContent = `✓ ${q.kind} is in your town`; card.appendChild(d); }
+      else if (!st) { const b = doc().createElement("button"); b.className = "gzBuy"; b.textContent = "Accept quest"; b.onclick = () => { save.board[q.id] = { step: 0, base: stat(q.steps[0].stat), done: false }; persist(true); sfx("coin"); toast(`📋 Quest accepted: ${q.name}`, 3.5); openBoard(); }; card.appendChild(b); }
+      list.appendChild(card);
+    }
+    openSheet("boardSheet");
+  }
+  const boardRefresh = () => { const on = boardOn(); $("boardBtn").hidden = !on; if (on) boardCheck(); };
+  $("boardBtn").onclick = openBoard; boardRefresh(); setInterval(boardRefresh, 3000);
   // 🕳️ a hidden Blip: tap the bottom-right corner of the screen. Every time it's a black screen with some text and his eyes, and the
   // background slowly turns into an ice-covered cavern. The 3rd time he's found. (Nothing random: every tap counts.)
   const FIND404 = { kind: "Error 404", taps: 3, lines: ["page not found.", "it's getting cold in here...", "found."], ice: [0, 0.34, 0.67, 1] };
@@ -3951,7 +3998,7 @@
   $("maintRetry").onclick = () => { $("maintRetry").textContent = "Checking…"; checkStatus().finally(() => { $("maintRetry").textContent = "Check again"; }); };
   checkStatus(); setInterval(checkStatus, 2 * 60 * 1000);
 
-  window.blipvilleGo = { sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
+  window.blipvilleGo = { board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
                          nightShift: NS, checkStatus, sighting: () => sighting, tapSighting: () => sighting && befriend(), checkTrophies, openTrophies, ghostAlpha, openArena, battleCodeFor, readBattleCode, arena: () => arenaBattle, arenaTick, arenaPick, aiMove, musicNow: () => music.name, spawnSighting: () => { nextSighting = 0; }, startSighting: (k, ago = 0) => { startSighting(k); sighting.t0 -= ago; },
                          setSeason: (s) => { seasonOverride = s; weather = []; }, plays: () => plays,
                          startPlay: (type, a, b) => { const t = now(); a.playing = b.playing = true;

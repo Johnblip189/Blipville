@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=133">
+<link rel="stylesheet" href="style.css?v=134">
 </head>
 <body>
 <canvas id="world"></canvas>
@@ -26,6 +26,7 @@
     <button class="pill icon" id="arenaBtn" aria-label="Arena" title="Arena"><img class="px" src="icons/px/arena.png" alt=""></button>
     <button class="pill icon" id="devBtn" aria-label="Creator menu" title="Creator menu" hidden>🛠️</button>
     <button class="pill icon" id="workshopBtn" aria-label="Workshop" title="Workshop: gizmo quests" hidden>⚙️</button>
+    <button class="pill icon" id="boardBtn" aria-label="Quest Board" title="Quest Board" hidden>📋</button>
     <button class="pill icon" id="bagBtn" aria-label="Bag" title="Your bag" hidden>🎒</button>
     <button class="pill icon" id="meBtn" aria-label="Your character" title="Your character" hidden>🧍</button>
     <button class="pill icon" id="monthBtn" aria-label="Month one gift" title="1 month of Blipville: claim your gift" hidden>🎂</button>
@@ -234,6 +235,14 @@
     <button class="close" data-close>Close</button>
   </div>
 </div>
+<div class="sheet" id="boardSheet" hidden>
+  <div class="card">
+    <div class="sheetTitle">📋 Quest Board</div>
+    <div class="muted small">Story quests. Finish every step to bring a new friend to town.</div>
+    <div id="boardList"></div>
+    <button class="close" data-close>Close</button>
+  </div>
+</div>
 <div class="sheet" id="workshopSheet" hidden>
   <div class="card">
     <div class="sheetTitle">⚙️ Workshop <span class="muted small" id="workshopCount"></span></div>
@@ -393,8 +402,8 @@
   </div>
 </div>
 
-<script src="data.js?v=133"></script>
-<script src="countdown.js?v=133"></script>
-<script src="app.js?v=133"></script>
+<script src="data.js?v=134"></script>
+<script src="countdown.js?v=134"></script>
+<script src="app.js?v=134"></script>
 </body>
 </html>

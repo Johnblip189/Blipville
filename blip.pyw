@@ -3542,6 +3542,15 @@ SECRET_KINDS = {"Error 404", "Mimic", "Daybeam", "Nightpearl", "Purrkin"}      #
 
 # ☀️🌙 The sky gods wake up a few days apart. Each drops at an exact moment (3 PM Eastern; in December that is 20:00 UTC) and is then
 # called from the sky: tap the sun by day for Daybeam, tap the moon at night for Nightpearl. After the drop they stay available.
+# 📋 The Quest Board appears on the same day. Story quests: do each step in order (each counts from when the step starts); the last one
+# brings a new Blip to town. Steps use the game's own counters: pets, cookies (fed), bond_ups (friendship levels), arena_wins.
+QUEST_BOARD = {"at": "2026-12-09T20:00:00Z", "quests": [
+    {"id": "hollow", "kind": "Purrkin", "name": "The Hollow Harvest",
+     "intro": "Somebody left a carved pumpkin on the board. It's smiling a little too much.",
+     "steps": [{"text": "Pet your Blips 30 times", "stat": "pets", "goal": 30},
+               {"text": "Give your Blips 15 cookies", "stat": "cookies", "goal": 15},
+               {"text": "Raise a friendship level 3 times", "stat": "bond_ups", "goal": 3}],
+     "done": "The pumpkin hops off the board... and Purrkin joins your town! 🎃"}]}
 SKY_GODS = {"Daybeam": {"at": "2026-12-09T20:00:00Z", "when": "day", "cut": "dawn"},
             "Nightpearl": {"at": "2026-12-09T20:00:00Z", "when": "night", "cut": "quiet"},
             "eclipse_after_both": True, "drop_note": "3 PM Eastern"}
@@ -4883,6 +4892,9 @@ def current_season(day=None):
 def hat_in_shop(name, owned=()):
     if HATS[name].get("gift"):                       # gift items aren't sold: they show up once you own them
         return name in owned
+    at = HATS[name].get("at")                        # an item that isn't out yet: only if you already own it
+    if at and time.time() < __import__("datetime").datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp():
+        return name in owned
     season = HATS[name].get("season")
     return season is None or season == current_season()
 
@@ -5107,8 +5119,8 @@ SEASON_LINES = {
     "spooky": ["boo! did i scare you?", "happy spooky season!", "*spooky noises*", "trick or treat?"],
 }
 HATS.update({
- 'Black Tux': {'slot': 'neck', 'price': 40, 'y': -1, 'colors': {'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}, 'rows': ['kkkwrrwkkk', 'kkkwwwwkkk', 'kkkkwwkkkk']},
- 'Bone Suit': {'slot': 'neck', 'price': 40, 'y': -1, 'colors': {'k': '#1a1f1c', 'w': '#e0b040'}, 'rows': ['kkwwwwwwkk', 'kkwkwwkwkk', 'kkkwwwwkkk']},
+ 'Black Tux': {'slot': 'neck', 'price': 40, 'at': '2026-12-09T20:00:00Z', 'y': -1, 'colors': {'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}, 'rows': ['kkkwrrwkkk', 'kkkwwwwkkk', 'kkkkwwkkkk']},
+ 'Bone Suit': {'slot': 'neck', 'price': 40, 'at': '2026-12-09T20:00:00Z', 'y': -1, 'colors': {'k': '#1a1f1c', 'w': '#e0b040'}, 'rows': ['kkwwwwwwkk', 'kkwkwwkwkk', 'kkkwwwwkkk']},
 })
 BAT = ["x...x", "xx.xx", ".xxx."]
 BALL = [".ooo.", "owwro", "owrro", "orrwo", ".ooo."]
@@ -8457,6 +8469,9 @@ MERCH = {"REX-GRN": {"name": "Classic Dino Green", "kind": "T-Rex"},
          # 🎁 Dec 8 giveaway (10 codes each, handed out by hand): the Blip itself, even the parked one
          "MYTH-FREE": {"name": "Lantern", "kind": "Mythkeeper", "free": True},
          "TEAR-FREE": {"name": "Chrome", "kind": "Silvertear-03", "free": True}}
+MERCH.update({"SUN-CORONA": {"name": "Corona", "kind": "Daybeam"},          # ☀️🌙🎃 skins for the newest Blips (owner and code holders)
+              "MOON-DARK": {"name": "Dark Side", "kind": "Nightpearl"},
+              "PURR-WITCH": {"name": "Witching Hour", "kind": "Purrkin"}})
 for _p, _m in MERCH.items():                  # 🚧 a parked Blip's code is kept and its skin waits until the Blip arrives
     if _m.get("kind") in PARKED_NOW and not _m.get("free"):
         MERCH[_p] = {"name": _m["name"], "for": _m["kind"], "waits": _m["kind"]}
@@ -8488,6 +8503,11 @@ MERCH_COLORS = {
     "Beta Buddy": [{"name": "Figure Prototype", "o": "#1a1a2a", "b": "#c8ccd8", "h": "#ff5a8a", "s": "#ffffff", "y": "#5ae0ff", "p": "#ff9ab0", "e": "#1a1a2a"},
                    {"name": "Cursed Figure", "o": "#0e0814", "b": "#6a6a7a", "h": "#8a1a2a", "s": "#d8d8e0", "y": "#ff2a2a", "p": "#a82a3a", "e": "#ff2a2a"}],
 }
+MERCH_COLORS.update({
+    "Daybeam": [{"name": "Corona", "o": "#120a22", "b": "#2e2650", "B": "#1e1838", "l": "#ffe08a", "p": "#ffb02a", "r": "#ffd23a", "y": "#fff0a0", "m": "#8a5a10", "e": "#120a22", "f": "#ffd23a"}],
+    "Nightpearl": [{"name": "Dark Side", "o": "#06040f", "b": "#2a2250", "B": "#1a1438", "l": "#7a8aff", "w": "#c8d4ff", "k": "#c8d4ff", "e": "#c8d4ff", "p": "#b878ff", "m": "#8a9ae8", "f": "#4a3a8a"}],
+    "Purrkin": [{"name": "Witching Hour", "o": "#0a0614", "b": "#2a2050", "B": "#1a1238", "l": "#6a5ad8", "g": "#58f0c8", "y": "#58f0ff", "k": "#1a1420", "w": "#e8e4f0", "r": "#d03a3a", "s": "#58f0ff", "e": "#0a0614"}],
+})
 for _k, _cs in MERCH_COLORS.items():
     VARIANTS[_k]["colors"] = list(kind_colors(_k)) + [{**c, "unlock": "merch"} for c in _cs]
 MERCH_SALT, MERCH_ROUNDS = b"blipville-merch-v1", 60000

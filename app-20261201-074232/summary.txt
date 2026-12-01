@@ -1,0 +1,2 @@
+version v1.6.0, commit ec4f0aaf8eaf5d182fd3a3c45f6591402270b8a6, ref refs/heads/main, publish true
+result: success

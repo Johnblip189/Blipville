@@ -3542,8 +3542,8 @@ SECRET_KINDS = {"Error 404", "Mimic", "Daybeam", "Nightpearl"}      # found on t
 
 # ☀️🌙 The sky gods wake up a few days apart. Each drops at an exact moment (3 PM Eastern; in December that is 20:00 UTC) and is then
 # called from the sky: tap the sun by day for Daybeam, tap the moon at night for Nightpearl. After the drop they stay available.
-SKY_GODS = {"Daybeam": {"at": "2026-12-11T20:00:00Z", "when": "day", "cut": "dawn"},
-            "Nightpearl": {"at": "2026-12-14T20:00:00Z", "when": "night", "cut": "quiet"},
+SKY_GODS = {"Daybeam": {"at": "2026-12-09T20:00:00Z", "when": "day", "cut": "dawn"},
+            "Nightpearl": {"at": "2026-12-12T20:00:00Z", "when": "night", "cut": "quiet"},
             "eclipse_after_both": True, "drop_note": "3 PM Eastern"}
 
 # 🎂 Cake Day (Dec 8): gift boxes pop up in town all day, so staying active pays. No chance involved (our motto: no

@@ -3538,7 +3538,7 @@ GIFT_UNTIL = GIFT_DROPS[-1]["until"] if GIFT_DROPS else ""
 GIFT_UNTIL_TEXT = GIFT_DROPS[-1]["until_text"] if GIFT_DROPS else ""
 
 # 🕳️ Secret Blips: locked for everyone until found (found = added to merch_kinds, which saves and save codes already carry).
-SECRET_KINDS = {"Error 404", "Mimic", "Daybeam", "Nightpearl"}      # found on the website (corner tap, a chase, and the sky: see go/app.js)
+SECRET_KINDS = {"Error 404", "Mimic", "Daybeam", "Nightpearl", "Purrkin"}      # found on the website (corner tap, a chase, and the sky: see go/app.js)
 
 # ☀️🌙 The sky gods wake up a few days apart. Each drops at an exact moment (3 PM Eastern; in December that is 20:00 UTC) and is then
 # called from the sky: tap the sun by day for Daybeam, tap the moon at night for Nightpearl. After the drop they stay available.
@@ -4052,6 +4052,9 @@ NEW_ANIMALS.update({
 NEW_ANIMALS.update({
  "Daybeam": {"eyes": 5, "move": "walk", "speed": 1.15, "mouth": False, "lines": ["shine on. i always do", "one somersault and i'm across the sky", "i don't set. i take a short break", "bask in it. i can't be caught anyway"], "body": [".y..y..yy..y..y.", "..y..oooooo..y..", "...yobbbbbboy...", "..obrrryyrrrbo..", ".oobbbbbbbbbboo.", "opobllllllllbopo", "opobllllllllbopo", ".oobllllllllboo.", ".obbbbmmmmbbbboy", ".oBbbbbbbbbbbBob", ".oBBbbbbbbbbBBob", "..ooBBBBBBBBoo.."], "colors": [{"name": "Radiant", "o": "#5a3a08", "b": "#ffd23a", "B": "#e8a818", "l": "#fff0b8", "p": "#ff9a3a", "r": "#d03a3a", "y": "#ff9f1c", "m": "#c85a10", "e": "#4a2a04", "f": "#ffffff"}]},
  "Nightpearl": {"eyes": 5, "move": "walk", "speed": 0.7, "mouth": False, "lines": ["five more minutes...", "*pounds the elixir, slowly, in no hurry*", "the night shift is mine now", "i'll rise when i feel like it"], "body": ["..oo..wwww..oo..", "..opo.w..w.opo..", "..opo.oooo.opo..", ".obbbbbbbbbbbbo.", "obbbbbbbbbbbbbBo", "obbkkkbbbbkkkbbo", "obbbebbbbbbebbBo", "obpbbbbbbbbbbpBo", "oBbbbbbmmbbbbbBo", "wobbbbbllllbbBo.", "woBBbbbbbbbbBBo.", "..ooBBBBBBBBoo.."], "colors": [{"name": "Moonlit", "o": "#1a2040", "b": "#c8d4f0", "B": "#8a9ac8", "l": "#f4f8ff", "w": "#f4f0c8", "k": "#3a4478", "e": "#1a2040", "p": "#e8b8e8", "m": "#5a6498", "f": "#8a9ac8"}], "noeyes": True},
+})
+NEW_ANIMALS.update({
+ "Purrkin": {'noeyes': True, 'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['trick or treat? both. definitely both', '*grins. the grin stays*', "i'm the cat that lit up the night", 'carved with care, haunted on purpose'], 'body': ['.oo....gg....oo.', '.oboo.oggo.oobo.', 'obbbooooooooobbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbyybbbbyybbbo', 'obbybbybbybbybbo', 'obbbbbbbbbbbbbbo', 'obbbyyyyyyyybbbo', '...oBbbbbbbBo.sk', '...obbbbbbbboksk', '...oBBbbbbBBoksk'], 'colors': [{'name': 'Harvest', 'o': '#2a0e04', 'b': '#f0701a', 'l': '#ffb060', 'B': '#b84a0e', 'g': '#4a8a2a', 'y': '#ffe23a', 'k': '#1a1420', 'w': '#e8e4f0', 'r': '#d03a3a', 's': '#e0b040', 'e': '#2a0e04'}, {'name': 'Moonlit', 'o': '#101a3a', 'b': '#7a6ae8', 'l': '#c8c0ff', 'B': '#4a3ab8', 'g': '#4aa8a0', 'y': '#a8f0ff', 'k': '#12142a', 'w': '#e8f0ff', 'r': '#58b0ff', 's': '#a8f0ff', 'e': '#101a3a'}, {'name': 'Ghostly', 'o': '#2a2a38', 'b': '#e8e4f0', 'l': '#ffffff', 'B': '#a8a4c0', 'g': '#8ac8a0', 'y': '#ffd23a', 'k': '#2a2840', 'w': '#ffffff', 'r': '#e8457a', 's': '#ffd23a', 'e': '#2a2a38'}, {'name': 'Carved', 'o': '#2a0e04', 'b': '#f0701a', 'l': '#ffb060', 'B': '#b84a0e', 'g': '#4a8a2a', 'y': '#ffe23a', 'k': '#1a1420', 'w': '#e8e4f0', 'r': '#d03a3a', 's': '#e0b040', 'e': '#2a0e04', 'art': ['.oo....gg....oo.', '.oboo.oggo.oobo.', 'obbbooooooooobbo', 'obbbbbbbbbbbbbbo', 'obbyyybbbbyyybbo', 'obbyyybbbbyyybbo', 'obbyybbbbbbyybbo', 'obbbbbbbbbbbbbbo', 'oyybyybyybyybyyo', '...oBbbbbbbBo.sk', '...obbbbbbbboksk', '...oBBbbbbBBoksk']}]},
 })
 PROWL_KINDS = list(PROWL)
 
@@ -5103,6 +5106,10 @@ SEASON_LINES = {
     "autumn": ["*crunch crunch* leaves!", "cozy sweater season", "the leaves are falling!", "pumpkin spice everything"],
     "spooky": ["boo! did i scare you?", "happy spooky season!", "*spooky noises*", "trick or treat?"],
 }
+HATS.update({
+ 'Black Tux': {'slot': 'neck', 'price': 40, 'y': -1, 'colors': {'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}, 'rows': ['kkkwrrwkkk', 'kkkwwwwkkk', 'kkkkwwkkkk']},
+ 'Bone Suit': {'slot': 'neck', 'price': 40, 'y': -1, 'colors': {'k': '#1a1f1c', 'w': '#e0b040'}, 'rows': ['kkwwwwwwkk', 'kkwkwwkwkk', 'kkkwwwwkkk']},
+})
 BAT = ["x...x", "xx.xx", ".xxx."]
 BALL = [".ooo.", "owwro", "owrro", "orrwo", ".ooo."]
 BAT_FLAP = [".x.x.", "xxxxx", ".x.x."]
@@ -8888,7 +8895,7 @@ COSMIC_CRIT = 0.25
 # 👻 Phantom (the Phantom Knight's very own type): never super effective, but 1 in 5 hits passes right through it
 PHANTOM_DODGE = 0.2
 TYPE_OF = {"Phantom Knight": "phantom", "Mythkeeper": "cosmic", **{k: "volt" for k in list(GIZMOS) + list(SHOPKEEPERS)}}      # machines are Volt
-FORM_MOVES = {"Daybeam": "Staff Swing", "Nightpearl": "Pestle Pound", "Lead Javelin": "Javelin Strike", "Diamond Ladybug": "Diamond Dazzle", "Puppet Box": "Pull the Strings", "Puppet Master": "Final Curtain", "Blipmaker": "Creator's Spark", "Byte": "Bug Fix", "Phantom Knight": "Phantom Slash", "Spectral Knight": "Spectral Oath", "Phantom Champion": "Champion's Charge",
+FORM_MOVES = {"Purrkin": "Cinder Claw", "Daybeam": "Staff Swing", "Nightpearl": "Pestle Pound", "Lead Javelin": "Javelin Strike", "Diamond Ladybug": "Diamond Dazzle", "Puppet Box": "Pull the Strings", "Puppet Master": "Final Curtain", "Blipmaker": "Creator's Spark", "Byte": "Bug Fix", "Phantom Knight": "Phantom Slash", "Spectral Knight": "Spectral Oath", "Phantom Champion": "Champion's Charge",
               "Phantom Sovereign": "Sovereign's Judgment"}
 ARENA_MOVES = {"spark": ["Ember Pounce", "Sizzle Swipe", "Flare Boop"], "splash": ["Bubble Burst", "Splash Slam", "Tidal Hug"],
                "sprout": ["Leaf Whirl", "Vine Bop", "Petal Storm"], "phantom": ["Phantom Slash", "Soul Strike", "Spectral Lance"],
@@ -8934,6 +8941,8 @@ _NEW_TYPE_OF.update({k: ts[0] for k, ts in EGYPT_TYPES.items()})     # 🏺 the 
 # Dual types: these Blips have 2 types. They take both types' strengths and weaknesses when they're hit (so a hit can be
 # super effective twice, x2.25, or cancel out), and attack with whichever of their 2 types works best. Awakened forms keep them.
 DUAL_TYPES = {
+ # Purrkin
+ "Purrkin": ("spark", "phantom"),
  # sky gods
  "Daybeam": ("spark", "cosmic"), "Nightpearl": ("phantom", "cosmic"),
  # kaiju

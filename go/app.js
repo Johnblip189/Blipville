@@ -2367,9 +2367,8 @@
                     ["Bad Dreams 🧸 (tap a Puppet Master 5 times… then fend them off)", [...DREAMS]]];
     let found = 0, total = 0, armed = null;     // armed = the locked Blip waiting for a second tap (spoiler check)
     const how = (k) => (SECRET.has(k) ? (SKYG[k] ? "🌌 a secret... try looking up" : "🕳️ a secret... keep looking") : NEXUS_ID[k] ? "⚡ wake its Core" : EGYPT.has(k) ? "🏺 dig it up in Egypt World" : GHOST.has(k) ? "👻 meet it at night" : LEG.has(k) ? `✨ find it in ${LEGEND_WORLD[k]}` : WORLD_OF[k] ? `🌍 unlock ${WORLD_OF[k]}` : GIFTS.has(k) ? "🎁 a limited-time gift" : EVENTK.has(k) ? `🎖️ earn it in ${EVENT.name} (free when it ends)` : RARE.has(k) ? "🥚 hatch from an egg" : KAIJU.has(k) ? "🦖 catch it in the city" : CRYPT.has(k) ? "👣 spot it in town" : `🌙 survive Night ${D.unlocks[k]}`);
-    const skyHidden = (k) => !!(SKYG[k] && SKYG[k].at) && !skyDropped(k) && !isUnlocked(k);       // the sky gods don't exist in the Collection until they drop
-    for (const [title, allKinds] of groups) {
-      const kinds = allKinds.filter((k) => !skyHidden(k));
+    const skyLocked = (k) => !!(SKYG[k] && SKYG[k].at) && !skyDropped(k) && !isUnlocked(k);        // not dropped yet: a shadow only, and it can't be peeked
+    for (const [title, kinds] of groups) {
       const h = document.createElement("div"); h.className = "zooGroup"; h.textContent = title; grid_.appendChild(h);
       const world = WORLDS.find((w) => w.tab === title);
       if (world && !save.worlds.includes(world.name)) {           // a locked world: one button to unlock its whole tab
@@ -2386,8 +2385,9 @@
         b.className = open ? "" : peek ? "locked peeked" : "locked";
         b.appendChild(thumb(k, KINDS[k].default || 0, !open && !peek, 4));
         const label = document.createElement("span"); label.textContent = open || peek ? k : "???"; b.appendChild(label);
-        if (!open) { const tag = document.createElement("small"); tag.textContent = peek ? `🔒 ${how(k)}` : "tap to peek 👀"; b.appendChild(tag); }
+        if (!open) { const tag = document.createElement("small"); tag.textContent = skyLocked(k) ? "…" : peek ? `🔒 ${how(k)}` : "tap to peek 👀"; b.appendChild(tag); }
         b.onclick = () => {
+          if (skyLocked(k)) return;
           if (!open && peek) { toast(`${k}: ${how(k)} to unlock it!`); return; }
           if (!open) {
             if (armed !== b) {                       // first tap: spoiler warning
@@ -2427,7 +2427,7 @@
     const candle = $("candleBtn"), gLeft = (D.groups.ghosts || []).filter((k) => !isUnlocked(k)).length;
     candle.hidden = !gLeft; candle.textContent = `🕯️ Light a Spirit Candle · ${D.candleCost} 💖`;
     candle.onclick = lightCandle;
-    const all = $("peekAll"), hidden = groups.flatMap(([, ks]) => ks).filter((k) => !isUnlocked(k) && !save.peeked.includes(k));
+    const all = $("peekAll"), hidden = groups.flatMap(([, ks]) => ks).filter((k) => !isUnlocked(k) && !save.peeked.includes(k) && !skyLocked(k));
     all.hidden = !hidden.length; all.textContent = "👀 Peek at all locked Blips"; all.classList.remove("armed");
     all.onclick = () => {
       if (!all.classList.contains("armed")) { all.classList.add("armed"); all.textContent = "Spoilers! Tap again to show them all"; return; }

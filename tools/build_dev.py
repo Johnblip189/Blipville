@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Build go/dev/index.html: the CURRENT go/ app, encrypted, behind a passphrase lock screen.
+
+Why: the website is public static hosting, so an unreleased feature can't just be hidden. Here the unreleased game is AES-256-GCM
+encrypted (key = PBKDF2-SHA256 of your passphrase) and only decrypts in your browser. Nothing readable is on the site.
+The dev build keeps its own save (prefixed storage, no service worker) and time-shifts the clock to after the Dec 9 drop.
+
+   python3 tools/build_dev.py "your passphrase"      (or set BLIP_DEV_PASS)
+"""
+import base64, os, re, sys, json
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+from cryptography.hazmat.primitives import hashes
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GO = os.path.join(ROOT, "go")
+ITER = 250_000
+
+def rd(n): return open(os.path.join(GO, n), encoding="utf-8").read()
+def js(n): return rd(n).replace("</script", "<\\/script").replace("localStorage", "__ls").replace('"serviceWorker" in navigator', "false")
+
+def assemble():
+    h = rd("index.html")
+    h = re.sub(r'<link rel="manifest"[^>]*>', "", h)
+    h = re.sub(r'<link rel="stylesheet" href="style.css[^"]*">', lambda m: "<style>" + rd("style.css") + "</style>", h)
+    shim = """<script>
+(function(){var P='blipvilleDEV:',s=window.localStorage;window.__ls={getItem:function(k){return s.getItem(P+k)},setItem:function(k,v){s.setItem(P+k,v)},removeItem:function(k){s.removeItem(P+k)},key:function(i){return null},get length(){return 0}};
+var T=Date.parse('2026-12-09T20:00:00Z'),R=Date,now=R.now(),days=T>now?Math.ceil((T-now)/864e5):0,off=days*864e5;      // whole days, so the clock hour stays the same
+window.__devShift=days;if(off){window.Date=class extends R{constructor(){if(arguments.length)super(...arguments);else super(R.now()+off)}static now(){return R.now()+off}}}
+})();</script>
+<div style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#7a2aa8;color:#fff;font:800 11px system-ui;text-align:center;padding:2px;pointer-events:none">DEV BUILD · own save · clock +<span id="devd"></span> days</div>
+<button onclick="blipvilleGo.moon.open()" style="position:fixed;right:6px;top:22px;z-index:99999;border:0;border-radius:10px;padding:6px 10px;background:#ffd23a;font:800 14px system-ui">🌙</button>
+<script>document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('devd');if(e)e.textContent=window.__devShift})</script>"""
+    h = h.replace("<head>", '<head><base href="../">', 1)
+    h = re.sub(r'<script src="([^"?]+)[^"]*"></script>', lambda m: (shim if m.group(1) == "data.js" else "") + "<script>" + js(m.group(1)) + "</script>", h)
+    return h
+
+LOCK = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Blipville dev</title>
+<style>html,body{margin:0;height:100%;background:#14091f;color:#f4e8ff;font-family:system-ui,sans-serif}
+body{display:flex;align-items:center;justify-content:center}form{background:#2a1740;border-radius:16px;padding:22px;width:min(320px,86vw);text-align:center}
+input{width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:0;margin:12px 0;font-size:16px}button{border:0;border-radius:10px;padding:11px 18px;background:#ff8ac0;color:#3a0a28;font:800 15px system-ui}#m{min-height:1.3em;font-size:13px;color:#ffb0c8}</style></head>
+<body><form id="f"><div style="font-size:34px">🔒</div><b>Blipville dev</b><input id="p" type="password" placeholder="passphrase" autocomplete="off" autofocus><button>Unlock</button><div id="m"></div></form>
+<script>
+const B=__PAYLOAD__;
+const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pass){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:d(B.s),iterations:B.i,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+ const buf=await crypto.subtle.decrypt({name:"AES-GCM",iv:d(B.v)},key,d(B.c));return new TextDecoder().decode(buf)}
+async function go(pass){try{const html=await unlock(pass);try{sessionStorage.setItem("devpass",pass)}catch(e){}document.open();document.write(html);document.close()}catch(e){document.getElementById("m").textContent="nope. try again."}}
+document.getElementById("f").onsubmit=e=>{e.preventDefault();document.getElementById("m").textContent="...";go(document.getElementById("p").value)};
+try{const s=sessionStorage.getItem("devpass");if(s)go(s)}catch(e){}
+</script></body></html>"""
+
+def main():
+    pw = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("BLIP_DEV_PASS")
+    if not pw: sys.exit("usage: build_dev.py PASSPHRASE")
+    html = assemble().encode("utf-8")
+    salt, iv = os.urandom(16), os.urandom(12)
+    key = PBKDF2HMAC(hashes.SHA256(), 32, salt, ITER).derive(pw.encode())
+    ct = AESGCM(key).encrypt(iv, html, None)
+    b64 = lambda b: base64.b64encode(b).decode()
+    out = os.path.join(GO, "dev"); os.makedirs(out, exist_ok=True)
+    open(os.path.join(out, "index.html"), "w").write(LOCK.replace("__PAYLOAD__", json.dumps({"s": b64(salt), "v": b64(iv), "i": ITER, "c": b64(ct)})))
+    print(f"go/dev/index.html written ({len(ct)//1024} KB encrypted)")
+
+if __name__ == "__main__": main()

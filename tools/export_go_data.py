@@ -78,6 +78,7 @@ data = {
     "cakeDay": bl.CAKE_DAY,
     "gizmoQuests": bl.GIZMO_QUESTS,
     "secretKinds": sorted(bl.SECRET_KINDS),
+    "skyGods": bl.SKY_GODS,
     "month1": bl.MONTH_ONE,
     "kaijuHits": bl.KAIJU_HITS,
     "giftNow": bl.GIFT_NOW,

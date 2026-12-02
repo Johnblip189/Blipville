@@ -1,5 +1,5 @@
 """Copies every pet's pixel art, colors and lines from blip.pyw into go/data.js,
-so Blipville: On the Go (the phone version) always matches the desktop app.
+so Blipville Play (the phone version) always matches the desktop app.
 
     python tools/export_go_data.py
 """

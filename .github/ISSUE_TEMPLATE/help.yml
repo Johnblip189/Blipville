@@ -19,5 +19,5 @@ body:
       label: Which Blipville?
       options:
         - The desktop app (Blipville.exe)
-        - The phone / browser version (On the Go)
+        - The phone / browser version (Blipville Play)
         - Running blip.pyw with Python

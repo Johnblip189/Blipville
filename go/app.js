@@ -1,4 +1,4 @@
-/* Blipville: On the Go, the phone version of Blipville.
+/* Blipville Play, the phone version of Blipville.
    Pixel art, colors and lines come from data.js (exported from blip.pyw), so both versions match. */
 (() => {
   "use strict";

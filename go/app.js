@@ -1667,7 +1667,7 @@
   const vibrate = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { /* not supported */ } };
   // ------------------------------------------------------------------ trophies 🏆 (the list comes from blip.pyw)
   const stat = (n) => +(save.stats[n] || 0);
-  function bump(n, by = 1) { save.stats[n] = stat(n) + by; }
+  function bump(n, by = 1) { save.stats[n] = stat(n) + by; try { boardCheck(); } catch (e) {} }          // the Quest Board moves on the moment a counter changes
   const anyU = (g) => () => (g || []).some(isUnlocked), allU = (g) => () => (g || []).every(isUnlocked);
   const TCHECK = {
     "first-pet": () => stat("pets") >= 1, "pets-100": () => stat("pets") >= 100, "cookies-25": () => stat("cookies") >= 25,

@@ -2,7 +2,7 @@
 
 > **1.7.0:** ✨ Halfway there. 🌗
 >
-> - 🧡 Miso, an orange Blip in a tux, joins the Blips.
+> - 🧡 Miso, an orange Blip in a tux, is for sale in the Zoo for 500 💖.
 > - 13 new Awakenings, with a few of them three stages deep.
 > - Arena battles now animate: lunges, hits, type effects, fainting and confetti.
 > - Cryptids you have spotted get a Field Sketch colour.

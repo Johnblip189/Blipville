@@ -4083,6 +4083,9 @@ NEW_ANIMALS.update({
 NEW_ANIMALS.update({
  "Purrkin": {'noeyes': True, 'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['trick or treat? both. definitely both', '*grins. the grin stays*', "i'm the cat that lit up the night", 'carved with care, haunted on purpose'], 'body': ['.oo....gg....oo.', '.oboo.oggo.oobo.', 'obbbooooooooobbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbyybbbbyybbbo', 'obbybbybbybbybbo', 'obbbbbbbbbbbbbbo', 'obbbyyyyyyyybbbo', '...oBbbbbbbBo.sk', '...obbbbbbbboksk', '...oBBbbbbBBoksk'], 'colors': [{'name': 'Harvest', 'o': '#2a0e04', 'b': '#f0701a', 'l': '#ffb060', 'B': '#b84a0e', 'g': '#4a8a2a', 'y': '#ffe23a', 'k': '#1a1420', 'w': '#e8e4f0', 'r': '#d03a3a', 's': '#e0b040', 'e': '#2a0e04'}, {'name': 'Moonlit', 'o': '#101a3a', 'b': '#7a6ae8', 'l': '#c8c0ff', 'B': '#4a3ab8', 'g': '#4aa8a0', 'y': '#a8f0ff', 'k': '#12142a', 'w': '#e8f0ff', 'r': '#58b0ff', 's': '#a8f0ff', 'e': '#101a3a'}, {'name': 'Ghostly', 'o': '#2a2a38', 'b': '#e8e4f0', 'l': '#ffffff', 'B': '#a8a4c0', 'g': '#8ac8a0', 'y': '#ffd23a', 'k': '#2a2840', 'w': '#ffffff', 'r': '#e8457a', 's': '#ffd23a', 'e': '#2a2a38'}, {'name': 'Carved', 'o': '#2a0e04', 'b': '#f0701a', 'l': '#ffb060', 'B': '#b84a0e', 'g': '#4a8a2a', 'y': '#ffe23a', 'k': '#1a1420', 'w': '#e8e4f0', 'r': '#d03a3a', 's': '#e0b040', 'e': '#2a0e04', 'art': ['.oo....gg....oo.', '.oboo.oggo.oobo.', 'obbbooooooooobbo', 'obbbbbbbbbbbbbbo', 'obbyyybbbbyyybbo', 'obbyyybbbbyyybbo', 'obbyybbbbbbyybbo', 'obbbbbbbbbbbbbbo', 'oyybyybyybyybyyo', '...oBbbbbbbBo.sk', '...obbbbbbbboksk', '...oBBbbbbBBoksk']}]},
 })
+# >>> MISO (written by tools/miso_apply.py)
+NEW_ANIMALS.update({'Miso': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': True, 'body': ['.oo..........oo.', '.obo........obo.', '.obpo.oooo.opBo.', '.obbBo*bbBobbBo.', 'obbbbb*bbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obpbbbbbbbbbbpBo', 'oBbbbrrkkrrbbbBo', '.obkkkwwwwkkkBo.', '.oBkkkkwwkkkkBo.', '..ooBkkkkkkBoo..'], 'colors': [{'name': 'Marmalade', 'o': '#5a2a0a', 'b': '#ff9a3a', 'B': '#d8701a', 'l': '#ffd09a', 'p': '#ff7a6a', 'e': '#2a1408', 'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}, {'name': 'Cream', 'o': '#6a4a2a', 'b': '#ffe2a8', 'B': '#e0b878', 'l': '#fff4d8', 'p': '#ff9a9a', 'e': '#2a1a10', 'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}, {'name': 'Grey Tabby', 'o': '#2a2a38', 'b': '#a8a8b8', 'B': '#7a7a8e', 'l': '#e0e0ec', 'p': '#ff9ab0', 'e': '#1a1a24', 'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}], 'lines': ["i'm dressed for a wedding. whose? unclear.", '*adjusts bow tie* classy.', 'do not spill soup on me.', 'formal wear. casual vibes.', 'i look like a million cookies.']}})
+# <<< MISO
 PROWL_KINDS = list(PROWL)
 
 
@@ -9015,6 +9018,9 @@ _NEW_TYPES = {
 _NEW_TYPES["stone"] |= {"Cougar"}
 _NEW_TYPES["gust"] |= {"Panther", "Serval"}
 _NEW_TYPES["frost"] = _NEW_TYPES.get("frost", set()) | {"Clouded Leopard"}
+# >>> MISO TYPE (written by tools/miso_apply.py)
+_NEW_TYPES.setdefault('splash', set()).add('Miso')
+# <<< MISO TYPE
 _NEW_TYPE_OF = {k: t for t, ks in _NEW_TYPES.items() for k in ks}
 _NEW_TYPE_OF.update({k: ts[0] for k, ts in EGYPT_TYPES.items()})     # 🏺 the gods' types
 # Dual types: these Blips have 2 types. They take both types' strengths and weaknesses when they're hit (so a hit can be

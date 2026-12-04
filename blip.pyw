@@ -5111,14 +5111,12 @@ def default_color(kind):
     return PALETTE_INDEX[v["palette"]] if "palette" in v and (not v.get("colors") or v.get("shared_palettes")) else 0
 SUGGEST_URL = "https://github.com/Johnblip189/blipville/issues/new?template=new-animal.yml"
 SUPPORT_URL = "https://github.com/Johnblip189/blipville#support-blipville"
-NOTICE_ID = "1.0"
-NOTICE_TITLE = "Blipville 1.0 is here! 💜"
-NOTICE_TEXT = ("Thank you so much for playing Blipville! 💜\n\n"
-               "Every pet you hatched, cryptid you spotted and idea you sent through the betas helped make Blipville what it is. "
-               "This is version 1.0: the real thing.\n\n"
-               "It's built on the Redux engine: every pet window is a real see-through picture now, so no more black flashes "
-               "when you click your pets or open a menu.\n\n"
-               "260 Blips, 5 worlds, 👻 ghosts, 🏆 trophies, cryptids, kaiju, Night Shift and more. Your pets, hearts and unlocks all come with you. Have fun!")
+NOTICE_ID = "1.7"
+NOTICE_TITLE = "Blipville 1.7: Halfway There! 🌗"
+NOTICE_TEXT = ("Welcome to the Halfway There update! 🌗\n\n"
+               "This is the first half of something big. New Awakenings, Arena battles that actually move, Field Sketch colours for the cryptids you spot, "
+               "and a Manor has appeared in town. Go and have a look. 🏚️\n\n"
+               "20 near-identical Blips were retired (your pets stay), and a few more got redraws. The rest arrives soon. 👀")
 IDEA_URL = "https://github.com/Johnblip189/blipville/issues/new?template=idea.yml"
 DISCORD_URL = "https://discord.gg/Q3zmYakNZT"
 HELP_URL = "https://github.com/Johnblip189/blipville/issues/new?template=help.yml"   # links live in the README, so they can change anytime

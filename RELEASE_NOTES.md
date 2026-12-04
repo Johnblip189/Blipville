@@ -1,3 +1,14 @@
+## 🌗 Blipville 1.2: Halfway There
+
+> **1.2.0:** ✨ Halfway there. 🌗
+>
+> - 13 new Awakenings, with a few of them three stages deep.
+> - Arena battles now animate: lunges, hits, type effects, fainting and confetti.
+> - Cryptids you have spotted get a Field Sketch colour.
+> - Twenty near-identical Blips retired (your pets stay), and a few more redraws.
+> - Plenty of Blips got better Arena types.
+> - ...and the rest arrives soon. 👀
+
 ## 💜 Blipville 1.5
 
 > **1.6.1:** ✨ A little more polish. 💜

@@ -113,11 +113,12 @@
     }
   }
   let saveTimer = null;
+  const SIN_OK = ["wrath", "pride", "greed", "envy", "sloth", "gluttony", "lust"];
   let frozen = false;                                   // set while a loaded save code is taking over
   function persist(now = false) {
     if (frozen) return;
     const write = () => {
-      save.pets = pets.map((p) => ({ kind: p.kind, color: p.color, name: p.name, hat: p.hat || null, hat2: p.hat2 || null, tints: p.tints || {}, hunger: Math.round(p.hunger), energy: Math.round(p.energy), bond: Math.round(p.bond || 0) }));
+      save.pets = pets.map((p) => ({ kind: p.kind, color: p.color, name: p.name, hat: p.hat || null, hat2: p.hat2 || null, tints: p.tints || {}, hunger: Math.round(p.hunger), energy: Math.round(p.energy), bond: Math.round(p.bond || 0), sin: p.sin || null, sin2: p.sin2 || null, od: p.od | 0 }));
       save.lastSeen = Date.now();
       try {
         const prev = localStorage.getItem(SAVE_KEY);
@@ -293,6 +294,7 @@
     if (p.state === "sleep") { wake(p); return; }
     sfx("boop"); bump("pets");
     const t = now();
+    if (p.od > 0 && p.sin && AWAKEN_BASE[p.kind]) { say(p, p.od >= 2 ? pick(SIN_RUDE[p.sin2 && Math.random() < 0.35 ? p.sin2 : p.sin] || GRUMBLE) : pick(GRUMBLE), 2.5); setFace(p, "surprised", 0.6); return; }   // a twisted Blip won't be petted
     if (t - p.lastPetReward > 6) {
       p.lastPetReward = t; reward(p, 1); bondUp(p, "pet"); eventPoint(p, 1); questTick("pet_any");
       if (EVENT.kinds.includes(p.kind)) questTick("pet_spiky");
@@ -350,6 +352,7 @@
   }
   function update(p, t, dt) {
     if (AWAKEN_BASE[p.kind] && Math.random() < 0.05) sparkle(p);        // awakened Blips sparkle
+    sinRude(p, t);
     const k = KINDS[p.kind];
     if (t > p.nextBlink) { p.blinkUntil = t + 0.15; p.nextBlink = t + rnd(2, 6); }
     if (k.plush) { const m = plushNow(p.kind); if (p.plushMode !== undefined && p.plushMode !== m) dreamBurst(p, m); p.plushMode = m; }
@@ -529,6 +532,7 @@
     let body = pal.art || k.body;
     if (opt.live && pal.glitch_art && glitching(t)) body = pal.glitch_art;      // 📼 Classic: flicker back to the old drawing
     if (k.alt && ["walk", "fall", "held"].includes(st) && Math.floor(t * 10) % 2) body = k.alt;
+    if (opt.od && window.BlipSin) { const r = window.BlipSin.twist(body, pal, opt.od, k.feet, opt.sin, opt.sin2); body = r.body; pal = r.pal; k = { ...k, feet: r.feet }; }   // 😈 Sintrigger form
     const g = Array.from({ length: 13 }, () => Array(16).fill(null));
     const lying = st === "sleep" || opt.squash, shift = lying ? 1 : 0;
     const bl = opt.blush && k.blush, bpal = bl ? Object.assign({}, pal, k.blush.pal) : pal;     // flustered: only the face flushes
@@ -727,7 +731,7 @@
     if (sea === "spring" && !night) {                // little flowers in the grass
       for (let x = 13; x < W; x += 47) { ctx.fillStyle = ["#ffb0d8", "#ffd23a", "#ffffff"][x % 3]; ctx.fillRect(x, GROUND + 14 + (x % 17), 4, 4); }
     }
-    townGriffin(t);
+    townManor(t); townGriffin(t);
     weatherStep(t, night);
   }
   function worldSky(t, wl) {
@@ -954,6 +958,26 @@
     openSheet("caveSheet");
   }
   const GRIFFIN = () => { const u = Math.max(3, Math.round(W / 130)); return { x: W * 0.13, s: Math.max(3, Math.round(u * 0.9)) }; };   // the black one stands out in the open in town
+  // 🏚️ the Manor: a tall dark house in the middle of town (opens manor.js). Appears with the moon on Dec 9.
+  const manorOn = () => !!window.BlipManor && (Date.now() >= MOON_AT || !!window.__BLIP_DEV) && !cave && !hereWorld();
+  const MANOR = () => { const u = Math.max(3, Math.round(W / 150)); return { x: W * 0.5, u, w: 30 * u, h: 22 * u }; };
+  function townManor(t) {
+    if (!manorOn()) return;
+    const m = MANOR(), u = m.u, x0 = Math.round(m.x - m.w / 2), y0 = GROUND - m.h + 2, night = skyIsDay() ? false : true;
+    const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x0 + x * u, y0 + y * u, w * u, h * u); };
+    R(-1, 8, 32, 14, "#1a1224"); R(0, 9, 30, 13, "#3a2a50"); R(0, 9, 30, 1, "#4e3a6a");                       // walls
+    R(2, 3, 6, 6, "#1a1224"); R(3, 4, 4, 5, "#4a3868"); R(1, 2, 8, 2, "#1a1224"); R(2, 0, 6, 3, "#241838"); R(4, -2, 2, 3, "#241838");     // left tower + roof
+    R(22, 3, 6, 6, "#1a1224"); R(23, 4, 4, 5, "#4a3868"); R(21, 2, 8, 2, "#1a1224"); R(22, 0, 6, 3, "#241838"); R(24, -2, 2, 3, "#241838"); // right tower
+    R(8, 6, 14, 4, "#1a1224"); R(9, 5, 12, 2, "#241838"); R(13, 3, 4, 3, "#241838"); R(14, 1, 2, 3, "#241838");           // gable
+    const glow = night ? 0.85 + 0.15 * Math.sin(t * 3) : 0.35;
+    for (const [wx, wy] of [[3, 5], [24, 5], [4, 12], [11, 12], [21, 12], [25, 12]]) { ctx.fillStyle = "#1a1224"; ctx.fillRect(x0 + wx * u - 1, y0 + wy * u - 1, 2 * u + 2, 3 * u + 2); ctx.globalAlpha = glow; ctx.fillStyle = "#ffb840"; ctx.fillRect(x0 + wx * u, y0 + wy * u, 2 * u, 3 * u); ctx.globalAlpha = 1; }
+    R(13, 14, 4, 8, "#14101e"); R(14, 15, 2, 7, "#5a3a22"); R(15, 18, 1, 1, "#e8c030");                       // door
+    R(12, 21, 6, 1, "#4e3a6a");
+  }
+  function manorAt(px, py) {
+    if (!manorOn() || skyCutOpen || anySheetOpen()) return false;
+    const m = MANOR(); return Math.abs(px - m.x) < m.w / 2 && py > GROUND - m.h && py < GROUND + 6;
+  }
   function townGriffin(t) {
     const gf = GRIFFIN(), id = "obsidian", have = (save.apexNexusCores || []).includes(id);
     if (have) return;
@@ -1020,6 +1044,7 @@
     return g;
   }
   function slipGrid(slip, p, opt) {
+    if (p.od > 0 && AWAKEN_BASE[p.kind]) opt = { ...opt, od: p.od, sin: p.sin, sin2: p.sin2 };
     if (!slip) return grid(p.kind, p.color, opt);
     const full = Math.floor(opt.t * 9) % 7 === 0;               // a glitch frame: the full Mimic shows for a moment
     const g = grid(full ? "Mimic" : p.kind, full ? 0 : p.color, opt);
@@ -1284,6 +1309,21 @@
     }
   }
   function callSkyGod() { const kind = skyCall.kind; skyCall = null; startSkyCut(kind, () => skyFound(kind)); }
+  // the Dec 9 drop time (the Manor appears then)
+  const MOON_AT = Date.parse((D.questBoard && D.questBoard.at) || "2026-12-09T20:00:00Z");
+  const dayStamp = () => new Date().toISOString().slice(0, 10);
+  const founderPlaced = () => (save.founderPlaced = save.founderPlaced || {});
+  function founderSummon(i) {
+    const kind = FOUNDERS[i]; if (!KINDS[kind]) return;
+    save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(kind)) save.merchKinds.push(kind);
+    if (pets.some((q) => q.kind === kind)) { toast(`✨ ${kind} is already in your town.`, 3); return; }
+    const p = addPet(kind, { quiet: true }); persist(true); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]);
+    if (p) { toast(`✨ ${kind} joined your town!`, 4); say(p, pick(KINDS[kind].lines), 4); }
+  }
+  function grantFounderStones() { FOUNDERS.forEach((n, i) => { if (!founderPlaced()[i] && !hasItem("founderStone" + i)) giveItem("founderStone" + i); }); }
+  if (window.BlipManor) window.BlipManor.init({ stoneHave: (i) => hasItem("founderStone" + i) && !founderPlaced()[i], placed: (i) => !!founderPlaced()[i], place: (i) => { if (!hasItem("founderStone" + i)) return false; takeItem("founderStone" + i); founderPlaced()[i] = true; persist(true); return true; }, summon: founderSummon, grantStones: () => { if (window.__BLIP_DEV) grantFounderStones(); }, setOpen: (v) => { skyCutOpen = v; }, muted: () => false,
+    canTake: () => save.waterDay !== dayStamp() || !!window.__BLIP_DEV,
+    take: () => { if (save.waterDay === dayStamp() && !window.__BLIP_DEV) return false; save.waterDay = dayStamp(); giveItem("waterOfSins"); toast("🧪 Got a vial of Water of Sins!", 3); return true; } });
   // 🎬 the cutscenes: a 320 x 180 pixel picture scaled up, with letterbox bars and subtitles. Each scene is a pure function of time.
   const SC_W = 320, SC_H = 180, SC_GROUND = 142;
   const hx = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -1558,6 +1598,7 @@
   cv.addEventListener("pointerdown", (e) => {
     pointer = { x: e.clientX, y: e.clientY };
     if (skyGodAt(e.clientX, e.clientY)) { callSkyGod(); return; }
+    if (manorAt(e.clientX, e.clientY)) { sfx("pop"); window.BlipManor.open(); return; }
     if (sightingAt(e.clientX, e.clientY)) { befriend(); return; }
     if (!petAt(e.clientX, e.clientY) && (nexusTap(e.clientX, e.clientY) || caveTap(e.clientX, e.clientY) || griffinTap(e.clientX, e.clientY))) return;
     const p = petAt(e.clientX, e.clientY);
@@ -1692,7 +1733,7 @@
     const blv = bondLevel(p.bond || 0);
     $("petBond").textContent = `💞 ${BOND.titles[blv - 1]}` + (blv < 5 ? ` · ${Math.floor(p.bond || 0)}/${BOND.levels[blv]} to ${BOND.titles[blv]}` : " · max friendship!");
     const pc = $("petPortrait").getContext("2d"); pc.clearRect(0, 0, 96, 100);
-    drawGrid(pc, grid(p.kind, p.color, { t: 0, face: "happy" }), 8, 31, 5);
+    drawGrid(pc, grid(p.kind, p.color, { t: 0, face: "happy", od: AWAKEN_BASE[p.kind] ? p.od : 0, sin: p.sin, sin2: p.sin2 }), 8, 31, 5);
     for (const [n, tint] of worn(p)) drawHat(pc, p.kind, n, 8, 31, 5, 0, tint);
     const chips = $("colorChips"); chips.innerHTML = "";
     KINDS[p.kind].colors.forEach((col, i) => {
@@ -1702,7 +1743,7 @@
       b.appendChild(thumb(p.kind, i, false, 3)); b.append((locked ? "🔒 " : "") + col.name + (col.event && !locked ? " ✨" : ""));
       if (!locked && i !== p.color) { const pr = doc().createElement("small"); pr.className = "price"; pr.append(pxImg(cc.icon), ` ${cc.cost}`); b.appendChild(pr); }
       b.onclick = () => {
-        if (locked) { toast(col.unlock === "puppet" ? `🔒 ${col.name}: fend off this robo's Bad Dream to unlock it! (tap a Puppet Master 5 times)` : col.unlock === "merch" ? `🔒 ${col.name} comes with Blipville merch: type its 🎟️ code in ? → 🔑 Secret code.` : `🔒 ${col.name} is a ${(EVENTS.find((e) => e.id === col.event) || EVENT).icon} ${(EVENTS.find((e) => e.id === col.event) || EVENT).name} skin.${col.event === EVENT.id ? ` Earn it in the event! (tap ${EVENT.icon} at the top)` : " That event is over."}`, 4); return; }
+        if (locked) { toast(col.unlock === "puppet" ? `🔒 ${col.name}: fend off this robo's Bad Dream to unlock it! (tap a Puppet Master 5 times)` : col.unlock === "sketch" ? `🔒 ${col.name}: spot this cryptid in the wild to unlock its sketch! 🗞️` : col.unlock === "merch" ? `🔒 ${col.name} comes with Blipville merch: type its 🎟️ code in ? → 🔑 Secret code.` : `🔒 ${col.name} is a ${(EVENTS.find((e) => e.id === col.event) || EVENT).icon} ${(EVENTS.find((e) => e.id === col.event) || EVENT).name} skin.${col.event === EVENT.id ? ` Earn it in the event! (tap ${EVENT.icon} at the top)` : " That event is over."}`, 4); return; }
         if (i === p.color) return;
         if (!isCreator()) {                                   // 🍬🧪 a treat changes the color
           if (save.hearts < cc.cost) { toast(`${cc.icon === "potion" ? "🧪 A Color Potion" : "🍬 A Color Candy"} costs ${cc.cost} 💖. You have ${save.hearts}. Care for your Blips to earn more!`, 3.5); return; }
@@ -1718,7 +1759,8 @@
     aw.hidden = !chain;
     aw.textContent = !chain ? "" : stg >= chain.length ? "💤 Normal form" :
       `✨ Awaken${stg ? " again" : ""}${awLevel(awBase) > stg ? "!" : ` · ${STAGE_COSTS[stg]} 💖`}`;
-    $("sheetAwakenBack").hidden = !(chain && stg > 0 && stg < chain.length);
+    $("sheetAwakenBack").hidden = !(chain && stg > 0 && stg < chain.length) || p.od >= 3;
+    sinSheet(p);
     const hc = $("hatChips"); hc.innerHTML = "";
     for (const name of Object.keys(HATS).filter(hatInShop)) {
       const owned = save.hatsOwned.includes(name), wearing = p.hat === name || p.hat2 === name;
@@ -1774,7 +1816,44 @@
     pets.splice(pets.indexOf(sheetPet), 1); tidyCookies(); toast(`👋 ${sheetPet.name} waved goodbye.`); closeSheets();
   };
   $("sheetKind").onclick = () => openZoo(sheetPet);
-  const toNormal = (p) => { const base = AWAKEN_BASE[p.kind]; if (!base) return; p.kind = base; p.color %= KINDS[base].colors.length; say(p, "phew, back to normal", 2); persist(true); openPetSheet(p); };
+  // 😈 Sintrigger forms: a Blip that drank the Water of Sins can fall into Surge (1), Rampage (2, the sin shows) and Unbound (3, forever)
+  const PHASES = ["", "Surge", "Rampage", "Unbound"], CALM_COST = 10;
+  const sinReady = (p) => !!(p && p.sin && AWAKEN_BASE[p.kind]);
+  function sinSheet(p) {
+    const go = $("sheetSin"), calm = $("sheetCalm"), ready = sinReady(p);
+    go.hidden = !ready || p.od >= 3; calm.hidden = !ready || p.od < 1 || p.od >= 3;
+    if (ready) { go.textContent = `😈 Sintrigger · ${PHASES[(p.od | 0) + 1]}`; calm.textContent = `🕊️ Calm down · ${CALM_COST} 💖`; }
+  }
+  $("sheetSin").onclick = () => {
+    const p = sheetPet; if (!sinReady(p) || p.od >= 3) return; const nx = (p.od | 0) + 1;
+    const msg = nx === 3 ? `⚠️ UNBOUND: ${p.name} will be twisted FOREVER. This can never be undone, even by awakening back.\n\nGo through with it?`
+      : nx === 2 ? `${p.name} will enter RAMPAGE. Something dark will show. You can still calm it down.\n\nGo on?` : `${p.name} will enter SURGE: stronger, twisted… and it won't listen to you.\n\nGo on?`;
+    if (!confirm(msg)) return;
+    p.od = nx; sfx("fanfare"); vibrate([40, 40, 80]); sparkle(p, 14); say(p, nx === 3 ? "NO MORE LEASH." : nx === 2 ? (SIN_RUDE[p.sin] || ["…"])[0] : "grrrr…", 3.5);
+    if (nx === 2 && p.sin2) toast(`🧬 ${window.BlipSin.hybridName(p.sin, p.sin2) || "A hybrid"}: ${p.sin} + ${p.sin2}`, 4);
+    persist(true); openPetSheet(p);
+  };
+  $("sheetCalm").onclick = () => {
+    const p = sheetPet; if (!sinReady(p) || p.od < 1 || p.od >= 3) return;
+    if (save.hearts < CALM_COST) { toast(`Calming ${p.name} takes ${CALM_COST} 💖. You have ${save.hearts}.`, 3); return; }
+    save.hearts -= CALM_COST; updateHearts(true); p.od -= 1; sfx("pop"); say(p, "…sorry. i'm okay.", 3); persist(true); openPetSheet(p);
+  };
+  const SIN_RUDE = {      // what a twisted Blip says, by sin: [first line, ...random lines]
+    wrath: ["I'LL BREAK YOU.", "WHAT ARE YOU LOOKING AT?!", "*kicks the ground*", "everything is STUPID."],
+    pride: ["Bow.", "I'm too good for pats.", "Do you know who I am?", "*flips an invisible cape*"],
+    greed: ["Mine.", "More cookies. ALL of them.", "*counts coins, glaring*", "Pay up."],
+    envy: ["why do THEY get hearts?", "*stares at the other Blips*", "I want what they have.", "it's not fair."],
+    sloth: ["…no.", "*yawns in your face*", "later.", "zzz… go away."],
+    gluttony: ["FOOD.", "*chews on the screen*", "is that a cookie? give.", "more. MORE."],
+    lust: ["you looking at me?", "*bats its lashes, way too long*", "mmm, come closer.", "admire me."],
+  };
+  const GRUMBLE = ["grrr…", "don't touch me.", "*glares*", "leave me alone."];
+  function sinRude(p, t) {                                        // 😒 in town it is just rude: grumbles, and refuses pats
+    if (!(p.od > 0) || !p.sin || !AWAKEN_BASE[p.kind] || p.state === "sleep") return;
+    if (t < (p.nextRude || 0)) return; p.nextRude = t + rnd(14, 30);
+    if (!p.bubble) say(p, p.od >= 2 ? pick(SIN_RUDE[p.sin2 && Math.random() < 0.35 ? p.sin2 : p.sin] || GRUMBLE) : pick(GRUMBLE), 3);
+  }
+  const toNormal = (p) => { const base = AWAKEN_BASE[p.kind]; if (!base) return; if (p.od >= 3) { toast(`${p.name} is Unbound. It can't go back.`, 3); return; } p.od = 0; p.kind = base; p.color %= KINDS[base].colors.length; say(p, "phew, back to normal", 2); persist(true); openPetSheet(p); };
   $("sheetAwakenBack").onclick = () => sheetPet && toNormal(sheetPet);
   $("sheetAwaken").onclick = () => {
     const p = sheetPet; if (!p) return;
@@ -1822,10 +1901,10 @@
     if (!team.length) throw new Error("That battle code has no Blips in it.");
     return [String(data.n || "A friend").slice(0, 20), team];
   }
-  function fighter([kind, color, canAw]) {
+  function fighter([kind, color, canAw, sin, od, sin2]) {
     const base = AWAKEN_BASE[kind] || kind, st = AR.stats[base];
     const lvl = Math.min(+canAw || 0, (AWAKEN_CHAIN[base] || []).length);
-    return { base, kind: base, color: +color, lvl, stage: 0, canAw: lvl > 0, hp: st.hp, max: st.hp, aw: false, snacked: false, atkMult: 1 };
+    return { base, kind: base, color: +color, lvl, stage: 0, canAw: lvl > 0, hp: st.hp, max: st.hp, aw: false, snacked: false, atkMult: 1, sin: sin || null, sin2: sin2 || null, od: od | 0, sinOn: false, spare: 0 };
   }
   const fst = (f) => f.so || AR.stats[f.kind];
   // backgrounds: little scenes 120 x 40 units, the same as the desktop app's (from blip.pyw)
@@ -1866,10 +1945,11 @@
     }
     b.awLeft[s] = 0; const f = active(b, s), frac = f.hp / f.max, was = f.kind;
     f.stage += 1; f.kind = AWAKEN_CHAIN[f.base][f.stage - 1]; f.aw = true; f.color %= KINDS[f.kind].colors.length;
+    if (f.od > 0 && f.sin && !f.sinOn) { f.sinOn = true; f.atkMult *= 1.3; }                  // 😈 a Sintrigger Blip: +30% attack, but it fights on its own
     f.max = Math.round(fst(f).hp * (f.atkMult < 1 ? (D.summon || {}).hp || 0.6 : 1)); f.hp = Math.min(f.max, Math.round(f.max * frac + f.max * 0.25));
     const fin = (D.finalFormBgs || {})[f.kind];
-    if (fin && b.bg !== fin[0]) { b.bg = fin[0]; return `✨ ${was} awakens into ${f.kind}! ${fin[1]}`; }
-    return `✨ ${was} awakens into ${f.kind}!`;
+    if (fin && b.bg !== fin[0]) { b.bg = fin[0]; return `${f.sinOn ? "😈" : "✨"} ${was} awakens into ${f.kind}! ${fin[1]}`; }
+    return f.sinOn ? `😈 ${was} awakens into ${f.kind}… and something is WRONG. It won't listen!` : `✨ ${was} awakens into ${f.kind}!`;
   }
   // ---- turns: each round you pick a move, the other side picks one, and the faster one goes first (same rules as blip.pyw)
   const movesOf = (b, s) => { const f = active(b, s); return f ? movesOfF(f, b) : []; };
@@ -1883,25 +1963,38 @@
     ms.forEach((m, i) => { if (m.heal || m.summon) return; const v = m.power * m.acc * typeMult(m.type, typesOf(fst(foe))) * rnd(0.8, 1.2); if (v > top) { top = v; best = i; } });
     return best;
   }
+  const sinSpd = (f) => f.sinOn ? (f.sin === "gluttony" ? 0.95 : 1.2) : 1;
   function planRound(b, mine) {
     const pre = [], B = active(b, 1);
     if (canAwaken(b, 1) && B.hp < B.max * 0.5) pre.push([1, "awaken", null]);
     const theirs = aiMove(b, 1);
-    const key = (s, i) => [movesOf(b, s)[i].fast ? 1 : 0, fst(active(b, s)).spd, Math.random()];
+    const A = active(b, 0);
+    if (A && A.sinOn) { const ok = movesOf(b, 0).map((m, i) => i).filter((i) => usable(b, 0, i)); if (ok.length) mine = pick(ok); }   // 😈 it ignores your choice
+    const key = (s, i) => [movesOf(b, s)[i].fast ? 1 : 0, fst(active(b, s)).spd * sinSpd(active(b, s)), Math.random()];
     const order = [[0, mine], [1, theirs]].sort((x, y) => { const p = key(...x), q = key(...y); return q[0] - p[0] || q[1] - p[1] || q[2] - p[2]; });
     return pre.concat(order.map(([s, i]) => [s, i, active(b, s)]));
   }
   function actMove(b, side, i, who) {
     if (b.winner !== null) return null;
-    if (i === "awaken") return awakenF(b, side);
+    if (i === "awaken") { const l = awakenF(b, side); if (l) battleFx(b, { kind: "awaken", side }); return l; }
     const att = active(b, side), dfn = active(b, 1 - side);
     if (!att || !dfn || (who && att !== who)) return null;   // knocked out before its turn
-    const m = movesOfF(att, b)[i];
-    if (m.counter) { att.braced = true; b.last = [side, 0, 1]; return `🛡️ ${att.kind} braces with Shield Counter!`; }
+    let m = movesOfF(att, b)[i];
+    const ph = att.od | 0, sinS = (n) => att.sinOn && ph >= 2 ? (att.sin === n ? 1 : att.sin2 === n ? 0.5 : 0) : 0;   // 😈 a sin works from Rampage on: the main one at full strength, a hybrid's second at half
+    const sk = (txt) => { b.last = [side, 0, 1]; battleFx(b, { kind: "miss", side }); return txt; };
+    if (sinS("lust") && Math.random() < 0.3 * sinS("lust")) return sk(`😘 ${att.kind} gets distracted admiring itself. Nothing happens.`);
+    if (sinS("sloth")) {
+      if (sinS("sloth") === 1) { att.spare = att.spare ? 0 : 1; if (att.spare) return sk(`💤 ${att.kind} can't be bothered… it's saving up for a BIG one.`); }
+      else if (!att.spare && Math.random() < 0.25) { att.spare = 1; return sk(`💤 ${att.kind} dozes off for a second…`); }
+    }
+    if (sinS("gluttony") && att.hp < att.max) { const g = Math.max(1, Math.round(att.max * 0.06 * sinS("gluttony"))); att.hp = Math.min(att.max, att.hp + g); }
+    if (sinS("envy") && Math.random() < sinS("envy") && b.lastM && b.lastM[1 - side] && !m.heal && !m.summon && !m.counter) m = b.lastM[1 - side];
+    if (!m.heal && !m.summon && !m.counter) (b.lastM = b.lastM || [null, null])[side] = m;
+    if (m.counter) { att.braced = true; b.last = [side, 0, 1]; battleFx(b, { kind: "brace", side }); return `🛡️ ${att.kind} braces with Shield Counter!`; }
     if (m.heal) {
       if (att.snacked) return null;
       att.snacked = true; const gain = Math.min(att.max - att.hp, Math.round(att.max * m.heal)); att.hp += gain;
-      b.last = [side, -gain, 1]; return `🍪 ${att.kind} had a snack and got ${gain} HP back!`;
+      b.last = [side, -gain, 1]; battleFx(b, { kind: "heal", side, gain, hpFrom: att.hp - gain }); return `🍪 ${att.kind} had a snack and got ${gain} HP back!`;
     }
     if (m.summon) {                                         // 🎭 Pull the Strings: 2 Shadow Night Shift Blips join the team
       if (b.summoned[side]) return null;
@@ -1912,20 +2005,28 @@
         const pup = fighter([k, shadow, 0]); pup.atkMult = S.atk; pup.max = pup.hp = Math.round(pup.max * S.hp);
         b.sides[side].push(pup);
       }
-      b.last = [side, 0, 1]; return `🎭 ${att.kind} pulls the strings… Shadow ${picks[0]} and Shadow ${picks[1]} join the team!`;
+      b.last = [side, 0, 1]; battleFx(b, { kind: "summon", side }); return `🎭 ${att.kind} pulls the strings… Shadow ${picks[0]} and Shadow ${picks[1]} join the team!`;
     }
-    if (Math.random() > m.acc) { b.last = [side, 0, 1]; return `${att.kind} used ${m.name}… but it missed!`; }
+    if (Math.random() > m.acc) { b.last = [side, 0, 1]; battleFx(b, { kind: "miss", side }); return `${att.kind} used ${m.name}… but it missed!`; }
     if (typesOf(fst(dfn)).includes("phantom") && Math.random() < (D.phantomDodge || 0.2)) {   // 👻 hits can pass right through a Phantom
-      b.last = [side, 0, 1]; return `${att.kind} used ${m.name}… but it passed right through ${dfn.kind}! 👻`;
+      b.last = [side, 0, 1]; battleFx(b, { kind: "miss", side }); return `${att.kind} used ${m.name}… but it passed right through ${dfn.kind}! 👻`;
     }
-    const mult = typeMult(m.type, typesOf(fst(dfn)));
-    const crit = Math.random() < (typesOf(fst(att)).includes("cosmic") ? D.cosmicCrit || 0.25 : 0.1);
-    let dmg = Math.max(1, Math.round(fst(att).atk * (att.atkMult || 1) * m.power * mult * rnd(0.85, 1.15) * (crit ? 1.5 : 1)));
+    let mult = typeMult(m.type, typesOf(fst(dfn)));
+    if (sinS("pride") && mult < 1 && Math.random() < sinS("pride")) mult = 1;               // pride ignores a bad matchup
+    const crit = Math.random() < (sinS("pride") ? 0.1 + 0.25 * sinS("pride") : typesOf(fst(att)).includes("cosmic") ? D.cosmicCrit || 0.25 : 0.1);
+    const bigHit = sinS("sloth") === 1 ? 2.2 : sinS("sloth") && att.spare ? 1.6 : 1; if (sinS("sloth") === 0.5) att.spare = 0;
+    let dmg = Math.max(1, Math.round(fst(att).atk * (att.atkMult || 1) * m.power * mult * rnd(0.85, 1.15) * (crit ? 1.5 : 1) * (1 + 0.25 * sinS("wrath")) * bigHit));
     let back = 0;
     if (dfn.braced) { back = Math.round(dmg * 0.8); dmg = Math.max(1, Math.round(dmg * 0.4)); dfn.braced = false; if (1 - side === 0) b.st.counters++; att.hp = Math.max(1, att.hp - back); }   // 🛡️ Shield Counter: take less, give some back
     dfn.hp = Math.max(0, dfn.hp - dmg); b.last = [side, dmg, mult];
+    let sinNote = "";
+    if (att.sinOn) {                                                                         // 😈 it can hurt itself, and some sins steal
+      if (sinS("greed")) { const st = Math.max(1, Math.round(dmg * 0.25 * sinS("greed"))); att.hp = Math.min(att.max, att.hp + st); sinNote += ` · stole ${st} HP!`; }
+      if (Math.random() < [0, 0.12, 0.2, 0.28][ph] + 0.15 * sinS("wrath")) { const hurt = Math.max(1, Math.round(dmg * 0.35)); att.hp = Math.max(1, att.hp - hurt); sinNote += ` · it hurt ITSELF for ${hurt}!`; }
+    }
+    battleFx(b, { kind: "hit", side, type: m.type, dmg, mult, crit, ranged: !!m.ranged, out: dfn.hp === 0, dfn, hpFrom: dfn.hp + dmg });
     if (side === 0) { if (m.ranged) b.st.ranged++; if (m.slam) b.st.slams++; if (m.core === "cobalt") b.st.lunges++; } else b.takenSum += dmg;
-    let line = `${att.kind} used ${m.name}! ${dmg} damage` + effectText(mult) + (crit ? " · critical!" : "") + (back ? ` · countered for ${back}!` : "");
+    let line = `${att.kind} used ${m.name}! ${dmg} damage` + effectText(mult) + (crit ? " · critical!" : "") + (back ? ` · countered for ${back}!` : "") + sinNote;
     if (dfn.hp === 0) {
       b.idx[1 - side]++; line += ` · ${dfn.kind} is out!`;
       if (!active(b, 1 - side)) b.winner = side; else line += ` ${active(b, 1 - side).kind} jumps in!`;
@@ -1988,9 +2089,9 @@
   }
   function startBattle(theirs, foe, reward) {
     if (!arenaTeam.length) { toast("Pick at least one Blip for your team!", 2.5); return; }
-    arenaBattle = newBattle(arenaTeam.map(arenaEntry), theirs, foe, reward);
+    arenaBattle = newBattle(arenaTeam.map((p) => [...arenaEntry(p), p.sin || null, p.od | 0, p.sin2 || null]), theirs, foe, reward);
     $("arenaLobby").hidden = true; $("arenaFight").hidden = false; sfx("whoosh");
-    drawBattle();
+    battleFx(arenaBattle, { kind: "enter" }); drawBattle();
   }
   function arenaTick() {
     const b = arenaBattle; if (!b) return;
@@ -2000,7 +2101,7 @@
     }
     if (b.winner !== null) { b.queue = []; finishBattle(b); }
     drawBattle();
-    if (b.queue.length) arenaTimer = setTimeout(arenaTick, 850);
+    if (b.queue.length) arenaTimer = setTimeout(arenaTick, 1150);
   }
   function finishBattle(b) {
     if (b.winner === 0) {
@@ -2024,14 +2125,18 @@
   const CORE_PAL = { obsidian: ["#2a2e44", "#6a7090", "#ffd23a"], crimson: ["#c8342a", "#ff8a6a", "#ffe08a"], cobalt: ["#2a62c8", "#7ab0ff", "#aaffff"], amber: ["#c8801a", "#ffd88a", "#fff4c0"], emerald: ["#1f8a50", "#7affc0", "#d8fff0"] };
   const CORE_ORB = ["....oooo....", "..oobbbboo..", ".obbllbbbbo.", ".oblllbbbbo.", "obbllbggbbBo", "obbbbgggbbBo", "obbbbgggbbBo", "obbbbbggbBBo", ".obbbbbbbBo.", ".oBbbbbbBBo.", "..ooBBBBoo..", "....oooo...."];
   const STAR_ART = [".....ee.....", ".....ee.....", "....eeee....", "kkkkeeeeaaaa", ".kkkkeeaaaa.", "..kkkwwaaa..", "...kkwwaa...", "..ccwwwwrr..", "..ccc..rrr..", ".cccc..rrrr.", ".ccc....rrr.", ".cc......rr."];
+  const VIAL_ART = ["...cc...", "...gg...", "..gllg..", "..gwwg..", ".gwWWwg.", ".gwWWwg.", ".gwwwwg.", "..gggg.."];
   const ITEMS = {
     obsidianCore: { name: "Obsidian Core", art: CORE_ORB, pal: { o: "#0a0a14", b: "#2a2e44", B: "#1a1c2c", l: "#6a7090", g: "#ffd23a" }, text: "The black Core. It woke the griffin." },
     crimsonCore:  { name: "Crimson Core", art: CORE_ORB, pal: { o: "#2a0606", b: "#c8342a", B: "#8a1c14", l: "#ff8a6a", g: "#ffe08a" }, text: "Warm as magma. It woke the cobra." },
     cobaltCore:   { name: "Cobalt Core", art: CORE_ORB, pal: { o: "#06101e", b: "#2a62c8", B: "#1a3a80", l: "#7ab0ff", g: "#aaffff" }, text: "Cold and bright. It woke the manta." },
     amberCore:    { name: "Amber Core", art: CORE_ORB, pal: { o: "#2a1604", b: "#c8801a", B: "#8a5410", l: "#ffd88a", g: "#fff4c0" }, text: "Heavy as sandstone. It woke the scorpion." },
     emeraldCore:  { name: "Emerald Core", art: CORE_ORB, pal: { o: "#04140a", b: "#1f8a50", B: "#0e5a30", l: "#7affc0", g: "#d8fff0" }, text: "Green as the canopy. It woke the dragon." },
+    waterOfSins:  { name: "Water of Sins", art: VIAL_ART, pal: { g: "#c8d0e8", w: "#7a3ae0", W: "#b07aff", c: "#6a5a40", l: "#ffffff" }, use: "sin", text: "From the fountain under the Manor. Use it on a Blip… it may change it forever." },
     nexusStar:    { name: "Nexus Star", art: STAR_ART, pal: { e: "#3ae88a", a: "#ffb02a", r: "#ff5a3a", c: "#4a90ff", k: "#8a90b8", w: "#ffffff" }, text: "The five Cores, joined into one. It points somewhere…" },
   };
+  const FOUNDERS = ["Firstlight", "Hourglint", "Spanglow", "Duskmirror", "Stonemantle", "Tidemantle", "Rimeveil"], FSTONE = [["#8a6a00", "#ffd23a", "#b88a10", "#fff4b0", "#ffffff"], ["#0a1a3a", "#4aa0ff", "#2a68c0", "#a8d4ff", "#ffe0a0"], ["#1a0e3a", "#8a6aff", "#5a3ac0", "#c8b8ff", "#ffffff"], ["#2a0610", "#d03a4a", "#8a1c2c", "#ff8a98", "#ffd23a"], ["#2a2018", "#b09a88", "#7a6a5c", "#e0d0c0", "#ffffff"], ["#04162e", "#2a90ff", "#1a5aa8", "#8ac8ff", "#d8fff8"], ["#102838", "#b8f0ff", "#7ab8d8", "#f0ffff", "#ffffff"]];
+  FOUNDERS.forEach((n, i) => { const c = FSTONE[i]; ITEMS["founderStone" + i] = { name: n + " Stone", art: CORE_ORB, pal: { o: c[0], b: c[1], B: c[2], l: c[3], g: c[4] }, text: "A stone cut for one of the Founders' statues. It fits a socket in the Manor's gallery." }; });
   const inv = () => (save.inventory = save.inventory || {});
   const hasItem = (id, n = 1) => (inv()[id] || 0) >= n;
   function giveItem(id, n = 1) { inv()[id] = (inv()[id] || 0) + n; persist(true); bagBtnShow(); }
@@ -2050,9 +2155,29 @@
       const d = document.createElement("div"); d.className = "bagItem";
       const cv2 = document.createElement("canvas"); cv2.width = cv2.height = 60; drawItem(cv2.getContext("2d"), id, 6, 6, 4);
       const t = document.createElement("div"); t.innerHTML = `<b>${ITEMS[id].name}${inv()[id] > 1 ? ` ×${inv()[id]}` : ""}</b><small>${ITEMS[id].text}</small>`;
-      d.append(cv2, t); list.appendChild(d);
+      d.append(cv2, t);
+      if (ITEMS[id].use === "sin") { const ub = document.createElement("button"); ub.textContent = "Use"; ub.onclick = () => pickSinTarget(id); d.appendChild(ub); }
+      list.appendChild(d);
     }
     openSheet("bagSheet");
+  }
+  const SIP_LINES = { wrath: "…that burned a little.", pride: "Hm. Acceptable.", greed: "Is there… more of it?", envy: "Did the others get some too?", sloth: "*yawns* …I'll feel it later.", gluttony: "*lick* …another?", lust: "Mmm. Warm." };
+  const SIN_NAMES = ["wrath", "pride", "greed", "envy", "sloth", "gluttony", "lust"];
+  function pickSinTarget(id) {                                               // choose which Blip drinks the Water
+    const list = $("bagList"); list.innerHTML = "<div class='muted small'>Which Blip should drink it? It may change it forever.</div>";
+    pets.forEach((p) => {
+      const b = document.createElement("button"); const second = !!p.sin && !p.sin2 && p.od >= 2 && sinReady(p);                       // 🧬 a 2nd Water only works on a Blip already in Rampage
+      b.textContent = `${p.name} (${p.kind})${p.sin2 ? " · already a hybrid" : p.sin ? (second ? " · a 2nd drink?" : " · already marked") : ""}`; b.disabled = !!p.sin && !second;
+      b.onclick = () => {
+        if (!confirm(second ? `Give ${p.name} a SECOND drink?\n\nA second sin will mix with the first. This can't be taken back.` : `Give the Water of Sins to ${p.name}?\n\nSomething will be planted in it. You won't see what, not yet. This can't be taken back.`)) return;
+        if (!takeItem(id)) return;
+        if (second) { const h = pick(window.BlipSin.HYBRIDS[p.sin]); p.sin2 = h[0]; sfx("fanfare"); persist(true); toast(`💧 ${p.name} drank again. Something ELSE stirs…`, 4); say(p, "…there's two of them now.", 4); openBag(); return; }
+        p.sin = pick(SIN_NAMES); p.od = 0; sfx("fanfare"); persist(true);
+        toast(`💧 ${p.name} drank the water. Nothing seems to happen… yet.`, 4); say(p, SIP_LINES[p.sin] || "…hm. That tasted strange.", 4); openBag();
+      };
+      list.appendChild(b);
+    });
+    const back = document.createElement("button"); back.textContent = "← Back"; back.onclick = openBag; list.appendChild(back);
   }
   $("bagBtn").onclick = openBag; bagBtnShow();
 
@@ -2180,7 +2305,7 @@
     if (t.drone) for (const d of b.sides[1]) { d.max = d.hp = Math.round(d.max * 2.5); d.atkMult = 0.7; d.so = { ...AR.stats[d.kind], type: "spark", type2: "volt" }; }     // the Crimson Drone runs hot: spark + volt
     b.maxSum0 = b.sides[0].reduce((s, f) => s + f.max, 0);
     b.log = [`⚡ ${id[0].toUpperCase() + id.slice(1)} trial vs ${t.foeName} (${t.drone ? "spark + volt" : t.foeType} types): ${t.text(apexProg()).replace(/ [0-9]\/3$/, "")}`];
-    openSheet("arenaSheet"); $("arenaLobby").hidden = true; $("arenaFight").hidden = false; sfx("whoosh"); drawBattle();
+    openSheet("arenaSheet"); $("arenaLobby").hidden = true; $("arenaFight").hidden = false; sfx("whoosh"); battleFx(arenaBattle, { kind: "enter" }); drawBattle();
   }
   function openNexus() {
     const list = $("nexusList"); list.innerHTML = ""; const have = apexHave(), p = apexProg();
@@ -2263,32 +2388,153 @@
       });
     }, 150);
   }
-  function drawBattle() {
-    const b = arenaBattle, cv = $("arenaCanvas"), c = cv.getContext("2d");
-    playMusic(b.winner === null ? b.bg : null);
-    c.clearRect(0, 0, cv.width, cv.height); c.imageSmoothingEnabled = false;
+  // ⚔️ Battle animations: the rules in actMove() only record WHAT happened (b.fx); this layer plays it (lunge, flash, type effects,
+  // faint, entrance, aura, confetti). drawArena() redraws the canvas every frame while the Arena is on screen.
+  const FXD = 1.0;                                   // seconds one move's animation plays
+  const FXCOL = { spark: ["#ff6a2a", "#ffd23a", "#fff2a0"], splash: ["#3a98ff", "#9ad8ff", "#e8f8ff"], sprout: ["#3ab84a", "#9ae86a", "#d8ffb0"],
+    volt: ["#ffe23a", "#fff7a0", "#ffffff"], stone: ["#7a6a5a", "#b8a898", "#4a3a2a"], gust: ["#c8f0ff", "#ffffff", "#8ad0e8"],
+    frost: ["#8ad0ff", "#e8faff", "#ffffff"], sweet: ["#ff7ab8", "#ffc8e0", "#fff0a0"], phantom: ["#9868ff", "#d8b8ff", "#4a2a8a"],
+    cosmic: ["#ffd23a", "#ffffff", "#7a8aff"], plain: ["#ffffff", "#ffe8a0", "#ffb04a"] };
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOutBack = (q) => { const k = 1.7; return 1 + (k + 1) * Math.pow(q - 1, 3) + k * Math.pow(q - 1, 2); };
+  const srand = (i, j = 0) => { let x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return x - Math.floor(x); };
+  let arenaRaf = 0, fxTmp = null;
+  function battleFx(b, o) { b.fx = Object.assign({ t0: now() }, o); startArenaAnim(); }
+  function startArenaAnim() {
+    if (arenaRaf) return;
+    const step = () => { arenaRaf = 0; const b = arenaBattle, cv = $("arenaCanvas"); if (!b || !cv || !cv.offsetParent) return; drawArena(b); arenaRaf = requestAnimationFrame(step); };
+    arenaRaf = requestAnimationFrame(step);
+  }
+  function blitFighter(c, f, x0, T, o) {                           // draw one fighter with a transform, a white flash and an alpha
+    const tmp = fxTmp || (fxTmp = document.createElement("canvas")); tmp.width = 160; tmp.height = 130;
+    const tc = tmp.getContext("2d"); tc.imageSmoothingEnabled = false; tc.clearRect(0, 0, 160, 130);
+    if (f.form) drawNexusForm(tc, f.form, 28, 12, 4, T); else drawGrid(tc, grid(f.kind, f.color, { t: T, face: o.face, od: f.sinOn ? f.od : 0, sin: f.sin, sin2: f.sin2 }), 20, 20, 7);
+    if (o.flash > 0) { tc.globalCompositeOperation = "source-atop"; tc.fillStyle = `rgba(255,255,255,${o.flash})`; tc.fillRect(0, 0, 160, 130); tc.globalCompositeOperation = "source-over"; }
+    c.save(); c.globalAlpha = o.alpha; c.translate(x0 + 12 + 56 + o.ox, 52 + 45 + o.oy); c.rotate(o.rot); c.scale(o.sx, o.sy);
+    c.drawImage(tmp, -76, -65); c.restore();
+  }
+  function fxBurst(c, type, cx, cy, s, big) {                      // s: seconds since impact (0 to 0.6)
+    const cols = FXCOL[type] || FXCOL.plain, q = clamp01(s / 0.6), n = big ? 16 : 10, e = 1 - Math.pow(1 - q, 2), fade = 1 - q;
+    c.save(); c.globalAlpha = fade;
+    if (type === "volt") {                                          // jagged bolts, flickering
+      if (Math.floor(s * 30) % 2) { c.strokeStyle = cols[0]; c.lineWidth = 3;
+        for (let k = 0; k < 3; k++) { c.beginPath(); let x = cx + (k - 1) * 18, y = cy - 50; c.moveTo(x, y); for (let j = 0; j < 5; j++) { x += (srand(k, j) - 0.5) * 26; y += 20; c.lineTo(x, y); } c.stroke(); }
+        c.strokeStyle = cols[2]; c.lineWidth = 1; c.beginPath(); c.moveTo(cx - 24, cy); c.lineTo(cx + 24, cy); c.stroke(); }
+      c.restore(); return;
+    }
+    if (type === "gust") {                                          // a swirl of air
+      c.strokeStyle = cols[0]; c.lineWidth = 3;
+      for (let k = 0; k < 3; k++) { c.beginPath(); for (let a = 0; a < 5; a += 0.4) { const r = 6 + a * 7 * e + k * 4, an = a + s * 14 + k * 2.1; const px = cx + Math.cos(an) * r, py = cy + Math.sin(an) * r * 0.6; a ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); }
+      c.restore(); return;
+    }
+    for (let i = 0; i < n; i++) {
+      const an = (i / n) * Math.PI * 2 + srand(i) * 0.8, sp = 0.5 + srand(i, 1) * 0.9, d = 50 * e * sp;
+      let x = cx + Math.cos(an) * d, y = cy + Math.sin(an) * d, w = 3 + srand(i, 2) * 3 * (big ? 1.4 : 1);
+      const col = cols[i % 3]; c.fillStyle = col;
+      if (type === "spark") { y -= s * 36; w *= 1 - q * 0.5; c.fillRect(Math.round(x), Math.round(y), w, w); }
+      else if (type === "splash") { y += s * s * 150 - 18 * e; c.beginPath(); c.arc(x, y, w * 0.8, 0, 6.3); c.fill(); }
+      else if (type === "sprout") { y += s * 46; x += Math.sin(s * 9 + i) * 8; c.save(); c.translate(x, y); c.rotate(s * 6 + i); c.fillRect(-4, -2, 8, 4); c.restore(); }
+      else if (type === "stone") { y += s * s * 170; c.fillRect(Math.round(x), Math.round(y), w + 2, w + 2); }
+      else if (type === "frost") { y += s * 22; c.save(); c.translate(x, y); c.rotate(Math.PI / 4 + i); c.fillRect(-w / 2, -w, w, w * 2); c.restore(); }
+      else if (type === "sweet") { y += s * 40; c.save(); c.translate(x, y); c.rotate(i * 1.3 + s * 5); c.fillRect(-4, -1.5, 8, 3); c.restore(); }
+      else if (type === "phantom") { y -= s * 50; c.globalAlpha = fade * 0.7; c.beginPath(); c.arc(x, y, w + 2 - q * 2, 0, 6.3); c.fill(); }
+      else if (type === "cosmic") { const tw = Math.floor(s * 20 + i) % 2 ? 1 : 0.5; c.fillRect(Math.round(x) - 1, Math.round(y) - 5 * tw, 2, 10 * tw); c.fillRect(Math.round(x) - 5 * tw, Math.round(y) - 1, 10 * tw, 2); }
+      else c.fillRect(Math.round(x), Math.round(y), w, w);
+    }
+    c.restore();
+  }
+  function drawArena(b) {
+    const cv = $("arenaCanvas"), c = cv.getContext("2d"), T = now(), fx = b.fx;
+    const p = fx ? (T - fx.t0) / FXD : 9, live = !!fx && p < 1, hit = live && fx.kind === "hit";
+    if (b.winner !== null && b.endT == null) b.endT = T;
+    c.save(); c.clearRect(0, 0, cv.width, cv.height); c.imageSmoothingEnabled = false;
+    if (hit && (fx.crit || fx.mult > 1) && p > 0.33 && p < 0.6) c.translate(Math.round(Math.sin(p * 90) * 4 * (1 - (p - 0.33) / 0.27)), Math.round(Math.cos(p * 70) * 2));   // big hits shake the whole screen
     drawArenaBg(c, b.bg, cv.width, cv.height);
+    const info = [];                                                // where each fighter is on screen (for the effects)
     [0, 1].forEach((side) => {
-      const f = active(b, side), x0 = side === 0 ? 20 : 200;
+      const f = active(b, side), x0 = side === 0 ? 20 : 200, dir = side === 0 ? 1 : -1, adir = fx ? (fx.side === 0 ? 1 : -1) : 1;
       b.sides[side].forEach((g, j) => drawGrid(c, grid(g.kind, g.color, { t: 0, silhouette: g.hp === 0 }), (side === 0 ? 8 : 268) + j * 30, 8, 2));
-      if (!f) return;
-      if (f.form) drawNexusForm(c, f.form, x0 + 20, 44, 4, now());
-      else drawGrid(c, grid(f.kind, f.color, { t: now(), face: f.hp > f.max / 2 ? "happy" : "normal" }), x0 + 12, 52, 7);
+      const isA = live && fx.side === side, isT = live && fx.side !== side && (fx.kind === "hit" || fx.kind === "miss");
+      const old = hit && isT && fx.out && p < 0.9 ? fx.dfn : null, fig = old || f;
+      if (!fig) return;
+      const o = { ox: 0, oy: 0, sx: 1, sy: 1, rot: 0, alpha: 1, flash: 0, face: fig.hp > fig.max / 2 ? "happy" : "normal" };
+      if (!live && !fx) o.oy = Math.round(Math.sin(T * 2.4 + side) * 1.5);
+      else if (!live) o.oy = Math.round(Math.sin(T * 2.4 + side) * 1.5);
+      if (live && fx.kind === "enter") { const q = clamp01(p / 0.55), s = Math.max(0.02, easeOutBack(q)); o.sx = o.sy = s; o.alpha = clamp01(q * 2.5); o.oy = (1 - q) * -16; }
+      if (isA) {
+        if (fx.kind === "hit" && !fx.ranged) { const q = clamp01(p / 0.5); o.ox = dir * Math.sin(Math.PI * q) * 40; o.sx = 1 + 0.08 * Math.sin(Math.PI * q); o.sy = 1 - 0.06 * Math.sin(Math.PI * q); }
+        else if (fx.kind === "hit") o.ox = -dir * Math.sin(Math.PI * clamp01(p / 0.3)) * 7;
+        else if (fx.kind === "brace") { o.sy = 1 - 0.1 * Math.sin(Math.PI * clamp01(p / 0.4)); o.oy = 4 * Math.sin(Math.PI * clamp01(p / 0.4)); }
+        else if (fx.kind === "awaken") { const z = 1 + 0.14 * Math.sin(p * Math.PI * 3) * (1 - p); o.sx = o.sy = z; o.flash = 0.55 * Math.pow(Math.sin(p * Math.PI * 4), 2) * (1 - p); }
+        else if (fx.kind === "heal" || fx.kind === "summon") o.oy -= Math.abs(Math.sin(p * Math.PI * 2)) * 7;
+      }
+      if (isT && fx.kind === "miss") { const q = clamp01(p / 0.55); o.ox = -adir * Math.sin(Math.PI * q) * 18; o.oy = -Math.sin(Math.PI * q) * 14; }
+      if (hit && isT && p >= 0.35) {
+        const q = (p - 0.35) / 0.65, k = fx.crit || fx.mult > 1 ? 1.6 : 1;
+        o.ox += Math.sin(q * 55) * 5 * k * (1 - q) + adir * 9 * Math.sin(Math.PI * clamp01(q * 2.2)); o.flash = Math.max(0, 1 - q * 4.5) * 0.9;
+        if (fx.out && p >= 0.55) { const z = clamp01((p - 0.55) / 0.35); o.rot = adir * z * 1.25; o.oy += z * z * 34; o.alpha = 1 - z; }
+      }
+      if (fig.aw || fig.form) {                                     // ✨ awakened: a pulsing glow
+        const g = 0.5 + 0.5 * Math.sin(T * 3), cx = x0 + 68, cy = 97, rg = c.createRadialGradient(cx, cy, 8, cx, cy, 62 + g * 6);
+        rg.addColorStop(0, `rgba(255,236,150,${0.38 + 0.18 * g})`); rg.addColorStop(1, "rgba(255,236,150,0)"); c.fillStyle = rg; c.fillRect(cx - 80, cy - 80, 160, 160);
+      }
+      blitFighter(c, fig, x0, T, o);
+      info[side] = { cx: x0 + 68 + o.ox, cy: 97 + o.oy };
       c.fillStyle = "#fff"; c.font = "700 11px " + FONT; c.textAlign = "center";
-      const label = `${f.kind}${f.aw ? " ✨" : ""}`, lw = c.measureText(label).width, tys = typesOf(fst(f)), lx = x0 + 68 + 9 + (tys.length - 1) * 7;
+      const label = `${fig.kind}${fig.aw ? " ✨" : ""}`, lw = c.measureText(label).width, tys = typesOf(fst(fig)), lx = x0 + 68 + 9 + (tys.length - 1) * 7;
       c.strokeStyle = "rgba(10, 8, 20, .85)"; c.lineWidth = 3; c.lineJoin = "round"; c.strokeText(label, lx, 48);
       c.fillText(label, lx, 48);
       tys.forEach((t, i) => { const ic = pxIcon(t); if (ic.complete) c.drawImage(ic, lx - lw / 2 - 19 - (tys.length - 1 - i) * 14, 37, 14, 14); });   // 1 or 2 type icons
+      let hpShow = fig.hp;                                          // the bar drains (or fills) instead of jumping
+      if (live && fx.hpFrom != null && ((isT && hit) || (isA && fx.kind === "heal"))) hpShow = fx.hpFrom + (fig.hp - fx.hpFrom) * clamp01((p - 0.4) / 0.35);
       c.fillStyle = "#2b2547"; c.fillRect(x0, 150, 136, 12);
-      const fr = f.hp / f.max; c.fillStyle = fr > 0.5 ? "#9ad8a8" : fr > 0.2 ? "#ffd23a" : "#ff5a7a"; c.fillRect(x0, 150, 136 * fr, 12);
-      c.fillStyle = "#ffffff"; c.font = "800 10px " + FONT; c.fillText(`${f.hp} / ${f.max}`, x0 + 68, 160);
+      const fr = hpShow / fig.max; c.fillStyle = fr > 0.5 ? "#9ad8a8" : fr > 0.2 ? "#ffd23a" : "#ff5a7a"; c.fillRect(x0, 150, 136 * fr, 12);
+      c.fillStyle = "#ffffff"; c.font = "800 10px " + FONT; c.fillText(`${Math.round(hpShow)} / ${fig.max}`, x0 + 68, 160);
     });
     if (wheelShown(b)) { const ws = wheelSpot(); drawWheel(c, ws.cx, ws.cy, ws.r, b); }
-    if (b.last && b.winner === null) {
-      const [ls, d] = b.last; c.font = "800 18px " + FONT;
+    if (live && info[fx.side] && info[1 - fx.side]) {               // effects on top of the fighters
+      const A = info[fx.side], D_ = info[1 - fx.side], col = (FXCOL[fx.type] || FXCOL.plain);
+      if (hit) {
+        if (fx.ranged && p > 0.08 && p < 0.38) { const q = (p - 0.08) / 0.3, x = A.cx + (D_.cx - A.cx) * q, y = A.cy + (D_.cy - A.cy) * q - Math.sin(Math.PI * q) * 12;
+          c.fillStyle = col[1]; c.beginPath(); c.arc(x, y, 8, 0, 6.3); c.fill(); c.fillStyle = col[0]; c.beginPath(); c.arc(x, y, 5, 0, 6.3); c.fill();
+          c.globalAlpha = 0.4; c.fillStyle = col[0]; c.beginPath(); c.arc(x - (D_.cx - A.cx) * 0.06, y, 6, 0, 6.3); c.fill(); c.globalAlpha = 1; }
+        if (p >= 0.33) { fxBurst(c, fx.type, D_.cx, D_.cy, (p - 0.33) * FXD, fx.crit || fx.mult > 1);
+          const q = clamp01((p - 0.33) / 0.2); if (q < 1) { c.strokeStyle = "#fff"; c.lineWidth = 3 * (1 - q) + 1; c.beginPath(); c.arc(D_.cx, D_.cy, 10 + q * 34, 0, 6.3); c.stroke(); } }
+        if (p >= 0.38) {                                            // the damage number pops up and floats away
+          const q = clamp01((p - 0.38) / 0.62), big = fx.crit || fx.mult > 1, sz = Math.round((big ? 26 : 18) * (q < 0.15 ? 0.6 + q * 2.7 : 1));
+          c.save(); c.globalAlpha = q < 0.7 ? 1 : 1 - (q - 0.7) / 0.3; c.textAlign = "center"; c.font = `800 ${sz}px ${FONT}`; c.lineWidth = 4; c.lineJoin = "round";
+          const ty = D_.cy - 36 - q * 28, txt = `-${fx.dmg}`; c.strokeStyle = "rgba(10,8,20,.9)"; c.strokeText(txt, D_.cx, ty); c.fillStyle = fx.crit ? "#ffd23a" : big ? "#ff8a5a" : "#ff5a7a"; c.fillText(txt, D_.cx, ty);
+          if (fx.crit || fx.mult !== 1) { c.font = "800 10px " + FONT; const t2 = fx.crit ? "CRITICAL!" : fx.mult > 1 ? "super effective!" : "not very effective…"; c.lineWidth = 3; c.strokeText(t2, D_.cx, ty + 13); c.fillStyle = "#fff"; c.fillText(t2, D_.cx, ty + 13); }
+          c.restore(); }
+      } else if (fx.kind === "heal") {                              // green sparkles rise
+        for (let i = 0; i < 9; i++) { const y = A.cy + 30 - (p * 70 + i * 9) % 80, x = A.cx + Math.sin(i * 2.3 + p * 6) * 36; c.globalAlpha = 1 - p; c.fillStyle = i % 2 ? "#9ad8a8" : "#e8ffe8"; c.fillRect(Math.round(x) - 1, Math.round(y) - 4, 2, 8); c.fillRect(Math.round(x) - 4, Math.round(y) - 1, 8, 2); } c.globalAlpha = 1;
+        c.font = "800 18px " + FONT; c.textAlign = "center"; c.fillStyle = "#9ad8a8"; c.strokeStyle = "rgba(10,8,20,.9)"; c.lineWidth = 4; c.strokeText(`+${fx.gain}`, A.cx, A.cy - 40 - p * 20); c.fillText(`+${fx.gain}`, A.cx, A.cy - 40 - p * 20);
+      } else if (fx.kind === "brace") {                             // a blue shield blinks on
+        c.globalAlpha = Math.sin(Math.PI * clamp01(p / 0.8)); c.strokeStyle = "#8ad0ff"; c.lineWidth = 4; c.beginPath(); c.arc(A.cx, A.cy, 54, 0, 6.3); c.stroke(); c.fillStyle = "rgba(138,208,255,.18)"; c.fill(); c.globalAlpha = 1;
+      } else if (fx.kind === "awaken") {                            // a golden ring bursts out
+        const q = clamp01(p / 0.7); c.globalAlpha = 1 - q; c.strokeStyle = "#ffe066"; c.lineWidth = 5 * (1 - q) + 1; c.beginPath(); c.arc(A.cx, A.cy, 20 + q * 80, 0, 6.3); c.stroke();
+        for (let i = 0; i < 10; i++) { const an = (i / 10) * 6.28, r = 20 + q * 70; c.fillStyle = "#fff4b0"; c.fillRect(Math.round(A.cx + Math.cos(an) * r) - 2, Math.round(A.cy + Math.sin(an) * r) - 2, 4, 4); } c.globalAlpha = 1;
+      } else if (fx.kind === "miss") {                              // a little "swish"
+        c.globalAlpha = 1 - p; c.strokeStyle = "#fff"; c.lineWidth = 2; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(D_.cx - 30, D_.cy - 14 + k * 12); c.lineTo(D_.cx + 30, D_.cy - 14 + k * 12 - (fx.side === 0 ? 0 : 0)); c.stroke(); } c.globalAlpha = 1;
+      } else if (fx.kind === "enter") {                             // dust puffs as they land
+        for (const s of [0, 1]) { const q = clamp01((p - 0.3) / 0.5); if (q > 0 && q < 1 && info[s]) { c.globalAlpha = 0.6 * (1 - q); c.fillStyle = "#fff"; for (const dx of [-1, 1]) c.fillRect(Math.round(info[s].cx + dx * (30 + q * 24)), 140 - q * 8, 6 - q * 3, 6 - q * 3); c.globalAlpha = 1; } }
+      }
+    }
+    if (b.last && b.winner === null && !fx) {                       // (older fallback: no animation recorded)
+      const [ls, d] = b.last; c.font = "800 18px " + FONT; c.textAlign = "center";
       if (d < 0) { c.fillStyle = "#9ad8a8"; c.fillText(`+${-d}`, ls === 0 ? 90 : 280, 70); }
       else { c.fillStyle = "#ff5a7a"; c.fillText(d ? `-${d}` : "miss!", ls === 0 ? 280 : 90, 70); }
     }
+    if (b.winner === 0 && b.endT != null && T - b.endT < 3.2) {      // 🎉 confetti
+      const cols = ["#ff5a7a", "#ffd23a", "#9ad8a8", "#6fb7ff", "#c87aff"];
+      for (let i = 0; i < 46; i++) { const t = T - b.endT, x = (srand(i) * 360 + Math.sin(t * 3 + i) * 12 + 360) % 360, y = -10 + t * (60 + srand(i, 1) * 90); c.globalAlpha = 1 - clamp01((t - 2.4) / 0.8); c.fillStyle = cols[i % 5]; c.fillRect(Math.round(x), Math.round(y), 5, 3); } c.globalAlpha = 1;
+    } else if (b.winner === 1 && b.endT != null) { c.fillStyle = `rgba(20,10,40,${0.3 * clamp01((T - b.endT) / 0.8)})`; c.fillRect(0, 0, cv.width, cv.height); }
+    c.restore();
+  }
+  function drawBattle() {
+    const b = arenaBattle;
+    playMusic(b.winner === null ? b.bg : null);
+    drawArena(b); startArenaAnim();
     const mv = $("arenaMoves"); mv.innerHTML = ""; mv.hidden = b.winner !== null;
     if (b.winner === null) {
       const me = active(b, 0), foe = active(b, 1), busy = b.queue.length > 0;
@@ -2310,7 +2556,7 @@
     $("arenaLog").innerHTML = ""; for (const l of b.log.slice(-4)) { const d = doc().createElement("div"); d.textContent = l; $("arenaLog").appendChild(d); }
     const aw = $("arenaAwaken"); aw.hidden = !(b.winner === null && canAwaken(b, 0) && !b.queue.length);
     if (!aw.hidden) aw.textContent = `✨ Awaken ${active(b, 0).base}!`;
-    aw.onclick = () => { const l = awakenF(b, 0); if (l) { b.log.push(l); sfx("fanfare"); drawBattle(); } };
+    aw.onclick = () => { const l = awakenF(b, 0); if (l) { b.log.push(l); battleFx(arenaBattle, { kind: "awaken", side: 0 }); sfx("fanfare"); drawBattle(); } };
     const back = $("arenaBack");
     back.textContent = b.winner === null ? "🏳️ Give up" : "↩ Back to the Arena";
     back.onclick = () => { if (b.winner === null) { b.queue = []; b.winner = 1; b.log.push("🏳️ You gave up. Next time!"); clearTimeout(arenaTimer); drawBattle(); } else openArena(); };
@@ -2859,7 +3105,7 @@
       if (!pal.h) pal.h = pal.s || pal.o;            // "h" helmet pieces match the plating (and don't blush)
       const bpal = blushing && k.blush ? Object.assign({}, pal, k.blush.pal) : pal, [r0, r1] = k.portrait.rows;
       g = k.portrait.art.map((row, y) => [...row].map((ch) => (ch === "." ? null : pxColor(blushing && y >= r0 && y <= r1 ? bpal : pal, ch))));
-    } else g = scale2x(grid(p.kind, p.color, { t, face: "happy", blush: blushing }));
+    } else g = scale2x(grid(p.kind, p.color, { t, face: "happy", blush: blushing, od: AWAKEN_BASE[p.kind] ? p.od : 0, sin: p.sin, sin2: p.sin2 }));
     c.clearRect(0, 0, cv.width, cv.height);
     const s = Math.min(Math.floor(cv.width / g[0].length), Math.floor(cv.height / g.length)), x0 = (cv.width - g[0].length * s) / 2, y0 = cv.height - g.length * s;
     g.forEach((row, y) => row.forEach((col, x) => { if (col) { c.fillStyle = col; c.fillRect(x0 + x * s, y0 + y * s, s, s); } }));
@@ -3085,6 +3331,7 @@
   function skinLocked(kind, i) {
     const cols = KINDS[kind].colors, col = cols[i % cols.length];
     if (isCreator()) return false;                         // the owner has every skin
+    if (col.unlock === "sketch") return !(save.cryptids || []).includes(kind);   // 🗞️ Field Sketch: yours once you've spotted the cryptid
     return !!(col.event || col.unlock) && !(save.skins || []).includes(`${kind}:${col.name}`);
   }
   const eventPts = () => +((save.eventPoints || {})[EVENT.id] || 0);
@@ -3446,7 +3693,7 @@
     for (const s of save.pets) {
       if (!KINDS[s.kind] || !(isUnlocked(s.kind) || WORLD_OF[s.kind])) continue;   // world Blips you had stay yours
       const p = makePet(s.kind, s.color, s.name);
-      p.hunger = Math.min(100, (s.hunger ?? 10) + away * 8); p.energy = s.energy ?? 100; p.hat = s.hat || null; p.hat2 = save.slot2 ? (s.hat2 || null) : null; p.tints = s.tints || {}; p.bond = +s.bond || 0;
+      p.hunger = Math.min(100, (s.hunger ?? 10) + away * 8); p.energy = s.energy ?? 100; p.hat = s.hat || null; p.hat2 = save.slot2 ? (s.hat2 || null) : null; p.tints = s.tints || {}; p.bond = +s.bond || 0; p.sin = SIN_OK.includes(s.sin) ? s.sin : null; p.sin2 = p.sin && SIN_OK.includes(s.sin2) && s.sin2 !== p.sin ? s.sin2 : null; p.od = Math.max(0, Math.min(3, s.od | 0));
       pets.push(p);
     }
   }

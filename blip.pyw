@@ -3438,6 +3438,24 @@ AWAKEN_STAGES = {
 }
 AWAKENED['Phantom Knight'] = {"name": "Spectral Knight", "eyes": 5, "move": "float", "speed": 1.15, "feet": False, "mouth": False, "ghost": True, "lines": ["*my armor glows with spirit fire*", "the oath awakens", "en garde!", "i am the castle's shield"], "body": ["......rrrr......", ".....rrrrrr.....", "...oooooooooo...", "..ohhhhhhhhhho..", ".ohhghhhhhhghho.", ".ohvvvvvvvvvvho.", ".ohhhhhhhhhhhho.", "oossssssssssssoo", "aaosgssssssgsoaa", ".osssssssssssso.", ".wwwwwwwwwwwwww.", "w.ww.ww..ww.ww.w"], "colors": [{"name": "Iron", "o": "#1a1a2a", "h": "#a8b0c8", "v": "#0a0a14", "s": "#8a90a8", "b": "#e83a5a", "a": "#c8d0e8", "r": "#e83a5a", "w": "#c8e0ff", "e": "#5affd8", "g": "#5affd8"}, {"name": "Gilded", "o": "#3a2a0a", "h": "#e8c86a", "v": "#2a1a04", "s": "#c8a040", "b": "#5a8aff", "a": "#fff0b0", "r": "#5a8aff", "w": "#fff8d0", "e": "#ff5a3a", "g": "#ff8a3a"}]}
 AWAKEN_STAGES['Phantom Knight'] = [{"name": "Phantom Champion", "eyes": 5, "move": "float", "speed": 1.3, "feet": False, "mouth": False, "ghost": True, "lines": ["*spectral flames roar*", "a hundred battles, never lost", "my blade cuts through worlds", "CHAAARGE!"], "body": ["f.....rrrr.....f", "ff..o.rrrr.o..ff", "ff.ohooooooho.ff", "f.ohhhhhhhhhho.f", "ffohhghhhhghhoff", "fohvvvvvvvvvvhof", "fohhhhhhhhhhhhof", "oossssssssssssoo", "aaosgssssssgsoaa", "aaossssssssssoaa", ".fwwwwwwwwwwwwf.", "f.ww.ww..ww.ww.f"], "colors": [{"name": "Iron", "o": "#1a1a2a", "h": "#a8b0c8", "v": "#0a0a14", "s": "#8a90a8", "b": "#e83a5a", "a": "#c8d0e8", "r": "#e83a5a", "w": "#c8e0ff", "e": "#5affd8", "g": "#5affd8", "f": "#5affd8"}, {"name": "Gilded", "o": "#3a2a0a", "h": "#e8c86a", "v": "#2a1a04", "s": "#c8a040", "b": "#5a8aff", "a": "#fff0b0", "r": "#5a8aff", "w": "#fff8d0", "e": "#ff5a3a", "g": "#ff8a3a", "f": "#ff8a3a"}]}, {"name": "Phantom Sovereign", "eyes": 5, "move": "float", "speed": 1.45, "feet": False, "mouth": False, "ghost": True, "lines": ["KNEEL BEFORE THE PHANTOM CROWN", "*every armor in the castle salutes*", "the realm of ghosts is mine", "the final oath is sworn."], "body": ["y.y.y..yy..y.y.y", "yyyyyyyyyyyyyyyy", "cyyyyyyyyyyyyyyc", "cooooooooooooooc", "cohhghhhhhhghhoc", "cohvvvvvvvvvvhoc", "cohhhhhhhhhhhhoc", "coossssssssssooc", "caaosgssssgsoaac", "caosssgssgsssoac", "cwwwwwwwwwwwwwwc", ".w.ww.wwww.ww.w."], "colors": [{"name": "Sovereign", "o": "#1a1a2a", "h": "#a8b0c8", "v": "#0a0a14", "s": "#8a90a8", "b": "#e83a5a", "a": "#c8d0e8", "r": "#e83a5a", "w": "#c8e0ff", "e": "#5affd8", "g": "#5affd8", "y": "#ffd23a", "c": "#3a1a6a"}, {"name": "Golden Age", "o": "#3a2a0a", "h": "#e8c86a", "v": "#2a1a04", "s": "#c8a040", "b": "#5a8aff", "a": "#fff0b0", "r": "#5a8aff", "w": "#fff8d0", "e": "#ff5a3a", "g": "#ff8a3a", "y": "#ffffff", "c": "#8a1a2a"}]}]
+# >>> NEW AWAKENINGS (written by tools/awaken_new.py)
+AWAKENED['Wendigo'] = {'name': 'Famished Wendigo', 'eyes': 5, 'move': 'walk', 'speed': 0.8, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['so hungry… so cold…', '*the antlers keep growing*', 'i can smell the snow coming', 'winter wants a friend', '*scratches at the frost*'], 'body': ['h.hh........hh.h', '.hhHh.h..h.hHhh.', '..hhHhhHHhhHhh..', '....oooooooo....', '...olllLLlllo...', '..ollllllllllo..', '..ollllllllllo..', '..oLlllkklllLo..', '...okllLLllko...', '...owlwllwlwo...', '..oBrbrbbrbrBo..', '.ob.oBRBBRBo.Bo.'], 'colors': [{'name': 'Frost', 'o': '#0a0e1a', 'h': '#d8d0c0', 'l': '#e8e4dc', 'k': '#0a0a14', 'w': '#ffffff', 'b': '#2a2a3a', 'r': '#8a8a9a', 'e': '#6ae0ff'}, {'name': 'Ashen', 'o': '#12100e', 'h': '#b8b0a0', 'l': '#c8c0b4', 'k': '#0a0806', 'w': '#f0ece4', 'b': '#3a3430', 'r': '#7a746a', 'e': '#ffe27a'}, {'name': 'Bloodmoon', 'o': '#1a0a0e', 'h': '#d8c0b8', 'l': '#e0c8c4', 'k': '#14060a', 'w': '#fff0ec', 'b': '#3a1a22', 'r': '#8a4a54', 'e': '#ff4a5a'}]}
+AWAKEN_STAGES['Wendigo'] = [{'name': 'Hollow Wendigo', 'eyes': 5, 'move': 'walk', 'speed': 0.9, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['there is nothing inside. it is very quiet.', '*the hollow opens its eyes*', "come closer. it's warmer in here.", 'the woods are in my chest now', 'i was someone, once'], 'body': ['hh.hh.h..h.hh.hh', 'hHhhHhhHHhhHhhHh', '.hhHhhHhhHhhHhh.', '..hoHooooooHoh..', '..okkklLLlkkko..', '..okkkllllkkko..', '..okkkllllkkko..', '..oLlllkklllLo..', '...olllLLlllo...', '...owwlwwlwwo...', '.oBrbrbrrbrbrBo.', 'obB.oBRBBRBo.BBo'], 'colors': [{'name': 'Frost', 'o': '#06080e', 'h': '#c8c0b0', 'l': '#d8d4cc', 'k': '#05050a', 'w': '#ffffff', 'b': '#1a1a28', 'r': '#6a6a7a', 'e': '#6ae0ff'}, {'name': 'Soot', 'o': '#0a0806', 'h': '#a09888', 'l': '#b4aca0', 'k': '#040302', 'w': '#e8e4dc', 'b': '#2a2420', 'r': '#5a544a', 'e': '#ffa83a'}, {'name': 'Crimson', 'o': '#12060a', 'h': '#c8a8a4', 'l': '#d4b4b0', 'k': '#0a0206', 'w': '#ffe8e4', 'b': '#2a0e16', 'r': '#7a3a44', 'e': '#ff3a4a'}]}, {'name': 'Wendigo Eternal', 'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['THE WINTER NEVER ENDS', '*the antlers crown the sky*', 'i am every cold night', 'the frost remembers your name', 'hungry. always hungry. (pets help)'], 'body': ['h.h.h.hhhh.h.h.h', 'hhhhhhHhhHhhhhhh', '.hHhhHhhhhHhhHh.', '..hHohhHHhhoHh..', '..okkklLLlkkko..', '..okkkllllkkko..', '..okkkllllkkko..', '..oLlllkklllLo..', '...olllLLlllo...', '...owwlwwlwwo...', '.oBrbeerreebrBo.', 'obB.oBRBBRBo.BBo'], 'colors': [{'name': 'Eternal Ice', 'o': '#02040a', 'h': '#e8e4f4', 'l': '#dcd8e8', 'k': '#02020a', 'w': '#ffffff', 'b': '#101428', 'r': '#5a6a9a', 'e': '#8af4ff'}, {'name': 'Pyre', 'o': '#0a0402', 'h': '#e8d0b0', 'l': '#d8c4a8', 'k': '#060201', 'w': '#fff4e0', 'b': '#241008', 'r': '#8a4a22', 'e': '#ff8a2a'}, {'name': 'Void', 'o': '#04020a', 'h': '#d0c4f0', 'l': '#c4b8e4', 'k': '#030108', 'w': '#f4eeff', 'b': '#140a2a', 'r': '#5a3a9a', 'e': '#c88aff'}]}]
+AWAKENED['Sky Whale'] = {'name': 'Cloud Whale', 'eyes': 5, 'move': 'float', 'speed': 0.8, 'feet': False, 'mouth': True, 'ghost': False, 'lines': ['i brought my own weather', '*puffs out a cloud*', 'the sky is my pool', 'rain? that was me. sorry.'], 'body': ['cc.cc......cc.cc', 'cCccCooooooCccCc', 'ccooo*bbbbBooocc', '.cobb*bbbbbbBoc.', '.obbbbbbbbbbbBo.', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obpbbbbbbbbbbpBo', 'oLlbbbbbbbbbblLo', '.oLcllbbbbllcLo.', '..oLccccccccLo..', '...oooooooooo...'], 'colors': [{'name': 'Daydream', 'o': '#2a3a6a', 'b': '#8ab8ff', 'l': '#f0f6ff', 'c': '#ffffff', 'C': '#dce8ff', 'p': '#ffb0d0', 'e': '#1a2a4a'}, {'name': 'Sunset', 'o': '#4a2a4a', 'b': '#ffa8a0', 'l': '#fff0e0', 'c': '#fff8f0', 'C': '#ffd8c8', 'p': '#ff7ab0', 'e': '#3a1a2a'}, {'name': 'Mint', 'o': '#1a4a4a', 'b': '#8affd0', 'l': '#f0fff8', 'c': '#ffffff', 'C': '#d0fff0', 'p': '#ffd0e0', 'e': '#0a3a3a'}]}
+AWAKEN_STAGES['Sky Whale'] = [{'name': 'Storm Whale', 'eyes': 5, 'move': 'float', 'speed': 0.9, 'feet': False, 'mouth': True, 'ghost': False, 'lines': ['*rumbles, and the lightning agrees*', 'the thunder is just me singing', "everyone hide, i'm in a mood", 'static makes my fins tingle'], 'body': ['gg.gg......gg.gg', 'gGggGooooooGggGg', 'ggooo*bbbbBooogg', '.gobb*ybbybbBog.', '.obbbyybbyybbBo.', 'obbbbybbbbybbbBo', 'obbbyybbbbyybbBo', 'obpbbybbbbybbpBo', 'oLlbbbbbbbbbblLo', '.oLlllbbbblllLo.', '..oLLLLLLLLLLo..', '...oooooooooo...'], 'colors': [{'name': 'Thunder', 'o': '#10142a', 'b': '#4a5a8a', 'l': '#aab4e0', 'g': '#5a6482', 'G': '#3a4262', 'y': '#ffe23a', 'p': '#8a7ac0', 'e': '#ffe23a'}, {'name': 'Dusk', 'o': '#1a0e2a', 'b': '#6a4a8a', 'l': '#c8a8e0', 'g': '#6a5a82', 'G': '#4a3a62', 'y': '#ffb83a', 'p': '#c07ac0', 'e': '#ffb83a'}, {'name': 'Tempest', 'o': '#04141a', 'b': '#2a6a7a', 'l': '#8ae0e8', 'g': '#3a5a6a', 'G': '#243e4a', 'y': '#aaffef', 'p': '#6ac0c0', 'e': '#aaffef'}]}, {'name': 'Cosmic Whale', 'eyes': 5, 'move': 'float', 'speed': 1.0, 'feet': False, 'mouth': True, 'ghost': False, 'lines': ['the night sky is my skin', '*a star drifts off my back*', 'i swim between galaxies', "make a wish. i'll carry it.", 'the whole universe hums'], 'body': ['s.s...y..y...s.s', '.s..ooyooyoo..s.', 's.ooo*bbbbBooo.s', '..obsbbbbbbsBo..', '.obbbbnbbnbbbBo.', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obpbbbsbbsbbbpBo', 'oLlbbbbbbbbbblLo', '.oLllnbbbbnllLo.', '..oLLLLLLLLLLo..', '...oooooooooo...'], 'colors': [{'name': 'Cosmos', 'o': '#06041a', 'b': '#2a2a8a', 'l': '#8a7ae8', 's': '#ffffff', 'y': '#ffe66a', 'n': '#c85ae8', 'p': '#ff8ad8', 'e': '#fff6c0'}, {'name': 'Aurora', 'o': '#02121a', 'b': '#1a6a6a', 'l': '#6ae8c0', 's': '#e8fff8', 'y': '#c8ff7a', 'n': '#7a8aff', 'p': '#ff9ad0', 'e': '#e8fff0'}, {'name': 'Eclipse', 'o': '#0a0204', 'b': '#4a1a3a', 'l': '#c8508a', 's': '#fff0e0', 'y': '#ffb23a', 'n': '#ff5a3a', 'p': '#ffd0a0', 'e': '#ffe0a0'}]}]
+AWAKENED['Griffin'] = {'name': 'Aegis Griffin', 'eyes': 5, 'move': 'flutter', 'speed': 1.1, 'feet': True, 'mouth': False, 'ghost': False, 'lines': ['i guard the whole kingdom now', '*unfolds enormous wings*', 'no one passes. (except friends)', 'shield up!', '*steel glints*'], 'body': ['w.oocc....ccoo.w', 'wW*cco....occbWw', 'wW*bBooooooBbbWw', 'wWobbbbbbbbbBoWw', 'wWobbbbbbbbbBoWw', 'wWobbbbbbbbbBoWw', 'wWobbbBbbBbbBoWw', 'wwobpbBkkBbpBoww', '.wobbbokkobbBow.', '.oBbccBooBccbBo.', '..oAccccccccAo..', '...oAAAAAAAAo...'], 'colors': [{'name': 'Aegis', 'o': '#1a2230', 'b': '#f4f8ff', 'a': '#c8d0e0', 'w': '#8a98b8', 'W': '#6a7898', 'k': '#ffc83a', 'c': '#7a90c0', 'p': '#ffb0a0', 'e': '#0a1220', 'f': '#c8d0e0'}, {'name': 'Bronze', 'o': '#2a1606', 'b': '#f4e8d0', 'a': '#c8905a', 'w': '#8a5a2a', 'W': '#6a3e1a', 'k': '#ffc83a', 'c': '#b87a3a', 'p': '#ffb0a0', 'e': '#140a02', 'f': '#c8903a'}, {'name': 'Onyx', 'o': '#04040a', 'b': '#3a3a4a', 'a': '#1a1a26', 'w': '#5a4a7a', 'W': '#3a2e5a', 'k': '#ffd23a', 'c': '#7a6ab0', 'p': '#a08aa0', 'e': '#ffd23a', 'f': '#3a3a4a'}]}
+AWAKEN_STAGES['Griffin'] = [{'name': 'Gilded Griffin', 'eyes': 5, 'move': 'flutter', 'speed': 1.2, 'feet': True, 'mouth': False, 'ghost': False, 'lines': ['BEHOLD. GOLD.', '*wings blaze like the sun*', 'the treasure guards itself now', 'i was always this shiny', 'kneel. or just pet me.'], 'body': ['fwooyyy..yyyoowf', 'fWfyyyo..oyyyfWf', 'fWfobyb..byBofWf', 'fWobbbbbbbbbBoWf', 'fWobbbbbbbbbBoWf', 'fWobbbbbbbbbBoWf', 'fwobbbBbbBbbBowf', 'wwobpbBkkBbpBoww', 'fwobbbokkobbBowf', '.oBbyyBooByybBo.', '..oAyyyyyyyyAo..', '...oAAAAAAAAo...'], 'colors': [{'name': 'Gilded', 'o': '#3a1a00', 'b': '#ffe27a', 'a': '#d89a2a', 'w': '#ff9a2a', 'W': '#c8601a', 'k': '#fff4c0', 'y': '#ffffff', 'p': '#ffb0a0', 'e': '#3a1a00', 'f': '#ff5a1a'}, {'name': 'Royal', 'o': '#1a0a3a', 'b': '#d8b8ff', 'a': '#8a5ac8', 'w': '#c85aff', 'W': '#8a2ac8', 'k': '#ffe27a', 'y': '#ffe27a', 'p': '#ffb0d0', 'e': '#1a0a3a', 'f': '#ff5ac8'}, {'name': 'Solar', 'o': '#3a0e00', 'b': '#fff0c8', 'a': '#ff9a3a', 'w': '#ff6a1a', 'W': '#c8300a', 'k': '#ffffff', 'y': '#ffe23a', 'p': '#ffb08a', 'e': '#3a0e00', 'f': '#ffe23a'}]}]
+AWAKENED['Pegasus'] = {'name': 'Starmane Pegasus', 'eyes': 5, 'move': 'flutter', 'speed': 1.1, 'feet': True, 'mouth': False, 'ghost': False, 'lines': ['the stars are tangled in my mane', '*scatters a little stardust*', "i can reach the moon. i just don't.", 'wanna ride? gently.', '*wings glitter*'], 'body': ['s.s..yyyyyy..s.s', '.s..oyyYYyyo..s.', 'ww.oyyYbbYyyo.ww', 'wWwobbbbbbbBowWw', 'wWobbbbbbbbbBoWw', 'wWobbbbbbbbbBoWw', 'wWobbbbbbbbbBoWw', 'wwobpbbbbbbpBoww', '.wobbbbbbbbbBow.', '.oBbbbBbbBbbbBo.', '..oBbbbbbbbbBo..', '...oooooooooo...'], 'colors': [{'name': 'Starlight', 'o': '#1a2250', 'b': '#f0f4ff', 'w': '#a8c0ff', 'y': '#ffe66a', 's': '#ffffff', 'p': '#ffb0d0', 'e': '#1a2250'}, {'name': 'Dawn', 'o': '#3a1a3a', 'b': '#fff0f4', 'w': '#ffb0c8', 'y': '#ffd23a', 's': '#ffffff', 'p': '#ff8ab4', 'e': '#3a1a3a'}, {'name': 'Midnight', 'o': '#06041a', 'b': '#4a4a8a', 'w': '#2a2a6a', 'y': '#c8b0ff', 's': '#e8e8ff', 'p': '#8a7ac0', 'e': '#fff6c0'}]}
+AWAKENED['Yeti'] = {'name': 'Avalanche Yeti', 'eyes': 5, 'move': 'walk', 'speed': 0.9, 'feet': True, 'mouth': False, 'ghost': False, 'lines': ['*the mountain shakes a little*', "i'm not scary. i'm snowy.", 'avalanche? that was a sneeze.', '*chest-thump, then immediately apologises*'], 'body': ['..f.ff.ff.ff.f..', '.ffffffFFffffff.', 'fffoooooooooofff', 'fFfobbbbbbbBofFf', 'ffobbbbbbbbbBoff', 'ffobbbbbbbbbBoff', 'ffobbbbbbbbbBoff', 'fFobpbbbbbbpBoFf', 'fFobkkkkkkkkBoFf', 'ffobkwkwwkwkBoff', 'fFfoFffffffFofFf', '.oFFo.oooo.oFFo.'], 'colors': [{'name': 'Glacier', 'o': '#1a2a4a', 'b': '#c8e4ff', 'f': '#f4f8ff', 'k': '#2a3a5a', 'w': '#ffffff', 'p': '#ffb0c0', 'e': '#2a6aff'}, {'name': 'Blizzard', 'o': '#14142a', 'b': '#b8c0e8', 'f': '#e8ecff', 'k': '#242848', 'w': '#ffffff', 'p': '#ffa8c8', 'e': '#7ae8ff'}, {'name': 'Thaw', 'o': '#2a2018', 'b': '#e0d4c0', 'f': '#f4ece0', 'k': '#4a3a2a', 'w': '#ffffff', 'p': '#ffb0a0', 'e': '#4aa0ff'}]}
+AWAKENED['Qilin'] = {'name': 'Auspicious Qilin', 'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'ghost': False, 'lines': ['good luck follows me around', '*a tiny flame blooms where it steps*', 'i only appear when something good is coming', '*bows its head, very politely*'], 'body': ['.h..h.hhhh.h..h.', '.hh.hhhoohhh.hh.', 'rr.ohbbbbbbho.rr', 'rRrobbbbbbbBorRr', 'rRobbbbbbbbbBoRr', 'rrobbbbbbbbbBorr', 'rrobbbbbbbbbBorr', 'rRobpbbbbbbpBoRr', '.rsobsbbbbsBosr.', '.oBbsbBbbBbsbBo.', '..oBbbbbbbbbBo..', '...oooooooooo...'], 'colors': [{'name': 'Jade', 'o': '#0a2a1a', 'b': '#5ad89a', 'h': '#ffd23a', 'r': '#ff7a2a', 's': '#2a9a6a', 'p': '#ffb0a0', 'e': '#ffe27a'}, {'name': 'Ember', 'o': '#2a0a06', 'b': '#ff9a5a', 'h': '#fff0a0', 'r': '#ff3a1a', 's': '#c85a2a', 'p': '#ffc0a0', 'e': '#fff0a0'}, {'name': 'Lotus', 'o': '#2a0a2a', 'b': '#ffa8e0', 'h': '#fff0c8', 'r': '#c85aff', 's': '#d880c0', 'p': '#ff8ad0', 'e': '#ffe27a'}]}
+AWAKENED['Wyvern'] = {'name': 'Tempest Wyvern', 'eyes': 5, 'move': 'flutter', 'speed': 1.1, 'feet': True, 'mouth': False, 'ghost': False, 'lines': ['*thunder rolls in from my wings*', 'i ride the storm, not the other way around', 'rain? i prefer lightning', '*crackles*'], 'body': ['w.wo..h..h..ow.w', 'wWwwo.hhhh.owwWw', 'wWwWooohhoooWwWw', 'wWwobbbbbbbBowWw', 'wWwobbbbbbbBowWw', 'wWobbbbbbbbbBoWw', 'wWobbbbbbbbbBoWw', 'wwobpbbbbbbpBoww', '.wobbbbbbbbbBow.', '.oBbyybbbbyybBo.', '..oBbyybbyybBo..', '...oooooooooo...'], 'colors': [{'name': 'Storm', 'o': '#0a1a2a', 'b': '#4a8a8a', 'w': '#2a5a7a', 'h': '#e8e0c0', 'y': '#ffe23a', 'p': '#a0d0d0', 'e': '#ffe23a'}, {'name': 'Ember', 'o': '#2a0a04', 'b': '#c85a3a', 'w': '#7a2a1a', 'h': '#f0d8a0', 'y': '#ffb83a', 'p': '#ffb090', 'e': '#ffe23a'}, {'name': 'Venom', 'o': '#0a1a0a', 'b': '#6ac84a', 'w': '#2a6a2a', 'h': '#e0f0b0', 'y': '#f0ff5a', 'p': '#c0ff90', 'e': '#f0ff5a'}]}
+AWAKENED['Mammoth'] = {'name': 'Glacier Mammoth', 'eyes': 5, 'move': 'walk', 'speed': 0.8, 'feet': True, 'mouth': False, 'ghost': False, 'lines': ['*the ground hums when i walk*', 'i remember the first winter', 'my tusks are older than your town', '*a tiny icicle falls off and tinkles*'], 'body': ['i.i.i.iiii.i.i.i', 'iIiiIiiIIiiIiiIi', '.offffffffffffo.', 'offffffffffffffo', 'offffffffffffffo', 'offffffffffffffo', 'offffffffffffffo', 'offfpffffffpfffo', 'ofvvfffnnfffvvfo', 'ovvfffnnnnfffvvo', 'ovvoFnnnnnnFovvo', '.oo.oFnnnnFo.oo.'], 'colors': [{'name': 'Glacier', 'o': '#2a1a14', 'b': '#9a6a4a', 'f': '#8a5a3a', 'i': '#bfe8ff', 'v': '#fff8e8', 'n': '#7a4a2a', 'p': '#ffb0a0', 'e': '#6ac8ff'}, {'name': 'Woolly', 'o': '#201410', 'b': '#6a4a3a', 'f': '#5a3a2a', 'i': '#a0d0e8', 'v': '#f0e4c8', 'n': '#4a2a1a', 'p': '#e0a090', 'e': '#ffd23a'}, {'name': 'Frostbite', 'o': '#10182a', 'b': '#8aa0c8', 'f': '#6a80a8', 'i': '#e0f4ff', 'v': '#ffffff', 'n': '#5a6a90', 'p': '#c0b0d0', 'e': '#aaffff'}]}
+AWAKENED['Jersey Devil'] = {'name': 'Nightflight Devil', 'eyes': 5, 'move': 'flutter', 'speed': 1.2, 'feet': True, 'mouth': False, 'ghost': False, 'lines': ['*screeches from the pine barrens*', "you didn't see me. i was never here.", 'thirteenth child. first in flight.', 'the pines whisper my name'], 'body': ['w.w.h.h..h.h.w.w', 'wWwhohhoohhohwWw', 'wWwWoohoohooWwWw', 'wWwobbbbbbbBowWw', 'wWwobbbbbbbBowWw', 'wWobbbbbbbbbBoWw', 'wWobbbbbbbbbBoWw', 'wwobpbbbbbbpBoww', '.wobbbbbbbbbBow.', '.oBbrrbbbbrrbBo.', '..oBbrrbbrrbBo..', '..oo.o.oo.o.oo..'], 'colors': [{'name': 'Pinebarrens', 'o': '#1a1018', 'b': '#9a3a4a', 'w': '#5a3a5a', 'h': '#3a3a4a', 'r': '#ff6a1a', 'p': '#c06a7a', 'e': '#ff3a3a'}, {'name': 'Moonlit', 'o': '#14143a', 'b': '#7a7ab8', 'w': '#4a4a8a', 'h': '#2a2a5a', 'r': '#9ab0ff', 'p': '#8a8ac0', 'e': '#ffe27a'}, {'name': 'Hellfire', 'o': '#1a0404', 'b': '#a82a1a', 'w': '#4a0e0a', 'h': '#2a0604', 'r': '#ffb83a', 'p': '#e07a5a', 'e': '#ffe23a'}]}
+AWAKENED['Thunderbird'] = {'name': 'Stormcaller Thunderbird', 'eyes': 5, 'move': 'flutter', 'speed': 1.2, 'feet': True, 'mouth': False, 'ghost': False, 'lines': ['*calls the storm, politely*', 'the thunder is my wingbeat', "stand back. i'm about to be loud.", 'lightning goes where i point'], 'body': ['y.y.cc....cc.y.y', 'wyw.ccoooocc.wyw', 'wWyWooooooooWyWw', 'wWwobbbbbbbBowWw', 'wWyobbbbbbbBoyWw', 'wWobbbbbbbbbBoWw', 'wWobbbbbbbbbBoWw', 'wwobpbbbbbbpBoww', '.wobbbkkkkbbBow.', '.oBbbkkkkkkbbBo.', '..oBbbkbbkbbBo..', '...oooooooooo...'], 'colors': [{'name': 'Storm', 'o': '#10142a', 'b': '#5a6aa8', 'w': '#3a4a8a', 'c': '#ffe23a', 'y': '#fff27a', 'k': '#ffb83a', 'p': '#a0a8e0', 'e': '#ffe23a'}, {'name': 'Sunbolt', 'o': '#2a1a04', 'b': '#e8a83a', 'w': '#b8701a', 'c': '#ff5a1a', 'y': '#fff27a', 'k': '#ff7a2a', 'p': '#ffd0a0', 'e': '#fff0a0'}, {'name': 'Aurora', 'o': '#04141a', 'b': '#3ab8a8', 'w': '#1a7a8a', 'c': '#c88aff', 'y': '#e8ffd0', 'k': '#ffe27a', 'p': '#a0f0e0', 'e': '#c8ffef'}]}
+AWAKENED['Clockwork Rex'] = {'name': 'Grand Clockwork Rex', 'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'ghost': False, 'lines': ['*ticks. tocks. roars.*', 'wound up and ready', "i've got gears for teeth", 'steam is just my breath', '*a cog spins off and lands in your bag*'], 'body': ['..gg.h....h.gg..', '.gGgohh..hhogGg.', '..ooooo..ooooo..', 'ooobbbbbbbbbBooo', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obpbbbbbbbbbbpBo', 'obwkwkwkkwkwkwBo', 'obbkkkkkkkkkkbBo', 'oBbobBbbbbBBobBo', '.oo.ooBbbBoo.oo.'], 'colors': [{'name': 'Brass', 'o': '#2a1a08', 'b': '#d8a83a', 'g': '#a8782a', 'h': '#8a8a96', 'k': '#2a1a08', 'w': '#fff4d8', 'p': '#ffb090', 'e': '#ff6a3a'}, {'name': 'Silver', 'o': '#1a1c26', 'b': '#c8ccd8', 'g': '#8a90a8', 'h': '#6a707a', 'k': '#1a1c26', 'w': '#ffffff', 'p': '#ffc0d0', 'e': '#7ae8ff'}, {'name': 'Copper', 'o': '#2a1004', 'b': '#c8683a', 'g': '#8a3a1a', 'h': '#6a5a4a', 'k': '#2a1004', 'w': '#ffe8d0', 'p': '#ffb0a0', 'e': '#8aff7a'}]}
+AWAKENED['Golden Blip'] = {'name': 'Midas Blip', 'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'ghost': False, 'lines': ['everything i touch turns shiny', '*clinks softly when it walks*', 'gold is just very dedicated yellow', '*sneezes a single coin*'], 'body': ['y.y.y.y..y.y.y.y', '.y.yy.y..y.yy.y.', '..yoooyyyyoooy..', 'y.obbbbbbbbbBo.y', 'yobbbbbbbbbbbBoy', 'yobbbbbbbbbbbBoy', 'yobbbbbbbbbbbBoy', 'yobpbbbbbbbbpBoy', 'yoBbbbbbbbbbbBoy', '.obbbyybbyybbBo.', '..oBbbbbbbbbBo..', '...oooooooooo...'], 'colors': [{'name': 'Pure Gold', 'o': '#5a3a00', 'b': '#ffd23a', 'y': '#fff6a0', 'p': '#ffb060', 'e': '#5a3a00'}, {'name': 'Rose Gold', 'o': '#5a2a2a', 'b': '#f0a08a', 'y': '#ffe0d0', 'p': '#ff8a8a', 'e': '#5a2a2a'}, {'name': 'Platinum', 'o': '#2a3040', 'b': '#e0e8f4', 'y': '#ffffff', 'p': '#c0d0ff', 'e': '#2a3040'}]}
+AWAKENED['Slime'] = {'name': 'King Slime', 'eyes': 5, 'move': 'walk', 'speed': 0.8, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['*wobbles regally*', 'bow before the jiggle', '*the crown is slightly sticky*', 'i rule this puddle'], 'body': ['...c.c.cc.c.c...', '...cccccccccc...', '..oooooooooooo..', '...obbbbbbbBo...', '..obbbbbbbbbBo..', '..obbbbbbbbbBo..', '..obbbbbbbbbBo..', '..obpbbbbbbpBo..', '..obbbbbbbbbBo..', '.obbbbbbbbbbbBo.', 'obbbbbbbbbbbbbBo', 'oBbBbBbBBbBbBbBo'], 'colors': [{'name': 'Lime', 'o': '#0a3a1a', 'b': '#5ae85a', 'c': '#ffd23a', 'p': '#ffb0d0', 'e': '#0a3a1a'}, {'name': 'Berry', 'o': '#2a0a3a', 'b': '#b85ae8', 'c': '#ffd23a', 'p': '#ffb0d0', 'e': '#2a0a3a'}, {'name': 'Sky', 'o': '#0a2a4a', 'b': '#5ac8f0', 'c': '#ffd23a', 'p': '#ffb0d0', 'e': '#0a2a4a'}]}
+# <<< NEW AWAKENINGS
 AWAKEN_FORM = {base: a["name"] for base, a in AWAKENED.items()}
 # 🎭 the Puppet Box opens into the Puppet Master (concept by the Blipville team)
 AWAKENED['Puppet Box'] = {"name": "Puppet Master", "eyes": 5, "move": "float", "speed": 0.8, "feet": False, "mouth": False, "ghost": True, "lines": ["the show must go on.", "*the strings tighten*", "every tear is part of the act", "take your seats… the curtain rises", "who's pulling whose strings?", "*a slow bow*"], "body": ["s....tttttt....s", "s....tttttt....s", "s..tttttttttt..s", "s..owwwwxwwwwo.s", "s.owwwwwwxwwwo.s", "s.owwwwwwwwwwo.s", "s.owwwwwwwwwwo.s", "s.owrwwwwwwrwo.s", "s.owrwmmmmwrwo.s", "s.rcrcrcrcrcrc.s", "hobbbbbbbbbbbboh", ".obkbbbbbbbbkbo."], "colors": [{"name": "Porcelain", "o": "#1a1020", "w": "#f4efe8", "x": "#a8a0b0", "r": "#d81e3a", "m": "#2a1020", "t": "#1a1020", "c": "#f4efe8", "b": "#2a1a3a", "k": "#d8a83a", "h": "#ffffff", "s": "#c8c0d8", "e": "#0a0610"}, {"name": "Gilded", "o": "#2a0a10", "w": "#fff4e0", "x": "#c8a878", "r": "#d81e3a", "m": "#3a0a14", "t": "#5a0a1a", "c": "#ffd23a", "b": "#5a0a1a", "k": "#ffd23a", "h": "#fff4e0", "s": "#e8d8b0", "e": "#0a0610"}]}
@@ -4274,7 +4292,7 @@ REDRAW = {
  "Eagle": ["................", "....oooooooo....", "..oowwwwwwwWoo..", ".owwwwwwwwwwwWo.", ".owoowwwwwWoowo.", "owwwwwwwwwwwwwWo", "owwwwwwwwwwwwwWo", "obwwwwkkkkwwwwBo", "obbwwwkkkkwwwbBo", "oBbbbwwkkwwbbbBo", ".oBBBBBkoBBBBBo.", "..oooooooooooo.."],
  "Echidna": ["..t..t....t..t..", "t.sT.sT..tS.tS.t", ".sssssssssssssS.", "tsSoooooooooossT", ".so*bbbbbbbbBos.", "sob*bbbbbbbbbBos", "sobbbbbbbbbbbBos", ".obpbbbnnbbbpBo.", ".oBbbbbnnbbbbBo.", "..oBbBBnnBBbBo..", "..ookoonNookoo..", ".......NN......."],
  "Elephant": ["....oooooooo....", ".ooo*bbbbbbBooo.", "oaAo*bbbbbbBoaAo", "oaAobbbbbbbBoaAo", "oaAobbbbbbbBoaAo", "oaAobbbbbbbboaAo", "oAAobpbbbbpboaAo", ".oaoBbbbbbbBoao.", "..oooBBbbBBooo..", "..obo.obBo.obo..", "..obo.oBBo.obo..", "..ooo..oo..ooo.."],
- "Emu": ["................", "....oooooooo....", "..oo*bbbbbbBoo..", ".obb*bbbbbbbbBo.", ".obbbbbbbbbbbBo.", "obbbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "obpbbbkkkkbbbpBo", "obbbbbbkkbbbbbBo", "owbwbwbwwbwbwbWo", ".WbWbWbWWbWbWbW.", "..w.w.w..w.w.w.."],
+ "Emu": ["...o.o.oo.o.o...", "..obobobBoBoBo..", ".obbbbbbbbbbbBo.", "obbwbwbbbbwbwbBo", "obbbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "obwbbbbbbbbbbwBo", "obbbbbbkkbbbbbBo", "owbbbbkkkkbbbbwo", "oWbwbwbwwbwbwbWo", ".oWbWbWbbWbWbWo.", "..oooooooooooo.."],
  "Fennec": ["o..............o", "oo............oo", "oao..........oao", "oaAo........oaAo", ".oaAooooooooaAo.", "o*bbbbbbbbbbbbBo", "o*bbbbbbbbbbbbBo", "olllbbbbbbbbllLo", "oLlllllnnlllllLo", ".oLLlllllllllLo.", "..ooLLLLLLLLLoo.", "....oooooooo...."],
  "Ferret": ["................", "..oo........oo..", ".oaAo......oaAo.", ".oaAooooooooaAo.", ".obllllllllllBo.", "osssssllllssssSo", "obssssllllssssBo", "obblllllllllllBo", "oblllllnnlllllBo", "oBbllllllllllbBo", ".oBBbbbbbbbbBBo.", "..ooBBBBBBBBoo.."],
  "Flamingo": ["......oo........", ".....o*Bo.......", "...ooo*Booooo...", "..obbbbbbbbbBo..", ".obbbbbbbbbbbBo.", "obbbbbbbbbbbbbBo", "obpbbbbbbbbbbpBo", "owwbbbbkkbbbbwWo", "owwwbbbkkbbbwwWo", "oBwwbbbddbbbwwBo", ".oBBbbbbdbbbBBo.", "..ooBBBBBBBBoo.."],
@@ -4293,7 +4311,7 @@ REDRAW = {
  "Highland Cow": ["h..............h", "hH............hH", ".hHoooooooooohH.", ".ofbfbfbfbfbfBo.", "offbfbfbfbfbffFo", "obbbfbfbbfbfbbBo", "obbbbbbbbbbbbbBo", "obpbbbbbbbbbbpBo", "obbbbllllllbbbBo", "oBbblnnllnnlbbBo", ".oBBLLLLLLLLBBo.", "..oooooooooooo.."],
  "Hippo": ["................", "..oo........oo..", ".oaooooooooooao.", "..o*bbbbbbbbBo..", ".ob*bbbbbbbbbBo.", ".obbbbbbbbbbbBo.", ".obbbbbbbbbbbBo.", "oolllllllllllLoo", "ollldlllllldllLo", "olallllllllllaLo", "oLLkDDDDDDDDkLLo", ".oooooooooooooo."],
  "Horse": ["..o..........o..", ".oao........oao.", ".oaoommmmmMooao.", ".obmmmmmmmmmmBo.", "o*bbbmmmmmmbbbBo", "o*bbbbbmmbbbbbBo", "oBbbbbbbbbbbbbBo", ".oBpbbbbbbbbpBo.", "..obllllllllBo..", "..oblldlldllBo..", "..oBLLLLLLLLBo..", "...oooooooooo..."],
- "Hummingbird": ["................", "....oooooooo....", "..oo*bbbbbbBoo..", "w.ob*bbbbbbbBo.w", "wWobbbbbbbbbBowW", "wWobbbbbbbbbBowW", "wWobbbbBbbbbBowW", "w.opbbBokkkkkkkk", "..obbbbbbbbbBo..", "..oRrrrrrrrrRo..", "...oRRRRRRRRo...", "....oooooooo...."],
+ "Hummingbird": ["wW............Ww", "wwW..oooooo..Www", ".wWo*bbbbbbBoWw.", ".wWobbbbbbbBoWw.", "wwWobbbbbbbBoWww", "wWobbbbbbbbbBoWw", "wWobbbbbbbbbBoWw", "wWobbbbrrbbbBoWw", ".wWobbrkkrbBoWw.", "..woRrrkkrrRow..", "...ooRRRRRRoo...", ".....oooooo....."],
  "Hyena": ["......s..s......", ".oo..sssssS..oo.", "oaAosssssssSoaAo", "oaAooooooooooaAo", ".obbbbbbbbbbbBo.", "o*sbbsbbbbsbbsBo", "o*bbbbsbbsbbbbBo", "obpbbbllllbbbpBo", "obbbbllnnllbbbBo", "oBbbbllllllbbbBo", ".oBBBBBBBBBBBBo.", "..oooooooooooo.."],
  "Iguana": [".......sS.......", "......sssS......", "...ooosssSooo...", "..o*bbbssbbbBo..", ".ob*bbbbbbbbbBo.", "obbbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "obpbbbbbbbbbbpBo", "obbbbbbbbbbbbbBo", "oBbbllllllllbbBo", ".oBBBBBBBBBBBBo.", "..oooooooooooo.."],
  "Jaguar": ["................", ".oo..........oo.", "oaAo........oaAo", "oaAooooooooooaAo", ".obsbbbbbbbbsBo.", "o*bsbbsbbsbbsbBo", "osbbsbbbbbbsbbSo", "obpbbbllllbbbpBo", "obbbbllnnllbbbBo", "oSbbbllllllbbbSo", ".oSBBBSBBSBBBSo.", "..oooooooooooo.."],
@@ -4321,7 +4339,7 @@ REDRAW = {
  "Mouse": [".oooo......oooo.", "oaaaAo....oaaaAo", "oaaaAoooooaaaaAo", ".oobbbbbbbbbBoo.", "o*bbbbbbbbbbbbBo", "o*bbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "obpbbbbbbbbbbpBo", "obbbbbbnnbbbbbBo", "oBbbbbllllbbbbBo", ".oBBbbbbbbbbBBo.", "..ooBBBBBBBBoo.."],
  "Octopus": [".....oooooo.....", "...oo*bbbbBoo...", "..obb*bbbbbbBo..", ".obbbsbbbbsbbBo.", ".obbbbbbbbbbbBo.", "obbbbbbbbbbbbbBo", "obpbbbbbbbbbbpBo", "obbbbbbbbbbbbbBo", "obBbbBbbbbBbbBBo", "oboBBoBbbBobBobo", "ob.ob.oBBo.bo.bo", ".o..o..oo..o..o."],
  "Orangutan": ["................", "....oooooooo....", "..ooaaaaaaaAoo..", ".oaaaaaaaaaaaAo.", "aAobbbbbbbbbBoaA", "aAobbbbbbbbbBoaA", "aAobbbbbbbbbBoaA", "AAopbllllllbpoaA", ".aobllllllllBoa.", ".o*llllllllllBo.", "..oBLLLLLLLLBo..", "..oooooooooooo.."],
- "Ostrich": [".......oo.......", "..ooooo..ooooo..", ".o*bbbBoobbbbBo.", ".o*bBooooooobBo.", ".owwwwwwwwwwwWo.", "owwwwwwwwwwwwwWo", "owwwwwwwwwwwwwWo", "owpwWokkkkowwpWo", "owwwwWokkowwwwWo", "oBbbbbbbbbbbbbBo", ".oBBBBBBBBBBBBo.", "..oooooooooooo.."],
+ "Ostrich": ["......oooo......", ".....owwwwo.....", ".....owkkwo.....", ".oooobwwwwBoooo.", "obbbbbwwwwbbbbBo", "obbwwwwwwwwwwbBo", "obbwwwwwwwwwwbBo", "obbwwwwwwwwwwbBo", "obbwwwwwwwwwwbBo", "obbbwwwwwwwwbbBo", ".oBBbbbbbbbbBBo.", "..oooooooooooo.."],
  "Otter": ["................", "...oo......oo...", "..oaooooooooao..", ".o*bbbbbbbbbbBo.", "ob*bbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "olllldlllldlllLo", "ollllllnnlllllLo", "oLllllllllllllLo", ".oBLllllllllLBo.", "..ooBBBBBBBBoo.."],
  "Owl": [".oo..........oo.", ".obo........obo.", ".obBoooooooo*Bo.", ".obbbbbbbbbb*Bo.", "obllllbbbbllllBo", "obllllbbbbllllBo", "obllllbkkbllllBo", "obbllbbkkbbllbBo", "obbbbbbbbbbbbbBo", "oBbsbbsbbsbbsbBo", ".oBSbbsbbsbbSBo.", "..ooBBBBBBBBoo.."],
  "Panda": [".ooo........ooo.", "oaaAo......oaaAo", "oaaAooooooooaaAo", ".obbbbbbbbbbbBo.", "o*bbbbbbbbbbbbBo", "o*ssssbbbbssssBo", "obssssbbbbssssBo", "obpsssbbbbsssbpo", "obbbbbbnnbbbbbBo", "oBbbbbllllbbbbBo", ".oBBbbbbbbbbBBo.", "..ooBBBBBBBBoo.."],
@@ -4343,7 +4361,7 @@ REDRAW = {
  "Raccoon": [".ooo........ooo.", "oaaAo......oaaAo", "oaaAooooooooaaAo", ".obbbbbbbbbbbBo.", "o*llbbbbbbbbllBo", "osssssbbbbssssSo", "osssssbbbbssssSo", "obbllllllllllbBo", "oBbllllnnllllbBo", ".oBbllllllllbBo.", "..oBBBBBBBBBBo..", "...oooooooooo..."],
  "Rat": ["................", ".ooo........ooo.", "oaaAo......oaaAo", "oaaAooooooooaaAo", ".obbbbbbbbbbbBo.", "o*bbbbbbbbbbbbBo", "o*bbbbbbbbbbbbBo", "oBpbbbbbbbbbbpBo", ".oBbbbllllbbbBo.", "..oBbllnnllbBo..", "...oBBBBBBBBo...", "....oooooooo...."],
  "Red Panda": [".o............o.", ".owo........owo.", ".owWoooooooowWo.", ".obbbbbbbbbbbBo.", "o*bwwbbbbbbwwbBo", "o*wwwwbbbbwwwwBo", "obwwwwbbbbwwwwBo", "obbwwbbnnbbwwbBo", "oBbbbbwwwwbbbbBo", ".obbbbbbbbbbbBo.", ".oDddBBBBBBddDo.", "..oDDooooooDDDo."],
- "Rhino": ["................", "..oo........oo..", ".oaAo......oaAo.", ".oaAooooooooaAo.", ".obbbbbbbbbbbBo.", "o*bbbbbbbbbbbbBo", "o*bbbbbhhbbbbbBo", "obbbbbbhhbbbbbBo", "obbbbbhhhhbbbbBo", "oBbbldllllldbbBo", ".oBBBLLLLLLBBBo.", "..oooooooooooo.."],
+ "Rhino": [".......hh.......", ".oo...hhhh...oo.", "oaAooohoohoooAao", "obbbbbhhhhbbbbBo", "obbbbbbhhbbbbbBo", "o*bbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "obbllllllllllbBo", "oBbllllllllllbBo", ".oBBLLLLLLLLBBo.", "..oooooooooooo.."],
  "Robin": ["................", ".....oooooo.....", "...oo*bbbbBoo...", "..obb*bbbbbbBo..", ".obbbbbbbbbbbBo.", "obbbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "orpbbbkkkkbbbpRo", "orrrrrrkkrrrrrRo", "oRrrrrrrrrrrrrRo", ".oRRRRRRRRRRRRo.", "..oooooooooooo.."],
  "Rooster": [".....rR..rR.....", "....rrrrrrrR....", "...rrrrrrrrrR...", "..oooooooooooo..", ".o*bbbbbbbbbbBo.", "ob*bbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "obpbbbkkkkbbbpBo", "obbbbbrkkrbbbbBo", "oBbbbbrrrrbbbbBo", ".oBBBBBRRBBBBBo.", "..oooooooooooo.."],
  "Seal": ["....oooooooo....", "..oo*bbbbbbBoo..", ".obb*bbbbbbbbBo.", "obbbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "odpbdbllllbdbpDo", "obdbbllnnllbbdBo", "oBbbbllllllbbbBo", ".oBBbbbbbbbbBBo.", "..ooBBBBBBBBoo.."],
@@ -4709,12 +4727,22 @@ FEATURES = {"arena": False,           # ⚔️ Arena battles, battle codes, riva
             "climb": False,           # 🪟 Blips climbing onto your windows (Windows only)
             "cursor_play": False,     # 🖱️ Blips chasing and "stealing" the mouse pointer (Windows only)
             "silvertear": False}      # 🤖 Silvertear-03, the mecha kaiju (coming in 1.1)
+if os.environ.get("BLIP_ARENA") == "1":      # 🧪 testing: run the app with BLIP_ARENA=1 to switch the parked Arena back on
+    FEATURES["arena"] = True
 # 🚧 Parked Blips: their art and chats stay in the game (anyone who already caught one keeps it), but they don't show up
 # in the wild, the collection, trophies or the creator/mod tools. A merch code for one is saved and its skin waits for it.
 PARKED_KINDS = {"Silvertear-03": "silvertear"}
 PARKED_NOW = {k for k, f in PARKED_KINDS.items() if not FEATURES.get(f, True)}
 KAIJU_KINDS[:] = [k for k in KAIJU_KINDS if k not in PARKED_NOW]
 KINDS[:] = [k for k in KINDS if k not in PARKED_NOW]
+# ✂️ Retired Blips (the Dec cull): near-duplicates that were crowding the collection. Nobody loses anything: their art stays,
+# pets already in a save keep working, and they just stop being offered (collection, wild, eggs, sightings). Delete a name to bring it back.
+RETIRED_KINDS = {"Iguanodon", "Parasaurolophus", "Dimetrodon",
+                 "Caddy", "Globster", "Mokele-mbembe", "Squonk", "Hidebehind", "Manatee", "Marmot", "Mongoose", "Lemming",
+                 "Wombat", "Tapir", "Sugar Glider", "Gecko", "Goose", "Isopod", "Shrimp", "Mantis Shrimp"}
+for _l in (KINDS, ANIMAL_KINDS, CRYPTID_KINDS, RARE_KINDS):
+    _l[:] = [k for k in _l if k not in RETIRED_KINDS]
+TAB_GROUPS[:] = [(_n, [k for k in _ks if k not in RETIRED_KINDS]) for _n, _ks in TAB_GROUPS]
 PARKED_TROPHIES = {"arena-1": "arena", "arena-champ": "arena", "arena-kaiju": "arena", "boss-1": "arena",
                    "climb-1": "climb", "mouse-10": "cursor_play"}
 PARKED_QUESTS = {"arena_win": "arena"}
@@ -5054,6 +5082,8 @@ def skin_locked(save, kind, idx):
     """Event skins (and special unlockable colors, like the Shadow crew) stay locked until you earn them."""
     cols = kind_colors(kind)
     col = cols[idx % len(cols)]
+    if col.get("unlock") == "sketch":                 # 🗞️ Field Sketch: yours once you've spotted the cryptid
+        return kind not in save.get("cryptids", [])
     return bool(col.get("event") or col.get("unlock")) and f"{kind}:{col['name']}" not in save.get("skins", [])
 
 
@@ -6522,7 +6552,7 @@ class Blip:
         self.color_menu.delete(0, "end")
         for i, col in enumerate(kind_colors(self.kind)):
             if skin_locked(self.app.save, self.kind, i):
-                why = "fend off its Bad Dream" if col.get("unlock") == "puppet" else "redeem a 🎟️ merch code" if col.get("unlock") == "merch" else "{} {} skin".format(*next(((e["icon"], e["name"]) for e in EVENTS if e["id"] == col.get("event")), (EVENT["icon"], EVENT["name"])))
+                why = "fend off its Bad Dream" if col.get("unlock") == "puppet" else "redeem a 🎟️ merch code" if col.get("unlock") == "merch" else "spot this cryptid in the wild" if col.get("unlock") == "sketch" else "{} {} skin".format(*next(((e["icon"], e["name"]) for e in EVENTS if e["id"] == col.get("event")), (EVENT["icon"], EVENT["name"])))
                 self.color_menu.add_command(label=f"🔒 {col['name']}  ({why})", state="disabled")
             else:
                 icon, _, cost = color_cost(self.kind, i)
@@ -8510,6 +8540,37 @@ MERCH_COLORS.update({
 })
 for _k, _cs in MERCH_COLORS.items():
     VARIANTS[_k]["colors"] = list(kind_colors(_k)) + [{**c, "unlock": "merch"} for c in _cs]
+# 🗞️ Field Sketch: every cryptid gets a pen-and-ink "eyewitness drawing" color (sepia on old paper), added at the very end so saved
+# color numbers never move. It unlocks by itself once that cryptid has been spotted (see skin_locked).
+_SKETCH_RAMP = [(30, 19, 10), (78, 54, 32), (128, 96, 60), (184, 150, 100), (222, 200, 150), (244, 234, 200)]
+
+
+def _sketch_color(pal):
+    def rgb(h):
+        return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+    def lum(h):
+        r, g, b = rgb(h)
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255
+
+    def ramped(v):
+        t = min(1.0, max(0.0, v)) * 5
+        i = min(4, int(t))
+        a, b = _SKETCH_RAMP[i], _SKETCH_RAMP[i + 1]
+        return "#%02x%02x%02x" % tuple(int(a[j] + (b[j] - a[j]) * (t - i)) for j in range(3))
+    hexes = {k: v for k, v in pal.items() if isinstance(v, str) and v.startswith("#")}
+    ink = "#%02x%02x%02x" % _SKETCH_RAMP[0]
+    tones = [lum(v) for k, v in hexes.items() if k not in ("o", "e", "f")] or [0.0, 1.0]
+    lo, hi = min(tones), max(tones)
+    out = {"name": "Field Sketch", "unlock": "sketch"}
+    for k, v in hexes.items():
+        out[k] = ink if k in ("o", "e", "f") else ramped(0.18 + 0.8 * ((lum(v) - lo) / max(0.05, hi - lo)) ** 0.8)
+    return out
+
+
+for _k in CRYPTIDS:
+    if _k in VARIANTS and not any(c.get("name") == "Field Sketch" for c in VARIANTS[_k]["colors"]):
+        VARIANTS[_k]["colors"] = list(VARIANTS[_k]["colors"]) + [_sketch_color(VARIANTS[_k]["colors"][0])]
 MERCH_SALT, MERCH_ROUNDS = b"blipville-merch-v1", 60000
 MERCH_HASHES = ["0df3bee4df1cd9a88c43525104cdd46fa7b1180a691b5668419bd97746ba359f", "152c819272e07c901ff80ffe7e984d98dbbecd9fa5c07afc3876ac9b79f972fe", "15418cd6606dca58de2eb6fd8024ed5c8f030e14d0503f052c58c4cef3269d65", "177971b3cb9f5af5bb06de96dccbb06fb2a12d7b43f1394a57d8829b39f3d88a", "1ae3cf2d6144e5baf6f6d8161ed3f5a794c8c1f3bbb360eb05e7bdf722b6c75f", "2ad5d9a2018a054860af001f4c63d80d3a52ef26dc742f25ce24a1999e60d465", "2b18b607b91e701d08486e56dd11045ccd9b54ac5d1b19329198236ee127e819", "2e261873ce71beb251f650b62db880a2ce5cb1db61b3717aacd897d251908d8e", "3dd9114aeede159ac7c14b89d399152e09019bb0cd3bc7bc8c99c203fae96fa4", "597690a49f65c00cd824415d15d0088ed56e9652b433ce3c2343afafd571e2b6", "61c54295b6d1baf443eefa1b8acdbde6adfc98a98efb4051f8d5d821ab4eec72", "6634c81c82940d407808af535edaec9ff9dc35218ad1dc070539cd81426e9ea2", "6d40544780becae006562500a6607637ad0edbf34081be4b56bbccc7649a484d", "78dd33665dbdfad7918c086ca1b853dac95d6122e945baef192807400f43b7d7", "80fbe48fdd002c3dff397b15370f6937887208eb998e372127c93f3b7082fee0", "812fe885722cde93674ca5ee87e96d9c6562c11d3a64df97fd959d7d42bc4719", "8392a2883db6cfc75bfe963d98929ffe701022e43cd556bf1a21d874234ebcbc", "8d09b9b0ec7e2b50108a2d48573da24fc54821538f91f843d058a90a60c89cb3", "ad15c72c6ea2adb95c6c8b9d45a1b000ddd609ac9ef68278cef0a3609d13f017", "aedd54b9b3989ca16271d5433872a4a1fa285c9b827ea284f179170e2d57c978", "b4b915609013ac91e35d42ce5e2aa8f20255bc22a6f4a320edc6746f7eba0624", "b681d20fc4673b29d2f8a674707bb2be0232af24ef7e754223ecd50538daa0b4", "c1e7acd4b009b18d252fc186dfb4b9549683f91047192b902ed467f0d91fcd17", "d74f5b1d1d7768d5a4d3705ad745b7af0d52166b15bde3abc62fe1487274507e", "dc5fef5187718ec36a46a066a148cf70ad7259686ed9f5cf87fa4f50ef3fdf9f", "de05f6ae6797716b48d339f4aa0f3ecf6d2c8a40fb1746ddb305de67f4444093", "e38c1fa7e99140bf41b0a74be188891765b7e60290acb3b88b11148728b86e08", "e468e15e6edffb47aab14a91cb08dc25b064c6bfdbc7af9c80077d2ac5721f17", "e93aefa90b2c0078baa0ef076ff789100ad55d781dbf5783bd1fc48919c1f0ae", "ea57ef981a7a6f040624eccbfdc0ab6f0eb027a176977852b97968a6c8149c80"]   # fingerprints shipped with the game (Series 1 figures); more are read from MERCH_CODES_URL
 MERCH_CODES_URL = "https://raw.githubusercontent.com/Johnblip189/Blipville/main/merch-codes.json"
@@ -9021,11 +9082,22 @@ def _fnv(text):
     return h
 
 
+# 🌳 Hand-picked types for plain animals and cryptids, so each Elemental's family makes lore sense (these used to be hash-assigned).
+_HAND_TYPES = {
+ 'spark': {'Montauk Monster', 'Yowie', 'Dachshund', 'Lizard Man', 'Fuzz', 'Chick', 'Emu', 'Marmot', 'Quokka', 'Baby Kraken', 'Rat', 'Poodle', 'Raptor', 'Beast of Bodmin', 'Beagle', 'Meerkat', 'Bunyip', 'Rooster', 'Ant', 'Chihuahua', 'Pug', 'Ferret', 'Mouse', 'Zebra', 'Warthog', "Jack-o'-Ghost", 'Corgi', 'Jaguar', 'Squirrel', 'Shiba', 'Wolf', 'Frilled Lizard', 'Chinchilla', 'Beast of Gévaudan', 'Mongoose', 'Hyena', 'Llama', 'Tsuchinoko', 'Cat', 'Lynx'},
+ 'splash': {'Pig', 'Manatee', 'Ningen', 'Lusca', 'Petal Sprite', 'Capybara', 'Dobhar-chú', 'Anteater', 'Ogopogo', 'Dimetrodon', 'Altamaha-ha', 'Red Panda', 'Blip', 'Spinosaurus', 'Emela-ntouka', 'Cow', 'Shoebill', 'Mantis Shrimp', 'Tapir', 'Crocodile', 'Shrimp', 'Ecto Slime', 'Snake', 'Globster', 'Kiwi', 'Fur-bearing Trout'},
+ 'sprout': {'Giraffe', 'Bulldog', 'Badger', 'Antelope', 'Goose', 'Sheep', 'Guinea Pig', 'Monkey', 'Orang Pendek', 'Chipmunk', 'Hamster', 'Skunk', 'Dog', 'Bear', 'Kangaroo', 'Ostrich', 'Dodo', 'Camel', 'Raccoon', 'Iguanodon', 'Orangutan', 'Aardvark', 'Squonk', 'Tatzelwurm', 'Possum', 'Dalmatian', 'Horse', 'Lemur', 'Parasaurolophus', 'Turkey', 'Fungus Sage', 'Teakettler', 'Caddy', 'Wombat', 'Okapi', 'Highland Cow', 'Donkey'},
+ 'phantom': {'Lurker', 'Mimic', 'Wampus Cat', 'Pope Lick Monster', 'Gloom', 'Boo', 'Foxfire Spirit', 'Yurei', 'Bad Dream Fox', 'Goatman', 'Bad Dream Hen', 'Boo Bunny', 'Phantom Cat', 'Hidebehind', 'Bad Dream Bunny', 'Sheetie', 'Wick', 'Spectral Pup', 'Bad Dream Bear', 'Bad Dream Hare', 'Bad Dream Puppet Master', 'Bookwraith', 'Chupacabra', 'Fresno Nightcrawler', 'Deepjaw', 'Veil'},
+ 'gust': {'Tarsier', 'Jackalope'},
+}
+_HAND_TYPE_OF = {k: t for t, ks in _HAND_TYPES.items() for k in ks}
+
+
 def _arena_stats(kind):
     base = AWAKEN_BASE.get(kind, kind)
     h = _fnv(base)
     tab = next((n for n, ks in TAB_GROUPS if base in ks), "")
-    kind_type = TYPE_OF.get(base) or (DUAL_TYPES[base][0] if base in DUAL_TYPES else None) or _NEW_TYPE_OF.get(base) or ("spark" if base in _SPARK else "splash" if base in _SPLASH or tab.startswith("Ocean") else
+    kind_type = TYPE_OF.get(base) or (DUAL_TYPES[base][0] if base in DUAL_TYPES else None) or _NEW_TYPE_OF.get(base) or _HAND_TYPE_OF.get(base) or ("spark" if base in _SPARK else "splash" if base in _SPLASH or tab.startswith("Ocean") else
                  "sprout" if base in _SPROUT or tab.startswith("Plants") else ["spark", "splash", "sprout"][h % 3])
     tier = CREATOR_TIER.get(base) or (1.2 if base in LEGENDS or base in KAIJU else 1.12 if base in RARE or base in CRYPTIDS or base in GHOSTS
             else 1.15 if base in EGYPT_GODS else 1.1 if base in ROBOTS else 1.05 if base in GIFTS else 1.0)
@@ -9333,7 +9405,10 @@ class Battle:
         if self.winner is not None:
             return None
         if i == "awaken":
-            return self.awaken(side)
+            line = self.awaken(side)
+            if line:
+                self.fx = {"kind": "awaken", "side": side}
+            return line
         att, dfn = self.active(side), self.active(1 - side)
         if att is None or dfn is None or (fighter is not None and att is not fighter):
             return None
@@ -9344,6 +9419,7 @@ class Battle:
             att.snacked = True
             gain = min(att.max_hp - att.hp, round(att.max_hp * m["heal"]))
             att.hp += gain
+            self.fx = {"kind": "heal", "side": side, "gain": gain, "hp_from": att.hp - gain}
             self.last = (side, -gain, 1.0)
             return f"🍪 {att.kind} had a snack and got {gain} HP back!"
         if m.get("summon"):
@@ -9357,18 +9433,23 @@ class Battle:
                 pup.max_hp = pup.hp = round(pup.max_hp * SUMMON_HP)
                 self.sides[side].append(pup)
             self.last = (side, 0, 1.0)
+            self.fx = {"kind": "summon", "side": side}
             return f"🎭 {att.kind} pulls the strings… Shadow {picks[0]} and Shadow {picks[1]} join the team!"
         if self.rng.random() > m["acc"]:
             self.last = (side, 0, 1.0)
+            self.fx = {"kind": "miss", "side": side}
             return f"{att.kind} used {m['name']}… but it missed!"
         if "phantom" in arena_types(dfn.st) and self.rng.random() < PHANTOM_DODGE:
             self.last = (side, 0, 1.0)
+            self.fx = {"kind": "miss", "side": side}
             return f"{att.kind} used {m['name']}… but it passed right through {dfn.kind}! 👻"
         mult = type_mult(m["type"], arena_types(dfn.st))
         crit = self.rng.random() < (COSMIC_CRIT if "cosmic" in arena_types(att.st) else 0.1)
         dmg = max(1, round(att.st["atk"] * att.atk_mult * m["power"] * mult * self.rng.uniform(0.85, 1.15) * (1.5 if crit else 1)))
         dfn.hp = max(0, dfn.hp - dmg)
         self.last = (side, dmg, mult)
+        self.fx = {"kind": "hit", "side": side, "type": m["type"], "dmg": dmg, "mult": mult, "crit": crit, "ranged": bool(m.get("ranged")),
+                   "out": dfn.hp == 0, "dfn": dfn, "hp_from": dfn.hp + dmg}
         line = f"{att.kind} used {m['name']}! {dmg} damage" + effect_text(mult) + (" · critical!" if crit else "")
         if dfn.hp == 0:
             self.idx[1 - side] += 1
@@ -9389,6 +9470,24 @@ class Battle:
         return lines
 
 
+
+# ⚔️ Battle animations: Battle.act() records WHAT happened (battle.fx); the Arena plays it (lunge, flash, type effects, faint,
+# entrance, aura, confetti) by redrawing the canvas every frame while a move is playing.
+ARENA_FXD = 1.0                                   # seconds one move's animation plays
+ARENA_FX_COL = {"spark": ("#ff6a2a", "#ffd23a", "#fff2a0"), "splash": ("#3a98ff", "#9ad8ff", "#e8f8ff"), "sprout": ("#3ab84a", "#9ae86a", "#d8ffb0"),
+                "volt": ("#ffe23a", "#fff7a0", "#ffffff"), "stone": ("#7a6a5a", "#b8a898", "#4a3a2a"), "gust": ("#c8f0ff", "#ffffff", "#8ad0e8"),
+                "frost": ("#8ad0ff", "#e8faff", "#ffffff"), "sweet": ("#ff7ab8", "#ffc8e0", "#fff0a0"), "phantom": ("#9868ff", "#d8b8ff", "#4a2a8a"),
+                "cosmic": ("#ffd23a", "#ffffff", "#7a8aff"), "plain": ("#ffffff", "#ffe8a0", "#ffb04a")}
+
+
+def _fx_rand(i, j=0):
+    x = math.sin(i * 127.1 + j * 311.7) * 43758.5453
+    return x - math.floor(x)
+
+
+def _clamp01(v):
+    return max(0.0, min(1.0, v))
+
 class Arena:
     """⚔️ Pick 3 Blips from your town, share your battle code, battle a friend's code or a practice rival."""
     CW, CH = 780, 520
@@ -9405,6 +9504,7 @@ class Arena:
         self.c.pack(padx=6, pady=6)
         self.c.bind("<Button-1>", self.on_click)
         self.buttons, self.battle, self.log, self.after_id, self.queue = [], None, [], None, []
+        self.fx_t0, self.end_t, self.anim_id = 0.0, None, None
         self.music = Music(app)
         self.win.protocol("WM_DELETE_WINDOW", self.close)
         self.team = [p for p in app.pets][:3]
@@ -9432,6 +9532,8 @@ class Arena:
 
     def close(self):
         self.music.stop()
+        if self.anim_id:
+            self.win.after_cancel(self.anim_id)
         if self.after_id:
             self.win.after_cancel(self.after_id)
         self.win.destroy()
@@ -9544,8 +9646,10 @@ class Arena:
         self.battle.bg = arena_bg_for(name)
         self.log.append(f"⚔️ {name} wants to battle! Pick a move.")
         self.queue = []
+        self.battle.fx, self.fx_t0, self.end_t = {"kind": "enter"}, time.time(), None
         self.app.sound.play("whoosh")
         self.draw_battle()
+        self.animate()
 
     def pick(self, i):
         """You picked move i: play out the round one move at a time."""
@@ -9567,13 +9671,15 @@ class Arena:
                 self.log.append(line)
                 self.app.sound.play("fanfare" if i == "awaken" else "munch" if line.startswith("🍪") else
                                     "thud" if b.last and b.last[1] > 30 else "boop")
+                self.fx_t0 = time.time()
                 break
         if b.winner is not None:
             self.queue = []
             self.finish()
         self.draw_battle()
+        self.animate()
         if self.queue:
-            self.after_id = self.win.after(850, self.tick)
+            self.after_id = self.win.after(1150, self.tick)
 
     def awaken(self):
         if self.queue:
@@ -9582,7 +9688,9 @@ class Arena:
         if line:
             self.log.append(line)
             self.app.sound.play("fanfare")
+            self.battle.fx, self.fx_t0 = {"kind": "awaken", "side": 0}, time.time()
             self.draw_battle()
+            self.animate()
 
     def finish(self):
         won = self.battle.winner == 0
@@ -9611,24 +9719,219 @@ class Arena:
             self.log.append("💤 Your team needs a nap… try again!")
         write_save(self.app.save)
 
-    def fighter_card(self, f, x, flip, active):
+    def pose(self, side, fx, p):
+        """Where / how a side's fighter is drawn this frame: offset, size, flash, sink (faint), the knocked-out Blip still on screen."""
+        o = {"ox": 0, "oy": 0, "s": 8.0, "flash": False, "sink": 0.0, "old": None, "hp": None}
+        if fx is None or p >= 1:
+            return o
+        kind, d = fx["kind"], (1 if side == 0 else -1)
+        adir = 1 if fx.get("side", 0) == 0 else -1
+        K = 2.2                                                   # the web canvas is 360 wide, this one 780
+        isA, isT = fx.get("side") == side, fx.get("side") is not None and fx.get("side") != side
+        if kind == "enter":
+            q = _clamp01(p / 0.55)
+            z = 1 + 2.7 * (q - 1) ** 3 + 1.7 * (q - 1) ** 2
+            o["s"], o["oy"] = max(0.4, 8 * z), (1 - q) * -30
+        if isA:
+            if kind == "hit" and not fx["ranged"]:
+                o["ox"] = d * math.sin(math.pi * _clamp01(p / 0.5)) * 40 * K
+            elif kind == "hit":
+                o["ox"] = -d * math.sin(math.pi * _clamp01(p / 0.3)) * 7 * K
+            elif kind == "awaken":
+                o["s"] = 8 * (1 + 0.14 * math.sin(p * math.pi * 3) * (1 - p))
+                o["flash"] = math.sin(p * math.pi * 4) ** 2 * (1 - p) > 0.55
+            elif kind in ("heal", "summon"):
+                o["oy"] = -abs(math.sin(p * math.pi * 2)) * 7 * K
+        if isT and kind == "miss":
+            q = _clamp01(p / 0.55)
+            o["ox"], o["oy"] = -adir * math.sin(math.pi * q) * 18 * K, -math.sin(math.pi * q) * 14 * K
+        if isT and kind == "hit" and p >= 0.35:
+            q = (p - 0.35) / 0.65
+            k = 1.6 if fx["crit"] or fx["mult"] > 1 else 1
+            o["ox"] = math.sin(q * 55) * 5 * k * (1 - q) * K + adir * 9 * K * math.sin(math.pi * _clamp01(q * 2.2))
+            o["flash"] = (1 - q * 4.5) > 0.4
+            if fx["out"] and p < 0.9:
+                o["old"] = fx["dfn"]
+            if fx["out"] and p >= 0.55:
+                z = _clamp01((p - 0.55) / 0.35)
+                o["sink"] = z
+        elif isT and kind == "hit" and fx["out"]:
+            o["old"] = fx["dfn"]
+        if fx.get("hp_from") is not None and ((isT and kind == "hit") or (isA and kind == "heal")):
+            o["hp_from"], o["hp_q"] = fx["hp_from"], _clamp01((p - 0.4) / 0.35)
+        return o
+
+    def fighter_card(self, f, x, flip, active, o=None):
         c = self.c
-        st = f.st
-        scale = 8 if active else 3
+        o = o or {"ox": 0, "oy": 0, "s": 8.0, "flash": False, "sink": 0.0}
         if active:
-            draw_sprite(c, f.kind, f.color, x, 120, scale, face="happy" if f.hp > f.max_hp * 0.5 else "normal")
+            sc, sink = o["s"], o["sink"]
+            if sink:
+                sc = max(2.0, sc * (1 - 0.55 * sink))
+            sx, sy = x + (128 - 16 * sc) / 2 + o["ox"], 120 + (104 - 13 * sc) / 2 + o["oy"] + sink * sink * 70
+            if f.awakened:                                       # ✨ a pulsing glow behind awakened Blips
+                g = 0.5 + 0.5 * math.sin(time.time() * 3)
+                for r, col in ((74 + g * 6, "#3a3050"), (62 + g * 5, "#5a4a60"), (50 + g * 4, "#7a6a60")):
+                    c.create_oval(x + 64 - r + o["ox"], 172 - r * 0.8 + o["oy"], x + 64 + r + o["ox"], 172 + r * 0.8 + o["oy"], fill=col, outline="")
+            sil = "#ffffff" if o["flash"] else "#3a3360" if sink > 0.5 else None
+            draw_sprite(c, f.kind, f.color, int(sx), int(sy), sc, face="happy" if f.hp > f.max_hp * 0.5 else "normal", silhouette=sil)
             w = 220
             bx = x - (60 if flip else 0)
-            c.create_text(bx + w / 2, 96, text=f"{type_label(st)} {f.kind}" + (" ✨" if f.awakened else ""), fill="#ffffff",
+            hp = f.hp
+            if o.get("hp_from") is not None:                     # the bar drains (or fills) instead of jumping
+                hp = o["hp_from"] + (f.hp - o["hp_from"]) * o["hp_q"]
+            c.create_text(bx + w / 2, 96, text=f"{type_label(f.st)} {f.kind}" + (" ✨" if f.awakened else ""), fill="#ffffff",
                           font=("Segoe UI", 12, "bold"))
             c.create_rectangle(bx, 236, bx + w, 252, fill="#14121e", outline="")
-            frac = f.hp / f.max_hp
+            frac = hp / f.max_hp
             c.create_rectangle(bx, 236, bx + w * frac, 252, fill=self.GREEN if frac > 0.5 else "#ffd23a" if frac > 0.2 else "#ff5a7a", outline="")
-            c.create_text(bx + w / 2, 244, text=f"{f.hp} / {f.max_hp}", fill="#14121e" if frac > 0.4 else "#ffffff", font=("Segoe UI", 9, "bold"))
+            c.create_text(bx + w / 2, 244, text=f"{round(hp)} / {f.max_hp}", fill="#14121e" if frac > 0.4 else "#ffffff", font=("Segoe UI", 9, "bold"))
+
+    def animate(self):
+        """Redraw every frame while a move (or the confetti) is playing."""
+        if self.anim_id:
+            self.win.after_cancel(self.anim_id)
+            self.anim_id = None
+        b = self.battle
+        if b is None or not self.win.winfo_exists():
+            return
+        t = time.time()
+        playing = getattr(b, "fx", None) is not None and t - self.fx_t0 < ARENA_FXD
+        confetti = b.winner == 0 and self.end_t is not None and t - self.end_t < 3.2
+        if playing or confetti:
+            self.render()
+            self.anim_id = self.win.after(40, self.animate)
+        else:
+            self.render()
+
+    def burst(self, kind, cx, cy, s, big):
+        """The type effect at the point of impact (s = seconds since impact, 0 to 0.6)."""
+        c, cols = self.c, ARENA_FX_COL.get(kind, ARENA_FX_COL["plain"])
+        q = _clamp01(s / 0.6)
+        e, n, K = 1 - (1 - q) ** 2, 16 if big else 10, 2.2
+        if kind == "volt":
+            if int(s * 30) % 2:
+                for k in range(3):
+                    x, y, pts = cx + (k - 1) * 18 * K, cy - 50 * K, []
+                    pts += [x, y]
+                    for j in range(5):
+                        x += (_fx_rand(k, j) - 0.5) * 26 * K
+                        y += 20 * K
+                        pts += [x, y]
+                    c.create_line(*pts, fill=cols[0], width=5)
+            return
+        if kind == "gust":
+            for k in range(3):
+                pts = []
+                a = 0.0
+                while a < 5:
+                    r, an = (6 + a * 7 * e + k * 4) * K, a + s * 14 + k * 2.1
+                    pts += [cx + math.cos(an) * r, cy + math.sin(an) * r * 0.6]
+                    a += 0.4
+                c.create_line(*pts, fill=cols[0], width=4, smooth=True)
+            return
+        for i in range(n):
+            an = (i / n) * math.pi * 2 + _fx_rand(i) * 0.8
+            sp = 0.5 + _fx_rand(i, 1) * 0.9
+            d = 50 * e * sp * K
+            x, y = cx + math.cos(an) * d, cy + math.sin(an) * d
+            w = (3 + _fx_rand(i, 2) * 3 * (1.4 if big else 1)) * 1.8 * (1 - q * 0.4)
+            col = cols[i % 3]
+            if kind == "spark":
+                y -= s * 36 * K
+            elif kind in ("splash", "stone"):
+                y += s * s * 150 * K - (18 * e * K if kind == "splash" else 0)
+            elif kind == "sprout":
+                y += s * 46 * K
+                x += math.sin(s * 9 + i) * 8 * K
+            elif kind in ("frost", "sweet"):
+                y += s * (22 if kind == "frost" else 40) * K
+            elif kind == "phantom":
+                y -= s * 50 * K
+            if kind == "splash":
+                c.create_oval(x - w, y - w, x + w, y + w, fill=col, outline="")
+            elif kind == "cosmic":
+                tw = 1 if int(s * 20 + i) % 2 else 0.5
+                c.create_rectangle(x - 2, y - 11 * tw, x + 2, y + 11 * tw, fill=col, outline="")
+                c.create_rectangle(x - 11 * tw, y - 2, x + 11 * tw, y + 2, fill=col, outline="")
+            elif kind == "frost":
+                c.create_polygon(x, y - w * 1.5, x + w, y, x, y + w * 1.5, x - w, y, fill=col, outline="")
+            elif kind == "phantom":
+                c.create_oval(x - w - 2, y - w - 2, x + w + 2, y + w + 2, fill=col, outline="")
+            else:
+                c.create_rectangle(x - w / 2, y - w / 2, x + w / 2, y + w / 2, fill=col, outline="")
+
+    def draw_fx(self, fx, p, cen):
+        """Everything drawn on top of the fighters: projectile, impact, number, shield, sparkles, rings, dust."""
+        c, K = self.c, 2.2
+        side = fx.get("side")
+        if side is None or p >= 1:
+            return
+        A = cen.get(side)
+        D = cen.get(1 - side)
+        kind, col = fx["kind"], ARENA_FX_COL.get(fx.get("type"), ARENA_FX_COL["plain"])
+        if kind == "hit" and A and D:
+            if fx["ranged"] and 0.08 < p < 0.38:
+                q = (p - 0.08) / 0.3
+                x, y = A[0] + (D[0] - A[0]) * q, A[1] + (D[1] - A[1]) * q - math.sin(math.pi * q) * 12 * K
+                c.create_oval(x - 18, y - 18, x + 18, y + 18, fill=col[1], outline="")
+                c.create_oval(x - 11, y - 11, x + 11, y + 11, fill=col[0], outline="")
+            if p >= 0.33:
+                self.burst(fx["type"], D[0], D[1], (p - 0.33) * ARENA_FXD, fx["crit"] or fx["mult"] > 1)
+                q = _clamp01((p - 0.33) / 0.2)
+                if q < 1:
+                    r = (10 + q * 34) * K
+                    c.create_oval(D[0] - r, D[1] - r, D[0] + r, D[1] + r, outline="#ffffff", width=max(1, round(5 * (1 - q))))
+            if p >= 0.38:
+                q = _clamp01((p - 0.38) / 0.62)
+                big = fx["crit"] or fx["mult"] > 1
+                sz = round((26 if big else 18) * (0.6 + q * 2.7 if q < 0.15 else 1) * 1.15)
+                ty = D[1] - (14 + q * 24) * K
+                if q < 0.9:
+                    c.create_text(D[0] + 2, ty + 2, text=f"-{fx['dmg']}", fill="#14121e", font=("Segoe UI", sz, "bold"))
+                    c.create_text(D[0], ty, text=f"-{fx['dmg']}", fill="#ffd23a" if fx["crit"] else "#ff8a5a" if big else "#ff5a7a", font=("Segoe UI", sz, "bold"))
+                    if fx["crit"] or fx["mult"] != 1:
+                        t2 = "CRITICAL!" if fx["crit"] else "super effective!" if fx["mult"] > 1 else "not very effective…"
+                        c.create_text(D[0], ty + 28, text=t2, fill="#ffffff", font=("Segoe UI", 10, "bold"))
+        elif kind == "heal" and A:
+            for i in range(9):
+                y = A[1] + 66 - (p * 150 + i * 20) % 176
+                x = A[0] + math.sin(i * 2.3 + p * 6) * 80
+                c.create_rectangle(x - 2, y - 9, x + 2, y + 9, fill="#9ad8a8" if i % 2 else "#e8ffe8", outline="")
+                c.create_rectangle(x - 9, y - 2, x + 9, y + 2, fill="#9ad8a8" if i % 2 else "#e8ffe8", outline="")
+            c.create_text(A[0], A[1] - 90 - p * 40, text=f"+{fx['gain']}", fill=self.GREEN, font=("Segoe UI", 20, "bold"))
+        elif kind == "awaken" and A:
+            q = _clamp01(p / 0.7)
+            if q < 1:
+                r = (20 + q * 80) * K
+                c.create_oval(A[0] - r, A[1] - r, A[0] + r, A[1] + r, outline="#ffe066", width=max(1, round(6 * (1 - q))))
+                for i in range(10):
+                    an, rr = (i / 10) * 6.28, (20 + q * 70) * K
+                    c.create_rectangle(A[0] + math.cos(an) * rr - 4, A[1] + math.sin(an) * rr - 4, A[0] + math.cos(an) * rr + 4, A[1] + math.sin(an) * rr + 4, fill="#fff4b0", outline="")
+        elif kind == "miss" and D:
+            for k in range(3):
+                yy = D[1] + (-14 + k * 12) * K
+                c.create_line(D[0] - 66, yy, D[0] + 66, yy, fill="#ffffff", width=3)
+        elif kind == "enter":
+            q = _clamp01((p - 0.3) / 0.5)
+            if 0 < q < 1:
+                for cx_ in cen.values():
+                    for dx in (-1, 1):
+                        c.create_rectangle(cx_[0] + dx * (66 + q * 52), 236 - q * 16, cx_[0] + dx * (66 + q * 52) + 10 * (1 - q), 246 - q * 16, fill="#ffffff", outline="")
 
     def draw_battle(self):
-        c, b = self.c, self.battle
+        b = self.battle
         self.music.play(b.bg if b.winner is None and b.bg in ARENA_MUSIC else None)   # 🎵 special stages have music
+        self.render()
+
+    def render(self):
+        c, b = self.c, self.battle
+        if b is None:
+            return
+        fx = getattr(b, "fx", None)
+        p = (time.time() - self.fx_t0) / ARENA_FXD if fx else 9.0
+        if b.winner is not None and self.end_t is None:
+            self.end_t = time.time()
         c.delete("all")
         self.buttons = []
         draw_arena_bg(c, b.bg, self.CW, 2, self.CW / 120, 262)
@@ -9636,14 +9939,25 @@ class Arena:
         c.create_text(16, 22, anchor="w", text=f"⚔️ You vs {self.foe}  ·  {ARENA_BGS[b.bg]['name']}", fill="#ffffff",
                       font=("Segoe UI", 15, "bold"))
         c.create_rectangle(0, 262, self.CW, 266, fill="#3a3360", outline="")
+        cen = {}
         for side, x in ((0, 70), (1, 470)):
-            f = b.active(side)
+            o = self.pose(side, fx, p)
+            f = o["old"] or b.active(side)
             if f:
-                self.fighter_card(f, x, side == 1, True)
+                self.fighter_card(f, x, side == 1, True, o)
+                cen[side] = (x + 64 + o["ox"], 172 + o["oy"])
             for j, g in enumerate(b.sides[side]):           # the bench: little ones, gray when out
                 gx = (20 if side == 0 else self.CW - 160) + j * 48
                 draw_sprite(c, g.kind, g.color, gx, 50, 2, silhouette="#3a3360" if g.hp == 0 else None)
-        if b.last and b.winner is None:
+        if fx is not None and p < 1:
+            self.draw_fx(fx, p, cen)
+        if b.winner == 0 and self.end_t is not None and time.time() - self.end_t < 3.2:        # 🎉 confetti
+            t = time.time() - self.end_t
+            for i in range(60):
+                x = (_fx_rand(i) * self.CW + math.sin(t * 3 + i) * 24) % self.CW
+                y = -10 + t * (130 + _fx_rand(i, 1) * 190)
+                c.create_rectangle(x, y, x + 10, y + 6, fill=("#ff5a7a", "#ffd23a", "#9ad8a8", "#6fb7ff", "#c87aff")[i % 5], outline="")
+        if b.last and b.winner is None and fx is None:
             side, dmg, mult = b.last
             if dmg < 0:                                           # a snack
                 c.create_text(170 if side == 0 else 560, 110, text=f"+{-dmg}", fill=self.GREEN, font=("Segoe UI", 18, "bold"))

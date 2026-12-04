@@ -3802,7 +3802,7 @@
     }
   }
   function openBoard() {
-    save.board = save.board || {}; boardCheck();               // move any finished step along first, so the list is never over its goal const list = $("boardList"); list.innerHTML = "";
+    save.board = save.board || {}; boardCheck(); /* move any finished step along first, so the list is never over its goal */ const list = $("boardList"); list.innerHTML = "";
     for (const q of QB.quests) {
       const st = save.board[q.id], done = !!(st && st.done) || isUnlocked(q.kind);
       const card = doc().createElement("div"); card.className = "bqCard" + (done ? " done" : "");

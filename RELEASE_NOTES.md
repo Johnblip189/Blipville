@@ -1,6 +1,6 @@
-## 🌗 Blipville 1.2: Halfway There
+## 🌗 Blipville 1.7: Halfway There
 
-> **1.2.0:** ✨ Halfway there. 🌗
+> **1.7.0:** ✨ Halfway there. 🌗
 >
 > - 13 new Awakenings, with a few of them three stages deep.
 > - Arena battles now animate: lunges, hits, type effects, fainting and confetti.

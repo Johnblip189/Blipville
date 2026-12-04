@@ -3785,8 +3785,12 @@
     const p = addPet(q.kind, { quiet: true }); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]); persist(true);
     toast(`📋 ${q.done}`, 5); if (p) say(p, pick(KINDS[q.kind].lines), 4);
   }
+  let boardBusy = false;
   function boardCheck() {
-    if (!boardOn()) return;
+    if (!boardOn() || boardBusy) return;
+    boardBusy = true; try { boardCheckInner(); } finally { boardBusy = false; }
+  }
+  function boardCheckInner() {
     for (const q of QB.quests) {
       const st = (save.board || {})[q.id]; if (!st || st.done) continue;
       while (!st.done && boardStepProgress(q, st) >= q.steps[st.step].goal) {
@@ -3798,7 +3802,7 @@
     }
   }
   function openBoard() {
-    save.board = save.board || {}; const list = $("boardList"); list.innerHTML = "";
+    save.board = save.board || {}; boardCheck();               // move any finished step along first, so the list is never over its goal const list = $("boardList"); list.innerHTML = "";
     for (const q of QB.quests) {
       const st = save.board[q.id], done = !!(st && st.done) || isUnlocked(q.kind);
       const card = doc().createElement("div"); card.className = "bqCard" + (done ? " done" : "");
@@ -3808,7 +3812,7 @@
       q.steps.forEach((s, i) => {
         const li = doc().createElement("li"); const isDone = done || (st && st.step > i), isNow = st && !st.done && st.step === i;
         li.className = isDone ? "ok" : isNow ? "now" : "";
-        li.textContent = isNow ? `${s.text}: ${boardStepProgress(q, st)}/${s.goal}` : s.text; steps.appendChild(li);
+        li.textContent = isNow ? `${s.text}: ${Math.min(s.goal, boardStepProgress(q, st))}/${s.goal}` : s.text; steps.appendChild(li);
         if (isNow) { const bar = doc().createElement("div"); bar.className = "bqBar"; const f = doc().createElement("div"); f.style.width = Math.min(100, boardStepProgress(q, st) / s.goal * 100) + "%"; bar.appendChild(f); li.appendChild(bar); }
       });
       card.appendChild(steps);

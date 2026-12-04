@@ -216,8 +216,7 @@
   const modCode = () => { try { return localStorage.getItem("blipville-mod"); } catch (e) { return null; } };
   const codeOwners = (k) => Object.keys(D.modCodeKinds || {}).filter((h) => D.modCodeKinds[h].includes(k));   // 💎 one moderator code's own Blips
   const SECRET = new Set(D.secretKinds || []);
-  const BUY = { Miso: 500 };                     // 🛒 buy in the Beastiary with hearts
-  const isUnlocked = (k) => BUY[k] ? (save.bought || []).includes(k) : SECRET.has(k) ? (save.merchKinds || []).includes(k) : NEXUS_ID[k] ? (save.apexNexusCores || []).includes(NEXUS_ID[k]) : (save.merchKinds || []).includes(k) || (save.eventKinds || []).includes(k) ? true : (D.groups.eventKinds || []).includes(k) ? false : DREAMS.has(k) ? save.badDreams.includes(k) : EGYPT.has(k) ? save.gods.includes(k) : codeOwners(k).length ? codeOwners(k).includes(modCode()) : MODK.has(k) ? isCreator() || isMod() : CREATOR.has(k) ? isCreator() : AWAKEN_BASE[k] ? awLevel(AWAKEN_BASE[k]) >= awStage(k) && isUnlocked(AWAKEN_BASE[k]) : GHOST.has(k) ? save.ghosts.includes(k) : LEG.has(k) ? save.legends.includes(k) : WORLD_OF[k] ? save.worlds.includes(WORLD_OF[k]) : GIZMOS.has(k) ? (save.gizmos || []).includes(k) : SHOPKEEPER.has(k) ? (save.gizmos || []).length > 0 : GIFTS.has(k) ? save.gifts.includes(k) : KAIJU.has(k) ? save.kaiju.includes(k) : CRYPT.has(k) ? save.cryptids.includes(k) : (RARE.has(k) ? save.hatched.includes(k) : NIGHT.has(k) ? D.unlocks[k] <= save.nightsWon || (save.robosFound || []).includes(k) : true);
+  const isUnlocked = (k) => SECRET.has(k) ? (save.merchKinds || []).includes(k) : NEXUS_ID[k] ? (save.apexNexusCores || []).includes(NEXUS_ID[k]) : (save.merchKinds || []).includes(k) || (save.eventKinds || []).includes(k) ? true : (D.groups.eventKinds || []).includes(k) ? false : DREAMS.has(k) ? save.badDreams.includes(k) : EGYPT.has(k) ? save.gods.includes(k) : codeOwners(k).length ? codeOwners(k).includes(modCode()) : MODK.has(k) ? isCreator() || isMod() : CREATOR.has(k) ? isCreator() : AWAKEN_BASE[k] ? awLevel(AWAKEN_BASE[k]) >= awStage(k) && isUnlocked(AWAKEN_BASE[k]) : GHOST.has(k) ? save.ghosts.includes(k) : LEG.has(k) ? save.legends.includes(k) : WORLD_OF[k] ? save.worlds.includes(WORLD_OF[k]) : GIZMOS.has(k) ? (save.gizmos || []).includes(k) : SHOPKEEPER.has(k) ? (save.gizmos || []).length > 0 : GIFTS.has(k) ? save.gifts.includes(k) : KAIJU.has(k) ? save.kaiju.includes(k) : CRYPT.has(k) ? save.cryptids.includes(k) : (RARE.has(k) ? save.hatched.includes(k) : NIGHT.has(k) ? D.unlocks[k] <= save.nightsWon || (save.robosFound || []).includes(k) : true);
 
   // ------------------------------------------------------------------ canvas & layout
   const cv = $("world"), ctx = cv.getContext("2d");
@@ -2626,19 +2625,14 @@
       const cells = document.createElement("div"); cells.className = "zooCells";
       for (const k of kinds) {
         total++;
-        const open = isUnlocked(k), peek = !open && (save.peeked.includes(k) || !!WORLD_OF[k] || !!BUY[k]); if (open) found++;
+        const open = isUnlocked(k), peek = !open && (save.peeked.includes(k) || !!WORLD_OF[k]); if (open) found++;
         const b = document.createElement("button");
         b.className = open ? "" : peek ? "locked peeked" : "locked";
         b.appendChild(thumb(k, KINDS[k].default || 0, !open && !peek, 4));
         const label = document.createElement("span"); label.textContent = open || peek ? k : "???"; b.appendChild(label);
-        if (!open) { const tag = document.createElement("small"); tag.textContent = skyLocked(k) ? "…" : BUY[k] ? `🛒 ${BUY[k]} 💖` : peek ? `🔒 ${how(k)}` : "tap to peek 👀"; b.appendChild(tag); }
+        if (!open) { const tag = document.createElement("small"); tag.textContent = skyLocked(k) ? "…" : peek ? `🔒 ${how(k)}` : "tap to peek 👀"; b.appendChild(tag); }
         b.onclick = () => {
           if (skyLocked(k)) return;
-          if (!open && BUY[k]) {
-            if (save.hearts < BUY[k]) { toast(`${k} costs ${BUY[k]} 💖. You have ${save.hearts}. Care for your Blips to earn more!`, 3.5); return; }
-            if (armed !== b) { if (armed) armed.reset(); armed = b; b.classList.add("armed"); b.lastChild.textContent = `tap again: buy for ${BUY[k]} 💖`; b.reset = () => { b.classList.remove("armed"); b.lastChild.textContent = `🛒 ${BUY[k]} 💖`; }; return; }
-            save.hearts -= BUY[k]; (save.bought = save.bought || []).push(k); persist(true); updateHearts(true); sfx("fanfare"); toast(`🧡 ${k} joined your Beastiary!`, 3); openZoo(swapPet); return;
-          }
           if (!open && peek) { toast(`${k}: ${how(k)} to unlock it!`); return; }
           if (!open) {
             if (armed !== b) {                       // first tap: spoiler warning

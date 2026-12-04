@@ -5147,8 +5147,8 @@ SEASON_LINES = {
     "spooky": ["boo! did i scare you?", "happy spooky season!", "*spooky noises*", "trick or treat?"],
 }
 HATS.update({
- 'Black Tux': {'slot': 'neck', 'price': 40, 'at': '2026-12-09T20:00:00Z', 'y': -1, 'colors': {'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}, 'rows': ['kkkwrrwkkk', 'kkkwwwwkkk', 'kkkkwwkkkk']},
- 'Bone Suit': {'slot': 'neck', 'price': 40, 'at': '2026-12-09T20:00:00Z', 'y': -1, 'colors': {'k': '#1a1f1c', 'w': '#e0b040'}, 'rows': ['kkwwwwwwkk', 'kkwkwwkwkk', 'kkkwwwwkkk']},
+ 'Black Tux': {'slot': 'neck', 'price': 40, 'y': -1, 'colors': {'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}, 'rows': ['kkkwrrwkkk', 'kkkwwwwkkk', 'kkkkwwkkkk']},
+ 'Bone Suit': {'slot': 'neck', 'price': 40, 'y': -1, 'colors': {'k': '#1a1f1c', 'w': '#e0b040'}, 'rows': ['kkwwwwwwkk', 'kkwkwwkwkk', 'kkkwwwwkkk']},
 })
 BAT = ["x...x", "xx.xx", ".xxx."]
 BALL = [".ooo.", "owwro", "owrro", "orrwo", ".ooo."]

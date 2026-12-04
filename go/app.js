@@ -958,8 +958,8 @@
     openSheet("caveSheet");
   }
   const GRIFFIN = () => { const u = Math.max(3, Math.round(W / 130)); return { x: W * 0.13, s: Math.max(3, Math.round(u * 0.9)) }; };   // the black one stands out in the open in town
-  // 🏚️ the Manor: a tall dark house in the middle of town (opens manor.js). Appears with the moon on Dec 9.
-  const manorOn = () => !!window.BlipManor && (Date.now() >= MOON_AT || !!window.__BLIP_DEV) && !cave && !hereWorld();
+  // 🏚️ the Manor: a tall dark house in the middle of town (opens manor.js). 
+  const manorOn = () => !!window.BlipManor && !cave && !hereWorld();
   const MANOR = () => { const u = Math.max(3, Math.round(W / 150)); return { x: W * 0.5, u, w: 30 * u, h: 22 * u }; };
   function townManor(t) {
     if (!manorOn()) return;
@@ -1309,8 +1309,6 @@
     }
   }
   function callSkyGod() { const kind = skyCall.kind; skyCall = null; startSkyCut(kind, () => skyFound(kind)); }
-  // the Dec 9 drop time (the Manor appears then)
-  const MOON_AT = Date.parse((D.questBoard && D.questBoard.at) || "2026-12-09T20:00:00Z");
   const dayStamp = () => new Date().toISOString().slice(0, 10);
   const founderPlaced = () => (save.founderPlaced = save.founderPlaced || {});
   function founderSummon(i) {

@@ -1,5 +1,5 @@
 // Offline support: keep the app files cached so Blipville Play works without internet.
-const CACHE = "blipville-go-v135";
+const CACHE = "blipville-go-v136";
 const FILES = ["./", "index.html", "style.css?v=57", "app.js?v=57", "countdown.js?v=57", "data.js?v=57", "manifest.webmanifest",
                "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
                "offline.html", "icons/server-down.png", "icons/maintenance.png"];

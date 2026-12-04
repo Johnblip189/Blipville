@@ -3785,6 +3785,12 @@
     const p = addPet(q.kind, { quiet: true }); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]); persist(true);
     toast(`📋 ${q.done}`, 5); if (p) say(p, pick(KINDS[q.kind].lines), 4);
   }
+  function boardAdvance(q, st) {
+    st.step++;
+    if (st.step >= q.steps.length) { st.done = true; boardFound(q); }
+    else { st.base = stat(q.steps[st.step].stat); sfx("coin"); toast(`📋 ${q.name}: step ${st.step} of ${q.steps.length} done!`, 3.5); }
+    persist(true); if (!$("boardSheet").hidden) openBoard();
+  }
   let boardBusy = false;
   function boardCheck() {
     if (!boardOn() || boardBusy) return;
@@ -3793,12 +3799,7 @@
   function boardCheckInner() {
     for (const q of QB.quests) {
       const st = (save.board || {})[q.id]; if (!st || st.done) continue;
-      while (!st.done && boardStepProgress(q, st) >= q.steps[st.step].goal) {
-        st.step++;
-        if (st.step >= q.steps.length) { st.done = true; boardFound(q); }
-        else { st.base = stat(q.steps[st.step].stat); sfx("coin"); toast(`📋 ${q.name}: step ${st.step} of ${q.steps.length} done!`, 3.5); }
-        persist(true); if (!$("boardSheet").hidden) openBoard();
-      }
+      while (!st.done && boardStepProgress(q, st) >= q.steps[st.step].goal) boardAdvance(q, st);
     }
   }
   function openBoard() {
@@ -3813,6 +3814,7 @@
         const li = doc().createElement("li"); const isDone = done || (st && st.step > i), isNow = st && !st.done && st.step === i;
         li.className = isDone ? "ok" : isNow ? "now" : "";
         li.textContent = isNow ? `${s.text}: ${Math.min(s.goal, boardStepProgress(q, st))}/${s.goal}` : s.text; steps.appendChild(li);
+        if (isNow && boardStepProgress(q, st) >= s.goal) { const cb = doc().createElement("button"); cb.className = "gzBuy"; cb.textContent = "✅ Done! Continue"; cb.onclick = () => { boardAdvance(q, st); }; li.appendChild(cb); }
         if (isNow) { const bar = doc().createElement("div"); bar.className = "bqBar"; const f = doc().createElement("div"); f.style.width = Math.min(100, boardStepProgress(q, st) / s.goal * 100) + "%"; bar.appendChild(f); li.appendChild(bar); }
       });
       card.appendChild(steps);

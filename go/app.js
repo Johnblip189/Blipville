@@ -3305,6 +3305,11 @@
     save.ghosts = [...D.groups.ghosts]; save.legends = [...D.groups.legends]; save.worlds = WORLDS.map((w) => w.name);
     save.nightsWon = Math.max(4, save.nightsWon); save.awakened = Object.keys(AWAKEN_CHAIN);
     save.awakenLevel = Object.fromEntries(Object.entries(AWAKEN_CHAIN).map(([b, ch]) => [b, ch.length]));
+    const addAll = (key, list) => { save[key] = Array.from(new Set([...(save[key] || []), ...list])); };      // everything else that has its own list
+    addAll("gods", [...EGYPT]); addAll("badDreams", [...DREAMS]); addAll("eventKinds", D.groups.eventKinds || []); addAll("gifts", [...GIFTS]);
+    addAll("gizmos", [...GIZMOS]); addAll("merchKinds", [...SECRET]); addAll("apexNexusCores", Object.values(NEXUS_ID));
+    for (const q of QB.quests || []) { save.board = save.board || {}; save.board[q.id] = { step: q.steps.length, base: 0, done: true }; addAll("merchKinds", [q.kind]); }
+    addAll("skins", Object.keys(KINDS).flatMap((k) => (D.kinds[k].colors || []).filter((c) => c.unlock || c.event).map((c) => `${k}:${c.name}`)));
     persist(true); sfx("fanfare"); toast("🔓 Everything's unlocked!", 2.5);
   };
   $("devCreators").onclick = () => { devAddCreators(); closeSheets(); };

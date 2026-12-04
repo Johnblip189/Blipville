@@ -12660,6 +12660,11 @@ class App:
         sv["unlocked"] = list(UNLOCKS)
         sv["awakened"] = list(AWAKEN_CHAIN)
         sv["awaken_level"] = {b: len(ch) for b, ch in AWAKEN_CHAIN.items()}
+        def add_all(key, items):                                      # every other kind of unlock keeps its own list
+            sv[key] = list(dict.fromkeys(list(sv.get(key, [])) + list(items)))
+        add_all("gods", EGYPT_GODS); add_all("bad_dreams", BAD_DREAMS); add_all("event_kinds", PROWL); add_all("gifts", GIFTS)
+        add_all("gizmos", GIZMOS); add_all("merch_kinds", SECRET_KINDS)
+        add_all("skins", [f"{k}:{c['name']}" for k in VARIANTS for c in kind_colors(k) if c.get("event") or c.get("unlock")])
         write_save(sv)
         self.sound.play("fanfare")
         if self.pets:

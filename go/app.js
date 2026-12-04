@@ -1617,7 +1617,7 @@
   let glitchTimer = 0;
   function toast(text, secs = 3, plain = false) {
     const el = $("toast"); clearInterval(glitchTimer);
-    if (!plain && (save.merchKinds || []).includes("Error 404")) {
+    if (!plain && (save.merchKinds || []).includes("Error 404") && Math.random() < 0.06) {     // only now and then: readable pop-ups the rest of the time
       el.classList.add("morse"); secs = Math.max(secs, 4.5);
       const junk = "▒░▓█/\\|#", paint = () => { el.textContent = [...morseText].map((c) => (c !== " " && Math.random() < 0.09 ? junk[Math.floor(Math.random() * junk.length)] : c)).join(""); };
       paint(); glitchTimer = setInterval(paint, 90);

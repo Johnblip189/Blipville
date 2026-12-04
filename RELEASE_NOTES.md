@@ -7,6 +7,8 @@
 > - Cryptids you have spotted get a Field Sketch colour.
 > - Twenty near-identical Blips retired (your pets stay), and a few more redraws.
 > - Plenty of Blips got better Arena types.
+> - 🏚️ The Manor opens its doors on Dec 9, with the Fountain of Sins and the Founders' Gallery inside.
+> - 😈 Sintrigger: a Blip's sin can twist its Awakened form.
 > - ...and the rest arrives soon. 👀
 
 ## 💜 Blipville 1.5

@@ -3556,21 +3556,21 @@ GIFT_UNTIL = GIFT_DROPS[-1]["until"] if GIFT_DROPS else ""
 GIFT_UNTIL_TEXT = GIFT_DROPS[-1]["until_text"] if GIFT_DROPS else ""
 
 # 🕳️ Secret Blips: locked for everyone until found (found = added to merch_kinds, which saves and save codes already carry).
-SECRET_KINDS = {"Error 404", "Mimic", "Daybeam", "Nightpearl", "Purrkin"}      # found on the website (corner tap, a chase, and the sky: see go/app.js)
+SECRET_KINDS = {"Error 404", "Mimic", "Daybeam", "Nightpearl", "Purrkin", "Strawbeel"}      # found on the website (corner tap, a chase, and the sky: see go/app.js)
 
 # ☀️🌙 The sky gods wake up a few days apart. Each drops at an exact moment (3 PM Eastern; in December that is 20:00 UTC) and is then
 # called from the sky: tap the sun by day for Daybeam, tap the moon at night for Nightpearl. After the drop they stay available.
 # 📋 The Quest Board appears on the same day. Story quests: do each step in order (each counts from when the step starts); the last one
 # brings a new Blip to town. Steps use the game's own counters: pets, cookies (fed), bond_ups (friendship levels), arena_wins.
-QUEST_BOARD = {"at": "2026-12-09T20:00:00Z", "quests": [
+QUEST_BOARD = {"at": "2026-12-05T00:00:00Z", "quests": [
     {"id": "hollow", "kind": "Purrkin", "name": "The Hollow Harvest",
      "intro": "Somebody left a carved pumpkin on the board. It's smiling a little too much.",
      "steps": [{"text": "Pet your Blips 30 times", "stat": "pets", "goal": 30},
                {"text": "Give your Blips 15 cookies", "stat": "cookies", "goal": 15},
                {"text": "Raise a friendship level 3 times", "stat": "bond_ups", "goal": 3}],
      "done": "The pumpkin hops off the board... and Purrkin joins your town! 🎃"}]}
-SKY_GODS = {"Daybeam": {"at": "2026-12-09T20:00:00Z", "when": "day", "cut": "dawn"},
-            "Nightpearl": {"at": "2026-12-09T20:00:00Z", "when": "night", "cut": "quiet"},
+SKY_GODS = {"Daybeam": {"at": "2026-12-05T00:00:00Z", "when": "day", "cut": "dawn"},
+            "Nightpearl": {"at": "2026-12-05T00:00:00Z", "when": "night", "cut": "quiet"},
             "eclipse_after_both": True, "drop_note": "3 PM Eastern"}
 
 # 🎂 Cake Day (Dec 8): gift boxes pop up in town all day, so staying active pays. No chance involved (our motto: no
@@ -4086,6 +4086,13 @@ NEW_ANIMALS.update({
 # >>> MISO (written by tools/miso_apply.py)
 NEW_ANIMALS.update({'Miso': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': True, 'body': ['.oo..........oo.', '.obo........obo.', '.obpo.oooo.opBo.', '.obbBo*bbBobbBo.', 'obbbbb*bbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obpbbbbbbbbbbpBo', 'oBbbbrrkkrrbbbBo', '.obkkkwwwwkkkBo.', '.oBkkkkwwkkkkBo.', '..ooBkkkkkkBoo..'], 'colors': [{'name': 'Marmalade', 'o': '#5a2a0a', 'b': '#ff9a3a', 'B': '#d8701a', 'l': '#ffd09a', 'p': '#ff7a6a', 'e': '#2a1408', 'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}, {'name': 'Cream', 'o': '#6a4a2a', 'b': '#ffe2a8', 'B': '#e0b878', 'l': '#fff4d8', 'p': '#ff9a9a', 'e': '#2a1a10', 'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}, {'name': 'Grey Tabby', 'o': '#2a2a38', 'b': '#a8a8b8', 'B': '#7a7a8e', 'l': '#e0e0ec', 'p': '#ff9ab0', 'e': '#1a1a24', 'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}], 'lines': ["i'm dressed for a wedding. whose? unclear.", '*adjusts bow tie* classy.', 'do not spill soup on me.', 'formal wear. casual vibes.', 'i look like a million cookies.']}})
 # <<< MISO
+# >>> FOUNDERS (written by tools/founders_apply.py)
+NEW_ANIMALS.update({'Firstlight': {'eyes': 5, 'move': 'float', 'speed': 0.9, 'mouth': False, 'lines': ['i made the light because it sounded fun.', 'the dark was lonely. so i said: let there be sparkle.', "mirrorshade? he's my opposite. we don't talk much.", 'the town is so bright. i did that. kind of.'], 'body': ['y..y.yy..yy.y..y', '.y.yy.y..y.yy.y.', '..yooooooooooy..', '.oobbbbbbbbbBoo.', 'obbbbbbbbbbbbbBo', 'obvbbbbbbbbbbvBo', 'obbbbbbbbbbbbbBo', 'obpbbbbbbbbbbpBo', 'oBbbbyyyyyybbbBo', '.obbbyyllyybbBo.', '.oBBbbbvvbbbBBo.', '..ooBBBBBBBBoo..'], 'colors': [{'name': 'Dawn', 'o': '#1a1030', 'b': '#fff4d8', 'l': '#ffffff', 'p': '#ffb8c0', 'y': '#ffcf3a', 'v': '#5a3a8a', 'e': '#2a1a48'}]}, 'Hourglint': {'eyes': 5, 'move': 'walk', 'speed': 0.9, 'mouth': False, 'lines': ["tick. tock. you're early. or late. i can't tell.", 'i keep time. i just never keep appointments.'], 'body': ['.cccccccccccccc.', '.obbbbbbbbbbbBo.', '.obbbbbbbbbbbBo.', '..obbbbbbbbbBo..', '..obbbbbbbbbBo..', '..obbbbbbbbbBo..', '..opbbbbbbbbpo..', '....oobbbBoo....', '....oooyyooo....', '...obbbbbbbBo...', '.obbyyyyyyyybBo.', '.cccccccccccccc.'], 'colors': [{'name': 'Brass', 'o': '#101c38', 'b': '#4a78c8', 'l': '#9ac0ff', 'c': '#d8b040', 'w': '#f4f0e0', 'k': '#3a2a10', 'y': '#ff9a3a', 'p': '#ff9ab4', 'e': '#0a1226'}]}, 'Spanglow': {'eyes': 5, 'move': 'walk', 'speed': 0.9, 'mouth': False, 'lines': ["i'm everywhere. mostly here, though.", "don't mind the pigeon. he pays rent."], 'body': ['w...oooooooo...w', '..ooobbbbbBooo..', '.obbbbbbbbbbbBo.', 'obbbbbbbbbbbbbBo', 'obbwbbbbbbbbwbBo', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'cobbbbbbbbbbbBoc', 'ccobbbbbbbbbBocc', 'cccobbbbbbbBoccc', '.ccooobbbBooocc.', '....oooooooo....'], 'colors': [{'name': 'Nebula', 'o': '#140a30', 'b': '#4a3a9a', 'l': '#a88ae8', 'c': '#ffd23a', 'w': '#ffffff', 'p': '#ff8ab4', 'e': '#ffe27a'}]}, 'Duskmirror': {'eyes': 5, 'move': 'walk', 'speed': 0.9, 'mouth': False, 'lines': ["i walk backwards so you don't have to.", 'the dark side of the mirror is very polite.'], 'body': ['gg.oo......oo.gg', 'g.obbo....oBBog.', '.obbbbooooBBBBo.', 'obbbbbbbkBBBBBBo', 'obbbbbbbkBBBBBBo', 'obbbbbbbkBBBBBBo', 'obbbbbbkkBBBBBBo', 'obpbbbbbkBBBBpBo', 'obbbbbbkkBBBBBBo', '.obbbbbbkBBBBBo.', '.ooBbbbbkBBBBoo.', '..oooooookoooo..'], 'colors': [{'name': 'Reverse', 'o': '#0c0818', 'b': '#b8a8f0', 'B': '#2a1a44', 'l': '#d8d0ff', 'k': '#d03a4a', 'g': '#ffd23a', 'p': '#ffd23a', 'e': '#ff5a6a'}]}, 'Stonemantle': {'eyes': 5, 'move': 'walk', 'speed': 0.9, 'mouth': False, 'lines': ["i am the ground. you're welcome.", 'slow and steady. mostly slow.'], 'body': ['.....oooooo.....', '...oobwwwwBoo...', '..obbbbwwbbbBo..', '.obbbbbbbbbbbBo.', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'orbbbbbbbbbbbbro', '.orrbbbbbbbbrro.', '.oBbrrbbbbrrbBo.', '..ooBBBBBBBBoo..'], 'colors': [{'name': 'Basalt', 'o': '#1a0e0a', 'b': '#7a6a62', 'l': '#b8a8a0', 'w': '#f4f0ec', 'r': '#ff6a1a', 'p': '#ff8a6a', 'e': '#ffb83a'}]}, 'Tidemantle': {'eyes': 5, 'move': 'walk', 'speed': 0.9, 'mouth': False, 'lines': ['the sea says hi. loudly.', "i come and go. that's called a tide."], 'body': ['...cccccc.......', '..cwwwwwwc..cc..', '.cwwccccwwccwwc.', '.cwcobbbbbocwc..', 'obcbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obpbbbbbbbbbbpBo', 'cbbbbbbbbbbbbbBc', '.cbbbbbbbbbbbBc.', '.oBbbbbbbbbbBBo.', '..ooBBBBBBBBoo..'], 'colors': [{'name': 'Deep', 'o': '#06142a', 'b': '#2a70d8', 'l': '#8ac8ff', 'c': '#58d8f0', 'w': '#e8f8ff', 'p': '#ff9ab4', 'e': '#06101e'}]}, 'Rimeveil': {'eyes': 5, 'move': 'walk', 'speed': 0.9, 'mouth': False, 'lines': ["it's cold where i'm from. i brought some.", 'shh. the frost is listening.'], 'body': ['w.w.w.w..w.w.w.w', '.w.w.w.ww.w.w.w.', '..oooowwwwoooo..', '.obbbbbbbbbbbBo.', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obpbbbbbbbbbbpBo', 'oBbbbbbbbbbbbbBo', 'oBbBbbbbbbbbBbBo', 'oBBBbbBbbBbbBBBo', 'w.wBw.wBBw.wBw.w'], 'colors': [{'name': 'Glacial', 'o': '#14284a', 'b': '#a8d8f0', 'B': '#6aa0c8', 'l': '#eaf8ff', 'w': '#ffffff', 'p': '#ffb0d0', 'e': '#0a1a38'}]}})
+SECRET_KINDS |= {'Firstlight', 'Duskmirror', 'Stonemantle', 'Hourglint', 'Rimeveil', 'Spanglow', 'Tidemantle'}
+# <<< FOUNDERS
+NEW_ANIMALS.update({
+ "Strawbeel": {'noeyes': True, 'eyes': 5, 'move': 'float', 'speed': 0.8, 'mouth': False, 'lines': ["*boop* did i scare you? sorry. i'm shy.", 'i was just saying hi. with my whole body.', 'the milk sea is lonely. your town is cozy.', 'i smell like strawberries. is that okay?', "(i only bump the hull because i'm nervous)"], 'body': ['....gg..........', '...rggr.........', '..oobbo........o', '.obbbbbo......ob', 'obbbbbbbo....olB', 'obwebbwebo..obBo', 'obeebbeebboobBo.', 'obpbbbbpBlbblo..', '.obbmmbBobbbBo..', '..obbboooBBBo...', '...ooo...ooo....', '................'], 'colors': [{'name': 'Strawberry', 'w': '#ffffff', 'o': '#5a1a3a', 'b': '#ff9fc4', 'B': '#d86a98', 'l': '#fff0f6', 'p': '#ff6a9a', 'r': '#e8304a', 'g': '#3aa84a', 'm': '#8a2a5a', 'e': '#3a0a28'}, {'name': 'Banana Milk', 'w': '#ffffff', 'o': '#5a4a10', 'b': '#ffe88a', 'B': '#d8b83a', 'l': '#fffbe0', 'p': '#ffb07a', 'r': '#e8a02a', 'g': '#7ab83a', 'm': '#8a5a1a', 'e': '#3a2a08'}, {'name': 'Blueberry', 'w': '#ffffff', 'o': '#1a2a5a', 'b': '#9ab8ff', 'B': '#6a88d8', 'l': '#eef4ff', 'p': '#ffa0c8', 'r': '#4a58d8', 'g': '#3a9a6a', 'm': '#2a3a8a', 'e': '#0a1238'}]}
+})
 PROWL_KINDS = list(PROWL)
 
 
@@ -8511,7 +8518,8 @@ MERCH = {"REX-GRN": {"name": "Classic Dino Green", "kind": "T-Rex"},
          "TEAR-FREE": {"name": "Chrome", "kind": "Silvertear-03", "free": True}}
 MERCH.update({"SUN-CORONA": {"name": "Corona", "kind": "Daybeam"},          # ☀️🌙🎃 skins for the newest Blips (owner and code holders)
               "MOON-DARK": {"name": "Dark Side", "kind": "Nightpearl"},
-              "PURR-WITCH": {"name": "Witching Hour", "kind": "Purrkin"}})
+              "PURR-WITCH": {"name": "Witching Hour", "kind": "Purrkin"},
+              "BEEL-CHOC": {"name": "Chocolate Milk", "kind": "Strawbeel"}})
 for _p, _m in MERCH.items():                  # 🚧 a parked Blip's code is kept and its skin waits until the Blip arrives
     if _m.get("kind") in PARKED_NOW and not _m.get("free"):
         MERCH[_p] = {"name": _m["name"], "for": _m["kind"], "waits": _m["kind"]}
@@ -8547,6 +8555,7 @@ MERCH_COLORS.update({
     "Daybeam": [{"name": "Corona", "o": "#120a22", "b": "#2e2650", "B": "#1e1838", "l": "#ffe08a", "p": "#ffb02a", "r": "#ffd23a", "y": "#fff0a0", "m": "#8a5a10", "e": "#120a22", "f": "#ffd23a"}],
     "Nightpearl": [{"name": "Dark Side", "o": "#06040f", "b": "#2a2250", "B": "#1a1438", "l": "#7a8aff", "w": "#c8d4ff", "k": "#c8d4ff", "e": "#c8d4ff", "p": "#b878ff", "m": "#8a9ae8", "f": "#4a3a8a"}],
     "Purrkin": [{"name": "Witching Hour", "o": "#0a0614", "b": "#2a2050", "B": "#1a1238", "l": "#6a5ad8", "g": "#58f0c8", "y": "#58f0ff", "k": "#1a1420", "w": "#e8e4f0", "r": "#d03a3a", "s": "#58f0ff", "e": "#0a0614"}],
+    "Strawbeel": [{'name': 'Chocolate Milk', 'w': '#ffffff', 'o': '#2a140a', 'b': '#9a6a48', 'B': '#6a4228', 'l': '#e8cfa8', 'p': '#e08a6a', 'r': '#5a2a14', 'g': '#4a8a3a', 'm': '#3a1a0a', 'e': '#1a0a04'}],
 })
 for _k, _cs in MERCH_COLORS.items():
     VARIANTS[_k]["colors"] = list(kind_colors(_k)) + [{**c, "unlock": "merch"} for c in _cs]
@@ -8986,7 +8995,7 @@ COSMIC_CRIT = 0.25
 # 👻 Phantom (the Phantom Knight's very own type): never super effective, but 1 in 5 hits passes right through it
 PHANTOM_DODGE = 0.2
 TYPE_OF = {"Phantom Knight": "phantom", "Mythkeeper": "cosmic", **{k: "volt" for k in list(GIZMOS) + list(SHOPKEEPERS)}}      # machines are Volt
-FORM_MOVES = {"Purrkin": "Cinder Claw", "Daybeam": "Staff Swing", "Nightpearl": "Pestle Pound", "Lead Javelin": "Javelin Strike", "Diamond Ladybug": "Diamond Dazzle", "Puppet Box": "Pull the Strings", "Puppet Master": "Final Curtain", "Blipmaker": "Creator's Spark", "Byte": "Bug Fix", "Phantom Knight": "Phantom Slash", "Spectral Knight": "Spectral Oath", "Phantom Champion": "Champion's Charge",
+FORM_MOVES = {"Purrkin": "Cinder Claw", "Strawbeel": "Milk Coil", "Daybeam": "Staff Swing", "Nightpearl": "Pestle Pound", "Lead Javelin": "Javelin Strike", "Diamond Ladybug": "Diamond Dazzle", "Puppet Box": "Pull the Strings", "Puppet Master": "Final Curtain", "Blipmaker": "Creator's Spark", "Byte": "Bug Fix", "Phantom Knight": "Phantom Slash", "Spectral Knight": "Spectral Oath", "Phantom Champion": "Champion's Charge",
               "Phantom Sovereign": "Sovereign's Judgment"}
 ARENA_MOVES = {"spark": ["Ember Pounce", "Sizzle Swipe", "Flare Boop"], "splash": ["Bubble Burst", "Splash Slam", "Tidal Hug"],
                "sprout": ["Leaf Whirl", "Vine Bop", "Petal Storm"], "phantom": ["Phantom Slash", "Soul Strike", "Spectral Lance"],
@@ -9030,6 +9039,15 @@ _NEW_TYPES["frost"] = _NEW_TYPES.get("frost", set()) | {"Clouded Leopard"}
 # >>> MISO TYPE (written by tools/miso_apply.py)
 _NEW_TYPES.setdefault('splash', set()).add('Miso')
 # <<< MISO TYPE
+# >>> FOUNDER TYPES (written by tools/founders_apply.py)
+_NEW_TYPES.setdefault('cosmic', set()).add('Firstlight')
+_NEW_TYPES.setdefault('cosmic', set()).add('Hourglint')
+_NEW_TYPES.setdefault('cosmic', set()).add('Spanglow')
+_NEW_TYPES.setdefault('phantom', set()).add('Duskmirror')
+_NEW_TYPES.setdefault('stone', set()).add('Stonemantle')
+_NEW_TYPES.setdefault('splash', set()).add('Tidemantle')
+_NEW_TYPES.setdefault('frost', set()).add('Rimeveil')
+# <<< FOUNDER TYPES
 _NEW_TYPE_OF = {k: t for t, ks in _NEW_TYPES.items() for k in ks}
 _NEW_TYPE_OF.update({k: ts[0] for k, ts in EGYPT_TYPES.items()})     # 🏺 the gods' types
 # Dual types: these Blips have 2 types. They take both types' strengths and weaknesses when they're hit (so a hit can be
@@ -9037,6 +9055,7 @@ _NEW_TYPE_OF.update({k: ts[0] for k, ts in EGYPT_TYPES.items()})     # 🏺 the 
 DUAL_TYPES = {
  # Purrkin
  "Purrkin": ("spark", "phantom"),
+ "Strawbeel": ("sweet", "splash"),
  # sky gods
  "Daybeam": ("spark", "cosmic"), "Nightpearl": ("phantom", "cosmic"),
  # kaiju

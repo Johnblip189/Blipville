@@ -602,9 +602,9 @@
   }
   function takeOff(p, name) { if (p.hat === name) { p.hat = p.hat2 || null; p.hat2 = null; } else if (p.hat2 === name) p.hat2 = null; }
   function hatCells(kind, name, shift = 0, tint = 0) {
-    const k = KINDS[kind], hat = HATS[name], rows = hat.rows, w = rows[0].length, colors = tintedColors(hat, tint);
+    const k = KINDS[kind], hat = HATS[name], fit = (hat.fit || {})[kind] || {}, rows = fit.rows || hat.rows, w = rows[0].length, colors = tintedColors(hat, tint);
     const half = 8 - w / 2, f = Math.floor(half);       // round half to even, exactly like Python's round()
-    const left = (half - f !== 0.5 ? Math.round(half) : (f % 2 === 0 ? f : f + 1)) + (k.dx || 0) + (hat.x || 0);
+    const left = (half - f !== 0.5 ? Math.round(half) : (f % 2 === 0 ? f : f + 1)) + (k.dx || 0) + (fit.x ?? hat.x ?? 0);
     let top;
     if (hat.slot === "head") {
       let headTop = k.body.findIndex((r) => r.length - r.split(".").length + 1 >= 8);

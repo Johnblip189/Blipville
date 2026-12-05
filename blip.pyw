@@ -4081,7 +4081,7 @@ NEW_ANIMALS.update({
  "Nightpearl": {"eyes": 5, "move": "walk", "speed": 0.7, "mouth": False, "lines": ["five more minutes...", "*pounds the elixir, slowly, in no hurry*", "the night shift is mine now", "i'll rise when i feel like it"], "body": ["..oo..wwww..oo..", "..opo.w..w.opo..", "..opo.oooo.opo..", ".obbbbbbbbbbbbo.", "obbbbbbbbbbbbbBo", "obbkkkbbbbkkkbbo", "obbbebbbbbbebbBo", "obpbbbbbbbbbbpBo", "oBbbbbbmmbbbbbBo", "wobbbbbllllbbBo.", "woBBbbbbbbbbBBo.", "..ooBBBBBBBBoo.."], "colors": [{"name": "Moonlit", "o": "#1a2040", "b": "#c8d4f0", "B": "#8a9ac8", "l": "#f4f8ff", "w": "#f4f0c8", "k": "#3a4478", "e": "#1a2040", "p": "#e8b8e8", "m": "#5a6498", "f": "#8a9ac8"}], "noeyes": True},
 })
 NEW_ANIMALS.update({
- "Purrkin": {'noeyes': True, 'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['trick or treat? both. definitely both', '*grins. the grin stays*', "i'm the cat that lit up the night", 'carved with care, haunted on purpose'], 'body': ['.oo....gg....oo.', '.oboo.oggo.oobo.', 'obbbooooooooobbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbyybbbbyybbbo', 'obbybbybbybbybbo', 'obbbbbbbbbbbbbbo', 'obbbyyyyyyyybbbo', '...oBbbbbbbBo.sk', '...obbbbbbbboksk', '...oBBbbbbBBoksk'], 'colors': [{'name': 'Harvest', 'o': '#2a0e04', 'b': '#f0701a', 'l': '#ffb060', 'B': '#b84a0e', 'g': '#4a8a2a', 'y': '#ffe23a', 'k': '#1a1420', 'w': '#e8e4f0', 'r': '#d03a3a', 's': '#e0b040', 'e': '#2a0e04'}, {'name': 'Moonlit', 'o': '#101a3a', 'b': '#7a6ae8', 'l': '#c8c0ff', 'B': '#4a3ab8', 'g': '#4aa8a0', 'y': '#a8f0ff', 'k': '#12142a', 'w': '#e8f0ff', 'r': '#58b0ff', 's': '#a8f0ff', 'e': '#101a3a'}, {'name': 'Ghostly', 'o': '#2a2a38', 'b': '#e8e4f0', 'l': '#ffffff', 'B': '#a8a4c0', 'g': '#8ac8a0', 'y': '#ffd23a', 'k': '#2a2840', 'w': '#ffffff', 'r': '#e8457a', 's': '#ffd23a', 'e': '#2a2a38'}, {'name': 'Carved', 'o': '#2a0e04', 'b': '#f0701a', 'l': '#ffb060', 'B': '#b84a0e', 'g': '#4a8a2a', 'y': '#ffe23a', 'k': '#1a1420', 'w': '#e8e4f0', 'r': '#d03a3a', 's': '#e0b040', 'e': '#2a0e04', 'art': ['.oo....gg....oo.', '.oboo.oggo.oobo.', 'obbbooooooooobbo', 'obbbbbbbbbbbbbbo', 'obbyyybbbbyyybbo', 'obbyyybbbbyyybbo', 'obbyybbbbbbyybbo', 'obbbbbbbbbbbbbbo', 'oyybyybyybyybyyo', '...oBbbbbbbBo.sk', '...obbbbbbbboksk', '...oBBbbbbBBoksk']}]},
+ "Purrkin": {'noeyes': True, 'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['trick or treat? both. definitely both', '*grins. the grin stays*', "i'm the cat that lit up the night", 'carved with care, haunted on purpose'], 'body': ['.oo....gg....oo.', '.oboo.oggo.oobo.', 'obbbooooooooobbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbyybbbbyybbbo', 'obbybbybbybbybbo', 'obbbbbbbbbbbbbbo', 'obbbyyyyyyyybbbo', '.oBbbbbbbbbBo.sk', '.obbbbbbbbbboksk', '.oBBbbbbbbBBoksk'], 'colors': [{'name': 'Harvest', 'o': '#2a0e04', 'b': '#f0701a', 'l': '#ffb060', 'B': '#b84a0e', 'g': '#4a8a2a', 'y': '#ffe23a', 'k': '#1a1420', 'w': '#e8e4f0', 'r': '#d03a3a', 's': '#e0b040', 'e': '#2a0e04'}, {'name': 'Moonlit', 'o': '#101a3a', 'b': '#7a6ae8', 'l': '#c8c0ff', 'B': '#4a3ab8', 'g': '#4aa8a0', 'y': '#a8f0ff', 'k': '#12142a', 'w': '#e8f0ff', 'r': '#58b0ff', 's': '#a8f0ff', 'e': '#101a3a'}, {'name': 'Ghostly', 'o': '#2a2a38', 'b': '#e8e4f0', 'l': '#ffffff', 'B': '#a8a4c0', 'g': '#8ac8a0', 'y': '#ffd23a', 'k': '#2a2840', 'w': '#ffffff', 'r': '#e8457a', 's': '#ffd23a', 'e': '#2a2a38'}, {'name': 'Carved', 'o': '#2a0e04', 'b': '#f0701a', 'l': '#ffb060', 'B': '#b84a0e', 'g': '#4a8a2a', 'y': '#ffe23a', 'k': '#1a1420', 'w': '#e8e4f0', 'r': '#d03a3a', 's': '#e0b040', 'e': '#2a0e04', 'art': ['.oo....gg....oo.', '.oboo.oggo.oobo.', 'obbbooooooooobbo', 'obbbbbbbbbbbbbbo', 'obbyyybbbbyyybbo', 'obbyyybbbbyyybbo', 'obbyybbbbbbyybbo', 'obbbbbbbbbbbbbbo', 'oyybyybyybyybyyo', '.oBbbbbbbbbBo.sk', '.obbbbbbbbbboksk', '.oBBbbbbbbBBoksk']}]},
 })
 # >>> MISO (written by tools/miso_apply.py)
 NEW_ANIMALS.update({'Miso': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': True, 'body': ['.oo..........oo.', '.obo........obo.', '.obpo.oooo.opBo.', '.obbBo*bbBobbBo.', 'obbbbb*bbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'obpbbbbbbbbbbpBo', 'oBbbbrrkkrrbbbBo', '.obkkkwwwwkkkBo.', '.oBkkkkwwkkkkBo.', '..ooBkkkkkkBoo..'], 'colors': [{'name': 'Marmalade', 'o': '#5a2a0a', 'b': '#ff9a3a', 'B': '#d8701a', 'l': '#ffd09a', 'p': '#ff7a6a', 'e': '#2a1408', 'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}, {'name': 'Cream', 'o': '#6a4a2a', 'b': '#ffe2a8', 'B': '#e0b878', 'l': '#fff4d8', 'p': '#ff9a9a', 'e': '#2a1a10', 'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}, {'name': 'Grey Tabby', 'o': '#2a2a38', 'b': '#a8a8b8', 'B': '#7a7a8e', 'l': '#e0e0ec', 'p': '#ff9ab0', 'e': '#1a1a24', 'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}], 'lines': ["i'm dressed for a wedding. whose? unclear.", '*adjusts bow tie* classy.', 'do not spill soup on me.', 'formal wear. casual vibes.', 'i look like a million cookies.']}})
@@ -4930,11 +4930,18 @@ def hat_in_shop(name, owned=()):
     return season is None or season == current_season()
 
 
+_KIND_OF = {}
+
+
 def hat_cells(v, hat, shift=0, body=None):
     """Where an item's pixels go on a pet: list of (row, col, color). Rows can be negative (above the art)."""
     body = body or v["body"]
-    rows, w = hat["rows"], len(hat["rows"][0])
-    left = round(8 - w / 2) + v.get("dx", 0) + hat.get("x", 0)
+    kind = _KIND_OF.get(id(v))
+    if kind is None:
+        kind = _KIND_OF[id(v)] = next((k for k, vv in VARIANTS.items() if vv is v), "")
+    fit = (hat.get("fit") or {}).get(kind) or {}                # a few Blips get a bigger or shifted version of an outfit
+    rows, w = fit.get("rows", hat["rows"]), len((fit.get("rows") or hat["rows"])[0])
+    left = round(8 - w / 2) + v.get("dx", 0) + fit.get("x", hat.get("x", 0))
     if hat["slot"] == "head":
         # the top of the head itself (the first wide row), so hats sit between ears instead of on ear tips
         head_top = next((i for i, r in enumerate(body) if len(r) - r.count(".") >= 8),
@@ -5150,8 +5157,10 @@ SEASON_LINES = {
     "spooky": ["boo! did i scare you?", "happy spooky season!", "*spooky noises*", "trick or treat?"],
 }
 HATS.update({
- 'Black Tux': {'slot': 'neck', 'price': 40, 'y': -1, 'colors': {'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}, 'rows': ['kkkwrrwkkk', 'kkkwwwwkkk', 'kkkkwwkkkk']},
- 'Bone Suit': {'slot': 'neck', 'price': 40, 'y': -1, 'colors': {'k': '#1a1f1c', 'w': '#e0b040'}, 'rows': ['kkwwwwwwkk', 'kkwkwwkwkk', 'kkkwwwwkkk']},
+ 'Black Tux': {'slot': 'neck', 'price': 40, 'y': -1, 'colors': {'k': '#1a1420', 'w': '#f0ecf8', 'r': '#d03a3a'}, 'rows': ['kkkwrrwkkk', 'kkkwwwwkkk', 'kkkkwwkkkk'],
+              'fit': {'Purrkin': {'x': -1, 'rows': ['kkkwwrrwwkkk', 'kkkwwwwwwkkk', 'kkkkwwwwkkkk']}}},
+ 'Bone Suit': {'slot': 'neck', 'price': 40, 'y': -1, 'colors': {'k': '#1a1f1c', 'w': '#e0b040'}, 'rows': ['kkwwwwwwkk', 'kkwkwwkwkk', 'kkkwwwwkkk'],
+              'fit': {'Purrkin': {'x': -1, 'rows': ['kkwwwwwwwwkk', 'kkwkwwwwkwkk', 'kkkwwwwwwkkk']}}},
 })
 BAT = ["x...x", "xx.xx", ".xxx."]
 BALL = [".ooo.", "owwro", "owrro", "orrwo", ".ooo."]

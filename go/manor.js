@@ -135,12 +135,12 @@
   function tap(h) {
     if (!h) return; snd.click();
     if (scene === "hall") {
-      if (h === "exit") go("__close"); else if (h === "door") { snd.creak(); go("tunnel"); } else if (h === "gal") { snd.step(); go("gallery"); } else if (h === "paint") { snd.whisper(); say("The portrait’s eyes follow you. Then it blinks.", 3); }
+      if (h === "exit") go("__close"); else if (h === "door") { snd.creak(); go("tunnel"); } else if (h === "gal") { snd.step(); const got = (api.check && api.check()) || []; go("gallery"); if (got.length) say("🪨 You earned the " + got.join(" and ") + " Stone! Tap its statue to place it.", 6); } else if (h === "paint") { snd.whisper(); say("The portrait’s eyes follow you. Then it blinks.", 3); }
     } else if (scene === "gallery") {
       if (h === "back") { snd.step(); go("hall"); } else if (h.startsWith("st")) { const i = +h.slice(2), S = (window.BlipStatues || [])[i]; if (S) {
         if (isPlaced(i) || (beam && beam.i === i)) { snd.whisper(); say(S.name + " is awake. It is somewhere in your town.", 4); }
         else if (!beam && api.stoneHave && api.stoneHave(i)) { if (api.place(i)) { snd.fill(); say("The stone fits. The socket begins to glow…", 4); beam = { i, t0: t, done: false }; } }
-        else { snd.whisper(); say(S.joke + " There is an empty socket in its forehead.", 6); } } }
+        else { snd.whisper(); say(S.joke + " " + ((api.hint && api.hint(i)) || "There is an empty socket in its forehead."), 7); } } }
     } else if (scene === "tunnel") {
       if (h === "back") { snd.step(); go("hall"); } else if (h === "fwd") { snd.step(); go("fountain"); }
       else if (h.startsWith("sin")) { snd.whisper(); say(SINS[+h.slice(3)].whisper, 3); }

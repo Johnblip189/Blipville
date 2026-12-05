@@ -731,7 +731,7 @@
     if (sea === "spring" && !night) {                // little flowers in the grass
       for (let x = 13; x < W; x += 47) { ctx.fillStyle = ["#ffb0d8", "#ffd23a", "#ffffff"][x % 3]; ctx.fillRect(x, GROUND + 14 + (x % 17), 4, 4); }
     }
-    townManor(t); townGriffin(t);
+    townManor(t); townRift(t); townGriffin(t);
     weatherStep(t, night);
   }
   function worldSky(t, wl) {
@@ -959,6 +959,7 @@
   }
   const GRIFFIN = () => { const u = Math.max(3, Math.round(W / 130)); return { x: W * 0.13, s: Math.max(3, Math.round(u * 0.9)) }; };   // the black one stands out in the open in town
   // 🏚️ the Manor: a tall dark house in the middle of town (opens manor.js). 
+  const DROP_AT = Date.parse((D.questBoard && D.questBoard.at) || "2026-12-05T00:00:00Z");                   // the Dec 9 drop: Founder Stones and the Gilded Room wake up
   const manorOn = () => !!window.BlipManor && !cave && !hereWorld();
   const MANOR = () => { const u = Math.max(3, Math.round(W / 150)); return { x: W * 0.5, u, w: 30 * u, h: 22 * u }; };
   function townManor(t) {
@@ -978,6 +979,18 @@
     if (!manorOn() || skyCutOpen || anySheetOpen()) return false;
     const m = MANOR(); return Math.abs(px - m.x) < m.w / 2 && py > GROUND - m.h && py < GROUND + 6;
   }
+  // 🟡🔴 the Gilded Room: a shimmering crack that appears in town, 0.001% of the time (always in dev). Opens rift.js.
+  const RIFT_ON = !!window.BlipRift && (!!window.__BLIP_DEV || (Date.now() >= DROP_AT && Math.random() < 0.00001));
+  const riftBox = () => { const u = Math.max(3, Math.round(W / 150)); return { x: W * 0.78, w: 6 * u, h: 16 * u, u }; };
+  const riftOn = () => RIFT_ON && !cave && !hereWorld();
+  function townRift(t) {
+    if (!riftOn()) return;
+    const b = riftBox(), u = b.u, x0 = Math.round(b.x - b.w / 2), y0 = GROUND - b.h, p = 0.55 + 0.35 * Math.sin(t * 2.2);
+    ctx.globalAlpha = p * 0.35; ctx.fillStyle = "#ffd23a"; ctx.fillRect(x0 - 2 * u, y0 - u, b.w + 4 * u, b.h + 2 * u); ctx.globalAlpha = 1;
+    ctx.fillStyle = "#14081e"; for (let i = 0; i < 16; i++) { const o = Math.round(Math.sin(i * 1.7 + t * 0.6) * u); ctx.fillRect(x0 + (2 + (i % 3)) * u + o, y0 + i * u, 2 * u, u); }
+    ctx.globalAlpha = p; ctx.fillStyle = "#ffd23a"; for (let i = 0; i < 16; i += 2) ctx.fillRect(x0 + (2 + (i % 3)) * u - u, y0 + i * u, u, u); ctx.globalAlpha = 1;
+  }
+  function riftAt(px, py) { if (!riftOn() || skyCutOpen || anySheetOpen()) return false; const b = riftBox(); return Math.abs(px - b.x) < b.w && py > GROUND - b.h - 8 && py < GROUND + 6; }
   function townGriffin(t) {
     const gf = GRIFFIN(), id = "obsidian", have = (save.apexNexusCores || []).includes(id);
     if (have) return;
@@ -1309,19 +1322,63 @@
     }
   }
   function callSkyGod() { const kind = skyCall.kind; skyCall = null; startSkyCut(kind, () => skyFound(kind)); }
+  // 🌙 The Moon: tap the moon at night (after the drop) to fly up. The Lake (milk sub, Strawbeel) and the Containment Facility live in moon.js.
+  const MOON_AT = Date.parse((D.questBoard && D.questBoard.at) || "2026-12-05T00:00:00Z");
+  const moonReady = () => Date.now() >= MOON_AT && !skyIsDay() && !!window.BlipMoon;
+  function moonAt(px, py) {
+    if (!moonReady() || skyCutOpen || cave || hereWorld() || anySheetOpen()) return false;
+    const [x, y, r] = sunMoonPos(); return Math.hypot(px - x, py - y) < r + 14;
+  }
+  function moonFound(kind) {
+    save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(kind)) save.merchKinds.push(kind);
+    const p = addPet(kind, { quiet: true }); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]); persist(true); toast(`🍓 ${kind} joined your town!`, 4); if (p) say(p, pick(KINDS[kind].lines), 4);
+  }
+  if (window.BlipMoon) window.BlipMoon.init({ has: (k) => isUnlocked(k), found: moonFound, setOpen: (v) => { skyCutOpen = v; },
+    sprite: (c, k, cx, cy, sc) => drawGrid(c, grid(k, 0, { state: "idle", t: 0 }), Math.round(cx - 8 * sc), Math.round(cy - 6.5 * sc), sc), muted: () => false });
   const dayStamp = () => new Date().toISOString().slice(0, 10);
   const founderPlaced = () => (save.founderPlaced = save.founderPlaced || {});
   function founderSummon(i) {
     const kind = FOUNDERS[i]; if (!KINDS[kind]) return;
     save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(kind)) save.merchKinds.push(kind);
+    if (i === 0) save.riftFree = true;
     if (pets.some((q) => q.kind === kind)) { toast(`✨ ${kind} is already in your town.`, 3); return; }
     const p = addPet(kind, { quiet: true }); persist(true); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]);
     if (p) { toast(`✨ ${kind} joined your town!`, 4); say(p, pick(KINDS[kind].lines), 4); }
   }
+  // 🪨 The Founder Stones: each Founder's stone is earned by a milestone (checked whenever you enter the gallery). Firstlight's is hidden elsewhere.
+  const FOUNDER_TRIALS = [null,
+    { text: (n) => `Visit Blipville on 14 different days (${Math.min(n, 14)}/14).`, n: () => stat("days"), ok: () => stat("days") >= 14 },
+    { text: () => "Unlock Space World.", ok: () => save.worlds.includes("Space World") },
+    { text: (n) => `Befriend 5 ghosts (${Math.min(n, 5)}/5).`, n: () => (save.ghosts || []).length, ok: () => (save.ghosts || []).length >= 5 },
+    { text: () => "Unlock Plant World and Dino World.", ok: () => save.worlds.includes("Plant World") && save.worlds.includes("Dino World") },
+    { text: () => "Unlock Ocean World.", ok: () => save.worlds.includes("Ocean World") },
+    { text: (n) => `Win 10 Arena battles (${Math.min(n, 10)}/10).`, n: () => stat("arena_wins"), ok: () => stat("arena_wins") >= 10 }];
+  function founderCheck() {
+    const got = []; if (Date.now() < DROP_AT && !window.__BLIP_DEV) return got;
+    FOUNDER_TRIALS.forEach((t, i) => { if (t && t.ok() && !founderPlaced()[i] && !hasItem("founderStone" + i) && !(save.founderGot || {})[i]) {
+      (save.founderGot = save.founderGot || {})[i] = true; giveItem("founderStone" + i); got.push(FOUNDERS[i]); sfx("fanfare"); } });
+    return got;
+  }
+  function founderHint(i) {
+    if (i === 0) return "Its stone is hidden somewhere dark… and rare.";
+    const t = FOUNDER_TRIALS[i]; if (!t) return "";
+    if (Date.now() < DROP_AT && !window.__BLIP_DEV) return "The socket is waiting. Come back on Dec 9.";
+    return "Trial: " + t.text(t.n ? t.n() : 0);
+  }
   function grantFounderStones() { FOUNDERS.forEach((n, i) => { if (!founderPlaced()[i] && !hasItem("founderStone" + i)) giveItem("founderStone" + i); }); }
-  if (window.BlipManor) window.BlipManor.init({ stoneHave: (i) => hasItem("founderStone" + i) && !founderPlaced()[i], placed: (i) => !!founderPlaced()[i], place: (i) => { if (!hasItem("founderStone" + i)) return false; takeItem("founderStone" + i); founderPlaced()[i] = true; persist(true); return true; }, summon: founderSummon, grantStones: () => { if (window.__BLIP_DEV) grantFounderStones(); }, setOpen: (v) => { skyCutOpen = v; }, muted: () => false,
+  if (window.BlipManor) window.BlipManor.init({ check: founderCheck, hint: founderHint, stoneHave: (i) => hasItem("founderStone" + i) && !founderPlaced()[i], placed: (i) => !!founderPlaced()[i], place: (i) => { if (!hasItem("founderStone" + i)) return false; takeItem("founderStone" + i); founderPlaced()[i] = true; persist(true); return true; }, summon: founderSummon, grantStones: () => { if (window.__BLIP_DEV) grantFounderStones(); }, setOpen: (v) => { skyCutOpen = v; }, muted: () => false,
     canTake: () => save.waterDay !== dayStamp() || !!window.__BLIP_DEV,
     take: () => { if (save.waterDay === dayStamp() && !window.__BLIP_DEV) return false; save.waterDay = dayStamp(); giveItem("waterOfSins"); toast("🧪 Got a vial of Water of Sins!", 3); return true; } });
+  function firstlightJoin(announce) {
+    if (!KINDS.Firstlight) return;
+    save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes("Firstlight")) save.merchKinds.push("Firstlight");
+    if (pets.some((q) => q.kind === "Firstlight")) return;
+    const p = addPet("Firstlight", { quiet: true }); persist(true);
+    if (p) { sfx("fanfare"); vibrate([20, 30, 20, 30, 40]); toast("✨ Firstlight joined your town!", 4); say(p, pick(KINDS.Firstlight.lines), 4); }
+  }
+  if (window.BlipRift) window.BlipRift.init({ setOpen: (v) => { skyCutOpen = v; }, toast: (m) => toast(m, 3),
+    free: () => !!save.riftFree, markFree: (v) => { save.riftFree = !!v; persist(); if (v) firstlightJoin(); }, seen: () => !!save.riftSeen, markSeen: (v) => { save.riftSeen = !!v; persist(); },
+    reward: () => { if (save.riftDone && !window.__BLIP_DEV) return false; save.riftDone = true; save.hearts += 77; persist(); updateHearts(true); toast("🪞 The statue lit up! +77 💖", 4); return true; } });
   // 🎬 the cutscenes: a 320 x 180 pixel picture scaled up, with letterbox bars and subtitles. Each scene is a pure function of time.
   const SC_W = 320, SC_H = 180, SC_GROUND = 142;
   const hx = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -1596,7 +1653,9 @@
   cv.addEventListener("pointerdown", (e) => {
     pointer = { x: e.clientX, y: e.clientY };
     if (skyGodAt(e.clientX, e.clientY)) { callSkyGod(); return; }
+    if (moonAt(e.clientX, e.clientY)) { window.BlipMoon.open(); return; }
     if (manorAt(e.clientX, e.clientY)) { sfx("pop"); window.BlipManor.open(); return; }
+    if (riftAt(e.clientX, e.clientY)) { sfx("pop"); window.BlipRift.open(); return; }
     if (sightingAt(e.clientX, e.clientY)) { befriend(); return; }
     if (!petAt(e.clientX, e.clientY) && (nexusTap(e.clientX, e.clientY) || caveTap(e.clientX, e.clientY) || griffinTap(e.clientX, e.clientY))) return;
     const p = petAt(e.clientX, e.clientY);
@@ -2610,7 +2669,7 @@
                     ...(isCreator() || isMod() || (save.apexNexusCores || []).length ? [["Nexus ⚡ (wake the Cores)", D.groups.nexus || []]] : []),
                     ["Bad Dreams 🧸 (tap a Puppet Master 5 times… then fend them off)", [...DREAMS]]];
     let found = 0, total = 0, armed = null;     // armed = the locked Blip waiting for a second tap (spoiler check)
-    const how = (k) => (SECRET.has(k) ? (SKYG[k] ? "🌌 a secret... try looking up" : (QB.quests || []).some((q) => q.kind === k) ? "📋 check the Quest Board" : "🕳️ a secret... keep looking") : NEXUS_ID[k] ? "⚡ wake its Core" : EGYPT.has(k) ? "🏺 dig it up in Egypt World" : GHOST.has(k) ? "👻 meet it at night" : LEG.has(k) ? `✨ find it in ${LEGEND_WORLD[k]}` : WORLD_OF[k] ? `🌍 unlock ${WORLD_OF[k]}` : GIFTS.has(k) ? "🎁 a limited-time gift" : EVENTK.has(k) ? `🎖️ earn it in ${EVENT.name} (free when it ends)` : RARE.has(k) ? "🥚 hatch from an egg" : KAIJU.has(k) ? "🦖 catch it in the city" : CRYPT.has(k) ? "👣 spot it in town" : `🌙 survive Night ${D.unlocks[k]}`);
+    const how = (k) => (FOUNDERS.includes(k) ? (k === "Firstlight" ? "🟡 a secret… somewhere dark" : "🏚️ earn its stone, then place it in the Manor's gallery") : SECRET.has(k) ? (k === "Strawbeel" ? "🌙 tap the moon at night... then dive" : SKYG[k] ? "🌌 a secret... try looking up" : (QB.quests || []).some((q) => q.kind === k) ? "📋 check the Quest Board" : "🕳️ a secret... keep looking") : NEXUS_ID[k] ? "⚡ wake its Core" : EGYPT.has(k) ? "🏺 dig it up in Egypt World" : GHOST.has(k) ? "👻 meet it at night" : LEG.has(k) ? `✨ find it in ${LEGEND_WORLD[k]}` : WORLD_OF[k] ? `🌍 unlock ${WORLD_OF[k]}` : GIFTS.has(k) ? "🎁 a limited-time gift" : EVENTK.has(k) ? `🎖️ earn it in ${EVENT.name} (free when it ends)` : RARE.has(k) ? "🥚 hatch from an egg" : KAIJU.has(k) ? "🦖 catch it in the city" : CRYPT.has(k) ? "👣 spot it in town" : `🌙 survive Night ${D.unlocks[k]}`);
     const dropAt = (k) => (SKYG[k] && SKYG[k].at) || ((QB.quests || []).some((q) => q.kind === k) ? QB.at : "");
     const skyLocked = (k) => { const at = dropAt(k); return !!at && Date.now() < Date.parse(at) && !isUnlocked(k); };        // not dropped yet: a shadow only, and it can't be peeked
     for (const [title, kinds] of groups) {
@@ -4254,7 +4313,7 @@
   $("maintRetry").onclick = () => { $("maintRetry").textContent = "Checking…"; checkStatus().finally(() => { $("maintRetry").textContent = "Check again"; }); };
   checkStatus(); setInterval(checkStatus, 2 * 60 * 1000);
 
-  window.blipvilleGo = { board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
+  window.blipvilleGo = { moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
                          nightShift: NS, checkStatus, sighting: () => sighting, tapSighting: () => sighting && befriend(), checkTrophies, openTrophies, ghostAlpha, openArena, battleCodeFor, readBattleCode, arena: () => arenaBattle, arenaTick, arenaPick, aiMove, musicNow: () => music.name, spawnSighting: () => { nextSighting = 0; }, startSighting: (k, ago = 0) => { startSighting(k); sighting.t0 -= ago; },
                          setSeason: (s) => { seasonOverride = s; weather = []; }, plays: () => plays,
                          startPlay: (type, a, b) => { const t = now(); a.playing = b.playing = true;

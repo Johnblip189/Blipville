@@ -2683,6 +2683,7 @@
       }
       const cells = document.createElement("div"); cells.className = "zooCells";
       for (const k of kinds) {
+        if (FOUNDERS.includes(k) && !isUnlocked(k) && !isCreator() && !isMod()) continue;         // 🗿 the Founders stay hidden (like the Nexus) until you've found them
         total++;
         const open = isUnlocked(k), peek = !open && (save.peeked.includes(k) || !!WORLD_OF[k]); if (open) found++;
         const b = document.createElement("button");

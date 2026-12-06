@@ -513,3 +513,62 @@ button { touch-action: manipulation; }
 .bqBar div { height: 100%; background: var(--gold); }
 .bqDone { color: #9ad8a8; font-weight: 800; font-size: 13px; }
 #boardSheet[hidden] { display: none; }
+
+/* 🏴‍☠️ Pirate Pass */
+#passTrack { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x proximity; }
+.psTier { flex: none; width: 80px; scroll-snap-align: start; text-align: center; }
+.psNum { font: 800 12px system-ui; opacity: .6; margin-bottom: 3px; }
+.psTier.reached .psNum { opacity: 1; color: #ffd23a; }
+.psCell { position: relative; height: 84px; margin-bottom: 6px; border-radius: 12px; background: rgba(255,255,255,.08); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 700 12px system-ui; border: 2px solid transparent; }
+.psCell.prem { background: rgba(255,210,58,.12); }
+.psCell.ready { border-color: #6ae88a; }
+.psCell.got { border-color: #ffd23a; background: rgba(255,210,58,.22); }
+.psCell.blip { height: 128px; }
+.psCell i { position: absolute; right: 5px; top: 3px; font-style: normal; font-size: 12px; }
+.psLabels { display: flex; justify-content: space-between; font: 800 11px system-ui; opacity: .7; margin: 8px 4px 0; }
+#passFill { height: 100%; background: #ffd23a; border-radius: 8px; width: 0; }
+
+/* 🎨 Prismate colour picker */
+.pcRow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.pcRow > span { flex: 0 0 74px; font: 800 12px system-ui; opacity: .75; }
+.pcSw { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); }
+.pcSw.on { border-color: #fff; box-shadow: 0 0 0 2px #ffd23a; }
+.pcPick { width: 34px; height: 30px; padding: 0; border: 0; background: none; }
+.prLab { display: inline-flex; align-items: center; gap: 4px; font: 700 12px system-ui; background: rgba(255,255,255,.07); border-radius: 10px; padding: 3px 8px; }
+.prRange { flex: 1; min-width: 120px; }
+.chips[hidden], #pcBox[hidden], #prismBox[hidden] { display: none !important; }
+
+/* 🅿️ parked features (still waiting to come back): ?full=1 shows them all */
+html.park #arenaBtn, html.park #meBtn, html.park #monthBtn, html.park #eventBtn, html.park #trophyBtn, html.park #sheetCatch { display: none !important; }
+
+/* 📖 Zoo search, filters, numbers and collapsible sections */
+.zooBar { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+#zooSearch { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 14px; padding: 9px 12px; border-radius: 12px; border: 2px solid #3a3360; background: #161228; color: #fff; outline: none; }
+#zooSearch:focus { border-color: #ffd23a; }
+.zooTabs { display: flex; gap: 4px; flex: 0 0 auto; }
+.zooTabs button { font: inherit; font-size: 11px; font-weight: 800; padding: 8px 9px; border-radius: 10px; border: 2px solid #3a3360; background: #1f1a38; color: var(--muted, #b8b0d8); }
+.zooTabs button.on { background: #ffd23a; border-color: #ffd23a; color: #2a1a48; }
+#zooResult { margin: 6px 2px 0; }
+.zooGroup { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px; }
+.zooGroup .zArrow { display: inline-block; transition: transform .15s; font-size: 10px; }
+.zooSec.collapsed .zArrow { transform: rotate(-90deg); }
+.zooSec.collapsed .zooCells, .zooSec.collapsed .zooExtra { display: none; }
+.zooGroup .zCount { margin-left: auto; font-size: 10px; color: #9a92c0; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.zooCells button { position: relative; }
+.zooCells .zNo { position: absolute; top: 3px; left: 5px; font-style: normal; font-size: 9px; font-weight: 800; color: #9a92c0; letter-spacing: .02em; }
+.zooCells button.zHit { outline: 2px solid #ffd23a; }
+.zooCells button { padding-top: 15px; }
+.zooCells button[hidden], .zooSec[hidden], .zooExtra[hidden] { display: none !important; }
+
+/* 🎒 the bag: a grid of slots with a detail panel */
+.bagDetail { display: flex; gap: 12px; align-items: flex-start; background: var(--card2); border-radius: 14px; padding: 12px; min-height: 96px; margin-top: 8px; }
+.bagDetail canvas { width: 84px; height: 84px; image-rendering: pixelated; flex: 0 0 auto; background: rgba(0,0,0,.18); border-radius: 12px; }
+.bagInfo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bagInfo b { font-size: 15px; } .bagInfo small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.bagUse { align-self: flex-start; margin-top: 6px; border: 0; border-radius: 10px; padding: 8px 16px; background: #ffd23a; color: #2a1a48; font: 800 13px var(--font); cursor: pointer; }
+.bagGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.bagCell { position: relative; aspect-ratio: 1; border: 2px solid transparent; border-radius: 14px; background: var(--card2); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.bagCell.empty { background: rgba(255,255,255,.04); border: 2px dashed rgba(255,255,255,.08); cursor: default; }
+.bagCell.on { border-color: #ffd23a; }
+.bagCell canvas { width: 48px; height: 48px; image-rendering: pixelated; }
+.bagCell em { position: absolute; right: 5px; bottom: 3px; font-style: normal; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000; }

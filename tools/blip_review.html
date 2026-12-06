@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blip Review</title>
+<style>body{font-family:system-ui,sans-serif;background:#1b1530;color:#f0ecf8;max-width:640px;margin:0 auto;padding:16px}textarea{width:100%;height:110px;background:#120e22;color:#cfe;border:0;border-radius:8px;padding:8px;box-sizing:border-box}
+canvas{image-rendering:pixelated;width:384px;height:288px;background:#2a2248;border-radius:8px}.ok{color:#8af0a0}.bad{color:#ff8a8a}button{background:#3b2f6b;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;margin:4px 4px 0 0}pre{background:#120e22;padding:8px;border-radius:8px;white-space:pre-wrap;word-break:break-all}</style></head><body>
+<h1>📮 Blip Review</h1><p>Paste a notepad entry or just its code (starts with <code>BLIP1:</code>), one Blip at a time, look at it, then copy the approved line.</p>
+<textarea id="in" placeholder="BLIP1:..."></textarea><div><button id="go">Review</button></div><div id="out"></div>
+<script>
+const BAD=["fuck","shit","bitch","cunt","pussy","penis","vagina","nazi","hitler","rape","slut","whore","nigg","fagg","retard","porn","suicide"];
+const norm=n=>n.toLowerCase().replace(/[0134578@$!]/g,c=>({0:"o",1:"i",3:"e",4:"a",5:"s",7:"t",8:"b","@":"a",$:"s","!":"i"}[c])).replace(/[^a-z]/g,"");
+document.getElementById("go").onclick=()=>{const out=document.getElementById("out");out.innerHTML="";let o;
+ try{const m=document.getElementById("in").value.match(/BLIP1:([A-Za-z0-9+\/=]+)/);o=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){out.textContent="Couldn't read that code.";return}
+ const checks=[],add=(ok,t)=>checks.push(`<div class="${ok?"ok":"bad"}">${ok?"✅":"❌"} ${t}</div>`);
+ add(/^[A-Za-z0-9 ]{2,12}$/.test(o.name||""),"Name format");add(!BAD.some(w=>norm(o.name||"").includes(w)),"Name is clean");
+ add(Array.isArray(o.rows)&&o.rows.length===12&&o.rows.every(r=>/^[.obBlpkwr*]{16}$/.test(r)),"Art is 16×12 with valid colours");
+ const px=(o.rows||[]).join("").replace(/\./g,"").length;add(px>=20,`${px} pixels (min 20)`);add((o.rows||[]).join("").includes("*"),"Has eyes");
+ const mv=o.moves||[];add(mv.every(m=>(m.heal||m.dmg<=25)&&(!m.fast||m.dmg<=15)),"Moves within the 25 damage cap");
+ const c=document.createElement("canvas");c.width=16;c.height=12;const g=c.getContext("2d");const pal=Object.assign({o:"#4a2a1a",b:"#ff9a3a",B:"#d8701a",l:"#ffd09a",p:"#ff7a6a",k:"#1a1420",w:"#f0ecf8",r:"#d03a3a","*":"#2a1408"},o.pal||{});
+ (o.rows||[]).forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=="."){g.fillStyle=pal[ch]||"#f0f";g.fillRect(x,y,1,1)}}));
+ out.innerHTML=`<h2>${o.name} <small>· ${o.tier||"?"} tier · by ${o.maker||"anonymous"}</small></h2>`;out.appendChild(c);
+ out.insertAdjacentHTML("beforeend",checks.join("")+`<h3>Moves</h3><pre>${mv.map(m=>m.heal?`🍪 ${m.name}: heal ${m.heal}%`:`⚔️ ${m.name}: ${m.dmg} dmg, ${m.acc}% acc${m.fast?", fast":""}, ${m.type}`).join("\n")}</pre><p>Ask yourself: is this somebody else's character?</p>`);
+ const b=document.createElement("button");b.textContent="👍 Copy approved line";b.onclick=()=>navigator.clipboard.writeText(JSON.stringify(o));out.appendChild(b)};
+</script></body></html>

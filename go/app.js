@@ -4,10 +4,17 @@
   "use strict";
   const D = window.BLIP_DATA;
   const KINDS = D.kinds;
-  // 🅿️ parked content: hidden everywhere in the game but never deleted from anyone's save (their Blips and unlocks are kept aside and come back
-  // the moment a name is removed from these lists).
-  const PARKED = new Set(["Purrkin", "Firstlight", "Hourglint", "Spanglow", "Duskmirror", "Stonemantle", "Tidemantle", "Rimeveil", "Mirrorshade"]);
-  const PARKED_SKINS = { Blip: new Set(["Pridelands", "Bengal", "Midnight Panther", "Serval Gold", "Caracal Tuft", "Jungle Ocelot", "Cloud Cat", "Figure Holo"]) };
+  // 🅿️ PARKED (dev page for now): everything made after the Recode is hidden, except the Looks (shaders). Only the first critters and animals (plus the egg and Night
+  // Shift Blips that go with those features) are left. Nothing is deleted: saves keep every Blip aside, and ?full=1 on the page turns it all back on.
+  const PARK_ON = !/[?&]full=1/.test(location.search);
+  const PARK_BASE = new Set([...(D.groups.critters || []), ...(D.groups.animals || []), ...(D.groups.rare || []), ...(D.groups.nightShift || []), ...(D.groups.tabs || []).flatMap((t) => t[1] || [])]);   // + the Blips of the Worlds
+  for (const k of ["Firstlight", "Hourglint", "Spanglow", "Duskmirror", "Stonemantle", "Tidemantle", "Rimeveil", "Mirrorshade", "Deckhand", "Cannonball", "Parrotail", "Inkbeard", "Prismate"]) PARK_BASE.add(k);   // 👑 the Founders (+ Gilded Room Blips) and the 🏴‍☠️ Pirate Pass Blips are back
+  for (const g of ["gizmos", "shopkeeper"]) for (const k of D.groups[g] || []) PARK_BASE.add(k);          // 🛠️ the Workshop and its Gizmo Blips are back
+  for (const g of ["cryptids", "kaiju", "ghosts", "legends"]) for (const k of D.groups[g] || []) PARK_BASE.add(k);          // 👣 the wandering Blips are back: Cryptids, Kaiju, Ghosts and Legends
+  for (const k of [...(D.secretKinds || []), "Glowspinner"]) PARK_BASE.delete(k);
+  PARK_BASE.add("Vengecko");                                          // 🦎 the creator's own code Blip is never parked
+  const PARKED = new Set(PARK_ON ? Object.keys(KINDS).filter((k) => !PARK_BASE.has(k)) : []);
+  if (PARK_ON) document.documentElement.classList.add("park");
   const NEXUS_ART = {"obsidian":{"name":"Nexus Griffin","body":["ww..oooooooo..ww","wkw.obbbbbbo.wkw","wwwobbbbbbbbowww","kwwobbbbbbbbowwk","kwwobllbbllbowwk",".kwovvvvvvvvowk.",".kwovvvvvvvvowk.","..wobbbnnbbbow..","..womnnnnnnmow..","...obmggggmbo...","...obkkllkkbo...",".aaooooooooooaa."],"pal":{"o":"#04040a","b":"#3a3e52","l":"#6a7090","k":"#20222e","v":"#10121c","w":"#4a5278","n":"#ffd23a","m":"#8a90a8","g":"#ffd23a","a":"#ffd23a","e":"#ffd23a","name":"Nexus Griffin"}},"cobalt":{"name":"Nexus Manta","body":["..oo........oo..",".okbo.oooo.obko.","owwbbbboobbbbwwo","owwbbbkkkkbbbwwo","wwwbbbbllbbbbwww","wwbvvvvvvvvvvbww","wwbvvvvvvvvvvbww",".wobbkkkkkkbbow.","..owbbggggbbwo..","...owbbggbbwo...","....owbkkbwo....",".....ooggoo....."],"pal":{"o":"#06101e","b":"#2a62c8","l":"#7ab0ff","k":"#14306a","v":"#0a1630","w":"#1c4a9a","g":"#38f0ff","m":"#8aa0c0","e":"#38f0ff","name":"Nexus Manta"}},"amber":{"name":"Nexus Scorpion","body":["......oggo......","oo....obbo....oo","okko..okko..okko","okbko.okko.okbko",".okbboobboobbko.","..obvvvvvvvvbo..","..obvvvvvvvvbo..","..obmbllllbmbo..","...obbgllgbbo...","...obbkkkkbbo...","....obbkkbbo....",".....oooooo....."],"pal":{"o":"#2a1604","b":"#c8801a","l":"#ffd88a","k":"#7a4a0a","v":"#1a0e02","g":"#ff6a1a","m":"#9a9aa8","e":"#ff6a1a","name":"Nexus Scorpion"}},"crimson":{"name":"Nexus Cobra","body":[".....oooooo.....","....obbbbbbo....","...obkbbbbkbo...",".oobkbbllbbkboo.","obbbbbbllbbbbbbo","obvvvvvvvvvvvvbo","obvvvvvvvvvvvvbo",".obbkgkkkkgkbbo.","..obbmggggmbbo..","...obbggggbbo...","....obmkkmbo....","..oooooooooooo.."],"pal":{"o":"#2a0606","b":"#c8342a","l":"#ff8a6a","k":"#6a1410","v":"#1a0404","g":"#ffb02a","m":"#9aa0a8","e":"#ffe23a","name":"Nexus Cobra"}},"emerald":{"name":"Nexus Dragon","body":[".oo..........oo.",".oko........oko.","..okooobboooko..","..obbbbbbbbbbo..",".owbbbbllbbbbwo.","wwobvvvvvvvvboww","wwobvvvvvvvvboww",".wobbnnkknnbbow.","..obbllllllbbo..","...obbggggbbo...","....obbggbbo....",".....oooooo....."],"pal":{"o":"#04140a","b":"#1f8a50","l":"#7affc0","k":"#0e4a2a","v":"#06180e","w":"#0e5a34","n":"#0a2a18","g":"#5affd8","m":"#8ab8a0","e":"#5affd8","name":"Nexus Dragon"}}};
   // ⚡ the five Nexus Blips are real kinds (mechs). Each wakes when its Core does (save.apexNexusCores). Only they can use the Cores in battle.
   const NEXUS_ID = {}, NEXUS_NAME = {};
@@ -57,7 +64,7 @@
   const EGG_COST = D.eggCost;
   let view = window;                                   // the window the town is in (main page or the pop-out)
   const doc = () => view.document;
-  const maxPets = () => (W >= 900 ? 12 : 8);           // bigger screens fit a bigger town
+  const maxPets = () => 15;                            // up to 15 Blips in town, on any screen
   const SAVE_KEY = "blipville-go-v1";
   const HEART = [".x.x.", "xxxxx", "xxxxx", ".xxx.", "..x.."];
   const ZED = ["xxxx", "..x.", ".x..", "xxxx"];
@@ -68,7 +75,7 @@
   const $ = (id) => doc().getElementById(id) || document.getElementById(id);
 
   // ------------------------------------------------------------------ save (per device)
-  let save = { hearts: 0, hatched: [], pets: [], lastDay: null, lastSeen: null, hatsOwned: [], sound: false, peeked: [], nightsWon: 0, cryptids: [], kaiju: [], gifts: [], worlds: [], world: null, legends: [], ghosts: [], badDreams: [], eventKinds: [], merch: [], merchKinds: [], redeemed: [], trophies: [], stats: {}, awakened: [], awakenLevel: {}, rivalsBeaten: [], skins: [], eventPoints: {}, transfer: null, skyEclipse: false, board: {} };
+  let save = { hearts: 0, hatched: [], pets: [], lastDay: null, lastSeen: null, hatsOwned: [], sound: false, peeked: [], nightsWon: 0, cryptids: [], kaiju: [], gifts: [], worlds: [], world: null, legends: [], ghosts: [], badDreams: [], eventKinds: [], merch: [], merchKinds: [], redeemed: [], trophies: [], stats: {}, awakened: [], awakenLevel: {}, rivalsBeaten: [], skins: [], eventPoints: {}, transfer: null, skyEclipse: false, board: {}, custom: [] };
   // 💾 save safety: check every field when loading, keep the last good save as a backup, never throw away a damaged save,
   // and tell the player when saving fails instead of failing silently
   const SAVE_DEFAULTS = JSON.parse(JSON.stringify(save)), BAK_KEY = SAVE_KEY + "-backup", BROKEN_KEY = SAVE_KEY + "-broken";
@@ -109,6 +116,7 @@
   } catch (e) { /* storage blocked: fresh start, still playable */ }
   if (!save.worlds.includes("Egypt World")) save.worlds.push("Egypt World");     // 🏺 free for everyone; its gods are dug up
   save.gods = save.gods || [];
+  save.custom = save.custom || [];
   for (const prefix of save.merch || []) {          // 🎟️ a code redeemed before its Blip arrived: hand out the Blip + skin now
     const m = ((D.merch || {}).items || {})[prefix] || {};
     if (m.kind && D.kinds[m.kind]) {
@@ -116,13 +124,195 @@
       save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(m.kind)) save.merchKinds.push(m.kind);
     }
   }
+
+  // ------------------------------------------------------------------ 🎨 Blip Maker (draw your own Blip for 500 💖)
+  const MAKER_COST = 500, MAKER_MAX = 12;
+  const MK_TIERS = [["Critter", "🐾", 500], ["Animal", "🦊", 700], ["Rare", "✨", 1000], ["Cryptid", "👣", 1300], ["Kaiju", "🦖", 1600], ["Ghost", "👻", 1800], ["Legend", "👑", 2000]];
+  const MK_DMG_CAP = 25, MK_FAST_CAP = 15, MK_MOVES_MAX = 4;
+  const mkDefaultMoves = () => [{ name: "Wiggle Hit", type: "splash", dmg: 14, acc: 90, fast: false, heal: 0 }, { name: "Quick Poke", type: "splash", dmg: 9, acc: 100, fast: true, heal: 0 }, { name: "Big Bonk", type: "stone", dmg: 25, acc: 60, fast: false, heal: 0 }];
+  function mkCleanMoves(list) {                                  // every block value is clamped here, so nothing can sneak past the 25 damage cap
+    const types = Object.keys((D.arena && D.arena.types) || {}), out = [];
+    for (const m of Array.isArray(list) ? list : []) {
+      if (!m || typeof m.name !== "string" || out.length >= MK_MOVES_MAX) continue;
+      const name = m.name.trim().slice(0, 14); if (!/^[A-Za-z0-9 ]{2,14}$/.test(name) || mkNameBad(name)) continue;
+      const heal = Math.max(0, Math.min(35, Math.round(+m.heal || 0)));
+      const fast = !!m.fast, dmg = Math.max(1, Math.min(fast ? MK_FAST_CAP : MK_DMG_CAP, Math.round(+m.dmg || 1)));
+      out.push({ name, type: types.includes(m.type) ? m.type : "splash", dmg: heal ? 0 : dmg, acc: Math.max(50, Math.min(100, Math.round(+m.acc || 100))), fast: heal ? false : fast, heal });
+    }
+    return out.some((m) => !m.heal) ? out : mkDefaultMoves();
+  }
+  const mkTier = (t) => MK_TIERS.find((x) => x[0] === t) || MK_TIERS[0];
+  const MK_SLOTS = [[".", null, "erase"], ["o", "#4a2a1a", "outline"], ["b", "#ff9a3a", "body"], ["B", "#d8701a", "shade"], ["l", "#ffd09a", "light"], ["p", "#ff7a6a", "cheek"], ["k", "#1a1420", "dark"], ["w", "#f0ecf8", "white"], ["r", "#d03a3a", "red"], ["*", "#2a1408", "eye"]];
+  const MK_BAD = ["fuck", "shit", "bitch", "cunt", "pussy", "penis", "vagina", "nazi", "hitler", "rape", "slut", "whore", "nigg", "fagg", "retard", "porn", "suicide"];
+  const MK_IP = ["pikachu", "pokemon", "charizard", "eevee", "mewtwo", "mario", "luigi", "yoshi", "bowser", "zelda", "sonic", "kirby", "pacman", "minecraft", "creeper", "mickey", "minnie", "disney", "goofy", "donaldduck", "elsa", "simba", "stitch", "shrek", "spongebob", "patrick", "snoopy", "garfield", "hellokitty", "sanrio", "kuromi", "cinnamoroll", "barbie", "peppapig", "bluey", "batman", "superman", "spiderman", "ironman", "hulk", "thanos", "deadpool", "wolverine", "harrypotter", "voldemort", "yoda", "vader", "mandalorian", "grogu", "naruto", "goku", "luffy", "totoro", "doraemon", "amongus", "sans", "lego", "nintendo", "marvel", "pixar"];
+  const mkNorm = (n) => n.toLowerCase().replace(/[0134578@$!]/g, (c) => ({ 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b", "@": "a", $: "s", "!": "i" }[c])).replace(/[^a-z]/g, "");
+  const mkBadKind = (n) => { const f = mkNorm(n); return MK_BAD.some((w) => f.includes(w)) ? "rude" : (MK_IP.some((w) => (w === "sans" ? f === w : f.includes(w))) ? "ip" : ""); };
+  const mkNameBad = (n) => !!mkBadKind(n);
+  const mkBadMsg = (n, what) => (mkBadKind(n) === "ip" ? `${what} looks like someone else's character or brand. Please invent your own! 💜` : `Please pick a friendlier ${what.toLowerCase()}. 💜`);
+  function registerCustom() {
+    const names = [];
+    for (const raw of save.custom || []) {
+      let c; try { c = JSON.parse(raw); } catch (e) { continue; }
+      if (!c || typeof c.name !== "string" || !Array.isArray(c.rows) || c.rows.length !== 12 || !c.rows.every((r) => typeof r === "string" && /^[.obBlpkwr*]{16}$/.test(r))) continue;
+      if (mkNameBad(c.name) || !/^[A-Za-z0-9 ]{2,12}$/.test(c.name)) continue;
+      if (D.kinds[c.name] && !names.includes(c.name)) continue;                    // never overwrite a real Blip
+      const tpl = D.kinds.Blip, pal = { e: "#2a1408" };
+      for (const [k, def] of MK_SLOTS) if (def && k !== "*") pal[k] = def;           // missing colours fall back to defaults
+      for (const [k] of MK_SLOTS) if (k !== "." && k !== "*" && c.pal && /^#[0-9a-f]{6}$/i.test(c.pal[k] || "")) pal[k] = c.pal[k];
+      if (c.pal && /^#[0-9a-f]{6}$/i.test(c.pal["*"] || "")) pal.e = c.pal["*"];
+      pal.name = "Original";
+      D.kinds[c.name] = { body: c.rows, alt: null, eyes: 5, mouth: true, feet: tpl.feet, dx: 0, move: "walk", speed: 1.0, shifty: false, extra: {}, ghost: false, soul: "",
+        lines: ["i'm one of a kind!", "somebody drew me. 💖", "*wiggles*", "hello! i'm " + c.name + "!", "made with love (and 500 hearts)"], colors: [pal], default: 0, voice: tpl.voice };
+      const mv = mkCleanMoves(c.moves), base = D.arena.stats.Blip;
+      (D.arena.stats = D.arena.stats || {})[c.name] = { ...base, type: mv.find((m) => !m.heal).type, move: mv.find((m) => !m.heal).name,
+        moves: mv.map((m) => m.heal ? { name: m.name, type: "", power: 0, acc: 1.0, heal: m.heal / 100 } : { name: m.name, type: m.type, power: m.dmg / base.atk, acc: m.acc / 100, fast: m.fast, cap: MK_DMG_CAP }) };
+      D.kinds[c.name].customTier = mkTier(c.tier)[0];
+      names.push(c.name);
+    }
+    D.groups.custom = names;
+  }
+  // 📮 Gallery submissions: the notepad lists every custom Blip as a name + code. Players copy it and send it to the mods.
+  function mkSubmitCode(raw, maker) {
+    const c = JSON.parse(raw), o = { v: 1, name: c.name, rows: c.rows, pal: c.pal, tier: c.tier, moves: mkCleanMoves(c.moves), maker: (maker || "").slice(0, 20) };
+    return "BLIP1:" + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  }
+  function openSubmit() {
+    let sh = document.getElementById("submitSheet");
+    if (!sh) { sh = document.createElement("div"); sh.className = "sheet"; sh.id = "submitSheet"; sh.hidden = true; document.body.appendChild(sh); }
+    sh.innerHTML = `<div class="card tall"><div class="sheetTitle">📝 Gallery Notepad</div>
+      <div class="muted small">Here's each of your custom Blips with its code. Copy it and send it to a Blipville mod. Every Blip is looked at by a person before anyone else can see it, and that can take a while. Only send Blips you drew yourself!</div>
+      <input id="smMaker" maxlength="20" placeholder="Name to credit you (optional)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:0;margin:8px 0;text-align:center">
+      <textarea id="smPad" readonly style="width:100%;height:220px;box-sizing:border-box;background:#fffbe6;color:#3a2a10;border:0;border-radius:8px;padding:8px;font:12px monospace"></textarea>
+      <button class="peekAll lure" id="smCopy">📋 Copy the notepad</button><button class="close" id="smBack">Back</button></div>`;
+    const pad = sh.querySelector("#smPad"), maker = sh.querySelector("#smMaker");
+    const fill = () => {
+      const m = maker.value.trim().replace(/[<>]/g, ""), parts = [];
+      for (const raw of save.custom || []) {
+        let c; try { c = JSON.parse(raw); } catch (e) { continue; } if (!(D.groups.custom || []).includes(c.name)) continue;
+        parts.push(`Name: ${c.name}\nTier: ${mkTier(c.tier)[0]}${m ? `\nMaker: ${m}` : ""}\n${mkSubmitCode(raw, m)}`);
+      }
+      pad.value = parts.length ? parts.join("\n\n----------\n\n") : "You haven't made any custom Blips yet. 🎨";
+    };
+    maker.oninput = fill; fill();
+    sh.querySelector("#smCopy").onclick = async () => { pad.select(); try { await navigator.clipboard.writeText(pad.value); toast("📋 Copied! Send it to a Blipville mod.", 3); } catch (e) { document.execCommand && document.execCommand("copy"); toast("📋 Copied (or press Ctrl+C)!", 3); } };
+    sh.querySelector("#smBack").onclick = () => openZoo(); openSheet("submitSheet");
+  }
+  function openMaker() {
+    let sh = document.getElementById("makerSheet");
+    if (!sh) {
+      sh = document.createElement("div"); sh.className = "sheet"; sh.id = "makerSheet"; sh.hidden = true;
+      sh.innerHTML = `<div class="card tall"><div class="sheetTitle">🎨 Blip Maker</div>
+        <div class="muted small">Draw your own Blip, pick its tier, and it joins your Zoo! Higher tiers cost more 💖.</div>
+        <details style="margin:6px 0;font-size:13px"><summary>📜 Blip Maker guidelines</summary><ul style="margin:4px 0;padding-left:18px;line-height:1.4">
+          <li>Keep it friendly: no hateful, sexual, gory or scary-on-purpose art, and no real people, logos or text that insults someone.</li>
+          <li>Make it <b>your own</b>: no copyrighted or trademarked characters (cartoon, game, anime, movie or brand mascots) and no copies of other people's art.</li>
+          <li>Give it eyes (the <b>eye</b> colour) and draw at least 20 pixels.</li>
+          <li>Names are 2-12 letters, numbers or spaces, and can't be a rude word or an existing Blip.</li>
+          <li>You can keep up to ${MAKER_MAX} custom Blips. They live on your device only.</li></ul></details>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:8px 0">
+          <canvas id="mkCv" width="16" height="12" style="width:256px;height:192px;image-rendering:pixelated;background:#2a2248;border-radius:8px;touch-action:none;cursor:crosshair"></canvas>
+          <div id="mkSw" style="display:grid;grid-template-columns:repeat(2,auto);gap:4px;align-content:start"></div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:6px"><button class="peekAll" id="mkMir">↔ Mirror</button><button class="peekAll" id="mkTpl">🐾 Start from a Blip</button><button class="peekAll" id="mkClr">🧽 Clear</button></div>
+        <div style="text-align:center"><canvas id="mkPrev" width="64" height="52" style="image-rendering:pixelated"></canvas></div>
+        <details open style="margin-top:6px"><summary style="font-size:14px">⚙️ Moves (build with blocks · max ${MK_DMG_CAP} damage)</summary><div id="mkMoves"></div><button class="peekAll" id="mkAddMove">➕ Add a move</button></details>
+        <select id="mkTier" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:0;margin-top:6px">${MK_TIERS.map((t) => `<option value="${t[0]}">${t[1]} ${t[0]} tier · ${t[2]} 💖</option>`).join("")}</select>
+        <input id="mkName" maxlength="12" placeholder="Name your Blip" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:0;margin:6px 0;text-align:center">
+        <label style="display:flex;gap:6px;align-items:center;font-size:13px;justify-content:center;margin:4px 0"><input type="checkbox" id="mkOk"> I drew this myself and followed the guidelines</label>
+        <button class="peekAll lure" id="mkMake">✨ Make it</button>
+        <button class="close" id="mkBack">Back</button></div>`;
+      document.body.appendChild(sh);
+      const cv = sh.querySelector("#mkCv"), g = cv.getContext("2d"), pv = sh.querySelector("#mkPrev");
+      const col = Object.fromEntries(MK_SLOTS.map((m) => [m[0], m[1]])), grid_ = Array.from({ length: 12 }, () => Array(16).fill("."));
+      let cur = "b", down = false;
+      const swEl = sh.querySelector("#mkSw");
+      for (const [k, c, label] of MK_SLOTS) {
+        const r = document.createElement("div"); r.dataset.k = k; r.style.cssText = "display:flex;align-items:center;gap:4px;padding:2px 4px;border-radius:6px;border:2px solid transparent;cursor:pointer;font-size:13px";
+        r.innerHTML = (c ? `<input type="color" value="${c}" style="width:26px;height:22px;border:0;padding:0;background:none">` : `<span style="width:26px;text-align:center">⌫</span>`) + `<span>${label}</span>`;
+        r.onclick = () => { cur = k; draw(); };
+        const inp = r.querySelector("input"); if (inp) inp.oninput = (e) => { col[k] = e.target.value; draw(); };
+        swEl.appendChild(r);
+      }
+      const rowsOut = () => grid_.map((r) => r.join(""));
+      function draw() {
+        g.clearRect(0, 0, 16, 12);
+        for (let y = 0; y < 12; y++) for (let x = 0; x < 16; x++) { const k = grid_[y][x]; if (k !== ".") { g.fillStyle = col[k]; g.fillRect(x, y, 1, 1); } }
+        const pc = pv.getContext("2d"); pc.clearRect(0, 0, 64, 52); pc.imageSmoothingEnabled = false; pc.drawImage(cv, 0, 0, 64, 48);
+        [...swEl.children].forEach((r) => (r.style.borderColor = r.dataset.k === cur ? "#ffd23a" : "transparent"));
+      }
+      const paint = (e) => { const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 16), y = Math.floor((e.clientY - r.top) / r.height * 12); if (x >= 0 && y >= 0 && x < 16 && y < 12) { grid_[y][x] = cur; draw(); } };
+      cv.onpointerdown = (e) => { down = true; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); paint(e); };
+      cv.onpointermove = (e) => down && paint(e);
+      cv.onpointerup = cv.onpointercancel = () => { down = false; };
+      sh.querySelector("#mkMir").onclick = () => { for (const r of grid_) for (let x = 0; x < 8; x++) r[15 - x] = r[x]; draw(); };
+      sh.querySelector("#mkClr").onclick = () => { grid_.forEach((r) => r.fill(".")); draw(); };
+      sh.querySelector("#mkTpl").onclick = () => {
+        const b = D.kinds.Blip, p0 = b.colors[0]; b.body.forEach((r, y) => [...r].forEach((ch, x) => { grid_[y][x] = /[.obBlpkwr*]/.test(ch) ? ch : "o"; }));
+        for (const [k] of MK_SLOTS) if (k !== "." && k !== "*" && p0[k]) col[k] = p0[k]; if (p0.e) col["*"] = p0.e;
+        swEl.querySelectorAll("input").forEach((i, n) => { const k = swEl.children[n + 1].dataset.k; if (col[k]) i.value = col[k]; }); draw();
+      };
+      const tierSel = sh.querySelector("#mkTier"), makeBtn = sh.querySelector("#mkMake");
+      const priceTxt = () => { makeBtn.textContent = `✨ Make it · ${mkTier(tierSel.value)[2]} 💖`; };
+      tierSel.onchange = priceTxt; priceTxt();
+      let mv = mkDefaultMoves();
+      const mvBox = sh.querySelector("#mkMoves"), types = Object.keys(D.arena.types);
+      const chip = (bg, html) => `<span style="display:inline-flex;align-items:center;gap:4px;background:${bg};border-radius:6px;padding:3px 8px;margin:2px;font-size:12px;color:#fff">${html}</span>`;
+      function renderMoves() {
+        mvBox.innerHTML = "";
+        mv.forEach((m, i) => {
+          const d = document.createElement("div"); d.style.cssText = "border:2px solid #ffffff22;border-radius:8px;padding:6px;margin:6px 0";
+          const capNow = m.fast ? MK_FAST_CAP : MK_DMG_CAP;
+          d.innerHTML = `<div style="display:flex;gap:6px"><input data-f="name" value="${m.name}" maxlength="14" style="flex:1;padding:4px;border-radius:6px;border:0"><button data-f="del" class="peekAll">✕</button></div>
+            ${m.heal ? chip("#3a9a5a", `🍪 Heal <input data-f="heal" type="number" min="10" max="35" value="${m.heal}" style="width:46px"> % (once per battle)`)
+                     : chip("#c0402a", `⚔️ Hit <input data-f="dmg" type="number" min="1" max="${capNow}" value="${m.dmg}" style="width:46px"> dmg (max ${capNow})`) + chip("#3a6ac0", `🎯 Accuracy <input data-f="acc" type="number" min="50" max="100" value="${m.acc}" style="width:46px"> %`) + chip("#a07a1a", `⚡ Fast <input data-f="fast" type="checkbox" ${m.fast ? "checked" : ""}>`) + chip("#7a3ac0", `🏷️ Type <select data-f="type">${types.map((t) => `<option value="${t}" ${t === m.type ? "selected" : ""}>${D.arena.types[t][1]}</option>`).join("")}</select>`)}
+            ${chip("#555", `<label>🔁 Heal instead <input data-f="isheal" type="checkbox" ${m.heal ? "checked" : ""}></label>`)}`;
+          d.addEventListener("change", (e) => {
+            const f = e.target.dataset.f; if (!f) return;
+            if (f === "name") m.name = e.target.value; else if (f === "dmg") m.dmg = Math.max(1, Math.min(m.fast ? MK_FAST_CAP : MK_DMG_CAP, Math.round(+e.target.value || 1)));
+            else if (f === "acc") m.acc = Math.max(50, Math.min(100, Math.round(+e.target.value || 100))); else if (f === "heal") m.heal = Math.max(10, Math.min(35, Math.round(+e.target.value || 20)));
+            else if (f === "fast") { m.fast = e.target.checked; if (m.fast) m.dmg = Math.min(m.dmg, MK_FAST_CAP); } else if (f === "type") m.type = e.target.value;
+            else if (f === "isheal") { m.heal = e.target.checked ? 20 : 0; if (!m.heal) m.dmg = Math.min(m.dmg || 10, MK_DMG_CAP); if (m.heal) m.fast = false; }
+            renderMoves();
+          });
+          d.querySelector('[data-f="del"]').onclick = () => { mv.splice(i, 1); renderMoves(); };
+          mvBox.appendChild(d);
+        });
+        sh.querySelector("#mkAddMove").hidden = mv.length >= MK_MOVES_MAX;
+      }
+      sh.querySelector("#mkAddMove").onclick = () => { mv.push({ name: "New Move", type: "splash", dmg: 10, acc: 90, fast: false, heal: 0 }); renderMoves(); };
+      renderMoves();
+      sh.querySelector("#mkBack").onclick = () => openZoo();
+      sh.querySelector("#mkMake").onclick = () => {
+        const name = sh.querySelector("#mkName").value.trim().replace(/[:|]/g, "");
+        if (!name) { toast("Give your Blip a name first!"); return; }
+        if (!/^[A-Za-z0-9 ]{2,12}$/.test(name)) { toast("Names are 2-12 letters, numbers or spaces."); return; }
+        if (mkNameBad(name)) { toast(mkBadMsg(name, "That name"), 4); return; }
+        if (!sh.querySelector("#mkOk").checked) { toast("Tick the box to say you followed the guidelines."); return; }
+        if (D.kinds[name] && !(D.groups.custom || []).includes(name)) { toast(`There's already a Blip called ${name}. Pick another name!`); return; }
+        if ((D.groups.custom || []).includes(name)) { toast(`You already made a ${name}!`); return; }
+        if ((save.custom || []).length >= MAKER_MAX) { toast(`You can keep up to ${MAKER_MAX} custom Blips.`); return; }
+        const rows = rowsOut(); if (rows.join("").replace(/\./g, "").length < 20) { toast("Draw a few more pixels first (at least 20)!"); return; }
+        if (!rows.join("").includes("*")) { toast("Your Blip needs eyes! Use the eye colour."); return; }
+        for (const m of mv) { const n = (m.name || "").trim(); if (!/^[A-Za-z0-9 ]{2,14}$/.test(n)) { toast("Move names are 2-14 letters, numbers or spaces."); return; } if (mkNameBad(n)) { toast(mkBadMsg(n, "That move name"), 4); return; } }
+        if (!mv.some((m) => !m.heal)) { toast("Your Blip needs at least one attack move!"); return; }
+        const tier = mkTier(tierSel.value), cost = tier[2];
+        if (save.hearts < cost) { toast(`A ${tier[0]}-tier Blip costs ${cost} 💖. You have ${save.hearts}. Care for your Blips to earn more!`, 3.5); return; }
+        save.hearts -= cost; const pal = {}; for (const [k, c] of MK_SLOTS) if (c) pal[k] = col[k];
+        (save.custom = save.custom || []).push(JSON.stringify({ name, rows, pal, tier: tier[0], moves: mkCleanMoves(mv) }));
+        registerCustom(); persist(true); updateHearts(true); sfx("fanfare");
+        toast(`🎨 ${name} (${tier[1]} ${tier[0]} tier) was made! Find it in your Zoo.`, 3.5); openZoo();
+      };
+      draw();
+    }
+    openSheet("makerSheet");
+  }
+  registerCustom();
   let saveTimer = null;
   const SIN_OK = ["wrath", "pride", "greed", "envy", "sloth", "gluttony", "lust"];
   let frozen = false;                                   // set while a loaded save code is taking over
   function persist(now = false) {
     if (frozen) return;
     const write = () => {
-      save.pets = pets.map((p) => ({ kind: p.kind, color: p.color, name: p.name, hat: p.hat || null, hat2: p.hat2 || null, tints: p.tints || {}, hunger: Math.round(p.hunger), energy: Math.round(p.energy), bond: Math.round(p.bond || 0), sin: p.sin || null, sin2: p.sin2 || null, od: p.od | 0 }));
+      save.pets = pets.map((p) => ({ kind: p.kind, color: p.color, name: p.name, hat: p.hat || null, hat2: p.hat2 || null, fx: p.fx || null, gen: p.gen, trait: p.trait, pc: p.pc || null, prism: !!p.prism, pal: p.pal || null, tints: p.tints || {}, hunger: Math.round(p.hunger), energy: Math.round(p.energy), bond: Math.round(p.bond || 0), sin: p.sin || null, sin2: p.sin2 || null, od: p.od | 0 }));
       save.lastSeen = Date.now();
       try {
         const prev = localStorage.getItem(SAVE_KEY);
@@ -244,13 +434,27 @@
   const now = () => performance.now() / 1000;
   const FONT = getComputedStyle(document.body).fontFamily;
 
+  // 🎭 per-Blip personality + pronouns: both are rolled at random when a Blip joins (existing Blips get theirs once, then keep them)
+  const GENDERS = { f: { icon: "♀", tag: "she/her" }, m: { icon: "♂", tag: "he/him" }, n: { icon: "✦", tag: "they/them" } };
+  const rollGender = () => { const r = Math.random(); return r < 0.4 ? "f" : r < 0.8 ? "m" : "n"; };
+  const TRAITS = {
+    shy:      { icon: "🫣", name: "Shy", idle: ["...hi. (hi.)", "*hides half behind you*", "please don't look. ...okay look a little.", "i'm fine. just quiet."], pet: ["...oh. okay. nice.", "*pink*"], feed: ["thank you. quietly."], nap: ["*curls up very small*"], wake: ["...was i snoring?"] },
+    sassy:    { icon: "💅", name: "Sassy", idle: ["i woke up like this.", "you're lucky i like you.", "*hair flip, no hair*", "obviously i'm the cutest here."], pet: ["finally. took you long enough."], feed: ["about time. i was STARVING. dramatically."], nap: ["do not disturb. iconic."], wake: ["beauty sleep: complete."] },
+    lazy:     { icon: "😴", name: "Lazy", idle: ["...five more minutes.", "walking is just falling with extra steps.", "*yawns mid-sentence*", "i could nap. i could always nap."], pet: ["mmm. keep doing that. forever."], feed: ["...chew? ...okay chew."], nap: ["yes. YES."], wake: ["...no."] },
+    dramatic: { icon: "🎭", name: "Dramatic", idle: ["WOE. woe is me. ...anyway.", "*gasps at nothing*", "my life is a tragedy. a very cute one.", "behold. i am here."], pet: ["THE PETTING. at last!"], feed: ["a feast! a FEAST!"], nap: ["i shall... perish... (nap)"], wake: ["i return. the world rejoices."] },
+    hyper:    { icon: "⚡", name: "Hyper", idle: ["WHEEE!", "i can't stop moving!!", "*vibrates*", "what's that?! and that?! and THAT?!"], pet: ["again again again!!"], feed: ["nom nom NOM!! more!!"], nap: ["i'm not tired. ...zzz"], wake: ["I'M UP! WHAT DID I MISS?!"] },
+    grumpy:   { icon: "😾", name: "Grumpy", idle: ["hmph.", "i'm not grumpy. i'm... efficient.", "go away. ...stay though.", "*sighs at the sky*"], pet: ["...fine. a little."], feed: ["it's okay. not great. okay."], nap: ["don't wake me."], wake: ["ugh. morning."] },
+    dreamy:   { icon: "🌙", name: "Dreamy", idle: ["did you see that cloud? it was a dragon.", "*stares at nothing, smiling*", "i had a dream i was a star.", "everything is kind of sparkly today."], pet: ["floaty... nice."], feed: ["tastes like a cloud."], nap: ["see you in the dreams."], wake: ["wait, where was i? ...oh. here. nice."] },
+    foodie:   { icon: "🍪", name: "Foodie", idle: ["is it snack time? it feels like snack time.", "*sniffs the air*", "i have a theory about cookies.", "i'm not hungry. i'm... prepared."], pet: ["are you holding a snack? no? okay still nice."], feed: ["10/10. would eat again."], nap: ["dreaming about snacks..."], wake: ["did someone say cookie?"] },
+  };
+  const TRAIT_IDS = Object.keys(TRAITS);
   function makePet(kind, color, name, x) {
     const k = KINDS[kind];
     const p = {
       kind, color: color ?? k.default ?? 0, name: name || pick(D.names), x: x ?? rnd(60, W - 60), y: rnd(140, 260), vx: 0, vy: 0,
       state: "fall", until: 0, target: null, facing: 1, energy: 100, hunger: 10, face: "normal", faceUntil: 0,
       bubble: null, blinkUntil: 0, nextBlink: now() + rnd(1, 4), lastPetReward: -99, nextShift: now() + rnd(6, 12),
-      playing: false, napBuddy: false, lastPlay: -99, bond: 0,
+      playing: false, napBuddy: false, lastPlay: -99, bond: 0, gen: rollGender(), trait: pick(TRAIT_IDS),
       squashUntil: 0, particles: [],
     };
     return p;
@@ -266,13 +470,15 @@
     return p;
   }
   const TYPE_CPS = D.typeCps || 32;              // speech bubbles type themselves out, and the Blip "talks" (see voiceBlip)
-  const say = (p, text, secs = 3) => { const t = now(); p.bubble = { text, t0: t, voiced: 0, until: Math.max(t + secs, t + text.length / TYPE_CPS + 1.2) }; };
+  const say = (p, text, secs = 3) => { const t = now(); if (pets.length > 8 && secs < 4 && pets.reduce((n, q) => n + (q !== p && q.bubble && q.bubble.until > t ? 1 : 0), 0) >= 4) return;      // a crowded town only shows 4 chatty bubbles at once
+    p.bubble = { text, t0: t, voiced: 0, until: Math.max(t + secs, t + text.length / TYPE_CPS + 1.2) }; };
   const typed = (b, t) => Math.min(b.text.length, 1 + Math.floor((t - b.t0) * TYPE_CPS));
   const setFace = (p, face, secs) => { p.face = face; p.faceUntil = now() + secs; };
   const setState = (p, st, secs = 0) => { p.state = st; p.until = now() + secs; };
-  const voice = (p, key, fallback) => { const own = (KINDS[p.kind] || {})[key]; return own && own.length ? pick(own) : fallback; };   // 🗣️ a Blip's own line
+  const voice = (p, key, fallback) => { const tr = TRAITS[p.trait], tk = tr && tr[key.replace("_lines", "")]; if (tk && Math.random() < 0.5) return pick(tk); const own = (KINDS[p.kind] || {})[key]; return own && own.length ? pick(own) : fallback; };   // 🗣️ a Blip's own line
   const guardHours = () => { const h = new Date().getHours(); return h >= 19 || h < 7; };
-  const linesFor = (p) => plushNow(p.kind) ? KINDS[p.kind].plush.lines : (KINDS[p.kind].night_lines && guardHours()) ? KINDS[p.kind].night_lines.concat(KINDS[p.kind].night_lines, KINDS[p.kind].lines) : KINDS[p.kind].pet_lines ? KINDS[p.kind].lines : D.lines.idle.concat(KINDS[p.kind].lines, KINDS[p.kind].lines, (D.seasonLines || {})[season()] || []);
+  const linesFor = (p) => { const b = linesFor0(p), t = TRAITS[p.trait]; return t && !plushNow(p.kind) ? b.concat(t.idle, t.idle, t.idle) : b; };
+  const linesFor0 = (p) => plushNow(p.kind) ? KINDS[p.kind].plush.lines : (KINDS[p.kind].night_lines && guardHours()) ? KINDS[p.kind].night_lines.concat(KINDS[p.kind].night_lines, KINDS[p.kind].lines) : KINDS[p.kind].pet_lines ? KINDS[p.kind].lines : D.lines.idle.concat(KINDS[p.kind].lines, KINDS[p.kind].lines, (D.seasonLines || {})[season()] || []);
   function burst(p, kind, n) {
     for (let i = 0; i < n; i++) p.particles.push({ kind, x: rnd(-26, 26) * S / 4, y: 13 * S + rnd(-6, 6), vx: rnd(-20, 20), vy: rnd(-70, -40), life: rnd(1, 1.6), born: now() });
   }
@@ -509,6 +715,18 @@
   // sprite letter -> color: a capital letter is a darker shade of its small letter, * is a shine on the body color (1.0 redraws)
   const mixHex = (c1, c2, f) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(c1.slice(i, i + 2), 16) * (1 - f) + parseInt(c2.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0")).join("");
   const pxCache = new Map();
+  // 🎨 Prismate (the Pirate Pass's customizable Blip): two colors you pick, any time. Primary = body + its shades, secondary = the bandana and cheeks.
+  const PRISM_PRESETS = ["#ff4a4a", "#ff8a2a", "#ffd23a", "#6ae85a", "#2ad8b8", "#3ab0ff", "#4a5aff", "#9a6aff", "#ff6ac8", "#ffffff", "#8a8a98", "#1a1a26"];
+  const prismPal = (pal, pc) => { const P = pc[0], Q = pc[1]; return { ...pal, b: P, B: mixHex(P, "#000000", 0.25), l: mixHex(P, "#ffffff", 0.4), o: mixHex(P, "#000000", 0.78), p: mixHex(Q, "#ffffff", 0.3), s: Q, S: mixHex(Q, "#000000", 0.25), e: mixHex(P, "#000000", 0.85) }; };
+  // 🔥 Pirate Pass styles: a player-chosen "paint" that sets any Blip on fire (or ghostfire). Every lit pixel is re-coloured from its own brightness along
+  // a flame ramp and flickers on its own beat; dark pixels (outline, eyes) stay as they are. Pick or clear it in the Blip's menu, any time.
+  const FIRE_STYLES = { fire: { name: "Fire", icon: "🔥", ramp: ["#7a0a00", "#d8280a", "#ff7a1a", "#ffb02a", "#fff0a0"] }, ghost: { name: "Ghostfire", icon: "👻", ramp: ["#0a3a58", "#1a9ab0", "#3ad8c8", "#9affee", "#ffffff"] } };
+  function fireTint(opt, col, x, y, t) {
+    const st = opt && opt.live && opt.flame && FIRE_STYLES[opt.flame]; if (!st || typeof col !== "string" || !/^#[0-9a-f]{6}$/i.test(col)) return col;
+    const L = (0.3 * parseInt(col.slice(1, 3), 16) + 0.59 * parseInt(col.slice(3, 5), 16) + 0.11 * parseInt(col.slice(5, 7), 16)) / 255; if (L < 0.2) return col;
+    const w = 0.5 + 0.5 * Math.sin(t * 7 + x * 1.7 - y * 2.3 + Math.sin(t * 3 + x) * 1.5), v = Math.min(1, Math.max(0, L * 0.55 + w * 0.4 + (6 - y) * 0.03)) * (st.ramp.length - 1), i = Math.min(st.ramp.length - 2, Math.floor(v));
+    return mixHex(st.ramp[i], st.ramp[i + 1], v - i);
+  }
   function pxColor(pal, ch) {
     if (pal[ch]) return pal[ch];
     const lo = ch.toLowerCase(), key = ch + (pal[lo] || "") + (pal.b || "") + pal.o;
@@ -526,6 +744,8 @@
     if (k.plush && !badDreamHour()) { k = { ...k, body: k.plush.body, eyes: k.plush.eyes, xeye: false }; cols = k.plush.colors; }   // 🧸 plushie by day
     const t = opt.t ?? now(), st = opt.state || "idle";
     let pal = Object.assign({}, cols[colorIdx % cols.length], k.extra || {});
+    if (opt.pal && typeof opt.pal === "object") pal = { ...pal, ...opt.pal };
+    if (kind === "Prismate" && Array.isArray(opt.pc) && opt.pc.length === 2) pal = prismPal(pal, opt.pc);
     if (k.fade && opt.fade && t - opt.fade[1] < 2) {            // a smooth color change (not a snap)
       let f = (t - opt.fade[1]) / 2; f = f * f * (3 - 2 * f);
       const old = Object.assign({}, cols[opt.fade[0] % cols.length], k.extra || {}), hex = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c), m = {};
@@ -540,7 +760,7 @@
     const g = Array.from({ length: 13 }, () => Array(16).fill(null));
     const lying = st === "sleep" || opt.squash, shift = lying ? 1 : 0;
     const bl = opt.blush && k.blush, bpal = bl ? Object.assign({}, pal, k.blush.pal) : pal;     // flustered: only the face flushes
-    body.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== "." && y + shift < 13) g[y + shift][x] = pxColor(bl && y >= k.blush.rows[0] && y <= k.blush.rows[1] ? bpal : pal, ch); }));
+    body.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== "." && y + shift < 13) g[y + shift][x] = fireTint(opt, pxColor(bl && y >= k.blush.rows[0] && y <= k.blush.rows[1] ? bpal : pal, ch), x, y, t); }));
     if (!lying && k.feet) {
       const f = k.feet;
       const feet = st === "fall" || st === "held" || (opt.lift || 0) > 3 ? f.air : st === "walk" ? (Math.floor(t * 6) % 2 ? f.walk1 : f.walk2) : f.stand;
@@ -735,7 +955,8 @@
     if (sea === "spring" && !night) {                // little flowers in the grass
       for (let x = 13; x < W; x += 47) { ctx.fillStyle = ["#ffb0d8", "#ffd23a", "#ffffff"][x % 3]; ctx.fillRect(x, GROUND + 14 + (x % 17), 4, 4); }
     }
-    townManor(t); townRift(t); townGriffin(t);
+    if (window.BlipWorlds) window.BlipWorlds.town(t, { night, dusk, sea });                // 🏘️ the remastered town (worlds2.js); the Manor, Gilded Room, Griffin and Peddler slots stay clear
+    townManor(t); townRift(t); townGriffin(t); townPeddler(t);
     weatherStep(t, night);
   }
   function worldSky(t, wl) {
@@ -772,6 +993,7 @@
   const _P = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
   const _fill = (c) => { ctx.fillStyle = c; ctx.fill(); };
   function sceneBack(t, name) {
+    if (window.BlipWorlds && window.BlipWorlds.has(name)) { window.BlipWorlds.back(t, name); return; }          // 🌱 remastered worlds draw themselves (worlds.js)
     const u = Math.max(3, Math.round(W / 130)), g = GROUND, P = _P;
     if (name === "Plant World") {
       for (let i = 0; i < 6; i++) {
@@ -856,6 +1078,7 @@
     }
   }
   function sceneFront(t, name) {
+    if (window.BlipWorlds && window.BlipWorlds.has(name)) { window.BlipWorlds.front(t, name); return; }
     const u = Math.max(3, Math.round(W / 130)), g = GROUND, P = _P;
     const rs = (i) => Math.abs(Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1;
     if (name === "Plant World") for (let i = 0; i < 26; i++) { const x = rs(i) * W, y = g + 12 + rs(i + 40) * (H - g - 20); P(x, y, u, u, ["#ffb0d8", "#ffd23a", "#fff", "#b88aff"][i % 4]); P(x + u / 3, y - u, u / 3, u, "#2f7a3a"); }
@@ -884,7 +1107,7 @@
     if (caveTaps > 0 && t - caveLast < 4) { ctx.fillStyle = `rgba(255,170,90,${0.12 * caveTaps})`; ctx.fillRect(b.x, b.y + 4, b.w, b.h - 4); }
   }
   function caveTap(px, py) {
-    if (cave || !hereWorld() || !CAVE_SPOT[hereWorld()]) return false;
+    if (cave || !hereWorld() || !CAVE_SPOT[hereWorld()] || (window.BlipWorlds && window.BlipWorlds.has(hereWorld()))) return false;      // remastered worlds hide their own doors (worlds.js / worlds2.js)
     const b = caveBox();
     if (px < b.x - 10 || px > b.x + b.w + 10 || py < b.y - 6 || py > b.y + b.h + 6) return false;
     const t = now(); caveTaps = t - caveLast > 4 ? 1 : caveTaps + 1; caveLast = t;
@@ -920,6 +1143,10 @@
   $("caveLeave").onclick = leaveCave;
   function caveScene(t) {
     const L = CAVE_LOOK[cave], u = Math.max(3, Math.round(W / 130)), g = GROUND, P = _P, nx = caveNexus();
+    if (!(window.BlipWorlds && window.BlipWorlds.caveBack(cave, t))) caveOld(t, L, u, g);      // 🕳️ the remastered caves (worlds.js / worlds2.js) draw the whole backdrop; the sleeper and its slab are drawn below
+    caveSleeper(t, L, u, g, P, nx);
+  }
+  function caveOld(t, L, u, g) {
     const gr = ctx.createLinearGradient(0, 0, 0, g); gr.addColorStop(0, L.bg[0]); gr.addColorStop(1, L.bg[1]); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = L.glow + "14";                                                  // a shaft of light from a hole in the roof
     ctx.beginPath(); ctx.moveTo(W * 0.42, 0); ctx.lineTo(W * 0.58, 0); ctx.lineTo(W * 0.72, g); ctx.lineTo(W * 0.28, g); ctx.fill();
@@ -934,6 +1161,8 @@
     for (const [fx, h, k] of [[0.1, 20, 1], [0.15, 30, 2], [0.2, 16, 3], [0.8, 18, 4], [0.86, 32, 5], [0.92, 22, 6], [0.32, 12, 7], [0.7, 14, 8]]) crystal(W * fx, g, h * (u / 3), k);   // crystals on the floor
     for (const [fx, h, k] of [[0.3, 14, 9], [0.62, 18, 10], [0.5, 10, 11]]) { ctx.save(); ctx.translate(W * fx, 0); ctx.scale(1, -1); crystal(0, u * 3, h * (u / 3), k); ctx.restore(); }   // and hanging from the roof
     ctx.fillStyle = L.floor; ctx.fillRect(0, g, W, H - g); ctx.fillStyle = L.edge; ctx.fillRect(0, g, W, 5);
+  }
+  function caveSleeper(t, L, u, g, P, nx) {
     const ringA = 0.35 + 0.25 * Math.sin(t * 1.3);                                  // a glowing rune ring under the sleeper
     ctx.strokeStyle = L.glow; ctx.globalAlpha = ringA; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(nx.x, g + 12, u * 18, u * 3.4, 0, 0, 7); ctx.stroke();
     ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(nx.x, g + 12, u * 11, u * 2, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
@@ -969,6 +1198,7 @@
   function townManor(t) {
     if (!manorOn()) return;
     const m = MANOR(), u = m.u, x0 = Math.round(m.x - m.w / 2), y0 = GROUND - m.h + 2, night = skyIsDay() ? false : true;
+    if (window.BlipWorlds && window.BlipWorlds.manor) { window.BlipWorlds.manor(t, m, night); return; }                          // 🏚️ the remastered Manor (worlds2.js)
     const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x0 + x * u, y0 + y * u, w * u, h * u); };
     R(-1, 8, 32, 14, "#1a1224"); R(0, 9, 30, 13, "#3a2a50"); R(0, 9, 30, 1, "#4e3a6a");                       // walls
     R(2, 3, 6, 6, "#1a1224"); R(3, 4, 4, 5, "#4a3868"); R(1, 2, 8, 2, "#1a1224"); R(2, 0, 6, 3, "#241838"); R(4, -2, 2, 3, "#241838");     // left tower + roof
@@ -1001,10 +1231,33 @@
     drawNexus(ctx, id, gf.x - 8 * gf.s, GROUND - 12 * gf.s + 2, gf.s, false);
     ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.font = "700 " + (10 + Math.round(2 * Math.sin(t))) + "px " + FONT; ctx.textAlign = "center"; ctx.fillText("z", gf.x + 6 * gf.s, GROUND - 13 * gf.s - 4 - 4 * Math.sin(t)); ctx.fillText("Z", gf.x + 8 * gf.s, GROUND - 14 * gf.s - 10 - 4 * Math.sin(t + 1));
   }
+  const gardenTap = (px, py) => !!window.BlipWorlds && !skyCutOpen && !anySheetOpen() && window.BlipWorlds.tap(px, py);
   function griffinTap(px, py) {
     if (cave || hereWorld()) return false;
     const gf = GRIFFIN(); if (Math.abs(px - gf.x) > 8 * gf.s || py < GROUND - 13 * gf.s || py > GROUND + 6) return false;
     sfx("pop"); openCave(null, "obsidian"); return true;
+  }
+  // 🧪 the Potion Peddler: a little cloaked stall in town. Once a day you can tap them for a chance (30%) at a free potion.
+  const PEDDLER = () => { const u = Math.max(3, Math.round(W / 130)); return { x: W * 0.27, u }; };
+  const peddlerOn = () => !cave && !hereWorld();
+  function townPeddler(t) {
+    if (!peddlerOn()) return;
+    if (window.BlipWorlds && window.BlipWorlds.peddler) { window.BlipWorlds.peddler(t, PEDDLER(), !save.peddlerDay || save.peddlerDay !== todayStr()); return; }   // 🧪 the remastered stall (worlds2.js)
+    const pd = PEDDLER(), u = pd.u, x0 = Math.round(pd.x - 7 * u), y0 = GROUND - 12 * u, bob = Math.round(Math.sin(t * 2) * u * 0.4), R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x0 + x * u, y0 + y * u + (y < 8 ? bob : 0), w * u, h * u); };
+    R(2, 3, 10, 9, "#4a2a8a"); R(3, 2, 8, 2, "#3a1a6a"); R(5, 0, 4, 3, "#3a1a6a"); R(4, 6, 6, 3, "#f0d0b0"); R(5, 7, 1, 1, "#14101e"); R(8, 7, 1, 1, "#14101e");            // cloak, hat, face
+    R(0, 9, 14, 2, "#8a5a2a"); R(0, 11, 14, 1, "#5a3a1a");                                                                                                                // the stall
+    [["#ff6ac8", 1], ["#6ae8ff", 5], ["#ffd23a", 9]].forEach(([c, x]) => { R(x, 7, 2, 2, c); R(x, 6, 2, 1, "#dfe6f5"); });                                                  // bottles
+    if (!save.peddlerDay || save.peddlerDay !== todayStr()) { ctx.fillStyle = "#ffd23a"; ctx.font = "800 " + (11 + u) + "px " + FONT; ctx.textAlign = "center"; ctx.fillText("!", pd.x, y0 - 6 + Math.round(Math.sin(t * 4) * 3)); }
+  }
+  function peddlerTap(px, py) {
+    if (!peddlerOn() || skyCutOpen || anySheetOpen()) return false;
+    const pd = PEDDLER(), u = pd.u; if (Math.abs(px - pd.x) > 8 * u || py < GROUND - 13 * u || py > GROUND + 6) return false;
+    sfx("pop");
+    if (save.peddlerDay === todayStr() && !window.__BLIP_DEV) { toast("🧪 \"Come back tomorrow. The cauldron needs to bubble.\"", 3.5); return true; }
+    save.peddlerDay = todayStr();
+    if (window.__BLIP_DEV || Math.random() < 0.3) { giveItem("prismPotion"); sfx("fanfare"); toast("🧪 \"On the house!\" You got a Prism Potion! Check your 🎒 bag.", 5); }
+    else toast(pick(["🧪 \"No potion today. Sniff the air, though. Something's brewing.\"", "🧪 \"Not today, friend. Come back tomorrow!\"", "🧪 \"The pink one exploded. We don't talk about it.\""]), 4);
+    persist(true); return true;
   }
   function pixCloud(x, y) { for (const [dx, dy, w] of [[0, 8, 70], [12, 0, 40], [20, 14, 60]]) ctx.fillRect(Math.round(x + dx), Math.round(y + dy), w, 12); }
 
@@ -1061,6 +1314,9 @@
     return g;
   }
   function slipGrid(slip, p, opt) {
+    if (p.fx) opt = { ...opt, flame: p.fx };
+    if (p.pc) opt = { ...opt, pc: p.pc };
+    if (p.pal) opt = { ...opt, pal: p.pal };
     if (p.od > 0 && AWAKEN_BASE[p.kind]) opt = { ...opt, od: p.od, sin: p.sin, sin2: p.sin2 };
     if (!slip) return grid(p.kind, p.color, opt);
     const full = Math.floor(opt.t * 9) % 7 === 0;               // a glitch frame: the full Mimic shows for a moment
@@ -1282,7 +1538,7 @@
   // ☀️🌙 The sky gods. Daybeam and Nightpearl wake a few days apart (SKY_GODS in blip.pyw: an exact drop time, 3 PM Eastern). Once a god has
   // dropped, the sun (by day) or the moon (at night) starts to glow now and then: tap it to call them. A cutscene plays, they join your town,
   // and when you have both there's an eclipse. They're found on the website and travel to the Windows app with the save code.
-  const SKYG = D.skyGods || {}, SKY_KINDS = Object.keys(SKYG).filter((k) => SKYG[k] && SKYG[k].at);
+  const SKYG = D.skyGods || {}, SKY_KINDS = PARK_ON ? [] : Object.keys(SKYG).filter((k) => SKYG[k] && SKYG[k].at);
   let skyCall = null, nextSkyCall = now() + rnd(40, 100), skyCutOpen = false;
   const SKY_HINT = { Daybeam: ["the sun is... waving at us?", "the sun looks extra friendly today", "is the sun winking?!"],
                      Nightpearl: ["the moon just yawned. i swear", "the moon is humming a lullaby", "the moon keeps looking at us..."] };
@@ -1339,6 +1595,11 @@
   }
   if (window.BlipMoon) window.BlipMoon.init({ has: (k) => isUnlocked(k), found: moonFound, setOpen: (v) => { skyCutOpen = v; },
     sprite: (c, k, cx, cy, sc) => drawGrid(c, grid(k, 0, { state: "idle", t: 0 }), Math.round(cx - 8 * sc), Math.round(cy - 6.5 * sc), sc), muted: () => false });
+  if (window.BlipTime) window.BlipTime.init({ setOpen: (v) => { skyCutOpen = v; }, pet: () => (pets[0] && pets[0].kind) || "Blip", muted: () => false,
+    sprite: (c, k, cx, cy, sc) => drawGrid(c, grid(k, 0, { state: "idle", t: 0 }), Math.round(cx - 8 * sc), Math.round(cy - 6.5 * sc), sc),
+    has: (k) => isUnlocked(k), found: (k) => { save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(k)) save.merchKinds.push(k); const p = addPet(k, { quiet: true }); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]); persist(true); toast(`⏳ ${k} joined your town!`, 4); if (p) say(p, pick(KINDS[k].lines), 4); },
+    egg: () => { if (save.timeEgg) return false; save.timeEgg = true; save.hearts += 10; persist(true); updateHearts(true); return true; } });
+  if ($("devTime")) $("devTime").onclick = () => { closeSheets(); if (window.BlipTime) window.BlipTime.open(); };
   const dayStamp = () => new Date().toISOString().slice(0, 10);
   const founderPlaced = () => (save.founderPlaced = save.founderPlaced || {});
   function founderSummon(i) {
@@ -1663,7 +1924,7 @@
     if (manorAt(e.clientX, e.clientY)) { sfx("pop"); window.BlipManor.open(); return; }
     if (riftAt(e.clientX, e.clientY)) { sfx("pop"); window.BlipRift.open(); return; }
     if (sightingAt(e.clientX, e.clientY)) { befriend(); return; }
-    if (!petAt(e.clientX, e.clientY) && (nexusTap(e.clientX, e.clientY) || caveTap(e.clientX, e.clientY) || griffinTap(e.clientX, e.clientY))) return;
+    if (!petAt(e.clientX, e.clientY) && (nexusTap(e.clientX, e.clientY) || caveTap(e.clientX, e.clientY) || griffinTap(e.clientX, e.clientY) || peddlerTap(e.clientX, e.clientY) || gardenTap(e.clientX, e.clientY))) return;
     const p = petAt(e.clientX, e.clientY);
     if (!p) return;
     cv.setPointerCapture(e.pointerId);
@@ -1709,8 +1970,10 @@
   cv.addEventListener("pointercancel", endPress);
 
   // ------------------------------------------------------------------ UI: hearts, toast, sheets
+  var passReady = false;
   function updateHearts(bump) {
     $("heartCount").textContent = save.hearts;
+    if (passReady) passWatch();
     if (bump) { const h = $("hearts"); h.classList.remove("bump"); void h.offsetWidth; h.classList.add("bump"); }
   }
   let toastTimer = null;
@@ -1794,13 +2057,41 @@
     $("petName").value = p.name;
     $("petKind").textContent = p.kind + (RARE.has(p.kind) ? " · rare ✨" : "");
     const blv = bondLevel(p.bond || 0);
+    { const g = GENDERS[p.gen] || GENDERS.n, tr = TRAITS[p.trait]; $("petBond").title = ""; $("petTrait").textContent = `${g.icon} ${g.tag}` + (tr ? ` · ${tr.icon} ${tr.name}` : ""); }
     $("petBond").textContent = `💞 ${BOND.titles[blv - 1]}` + (blv < 5 ? ` · ${Math.floor(p.bond || 0)}/${BOND.levels[blv]} to ${BOND.titles[blv]}` : " · max friendship!");
     const pc = $("petPortrait").getContext("2d"); pc.clearRect(0, 0, 96, 100);
-    drawGrid(pc, grid(p.kind, p.color, { t: 0, face: "happy", od: AWAKEN_BASE[p.kind] ? p.od : 0, sin: p.sin, sin2: p.sin2 }), 8, 31, 5);
+    drawGrid(pc, grid(p.kind, p.color, { t: 0, pc: p.pc, pal: p.pal, face: "happy", od: AWAKEN_BASE[p.kind] ? p.od : 0, sin: p.sin, sin2: p.sin2 }), 8, 31, 5);
     for (const [n, tint] of worn(p)) drawHat(pc, p.kind, n, 8, 31, 5, 0, tint);
+    const prBox = $("prismBox"); prBox.innerHTML = ""; $("prismLabel").hidden = prBox.hidden = !p.prism;
+    if (p.prism) {
+      const basePal = KINDS[p.kind].colors[p.color % KINDS[p.kind].colors.length], keys = Object.keys(basePal).filter((k) => k.length === 1 && /^#[0-9a-f]{6}$/i.test(basePal[k])).slice(0, 10);
+      const cur = (k) => (p.pal && p.pal[k]) || basePal[k], redraw = () => { pc.clearRect(0, 0, 96, 100); drawGrid(pc, grid(p.kind, p.color, { t: 0, pc: p.pc, pal: p.pal, face: "happy" }), 8, 31, 5); };
+      const grp = document.createElement("div"); grp.className = "pcRow";
+      keys.forEach((k) => { const w = document.createElement("label"); w.className = "prLab"; w.append((PRISM_LABEL[k] || `Part ${k}`) + " "); const inp = document.createElement("input"); inp.type = "color"; inp.value = cur(k); inp.className = "pcPick"; inp.oninput = () => { p.pal = { ...(p.pal || {}), [k]: inp.value }; persist(true); redraw(); }; w.appendChild(inp); grp.appendChild(w); });
+      prBox.appendChild(grp);
+      const hr = document.createElement("div"); hr.className = "pcRow"; const hl = document.createElement("span"); hl.textContent = "Shift all"; hr.appendChild(hl);
+      const rg = document.createElement("input"); rg.type = "range"; rg.min = 0; rg.max = 360; rg.value = 0; rg.className = "prRange";
+      rg.oninput = () => { const n = {}; for (const k of keys) { const [h, sa, l] = hexToHsl(basePal[k]); n[k] = hslToHex(h + +rg.value, sa, l); } p.pal = n; persist(true); redraw(); };
+      rg.onchange = () => openPetSheet(p); hr.appendChild(rg);
+      const rs = document.createElement("button"); rs.textContent = "↺ Reset"; rs.onclick = () => { p.pal = null; persist(true); openPetSheet(p); }; hr.appendChild(rs); prBox.appendChild(hr);
+    }
+    const pcBox = $("pcBox"); pcBox.innerHTML = ""; $("pcLabel").hidden = pcBox.hidden = p.kind !== "Prismate";
+    if (p.kind === "Prismate") {
+      const cur = p.pc || ["#9a6aff", "#ff6a8a"], setPc = (i, hex) => { const n = cur.slice(); n[i] = hex; p.pc = n; persist(true); };
+      ["Primary", "Secondary"].forEach((nm, i) => {
+        const row = document.createElement("div"); row.className = "pcRow"; const lb = document.createElement("span"); lb.textContent = nm; row.appendChild(lb);
+        for (const hex of PRISM_PRESETS) { const sw = document.createElement("button"); sw.className = "pcSw" + (cur[i].toLowerCase() === hex ? " on" : ""); sw.style.background = hex; sw.setAttribute("aria-label", hex); sw.onclick = () => { setPc(i, hex); sfx("pop"); openPetSheet(p); }; row.appendChild(sw); }
+        const inp = document.createElement("input"); inp.type = "color"; inp.value = cur[i]; inp.className = "pcPick"; inp.title = "any colour (RGB)"; inp.oninput = () => { setPc(i, inp.value); pc.clearRect(0, 0, 96, 100); drawGrid(pc, grid(p.kind, p.color, { t: 0, pc: p.pc, face: "happy" }), 8, 31, 5); }; inp.onchange = () => openPetSheet(p); row.appendChild(inp);
+        pcBox.appendChild(row);
+      });
+    }
+    const fxRow = $("fxChips"); fxRow.innerHTML = "";
+    const myFx = ((save.pass && save.pass.id === PASS.id && save.pass.styles) || []).filter((k) => FIRE_STYLES[k]);
+    $("fxLabel").hidden = fxRow.hidden = !myFx.length;
+    for (const k of [null, ...myFx]) { const b = document.createElement("button"); b.className = (p.fx || null) === k ? "on" : ""; b.textContent = k ? `${FIRE_STYLES[k].icon} ${FIRE_STYLES[k].name}` : "None"; b.onclick = () => { p.fx = k; sfx("pop"); persist(true); openPetSheet(p); }; fxRow.appendChild(b); }
     const chips = $("colorChips"); chips.innerHTML = "";
     KINDS[p.kind].colors.forEach((col, i) => {
-      if (PARKED_SKINS[p.kind] && PARKED_SKINS[p.kind].has(col.name) && i !== p.color) return;          // parked skin
+      if (PARK_ON && (col.event || col.unlock || col.flame) && i !== p.color) return;          // 🅿️ parked skin
       const b = document.createElement("button"), locked = skinLocked(p.kind, i);
       b.className = i === p.color ? "on" : locked ? "locked" : "";
       const cc = colorCost(col);
@@ -2080,6 +2371,7 @@
     const crit = Math.random() < (sinS("pride") ? 0.1 + 0.25 * sinS("pride") : typesOf(fst(att)).includes("cosmic") ? D.cosmicCrit || 0.25 : 0.1);
     const bigHit = sinS("sloth") === 1 ? 2.2 : sinS("sloth") && att.spare ? 1.6 : 1; if (sinS("sloth") === 0.5) att.spare = 0;
     let dmg = Math.max(1, Math.round(fst(att).atk * (att.atkMult || 1) * m.power * mult * rnd(0.85, 1.15) * (crit ? 1.5 : 1) * (1 + 0.25 * sinS("wrath")) * bigHit));
+    if (m.cap) dmg = Math.min(m.cap, dmg);                                                  // 🎨 custom Blip moves can never go past 25 damage
     let back = 0;
     if (dfn.braced) { back = Math.round(dmg * 0.8); dmg = Math.max(1, Math.round(dmg * 0.4)); dfn.braced = false; if (1 - side === 0) b.st.counters++; att.hp = Math.max(1, att.hp - back); }   // 🛡️ Shield Counter: take less, give some back
     dfn.hp = Math.max(0, dfn.hp - dmg); b.last = [side, dmg, mult];
@@ -2197,6 +2489,7 @@
     amberCore:    { name: "Amber Core", art: CORE_ORB, pal: { o: "#2a1604", b: "#c8801a", B: "#8a5410", l: "#ffd88a", g: "#fff4c0" }, text: "Heavy as sandstone. It woke the scorpion." },
     emeraldCore:  { name: "Emerald Core", art: CORE_ORB, pal: { o: "#04140a", b: "#1f8a50", B: "#0e5a30", l: "#7affc0", g: "#d8fff0" }, text: "Green as the canopy. It woke the dragon." },
     waterOfSins:  { name: "Water of Sins", art: VIAL_ART, pal: { g: "#c8d0e8", w: "#7a3ae0", W: "#b07aff", c: "#6a5a40", l: "#ffffff" }, use: "sin", text: "From the fountain under the Manor. Use it on a Blip… it may change it forever." },
+    prismPotion:  { name: "Prism Potion", art: VIAL_ART, pal: { g: "#dfe6f5", w: "#ff6ac8", W: "#6ae8ff", c: "#8a6a40", l: "#ffffff" }, use: "prism", text: "Pour it on one Blip: every colour on it becomes yours to change, any time, for free." },
     nexusStar:    { name: "Nexus Star", art: STAR_ART, pal: { e: "#3ae88a", a: "#ffb02a", r: "#ff5a3a", c: "#4a90ff", k: "#8a90b8", w: "#ffffff" }, text: "The five Cores, joined into one. It points somewhere…" },
   };
   const FOUNDERS = ["Firstlight", "Hourglint", "Spanglow", "Duskmirror", "Stonemantle", "Tidemantle", "Rimeveil"], FSTONE = [["#8a6a00", "#ffd23a", "#b88a10", "#fff4b0", "#ffffff"], ["#0a1a3a", "#4aa0ff", "#2a68c0", "#a8d4ff", "#ffe0a0"], ["#1a0e3a", "#8a6aff", "#5a3ac0", "#c8b8ff", "#ffffff"], ["#2a0610", "#d03a4a", "#8a1c2c", "#ff8a98", "#ffd23a"], ["#2a2018", "#b09a88", "#7a6a5c", "#e0d0c0", "#ffffff"], ["#04162e", "#2a90ff", "#1a5aa8", "#8ac8ff", "#d8fff8"], ["#102838", "#b8f0ff", "#7ab8d8", "#f0ffff", "#ffffff"]];
@@ -2211,20 +2504,46 @@
     rows.forEach((row, r) => [...row].forEach((ch, k) => { if (ch === ".") return; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!filled(r + dy, k + dx) && it.art !== CORE_ORB) c.fillRect(x + (k + dx) * s, y + (r + dy) * s, s, s); }));
     rows.forEach((row, r) => [...row].forEach((ch, k) => { if (ch !== ".") { c.fillStyle = it.pal[ch] || "#ff00ff"; c.fillRect(x + k * s, y + r * s, s, s); } }));
   }
-  const bagBtnShow = () => { $("bagBtn").hidden = !(isCreator() || isMod() || Object.keys(inv()).length); };
+  const bagBtnShow = () => { $("bagBtn").hidden = false; };                       // 🎒 the bag is always there, even when it is empty
+  let bagSel = null;
   function openBag() {
-    const list = $("bagList"); list.innerHTML = ""; const ids = Object.keys(inv()).filter((k) => ITEMS[k]);
-    $("bagEmpty").hidden = ids.length > 0;
-    for (const id of ids) {
-      const d = document.createElement("div"); d.className = "bagItem";
-      const cv2 = document.createElement("canvas"); cv2.width = cv2.height = 60; drawItem(cv2.getContext("2d"), id, 6, 6, 4);
-      const t = document.createElement("div"); t.innerHTML = `<b>${ITEMS[id].name}${inv()[id] > 1 ? ` ×${inv()[id]}` : ""}</b><small>${ITEMS[id].text}</small>`;
-      d.append(cv2, t);
-      if (ITEMS[id].use === "sin") { const ub = document.createElement("button"); ub.textContent = "Use"; ub.onclick = () => pickSinTarget(id); d.appendChild(ub); }
-      list.appendChild(d);
-    }
+    const list = $("bagList"); list.innerHTML = "";
+    const rank = (id) => (ITEMS[id].use ? 0 : /Core$/.test(ITEMS[id].name) ? 1 : /Stone$/.test(ITEMS[id].name) ? 2 : 3);
+    const ids = Object.keys(inv()).filter((k) => ITEMS[k]).sort((a, b) => rank(a) - rank(b) || ITEMS[a].name.localeCompare(ITEMS[b].name));
+    $("bagEmpty").hidden = true;
+    const det = document.createElement("div"), grid = document.createElement("div"); det.className = "bagDetail"; grid.className = "bagGrid"; list.append(det, grid);
+    const cells = {};
+    const show = (id) => {
+      bagSel = id; for (const [k, el] of Object.entries(cells)) el.classList.toggle("on", k === id); det.innerHTML = "";
+      if (!id) { det.innerHTML = "<div class='muted small'>Nothing here yet. Potions, Cores and stones you find show up in your bag. Try the Potion Peddler in town, or the caves…</div>"; return; }
+      const cv3 = document.createElement("canvas"); cv3.width = cv3.height = 84; drawItem(cv3.getContext("2d"), id, 6, 6, 6);
+      const t = document.createElement("div"); t.className = "bagInfo"; t.innerHTML = `<b>${ITEMS[id].name}${inv()[id] > 1 ? ` ×${inv()[id]}` : ""}</b><small>${ITEMS[id].text}</small>`;
+      det.append(cv3, t);
+      for (const [use, pick] of [["prism", pickPrismTarget], ["sin", pickSinTarget]]) if (ITEMS[id].use === use) { const ub = document.createElement("button"); ub.className = "bagUse"; ub.textContent = "Use"; ub.onclick = () => pick(id); t.appendChild(ub); }
+    };
+    ids.forEach((id) => {
+      const b = document.createElement("button"); b.className = "bagCell"; b.title = ITEMS[id].name;
+      const cv2 = document.createElement("canvas"); cv2.width = cv2.height = 48; drawItem(cv2.getContext("2d"), id, 6, 6, 3); b.appendChild(cv2);
+      if (inv()[id] > 1) { const q = document.createElement("em"); q.textContent = "×" + inv()[id]; b.appendChild(q); }
+      b.onclick = () => { sfx("pop"); show(id); }; cells[id] = b; grid.appendChild(b);
+    });
+    for (let k = ids.length; k < Math.max(12, Math.ceil(ids.length / 4) * 4); k++) { const b = document.createElement("div"); b.className = "bagCell empty"; grid.appendChild(b); }
+    show(ids.includes(bagSel) ? bagSel : ids[0] || null);
     openSheet("bagSheet");
   }
+  // 🧪 Prism Potion: pour it on a Blip and every colour on it becomes editable (any Blip, any time, free). Prismate keeps its own simpler two-colour picker.
+  function pickPrismTarget(id) {
+    const list = $("bagList"); list.innerHTML = "<div class='muted small'>Which Blip gets the Prism Potion? It keeps it forever.</div>";
+    pets.forEach((p) => {
+      const b = document.createElement("button"); b.textContent = `${p.name} (${p.kind})${p.prism ? " ✓ already" : ""}`; b.disabled = !!p.prism;
+      b.onclick = () => { if (!hasItem(id) || p.prism) return; inv()[id]--; if (!inv()[id]) delete inv()[id]; p.prism = true; sfx("fanfare"); burst(p, "heart", 8); say(p, "*glimmers* ...i can be ANYTHING!", 4); toast(`🧪 ${p.name} can now change every colour! Open its menu.`, 4); persist(true); bagBtnShow(); closeSheets(); };
+      list.appendChild(b);
+    });
+    const back = document.createElement("button"); back.textContent = "Back"; back.onclick = openBag; list.appendChild(back);
+  }
+  const PRISM_LABEL = { o: "Outline", b: "Body", B: "Shade", l: "Light", p: "Cheeks", e: "Eyes", s: "Stripes", h: "Hair", k: "Dark parts", w: "White parts", g: "Glow", y: "Highlight", r: "Accent", a: "Accent 2", d: "Detail", n: "Detail 2", m: "Detail 3", c: "Detail 4" };
+  const hexToHsl = (hx) => { const r = parseInt(hx.slice(1, 3), 16) / 255, g = parseInt(hx.slice(3, 5), 16) / 255, b = parseInt(hx.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, sat = 0; if (mx !== mn) { const d = mx - mn; sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return [h, sat, l]; };
+  const hslToHex = (h, sat, l) => { h = ((h % 360) + 360) % 360; const c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return "#" + [r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join(""); };
   const SIP_LINES = { wrath: "…that burned a little.", pride: "Hm. Acceptable.", greed: "Is there… more of it?", envy: "Did the others get some too?", sloth: "*yawns* …I'll feel it later.", gluttony: "*lick* …another?", lust: "Mmm. Warm." };
   const SIN_NAMES = ["wrath", "pride", "greed", "envy", "sloth", "gluttony", "lust"];
   function pickSinTarget(id) {                                               // choose which Blip drinks the Water
@@ -2328,7 +2647,14 @@
     if (b && b.loan) return b.loan;                                                      // a trial lends you its Core's move
     return av.includes(NEXUS_ID[f.base]) ? NEXUS_ID[f.base] : av[0] || null;
   }
-  const movesOfF = (f, b) => { const base = fst(f).moves, c = isNexusKind(f.base) ? centerOf(f, b) : null; return c ? [CORE_MOVE[c], ...base.slice(1)] : base; };
+  const movesOfF = (f, b) => {
+    const base = fst(f).moves, c = isNexusKind(f.base) ? centerOf(f, b) : null;
+    if (f.base === "Protoblip" && b && b.sides) {                                          // ⏳ Protoblip borrows a move from up to two team-mates (still capped at 25 damage)
+      const side = b.sides.find((s) => s.includes(f)) || [], loan = side.filter((q) => q !== f).map((q) => (fst(q).moves || []).find((m) => !m.heal && !m.summon && !m.counter && m.power)).filter(Boolean).slice(0, 2).map((m) => ({ ...m, name: "Copy: " + m.name, cap: 25 }));
+      if (loan.length && base.length >= 4) return [base[0], loan[0] || base[1], loan[1] || base[2], base[base.length - 1]];
+    }
+    return c ? [CORE_MOVE[c], ...base.slice(1)] : base;
+  };
   function apexAward(id) {
     const list = apexHave(); if (list.includes(id)) return false;
     list.push(id); giveItem(id + "Core"); sfx("fanfare");
@@ -2662,9 +2988,31 @@
   $("ghostBtn").onclick = openGhosts;
 
   // collection
+  const zooCollapsed = new Set(), zooF = { f: "all" };       // 📖 which Zoo sections are folded, and the Have/Missing filter
+  const dexNo = (k) => (D.dex || {})[k] || 0, dexTxt = (k) => (dexNo(k) ? "#" + String(dexNo(k)).padStart(3, "0") : "");
+  function zooApply() {                                       // search by name or number, plus the All / Have / Missing chips
+    const raw = $("zooSearch").value.trim().toLowerCase(), q = raw.replace(/^#/, ""), num = /^\d+$/.test(q), f = zooF.f, active = !!q || f !== "all";
+    let shown = 0;
+    for (const sec of $("zooGrid").querySelectorAll(".zooSec")) {
+      let n = 0, tot = 0;
+      for (const b of sec.querySelectorAll(".zooCells button")) {
+        tot++;
+        const okQ = !q || (num ? String(b.dataset.no).startsWith(q) : !!b.dataset.name && b.dataset.name.includes(q)), own = b.dataset.own === "1", okF = f === "all" || (f === "own" ? own : !own);
+        b.hidden = !(okQ && okF); b.classList.toggle("zHit", !!q && okQ && okF); if (!b.hidden) n++;
+      }
+      sec.hidden = active && !n; sec.classList.toggle("collapsed", !active && zooCollapsed.has(sec.dataset.t)); shown += n;
+      const c = sec.querySelector(".zCount"); if (c) c.textContent = active ? `${n}` : `${sec.dataset.have}/${tot}`;
+      for (const x of sec.querySelectorAll(".zooExtra")) x.hidden = active;
+    }
+    const r = $("zooResult"); r.hidden = !active;
+    r.textContent = shown ? `${shown} Blip${shown === 1 ? "" : "s"} found.${/^\d+$/.test(q) ? " (Locked ones show as ??? until you find them.)" : ""}` : "No Blip with that name or number. Locked Blips can only be found by their number.";
+  }
+  $("zooSearch").addEventListener("input", zooApply);
+  $("zooTabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (!b) return; zooF.f = b.dataset.f; for (const x of $("zooTabs").children) x.classList.toggle("on", x === b); zooApply(); });
   function openZoo(swapPet = null) {
+    if ($("zooSheet").hidden) { $("zooSearch").value = ""; zooF.f = "all"; for (const x of $("zooTabs").children) x.classList.toggle("on", x.dataset.f === "all"); }
     const grid_ = $("zooGrid"); grid_.innerHTML = "";
-    const groups = [["Critters", D.groups.critters], ["Animals", D.groups.animals], ...(D.groups.tabs || []), ["Rare ✨ (hatch from eggs)", D.groups.rare],
+    const groups = [["Critters", D.groups.critters], ["Animals", D.groups.animals], ...(D.groups.tabs || []), ["Custom 🎨 (draw your own in the Blip Maker)", D.groups.custom || []], ["Rare ✨ (hatch from eggs)", D.groups.rare],
                     ["Night Shift 🌙 (survive the nights)", D.groups.nightShift], ["Cryptids 👣 (spot them in town)", D.groups.cryptids],
                     [`Kaiju 🦖 (super rare! tap one ${HITS} times)`, D.groups.kaiju || []],
                     ["Legends ✨ (visit a world, tap them when they stroll by)", D.groups.legends || []],
@@ -2676,17 +3024,24 @@
                     ...(isCreator() || isMod() || (save.apexNexusCores || []).length ? [["Nexus ⚡ (wake the Cores)", D.groups.nexus || []]] : []),
                     ["Bad Dreams 🧸 (tap a Puppet Master 5 times… then fend them off)", [...DREAMS]]];
     let found = 0, total = 0, armed = null;     // armed = the locked Blip waiting for a second tap (spoiler check)
-    const how = (k) => (FOUNDERS.includes(k) ? (k === "Firstlight" ? "🟡 a secret… somewhere dark" : "🏚️ earn its stone, then place it in the Manor's gallery") : SECRET.has(k) ? (k === "Strawbeel" ? "🌙 tap the moon at night... then dive" : SKYG[k] ? "🌌 a secret... try looking up" : (QB.quests || []).some((q) => q.kind === k) ? "📋 check the Quest Board" : "🕳️ a secret... keep looking") : NEXUS_ID[k] ? "⚡ wake its Core" : EGYPT.has(k) ? "🏺 dig it up in Egypt World" : GHOST.has(k) ? "👻 meet it at night" : LEG.has(k) ? `✨ find it in ${LEGEND_WORLD[k]}` : WORLD_OF[k] ? `🌍 unlock ${WORLD_OF[k]}` : GIFTS.has(k) ? "🎁 a limited-time gift" : EVENTK.has(k) ? `🎖️ earn it in ${EVENT.name} (free when it ends)` : RARE.has(k) ? "🥚 hatch from an egg" : KAIJU.has(k) ? "🦖 catch it in the city" : CRYPT.has(k) ? "👣 spot it in town" : `🌙 survive Night ${D.unlocks[k]}`);
+    const how = (k) => (FOUNDERS.includes(k) ? (k === "Firstlight" ? "🟡 a secret… somewhere dark" : "🏚️ earn its stone, then place it in the Manor's gallery") : SECRET.has(k) ? (PASSK.has(k) ? (() => { const key = Object.keys(PASS.blips).find((q) => PASS.blips[q] === k); return `🏴‍☠️ Pirate Pass, tier ${key.slice(1)} (${key[0] === "f" ? "free" : "premium"} track)`; })() : k === "Protoblip" ? "⏳ a shy something in the Time Hub" : k === "Strawbeel" ? "🌙 tap the moon at night... then dive" : SKYG[k] ? "🌌 a secret... try looking up" : (QB.quests || []).some((q) => q.kind === k) ? "📋 check the Quest Board" : "🕳️ a secret... keep looking") : NEXUS_ID[k] ? "⚡ wake its Core" : EGYPT.has(k) ? "🏺 dig it up in Egypt World" : GHOST.has(k) ? "👻 meet it at night" : LEG.has(k) ? `✨ find it in ${LEGEND_WORLD[k]}` : WORLD_OF[k] ? `🌍 unlock ${WORLD_OF[k]}` : GIFTS.has(k) ? "🎁 a limited-time gift" : EVENTK.has(k) ? `🎖️ earn it in ${EVENT.name} (free when it ends)` : RARE.has(k) ? "🥚 hatch from an egg" : KAIJU.has(k) ? "🦖 catch it in the city" : CRYPT.has(k) ? "👣 spot it in town" : `🌙 survive Night ${D.unlocks[k]}`);
     const dropAt = (k) => (SKYG[k] && SKYG[k].at) || ((QB.quests || []).some((q) => q.kind === k) ? QB.at : "");
     const skyLocked = (k) => { const at = dropAt(k); return !!at && Date.now() < Date.parse(at) && !isUnlocked(k); };        // not dropped yet: a shadow only, and it can't be peeked
     for (const [title, kinds] of groups) {
-      const h = document.createElement("div"); h.className = "zooGroup"; h.textContent = title; grid_.appendChild(h);
+      if (PARK_ON && (title.startsWith("Custom") || kinds.every((k) => PARKED.has(k)))) continue;       // 🅿️ nothing left in this tab
+      const sec = document.createElement("div"); sec.className = "zooSec"; sec.dataset.t = title; grid_.appendChild(sec);
+      const h = document.createElement("div"); h.className = "zooGroup"; h.innerHTML = '<span class="zArrow">▼</span><span class="zTitle"></span><span class="zCount"></span>'; h.querySelector(".zTitle").textContent = title; sec.appendChild(h);
+      h.onclick = () => { if (zooCollapsed.has(title)) zooCollapsed.delete(title); else zooCollapsed.add(title); sec.classList.toggle("collapsed", zooCollapsed.has(title)); };
       const world = WORLDS.find((w) => w.tab === title);
       if (world && !save.worlds.includes(world.name)) {           // a locked world: one button to unlock its whole tab
         const u = document.createElement("button"); u.className = "peekAll lure worldBtn";
         u.textContent = `🔓 Unlock ${world.name} ${world.icon} · ${world.cost} 💖`;
-        u.onclick = () => unlockWorld(world, u);
-        grid_.appendChild(u);
+        u.onclick = () => unlockWorld(world, u); u.classList.add("zooExtra");
+        sec.appendChild(u);
+      }
+      if (title.startsWith("Custom")) {
+        const mb = document.createElement("button"); mb.className = "peekAll lure worldBtn"; mb.textContent = `🎨 Make a Blip · from ${MAKER_COST} 💖`; mb.onclick = () => openMaker(); mb.classList.add("zooExtra"); sec.appendChild(mb);
+        if ((D.groups.custom || []).length) { const sb = document.createElement("button"); sb.className = "peekAll"; sb.textContent = "📮 Submit a Blip (notepad)"; sb.onclick = () => openSubmit(); sb.classList.add("zooExtra"); sec.appendChild(sb); }
       }
       const cells = document.createElement("div"); cells.className = "zooCells";
       for (const k of kinds) {
@@ -2696,8 +3051,11 @@
         const open = isUnlocked(k), peek = !open && (save.peeked.includes(k) || !!WORLD_OF[k]); if (open) found++;
         const b = document.createElement("button");
         b.className = open ? "" : peek ? "locked peeked" : "locked";
+        b.dataset.no = String(dexNo(k)); b.dataset.own = open ? "1" : "0"; b.dataset.name = open || peek ? k.toLowerCase() : "";
+        if (dexNo(k)) { const no = document.createElement("em"); no.className = "zNo"; no.textContent = dexTxt(k); b.appendChild(no); }
         b.appendChild(thumb(k, KINDS[k].default || 0, !open && !peek, 4));
         const label = document.createElement("span"); label.textContent = open || peek ? k : "???"; b.appendChild(label);
+        if (open && KINDS[k].customTier) { const tag = document.createElement("small"); const t = mkTier(KINDS[k].customTier); tag.textContent = `${t[1]} ${t[0]} · 🎨 made by you`; b.appendChild(tag); }
         if (!open) { const tag = document.createElement("small"); tag.textContent = skyLocked(k) ? "…" : peek ? `🔒 ${how(k)}` : "tap to peek 👀"; b.appendChild(tag); }
         b.onclick = () => {
           if (skyLocked(k)) return;
@@ -2718,7 +3076,7 @@
         };
         cells.appendChild(b);
       }
-      grid_.appendChild(cells);
+      sec.dataset.have = String(kinds.filter((k) => !PARKED.has(k) && isUnlocked(k)).length); sec.appendChild(cells);
     }
     $("zooCount").textContent = `${found}/${total}`;
     const lure = $("lureBtn"), crLeft = D.groups.cryptids.filter((k) => !isUnlocked(k)).length;
@@ -2746,6 +3104,7 @@
       if (!all.classList.contains("armed")) { all.classList.add("armed"); all.textContent = "Spoilers! Tap again to show them all"; return; }
       save.peeked.push(...hidden); persist(true); sfx("pop"); openZoo(swapPet);
     };
+    zooApply();
     $("zooHint").textContent = swapPet ? `Pick a new kind for ${swapPet.name}.` : "Tap a Blip to bring it to town.";
     openSheet("zooSheet");
   }
@@ -3308,6 +3667,11 @@
     } else if (EARLY_HASHES.includes(h)) {
       try { localStorage.setItem(EARLY_KEY, code); } catch (e) { /* private mode */ }
       $("secretMsg").textContent = "🎟️ Early access code saved on this device!";
+    } else if (h === "25646b407606e388d8cac9f6333ff374ee4a8f19207521a5c2d7f715e6b456ff") {                                // 🦎 Vengecko's personal code (only the hash lives here)
+      save.merchKinds = save.merchKinds || []; const had = save.merchKinds.includes("Vengecko"); if (!had) save.merchKinds.push("Vengecko");
+      const own = pets.some((p) => p.kind === "Vengecko"), g = own ? null : addPet("Vengecko", { name: "Vengecko", quiet: true });
+      sfx("fanfare"); $("secretMsg").textContent = g ? "🦎 Vengecko has risen. It remembers who did it." : "🦎 Vengecko is already with you.";
+      if (g) { say(g, "i'm back. who set off my implode?", 5); setFace(g, "happy", 2); burst(g, "heart", 8); } persist(true);
     } else if (merchPrefix(code)) await redeemMerch(code);
     else $("secretMsg").textContent = "Hmm, that code doesn't do anything.";
   };
@@ -3403,6 +3767,7 @@
     const cols = KINDS[kind].colors, col = cols[i % cols.length];
     if (isCreator()) return false;                         // the owner has every skin
     if (col.unlock === "sketch") return !(save.cryptids || []).includes(kind);   // 🗞️ Field Sketch: yours once you've spotted the cryptid
+    if (col.unlock === "merch" && col.name !== ((D.cakeDay || {}).skin_name || "Cursed Figure")) return false;   // 🎟️ merch skins are free for everyone now (Cake Day's Cursed Figure still has to be earned)
     return !!(col.event || col.unlock) && !(save.skins || []).includes(`${kind}:${col.name}`);
   }
   const eventPts = () => +((save.eventPoints || {})[EVENT.id] || 0);
@@ -3445,7 +3810,7 @@
         const p = pets[0], pts = QR.points + (q.done.length === 3 ? QR.bonus : 0);
         reward(p, QR.hearts); if (eventOn()) eventPoint(p, pts, true);
         sfx("fanfare");
-        toast(`📅 Quest done: ${quest.text}! +${QR.hearts} 💖${eventOn() ? ` +${pts} ${EVENT.icon}` : ""}`, 4);
+        toast(`📅 Quest done: ${quest.text}! +${QR.hearts} 💖${eventOn() ? ` +${pts} ${EVENT.icon}` : ""}`, 4); passXp(40, true);
       }
       persist();
       if (!$("eventSheet").hidden) openEvent();
@@ -3533,6 +3898,84 @@
   $("eventBtn").hidden = false;           // events and daily quests
   $("eventBtn").textContent = EVENT.icon; $("eventBtn").title = `${EVENT.name} event`; $("eventBtn").setAttribute("aria-label", EVENT.name);
   $("eventBtn").onclick = openEvent;
+  if (window.BlipWorlds) window.BlipWorlds.init({ ctx, W: () => W, H: () => H, ground: () => GROUND, world: () => hereWorld(), save: () => save, persist, toast, sfx, sound: () => !!save.sound, audio,
+    hearts: (n) => { save.hearts += n; updateHearts(true); persist(true); }, enterCave: (id) => enterCave(id), inCave: () => cave });                  // 🌱 remastered worlds (worlds.js)
+  // ✨ Looks (shaders): see shade.js. Cozy night by default; the ✨ button cycles Cozy → Soft → CRT → Off.
+  if (window.BlipShade && window.BlipShade.init(cv, { world: () => hereWorld(), onChange: (m, name, auto) => { if ($("lookBtn").hidden === false) toast(auto ? "✨ Look turned off (this device is a bit slow)" : `✨ Look: ${name}`, 2); } })) { $("lookBtn").hidden = false; $("lookBtn").onclick = () => window.BlipShade.cycle(); }
+  // 🏴‍☠️ the Pirate Pass (a season pass): XP comes from hearts you earn + daily quests. Free track and a premium track (bought with hearts).
+  // Every tier gives hearts; tiers 50 and 100 give a new Blip on each track. Rewards never count as XP (that would loop).
+  const PASS = { id: "pirates", name: "Pirate Pass", icon: "🏴‍☠️", start: "2026-12-05", until: "2026-12-15", untilText: "Dec 15", tiers: 100, xpPer: 20, price: 1500,
+    styles: { f5: "fire", p1: "ghost" },
+    blips: { f1: "Prismate", f50: "Deckhand", f100: "Cannonball", p50: "Parrotail", p100: "Inkbeard" } };
+  const PASSK = new Set(Object.values(PASS.blips));
+  const passOn = () => !!window.__BLIP_DEV || (PASS.start <= todayStr() && todayStr() <= PASS.until);
+  const passSave = () => { if (!save.pass || save.pass.id !== PASS.id) save.pass = { id: PASS.id, xp: 0, prem: false, got: {} }; return save.pass; };
+  const passTier = () => Math.min(PASS.tiers, Math.floor(passSave().xp / PASS.xpPer));
+  const passHearts = (t, prem) => (t % 10 === 0 ? (prem ? 50 : 25) : (prem ? 10 : 5));
+  let passLast = save.hearts, passAnim = 0;
+  function passClaim(quiet) {                                           // grants every reward you have reached on tracks you own
+    const ps = passSave(), tier = passTier(); let gain = 0; const newBlips = [];
+    for (let t = 1; t <= tier; t++) for (const prem of [false, true]) {
+      if (prem && !ps.prem) continue; const key = (prem ? "p" : "f") + t; if (ps.got[key]) continue; ps.got[key] = 1;
+      const sty = PASS.styles[key]; if (sty) { ps.styles = ps.styles || []; if (!ps.styles.includes(sty)) { ps.styles.push(sty); newBlips.push(FIRE_STYLES[sty].name + " paint"); } }
+      const blip = PASS.blips[key]; if (blip) { save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(blip)) save.merchKinds.push(blip); newBlips.push(blip); }
+      gain += passHearts(t, prem);
+    }
+    if (gain) { save.hearts += gain; passLast = save.hearts; updateHearts(true); }
+    if (gain || newBlips.length) { persist(true); if (!quiet || newBlips.length) { sfx("fanfare"); toast(`${PASS.icon} Pass rewards: +${gain} 💖${newBlips.length ? ` · NEW: ${newBlips.join(", ")}!` : ""}`, 5); } }
+    if (!$("passSheet").hidden) openPass();
+  }
+  function passXp(n, quiet) {
+    if (!passOn() || n <= 0) return;
+    const ps = passSave(), before = passTier(); ps.xp = Math.min(PASS.tiers * PASS.xpPer, ps.xp + Math.round(n));
+    if (passTier() > before) passClaim(quiet === "silent"); else if (!$("passSheet").hidden) openPass();
+    persist();
+  }
+  function passWatch() {
+    const d = save.hearts - passLast; passLast = save.hearts;
+    if (d > 0 && d < 5000) passXp(d, "silent");
+  }
+  function passBuy() {
+    const ps = passSave();
+    if (ps.prem) return;
+    if (save.hearts < PASS.price) { toast(`Not enough hearts yet (${PASS.price} 💖 needed)`, 3); return; }
+    save.hearts -= PASS.price; passLast = save.hearts; ps.prem = true; updateHearts(true); persist(true); sfx("fanfare");
+    toast(`${PASS.icon} Premium unlocked! Claiming everything you've reached…`, 3); passClaim(false); openPass();
+  }
+  function openPass() {
+    const ps = passSave(), tier = passTier(), over = !window.__BLIP_DEV && todayStr() > PASS.until;
+    $("passWhen").textContent = over ? "season over" : `until ${PASS.untilText}`;
+    $("passLevel").textContent = tier; const into = ps.xp % PASS.xpPer;
+    $("passFill").style.width = tier >= PASS.tiers ? "100%" : `${(100 * into) / PASS.xpPer}%`;
+    $("passXp").textContent = tier >= PASS.tiers ? "max tier!" : `${into} / ${PASS.xpPer} XP to tier ${tier + 1}`;
+    const buy = $("passBuy"); buy.className = "peekAll lure worldBtn"; buy.hidden = ps.prem || over; buy.textContent = `⭐ Unlock Premium · ${PASS.price} 💖`; buy.onclick = passBuy;
+    $("passPrem").hidden = !ps.prem;
+    const tr = $("passTrack"), keep = tr.scrollLeft; tr.innerHTML = "";
+    for (let t = 1; t <= PASS.tiers; t++) {
+      const col = doc().createElement("div"); col.className = "psTier" + (t <= tier ? " reached" : "");
+      const n = doc().createElement("div"); n.className = "psNum"; n.textContent = t; col.appendChild(n);
+      for (const prem of [false, true]) {
+        const key = (prem ? "p" : "f") + t, blip = PASS.blips[key], got = !!ps.got[key], cell = doc().createElement("div");
+        cell.className = "psCell" + (prem ? " prem" : "") + (got ? " got" : t <= tier && (!prem || ps.prem) ? " ready" : "") + (blip ? " blip" : "");
+        const sk = PASS.styles[key];
+        if (sk) { cell.className += " blip"; const cv = thumb(pets[0] ? pets[0].kind : "Blip", pets[0] ? pets[0].color : 0, false, 4); cv.dataset.s = sk; cv.className = "psAnim"; cell.appendChild(cv); const b = doc().createElement("b"); b.textContent = FIRE_STYLES[sk].name; cell.appendChild(b); const sm = doc().createElement("small"); sm.textContent = FIRE_STYLES[sk].icon + " PAINT: any Blip"; cell.appendChild(sm); }
+        else if (blip) { cell.appendChild(thumb(blip, KINDS[blip].default || 0, !got, 4)); const b = doc().createElement("b"); b.textContent = got ? blip : "NEW BLIP"; cell.appendChild(b); }
+        else { const h = doc().createElement("span"); h.textContent = `+${passHearts(t, prem)} 💖`; cell.appendChild(h); }
+        if (prem && !ps.prem) { const lk = doc().createElement("i"); lk.textContent = "🔒"; cell.appendChild(lk); }
+        col.appendChild(cell);
+      }
+      tr.appendChild(col);
+    }
+    openSheet("passSheet");
+    clearInterval(passAnim); passAnim = setInterval(() => { if ($("passSheet").hidden) return clearInterval(passAnim); tr.querySelectorAll("canvas.psAnim").forEach((cv) => { const c2 = cv.getContext("2d"); c2.clearRect(0, 0, cv.width, cv.height); drawGrid(c2, grid(pets[0] ? pets[0].kind : "Blip", pets[0] ? pets[0].color : 0, { live: true, t: now(), flame: cv.dataset.s }), 0, 0, 4); }); }, 110);
+    tr.scrollLeft = keep || Math.max(0, (tier - 1) * 86);
+  }
+  if (passOn()) {
+    $("passBtn").hidden = false; $("passBtn").onclick = openPass; passSave(); passClaim(true);
+    if ($("devPotion")) $("devPotion").onclick = () => { giveItem("prismPotion"); toast("🧪 +1 Prism Potion", 1.5); };
+    if ($("devPass")) $("devPass").onclick = () => { passXp(PASS.xpPer * 10); toast("🏴‍☠️ +10 tiers", 1.5); };
+  }
+  passReady = true;
   // 🎂 "months since launch" mini event: a one-time gift for anyone who plays inside the window (no points, nothing to grind)
   const M1 = D.month1 || null;
   const m1Day = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -3768,7 +4211,7 @@
     for (const s of save.pets) {
       if (!KINDS[s.kind] || !(isUnlocked(s.kind) || WORLD_OF[s.kind])) continue;   // world Blips you had stay yours
       const p = makePet(s.kind, s.color, s.name);
-      p.hunger = Math.min(100, (s.hunger ?? 10) + away * 8); p.energy = s.energy ?? 100; p.hat = s.hat || null; p.hat2 = save.slot2 ? (s.hat2 || null) : null; p.tints = s.tints || {}; p.bond = +s.bond || 0; p.sin = SIN_OK.includes(s.sin) ? s.sin : null; p.sin2 = p.sin && SIN_OK.includes(s.sin2) && s.sin2 !== p.sin ? s.sin2 : null; p.od = Math.max(0, Math.min(3, s.od | 0));
+      p.hunger = Math.min(100, (s.hunger ?? 10) + away * 8); p.energy = s.energy ?? 100; p.hat = s.hat || null; p.hat2 = save.slot2 ? (s.hat2 || null) : null; p.tints = s.tints || {}; p.fx = s.fx || null; p.gen = GENDERS[s.gen] ? s.gen : rollGender(); p.trait = TRAITS[s.trait] ? s.trait : pick(TRAIT_IDS); p.pc = Array.isArray(s.pc) && s.pc.length === 2 && s.pc.every((c) => /^#[0-9a-f]{6}$/i.test(c)) ? s.pc : null; p.prism = !!s.prism; p.pal = s.pal && typeof s.pal === "object" ? Object.fromEntries(Object.entries(s.pal).filter(([k, v]) => k.length === 1 && /^#[0-9a-f]{6}$/i.test(v))) : null; p.bond = +s.bond || 0; p.sin = SIN_OK.includes(s.sin) ? s.sin : null; p.sin2 = p.sin && SIN_OK.includes(s.sin2) && s.sin2 !== p.sin ? s.sin2 : null; p.od = Math.max(0, Math.min(3, s.od | 0));
       pets.push(p);
     }
   }
@@ -3880,7 +4323,7 @@
     }
   }
   function openBoard() {
-    save.board = save.board || {}; boardCheck(); /* move any finished step along first, so the list is never over its goal */ const list = $("boardList"); list.innerHTML = "";
+    save.board = save.board || {}; boardCheck(); /* move any finished step along first */ const list = $("boardList"); list.innerHTML = "";
     for (const q of QB.quests) {
       const st = save.board[q.id], done = !!(st && st.done) || isUnlocked(q.kind);
       const card = doc().createElement("div"); card.className = "bqCard" + (done ? " done" : "");
@@ -4326,7 +4769,7 @@
   $("maintRetry").onclick = () => { $("maintRetry").textContent = "Checking…"; checkStatus().finally(() => { $("maintRetry").textContent = "Check again"; }); };
   checkStatus(); setInterval(checkStatus, 2 * 60 * 1000);
 
-  window.blipvilleGo = { moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
+  window.blipvilleGo = { sheet: () => pets[0] && openPetSheet(pets[0]), time: { open: () => window.BlipTime && window.BlipTime.open() }, moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
                          nightShift: NS, checkStatus, sighting: () => sighting, tapSighting: () => sighting && befriend(), checkTrophies, openTrophies, ghostAlpha, openArena, battleCodeFor, readBattleCode, arena: () => arenaBattle, arenaTick, arenaPick, aiMove, musicNow: () => music.name, spawnSighting: () => { nextSighting = 0; }, startSighting: (k, ago = 0) => { startSighting(k); sighting.t0 -= ago; },
                          setSeason: (s) => { seasonOverride = s; weather = []; }, plays: () => plays,
                          startPlay: (type, a, b) => { const t = now(); a.playing = b.playing = true;

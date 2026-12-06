@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=134">
+<link rel="stylesheet" href="style.css?v=149">
 </head>
 <body>
 <canvas id="world"></canvas>
@@ -30,8 +30,10 @@
     <button class="pill icon" id="bagBtn" aria-label="Bag" title="Your bag" hidden>🎒</button>
     <button class="pill icon" id="meBtn" aria-label="Your character" title="Your character" hidden>🧍</button>
     <button class="pill icon" id="monthBtn" aria-label="Month one gift" title="1 month of Blipville: claim your gift" hidden>🎂</button>
+    <button class="pill icon" id="passBtn" aria-label="Pirate Pass" title="Pirate Pass" hidden>🏴‍☠️</button>
     <button class="pill icon" id="eventBtn" aria-label="Event" title="Spiky Week event" hidden>🦔</button>
     <button class="pill icon" id="trophyBtn" aria-label="Trophies" title="Trophies"><img class="px" src="icons/px/trophy.png" alt=""></button>
+    <button class="pill icon" id="lookBtn" aria-label="Look" title="Look: cozy night, soft glow, retro, off" hidden>✨</button>
     <button class="pill icon" id="soundBtn" aria-label="Sound off"><img class="px" src="icons/px/mute.png" alt=""></button>
     <button class="pill icon" id="helpBtn" aria-label="How to play"><img class="px" src="icons/px/help.png" alt=""></button>
   </div>
@@ -79,6 +81,7 @@
       <div>
         <input id="petName" maxlength="16" aria-label="Pet name">
         <div class="muted" id="petKind"></div>
+        <div class="muted small" id="petTrait"></div>
         <div class="muted small" id="petBond"></div>
       </div>
     </div>
@@ -89,6 +92,12 @@
       <button id="sheetCatch">🍪 Catch</button>
       <button id="sheetChat" hidden>💬 Chat</button>
     </div>
+    <div class="label" id="prismLabel" hidden>🧪 Prism Potion: every colour is yours</div>
+    <div id="prismBox" hidden></div>
+    <div class="label" id="pcLabel" hidden>🎨 Colours (change any time, free)</div>
+    <div id="pcBox" hidden></div>
+    <div class="label" id="fxLabel" hidden>🏴‍☠️ Pass paint (any Blip, change it any time)</div>
+    <div class="chips" id="fxChips" hidden></div>
     <div class="label">Color</div>
     <div class="chips" id="colorChips"></div>
     <div class="label">Hats &amp; outfits <span id="hatSeason" class="season"></span></div>
@@ -112,6 +121,11 @@
   <div class="card tall">
     <div class="sheetTitle">📖 Your Zoo <span class="muted" id="zooCount"></span></div>
     <div class="muted small" id="zooHint">Tap a Blip to bring it to town.</div>
+    <div class="zooBar">
+      <input id="zooSearch" type="search" placeholder="🔍 Name or number" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <div class="zooTabs" id="zooTabs"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="own">Have</button><button type="button" data-f="missing">Missing</button></div>
+    </div>
+    <div class="muted small" id="zooResult" hidden></div>
     <div id="zooGrid"></div>
     <button class="peekAll lure" id="lureBtn" hidden>🔦 Set out a Cryptid Lure</button>
     <button class="peekAll lure" id="beaconBtn" hidden>📡 Switch on a Kaiju Beacon</button>
@@ -121,6 +135,20 @@
   </div>
 </div>
 
+<div class="sheet" id="passSheet" hidden>
+  <div class="card tall">
+    <div class="sheetTitle">🏴‍☠️ Pirate Pass <span class="muted small" id="passWhen"></span></div>
+    <div class="muted small">Earn XP from hearts and daily quests. Every tier gives hearts, and tiers 50 and 100 give a new Blip on each track. ⭐ Premium is bought with hearts and pays out everything you've already reached.</div>
+    <div class="evHead">
+      <div class="evBadge"><b id="passLevel">0</b><span>tier</span></div>
+      <div class="evNext"><div class="evNextLabel" id="passXp"></div><div class="eventBar"><div id="passFill"></div></div></div>
+    </div>
+    <button class="lure" id="passBuy" hidden></button><div class="muted small" id="passPrem" hidden>⭐ Premium unlocked</div>
+    <div class="psLabels"><span>FREE</span><span>⭐ PREMIUM</span></div>
+    <div id="passTrack"></div>
+    <div class="row"><button class="close" onclick="this.closest('.sheet').hidden=true">Close</button></div>
+  </div>
+</div>
 <div class="sheet" id="eventSheet" hidden>
   <div class="card tall">
     <div class="sheetTitle"><span id="eventTitle"></span> <span class="muted small" id="eventWhen"></span></div>
@@ -155,7 +183,7 @@
       <button id="devGhost">👻 Spawn a ghost</button><button id="devLegend">✨ Spawn a legend</button>
       <button id="devQuests">📅 Fresh quests</button><button id="devUnlock">🔓 Unlock everything</button>
       <button id="devCreators">⭐ Add my Creator Blips</button><button id="devBoss">🥊 Copy my boss code</button>
-      <button id="devNexus">⚡ Nexus quests (beta)</button>
+      <button id="devNexus">⚡ Nexus quests (beta)</button><button id="devTime">⏳ Time Hub (test)</button><button id="devPotion">🧪 +1 Prism Potion</button><button id="devPass">🏴‍☠️ Pass +10 tiers</button>
     </div>
     <button class="close" data-close>Close</button>
   </div>
@@ -404,13 +432,17 @@
   </div>
 </div>
 
-<script src="data.js?v=148"></script>
-<script src="countdown.js?v=148"></script>
-<script src="sin.js?v=148"></script>
-<script src="moon.js?v=148"></script>
-<script src="statues.js?v=148"></script>
-<script src="manor.js?v=148"></script>
-<script src="rift.js?v=148"></script>
-<script src="app.js?v=148"></script>
+<script src="data.js?v=149"></script>
+<script src="countdown.js?v=149"></script>
+<script src="sin.js?v=149"></script>
+<script src="moon.js?v=149"></script>
+<script src="statues.js?v=149"></script>
+<script src="manor.js?v=149"></script>
+<script src="rift.js?v=149"></script>
+<script src="shade.js?v=149"></script>
+<script src="worlds.js?v=149"></script>
+<script src="worlds2.js?v=149"></script>
+<script src="time.js?v=149"></script>
+<script src="app.js?v=149"></script>
 </body>
 </html>

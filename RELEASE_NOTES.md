@@ -1,5 +1,7 @@
 ## 🌍 Blipville 1.9: The Remaster
 
+> **1.9.1:** ✨ The Founder statues are hidden around the Manor now. Go looking. 🗿
+>
 > **1.9.0:** ✨ Every world, remastered. 🌍
 >
 > - 🌍 All six worlds and the Town have been redrawn, with their own music, weather and visitors to tap.

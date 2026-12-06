@@ -4,6 +4,10 @@
   "use strict";
   const D = window.BLIP_DATA;
   const KINDS = D.kinds;
+  // 🅿️ parked content: hidden everywhere in the game but never deleted from anyone's save (their Blips and unlocks are kept aside and come back
+  // the moment a name is removed from these lists).
+  const PARKED = new Set(["Purrkin", "Firstlight", "Hourglint", "Spanglow", "Duskmirror", "Stonemantle", "Tidemantle", "Rimeveil", "Mirrorshade"]);
+  const PARKED_SKINS = { Blip: new Set(["Pridelands", "Bengal", "Midnight Panther", "Serval Gold", "Caracal Tuft", "Jungle Ocelot", "Cloud Cat", "Figure Holo"]) };
   const NEXUS_ART = {"obsidian":{"name":"Nexus Griffin","body":["ww..oooooooo..ww","wkw.obbbbbbo.wkw","wwwobbbbbbbbowww","kwwobbbbbbbbowwk","kwwobllbbllbowwk",".kwovvvvvvvvowk.",".kwovvvvvvvvowk.","..wobbbnnbbbow..","..womnnnnnnmow..","...obmggggmbo...","...obkkllkkbo...",".aaooooooooooaa."],"pal":{"o":"#04040a","b":"#3a3e52","l":"#6a7090","k":"#20222e","v":"#10121c","w":"#4a5278","n":"#ffd23a","m":"#8a90a8","g":"#ffd23a","a":"#ffd23a","e":"#ffd23a","name":"Nexus Griffin"}},"cobalt":{"name":"Nexus Manta","body":["..oo........oo..",".okbo.oooo.obko.","owwbbbboobbbbwwo","owwbbbkkkkbbbwwo","wwwbbbbllbbbbwww","wwbvvvvvvvvvvbww","wwbvvvvvvvvvvbww",".wobbkkkkkkbbow.","..owbbggggbbwo..","...owbbggbbwo...","....owbkkbwo....",".....ooggoo....."],"pal":{"o":"#06101e","b":"#2a62c8","l":"#7ab0ff","k":"#14306a","v":"#0a1630","w":"#1c4a9a","g":"#38f0ff","m":"#8aa0c0","e":"#38f0ff","name":"Nexus Manta"}},"amber":{"name":"Nexus Scorpion","body":["......oggo......","oo....obbo....oo","okko..okko..okko","okbko.okko.okbko",".okbboobboobbko.","..obvvvvvvvvbo..","..obvvvvvvvvbo..","..obmbllllbmbo..","...obbgllgbbo...","...obbkkkkbbo...","....obbkkbbo....",".....oooooo....."],"pal":{"o":"#2a1604","b":"#c8801a","l":"#ffd88a","k":"#7a4a0a","v":"#1a0e02","g":"#ff6a1a","m":"#9a9aa8","e":"#ff6a1a","name":"Nexus Scorpion"}},"crimson":{"name":"Nexus Cobra","body":[".....oooooo.....","....obbbbbbo....","...obkbbbbkbo...",".oobkbbllbbkboo.","obbbbbbllbbbbbbo","obvvvvvvvvvvvvbo","obvvvvvvvvvvvvbo",".obbkgkkkkgkbbo.","..obbmggggmbbo..","...obbggggbbo...","....obmkkmbo....","..oooooooooooo.."],"pal":{"o":"#2a0606","b":"#c8342a","l":"#ff8a6a","k":"#6a1410","v":"#1a0404","g":"#ffb02a","m":"#9aa0a8","e":"#ffe23a","name":"Nexus Cobra"}},"emerald":{"name":"Nexus Dragon","body":[".oo..........oo.",".oko........oko.","..okooobboooko..","..obbbbbbbbbbo..",".owbbbbllbbbbwo.","wwobvvvvvvvvboww","wwobvvvvvvvvboww",".wobbnnkknnbbow.","..obbllllllbbo..","...obbggggbbo...","....obbggbbo....",".....oooooo....."],"pal":{"o":"#04140a","b":"#1f8a50","l":"#7affc0","k":"#0e4a2a","v":"#06180e","w":"#0e5a34","n":"#0a2a18","g":"#5affd8","m":"#8ab8a0","e":"#5affd8","name":"Nexus Dragon"}}};
   // ⚡ the five Nexus Blips are real kinds (mechs). Each wakes when its Core does (save.apexNexusCores). Only they can use the Cores in battle.
   const NEXUS_ID = {}, NEXUS_NAME = {};
@@ -216,7 +220,7 @@
   const modCode = () => { try { return localStorage.getItem("blipville-mod"); } catch (e) { return null; } };
   const codeOwners = (k) => Object.keys(D.modCodeKinds || {}).filter((h) => D.modCodeKinds[h].includes(k));   // 💎 one moderator code's own Blips
   const SECRET = new Set(D.secretKinds || []);
-  const isUnlocked = (k) => SECRET.has(k) ? (save.merchKinds || []).includes(k) : NEXUS_ID[k] ? (save.apexNexusCores || []).includes(NEXUS_ID[k]) : (save.merchKinds || []).includes(k) || (save.eventKinds || []).includes(k) ? true : (D.groups.eventKinds || []).includes(k) ? false : DREAMS.has(k) ? save.badDreams.includes(k) : EGYPT.has(k) ? save.gods.includes(k) : codeOwners(k).length ? codeOwners(k).includes(modCode()) : MODK.has(k) ? isCreator() || isMod() : CREATOR.has(k) ? isCreator() : AWAKEN_BASE[k] ? awLevel(AWAKEN_BASE[k]) >= awStage(k) && isUnlocked(AWAKEN_BASE[k]) : GHOST.has(k) ? save.ghosts.includes(k) : LEG.has(k) ? save.legends.includes(k) : WORLD_OF[k] ? save.worlds.includes(WORLD_OF[k]) : GIZMOS.has(k) ? (save.gizmos || []).includes(k) : SHOPKEEPER.has(k) ? (save.gizmos || []).length > 0 : GIFTS.has(k) ? save.gifts.includes(k) : KAIJU.has(k) ? save.kaiju.includes(k) : CRYPT.has(k) ? save.cryptids.includes(k) : (RARE.has(k) ? save.hatched.includes(k) : NIGHT.has(k) ? D.unlocks[k] <= save.nightsWon || (save.robosFound || []).includes(k) : true);
+  const isUnlocked = (k) => PARKED.has(k) ? false : SECRET.has(k) ? (save.merchKinds || []).includes(k) : NEXUS_ID[k] ? (save.apexNexusCores || []).includes(NEXUS_ID[k]) : (save.merchKinds || []).includes(k) || (save.eventKinds || []).includes(k) ? true : (D.groups.eventKinds || []).includes(k) ? false : DREAMS.has(k) ? save.badDreams.includes(k) : EGYPT.has(k) ? save.gods.includes(k) : codeOwners(k).length ? codeOwners(k).includes(modCode()) : MODK.has(k) ? isCreator() || isMod() : CREATOR.has(k) ? isCreator() : AWAKEN_BASE[k] ? awLevel(AWAKEN_BASE[k]) >= awStage(k) && isUnlocked(AWAKEN_BASE[k]) : GHOST.has(k) ? save.ghosts.includes(k) : LEG.has(k) ? save.legends.includes(k) : WORLD_OF[k] ? save.worlds.includes(WORLD_OF[k]) : GIZMOS.has(k) ? (save.gizmos || []).includes(k) : SHOPKEEPER.has(k) ? (save.gizmos || []).length > 0 : GIFTS.has(k) ? save.gifts.includes(k) : KAIJU.has(k) ? save.kaiju.includes(k) : CRYPT.has(k) ? save.cryptids.includes(k) : (RARE.has(k) ? save.hatched.includes(k) : NIGHT.has(k) ? D.unlocks[k] <= save.nightsWon || (save.robosFound || []).includes(k) : true);
 
   // ------------------------------------------------------------------ canvas & layout
   const cv = $("world"), ctx = cv.getContext("2d");
@@ -980,7 +984,7 @@
     const m = MANOR(); return Math.abs(px - m.x) < m.w / 2 && py > GROUND - m.h && py < GROUND + 6;
   }
   // 🟡🔴 the Gilded Room: a shimmering crack that appears in town, 0.001% of the time (always in dev). Opens rift.js.
-  const RIFT_ON = !!window.BlipRift && (!!window.__BLIP_DEV || (Date.now() >= DROP_AT && Math.random() < 0.00001));
+  const RIFT_ON = !PARKED.has("Firstlight") && !!window.BlipRift && (!!window.__BLIP_DEV || (Date.now() >= DROP_AT && Math.random() < 0.00001));
   const riftBox = () => { const u = Math.max(3, Math.round(W / 150)); return { x: W * 0.78, w: 6 * u, h: 16 * u, u }; };
   const riftOn = () => RIFT_ON && !cave && !hereWorld();
   function townRift(t) {
@@ -1354,6 +1358,7 @@
     { text: () => "Unlock Ocean World.", ok: () => save.worlds.includes("Ocean World") },
     { text: (n) => `Win 10 Arena battles (${Math.min(n, 10)}/10).`, n: () => stat("arena_wins"), ok: () => stat("arena_wins") >= 10 }];
   function founderCheck() {
+    if (PARKED.has("Firstlight")) return [];
     const got = []; if (Date.now() < DROP_AT && !window.__BLIP_DEV) return got;
     FOUNDER_TRIALS.forEach((t, i) => { if (t && t.ok() && !founderPlaced()[i] && !hasItem("founderStone" + i) && !(save.founderGot || {})[i]) {
       (save.founderGot = save.founderGot || {})[i] = true; giveItem("founderStone" + i); got.push(FOUNDERS[i]); sfx("fanfare"); } });
@@ -1365,11 +1370,12 @@
     if (Date.now() < DROP_AT && !window.__BLIP_DEV) return "The socket is waiting. Come back on Dec 9.";
     return "Trial: " + t.text(t.n ? t.n() : 0);
   }
-  function grantFounderStones() { FOUNDERS.forEach((n, i) => { if (!founderPlaced()[i] && !hasItem("founderStone" + i)) giveItem("founderStone" + i); }); }
-  if (window.BlipManor) window.BlipManor.init({ check: founderCheck, hint: founderHint, stoneHave: (i) => hasItem("founderStone" + i) && !founderPlaced()[i], placed: (i) => !!founderPlaced()[i], place: (i) => { if (!hasItem("founderStone" + i)) return false; takeItem("founderStone" + i); founderPlaced()[i] = true; persist(true); return true; }, summon: founderSummon, grantStones: () => { if (window.__BLIP_DEV) grantFounderStones(); }, setOpen: (v) => { skyCutOpen = v; }, muted: () => false,
+  function grantFounderStones() { if (PARKED.has("Firstlight")) return; FOUNDERS.forEach((n, i) => { if (!founderPlaced()[i] && !hasItem("founderStone" + i)) giveItem("founderStone" + i); }); }
+  if (window.BlipManor) window.BlipManor.init({ noGallery: PARKED.has("Firstlight"), check: founderCheck, hint: founderHint, stoneHave: (i) => hasItem("founderStone" + i) && !founderPlaced()[i], placed: (i) => !!founderPlaced()[i], place: (i) => { if (!hasItem("founderStone" + i)) return false; takeItem("founderStone" + i); founderPlaced()[i] = true; persist(true); return true; }, summon: founderSummon, grantStones: () => { if (window.__BLIP_DEV) grantFounderStones(); }, setOpen: (v) => { skyCutOpen = v; }, muted: () => false,
     canTake: () => save.waterDay !== dayStamp() || !!window.__BLIP_DEV,
     take: () => { if (save.waterDay === dayStamp() && !window.__BLIP_DEV) return false; save.waterDay = dayStamp(); giveItem("waterOfSins"); toast("🧪 Got a vial of Water of Sins!", 3); return true; } });
   function firstlightJoin(announce) {
+    if (PARKED.has("Firstlight")) return;
     if (!KINDS.Firstlight) return;
     save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes("Firstlight")) save.merchKinds.push("Firstlight");
     if (pets.some((q) => q.kind === "Firstlight")) return;
@@ -1794,6 +1800,7 @@
     for (const [n, tint] of worn(p)) drawHat(pc, p.kind, n, 8, 31, 5, 0, tint);
     const chips = $("colorChips"); chips.innerHTML = "";
     KINDS[p.kind].colors.forEach((col, i) => {
+      if (PARKED_SKINS[p.kind] && PARKED_SKINS[p.kind].has(col.name) && i !== p.color) return;          // parked skin
       const b = document.createElement("button"), locked = skinLocked(p.kind, i);
       b.className = i === p.color ? "on" : locked ? "locked" : "";
       const cc = colorCost(col);
@@ -2683,6 +2690,7 @@
       }
       const cells = document.createElement("div"); cells.className = "zooCells";
       for (const k of kinds) {
+        if (PARKED.has(k)) continue;
         if (FOUNDERS.includes(k) && !isUnlocked(k) && !isCreator() && !isMod()) continue;         // 🗿 the Founders stay hidden (like the Nexus) until you've found them
         total++;
         const open = isUnlocked(k), peek = !open && (save.peeked.includes(k) || !!WORLD_OF[k]); if (open) found++;
@@ -3751,6 +3759,10 @@
 
   // ------------------------------------------------------------------ start
   layout();
+  { // 🅿️ keep parked Blips aside (never lost), and bring back any whose name is no longer parked
+    const back = (save.parkedPets || []).filter((s) => !PARKED.has(s.kind)), aside = (save.pets || []).filter((s) => PARKED.has(s.kind));
+    if (back.length || aside.length) { save.parkedPets = [...(save.parkedPets || []).filter((s) => PARKED.has(s.kind)), ...aside]; save.pets = [...(save.pets || []).filter((s) => !PARKED.has(s.kind)), ...back]; }
+  }
   if (save.pets && save.pets.length) {
     const away = save.lastSeen ? (Date.now() - save.lastSeen) / 3.6e6 : 0;   // hours away
     for (const s of save.pets) {
@@ -3842,7 +3854,7 @@
   $("workshopBtn").hidden = false; $("workshopBtn").onclick = openWorkshop;
   // 📋 The Quest Board (appears at the drop, same day as the sky gods). Story quests: do each step in order; each step counts from when it
   // starts. The last step brings a new Blip to town. Progress is kept in save.board. Steps use the game's own counters (stat()).
-  const QB = D.questBoard || { quests: [] };
+  const QB = D.questBoard ? { ...D.questBoard, quests: (D.questBoard.quests || []).filter((q) => !PARKED.has(q.kind)) } : { quests: [] };
   const boardOn = () => !!QB.at && Date.now() >= Date.parse(QB.at);
   function boardStepProgress(q, st) { const s = q.steps[st.step]; return Math.max(0, stat(s.stat) - st.base); }
   function boardFound(q) {

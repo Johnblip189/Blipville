@@ -1,6 +1,6 @@
-## 🌍 Blipville 1.8: The Remaster
+## 🌍 Blipville 1.9: The Remaster
 
-> **1.8.0:** ✨ Every world, remastered. 🌍
+> **1.9.0:** ✨ Every world, remastered. 🌍
 >
 > - 🌍 All six worlds and the Town have been redrawn, with their own music, weather and visitors to tap.
 > - 🕳️ Hidden doors and caves wait in the Plant, Ocean, Egypt and Magma worlds. Look closely and tap.

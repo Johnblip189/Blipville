@@ -71,7 +71,7 @@
       R(g, 126, 32, 68, 54, "#14101e"); R(g, 128, 34, 64, 50, "#6a4a22"); R(g, 131, 37, 58, 44, "#2a2438");                                // portrait frame
       R(g, 150, 46, 20, 24, "#3a3050"); R(g, 154, 52, 4, 4, "#fff"); R(g, 162, 52, 4, 4, "#fff");                                          // a figure, eyes
       if (Math.sin(t * 1.3) > 0.97) R(g, 154, 52, 12, 4, "#3a3050");
-      R(g, 292, 90, 24, 36, "#14121a"); g.fillStyle = "#c8c0e0"; g.font = "bold 14px sans-serif"; g.fillText("▶", 298, 113);                  // to the gallery
+      if (!(api && api.noGallery)) { R(g, 292, 90, 24, 36, "#14121a"); g.fillStyle = "#c8c0e0"; g.font = "bold 14px sans-serif"; g.fillText("▶", 298, 113); }                 // to the gallery
       const f = 0.8 + 0.2 * Math.sin(t * 9) * Math.sin(t * 5);                                                                          // candles
       for (const cx of [100, 218]) { R(g, cx, 100, 4, 22, "#d8c8a0"); R(g, cx - 1, 120, 6, 3, "#6a5a40"); g.globalAlpha = 0.5 * f; R(g, cx - 1, 92, 6, 8, "#ffb040"); g.globalAlpha = 0.12 * f; R(g, cx - 28, 70, 60, 60, "#ffb040"); g.globalAlpha = 1; R(g, cx + 1, 94, 2, 5, "#ffe888"); }
     },
@@ -135,7 +135,7 @@
   function tap(h) {
     if (!h) return; snd.click();
     if (scene === "hall") {
-      if (h === "exit") go("__close"); else if (h === "door") { snd.creak(); go("tunnel"); } else if (h === "gal") { snd.step(); const got = (api.check && api.check()) || []; go("gallery"); if (got.length) say("🪨 You earned the " + got.join(" and ") + " Stone! Tap its statue to place it.", 6); } else if (h === "paint") { snd.whisper(); say("The portrait’s eyes follow you. Then it blinks.", 3); }
+      if (h === "exit") go("__close"); else if (h === "door") { snd.creak(); go("tunnel"); } else if (h === "gal") { if (api.noGallery) return; snd.step(); const got = (api.check && api.check()) || []; go("gallery"); if (got.length) say("🪨 You earned the " + got.join(" and ") + " Stone! Tap its statue to place it.", 6); } else if (h === "paint") { snd.whisper(); say("The portrait’s eyes follow you. Then it blinks.", 3); }
     } else if (scene === "gallery") {
       if (h === "back") { snd.step(); go("hall"); } else if (h.startsWith("st")) { const i = +h.slice(2), S = (window.BlipStatues || [])[i]; if (S) {
         if (isPlaced(i) || (beam && beam.i === i)) { snd.whisper(); say(S.name + " is awake. It is somewhere in your town.", 4); }

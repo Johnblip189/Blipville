@@ -1,3 +1,17 @@
+## 🌍 Blipville 1.9: The Remaster
+
+> **1.9.0:** ✨ Every world, remastered. 🌍
+>
+> - 🌍 All six worlds and the Town have been redrawn, with their own music, weather and visitors to tap.
+> - 🕳️ Hidden doors and caves wait in the Plant, Ocean, Egypt and Magma worlds. Look closely and tap.
+> - 🏚️ The Manor, the Potion Peddler and the Nexus caves are back and remastered.
+> - 🎒 A brand-new Bag, with a grid and a details panel.
+> - 📖 A better Zoo: every Blip has a permanent number, you can search by name or number, filter, and fold up sections.
+> - 🦎 A new Blip, Vengecko, for those who know where to look.
+> - 👣 Cryptids, Kaiju, Ghosts, Legends and the Founders are all back, along with the Battle Pass, Friendship, Personalities, Blip transfer, Chat, the Quest Board, Silvertear-03 and the Workshop.
+> - 🐾 You can now keep up to 15 Blips in town.
+> - ...and a lot of small fixes.
+
 ## 🌗 Blipville 1.7: Halfway There
 
 > **1.7.0:** ✨ Halfway there. 🌗

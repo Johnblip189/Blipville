@@ -3556,7 +3556,7 @@ GIFT_UNTIL = GIFT_DROPS[-1]["until"] if GIFT_DROPS else ""
 GIFT_UNTIL_TEXT = GIFT_DROPS[-1]["until_text"] if GIFT_DROPS else ""
 
 # 🕳️ Secret Blips: locked for everyone until found (found = added to merch_kinds, which saves and save codes already carry).
-SECRET_KINDS = {"Error 404", "Mimic", "Daybeam", "Nightpearl", "Purrkin", "Strawbeel"}      # found on the website (corner tap, a chase, and the sky: see go/app.js)
+SECRET_KINDS = {"Error 404", "Mimic", "Daybeam", "Nightpearl", "Purrkin", "Strawbeel", "Protoblip", "Deckhand", "Cannonball", "Parrotail", "Inkbeard", "Prismate", "Vengecko"}      # found on the website (corner tap, a chase, and the sky: see go/app.js)
 
 # ☀️🌙 The sky gods wake up a few days apart. Each drops at an exact moment (3 PM Eastern; in December that is 20:00 UTC) and is then
 # called from the sky: tap the sun by day for Daybeam, tap the moon at night for Nightpearl. After the drop they stay available.
@@ -4093,6 +4093,21 @@ SECRET_KINDS |= {'Firstlight', 'Duskmirror', 'Stonemantle', 'Hourglint', 'Rimeve
 NEW_ANIMALS.update({
  "Strawbeel": {'noeyes': True, 'eyes': 5, 'move': 'float', 'speed': 0.8, 'mouth': False, 'lines': ["*boop* did i scare you? sorry. i'm shy.", 'i was just saying hi. with my whole body.', 'the milk sea is lonely. your town is cozy.', 'i smell like strawberries. is that okay?', "(i only bump the hull because i'm nervous)"], 'body': ['....gg..........', '...rggr.........', '..oobbo........o', '.obbbbbo......ob', 'obbbbbbbo....olB', 'obwebbwebo..obBo', 'obeebbeebboobBo.', 'obpbbbbpBlbblo..', '.obbmmbBobbbBo..', '..obbboooBBBo...', '...ooo...ooo....', '................'], 'colors': [{'name': 'Strawberry', 'w': '#ffffff', 'o': '#5a1a3a', 'b': '#ff9fc4', 'B': '#d86a98', 'l': '#fff0f6', 'p': '#ff6a9a', 'r': '#e8304a', 'g': '#3aa84a', 'm': '#8a2a5a', 'e': '#3a0a28'}, {'name': 'Banana Milk', 'w': '#ffffff', 'o': '#5a4a10', 'b': '#ffe88a', 'B': '#d8b83a', 'l': '#fffbe0', 'p': '#ffb07a', 'r': '#e8a02a', 'g': '#7ab83a', 'm': '#8a5a1a', 'e': '#3a2a08'}, {'name': 'Blueberry', 'w': '#ffffff', 'o': '#1a2a5a', 'b': '#9ab8ff', 'B': '#6a88d8', 'l': '#eef4ff', 'p': '#ffa0c8', 'r': '#4a58d8', 'g': '#3a9a6a', 'm': '#2a3a8a', 'e': '#0a1238'}]}
 })
+NEW_ANIMALS.update({
+ "Strawbeel": {'noeyes': True, 'eyes': 5, 'move': 'float', 'speed': 0.8, 'mouth': False, 'lines': ["*boop* did i scare you? sorry. i'm shy.", 'i was just saying hi. with my whole body.', 'the milk sea is lonely. your town is cozy.', 'i smell like strawberries. is that okay?', "(i only bump the hull because i'm nervous)"], 'body': ['....gg..........', '...rggr.........', '..oobbo........o', '.obbbbbo......ob', 'obbbbbbbo....olB', 'obwebbwebo..obBo', 'obeebbeebboobBo.', 'obpbbbbpBlbblo..', '.obbmmbBobbbBo..', '..obbboooBBBo...', '...ooo...ooo....', '................'], 'colors': [{'name': 'Strawberry', 'w': '#ffffff', 'o': '#5a1a3a', 'b': '#ff9fc4', 'B': '#d86a98', 'l': '#fff0f6', 'p': '#ff6a9a', 'r': '#e8304a', 'g': '#3aa84a', 'm': '#8a2a5a', 'e': '#3a0a28'}, {'name': 'Banana Milk', 'w': '#ffffff', 'o': '#5a4a10', 'b': '#ffe88a', 'B': '#d8b83a', 'l': '#fffbe0', 'p': '#ffb07a', 'r': '#e8a02a', 'g': '#7ab83a', 'm': '#8a5a1a', 'e': '#3a2a08'}, {'name': 'Blueberry', 'w': '#ffffff', 'o': '#1a2a5a', 'b': '#9ab8ff', 'B': '#6a88d8', 'l': '#eef4ff', 'p': '#ffa0c8', 'r': '#4a58d8', 'g': '#3a9a6a', 'm': '#2a3a8a', 'e': '#0a1238'}]}
+})
+# >>> PROTOBLIP (written by tools/protoblip_apply.py)
+NEW_ANIMALS.update({'Protoblip': {'eyes': 5, 'move': 'float', 'speed': 0.9, 'mouth': True, 'body': ['.......gg.......', '.....oggggo.....', '...ooobbbbooo...', '..oblbbbbbblbo..', '.obbbbbbbbbbbbo.', '.obbbbbbbbbbbbo.', 'obbbbbbbbbbbbbbo', 'obpbbbbbbbbbbpbo', 'oBbbbbllllbbbbBo', '.obbbllggllbbbo.', '.oBBbllggllbBBo.', '..ooBBBBBBBBoo..'], 'colors': [{'name': 'Proto', 'o': '#3a2a6a', 'b': '#e8dcff', 'B': '#b8a0ee', 'l': '#ffffff', 'p': '#ffb0e0', 'g': '#58f0c8', 'y': '#ffd23a', 'e': '#2a1a4a'}, {'name': 'Dawn', 'o': '#6a3a3a', 'b': '#ffe0cc', 'B': '#f0a888', 'l': '#ffffff', 'p': '#ffb0e0', 'g': '#ff8a6a', 'y': '#ffd23a', 'e': '#2a1a4a'}, {'name': 'Echo', 'o': '#1a3a4a', 'b': '#cceeff', 'B': '#80b8e0', 'l': '#ffffff', 'p': '#ffb0e0', 'g': '#a8ff8a', 'y': '#ffd23a', 'e': '#2a1a4a'}, {'name': 'Static', 'o': '#2a2a38', 'b': '#d0d0dc', 'B': '#9898b0', 'l': '#ffffff', 'p': '#ff9ab0', 'g': '#ff4a6a', 'y': '#ffd23a', 'e': '#2a1a4a'}], 'lines': ['hi! are you the one who found me?', "i'm new! well. i'm the first new. after the big ones.", 'can i borrow that? ...i borrowed it.', 'i remember being everyone a little bit!', "*copies the nearest Blip's wiggle*", 'time is silly. wanna play?', 'the old ones made me last. i was a good last.']}})
+# <<< PROTOBLIP
+# >>> GLOWSPINNER (written by tools/glowspinner_apply.py)
+NEW_ANIMALS.update({'Glowspinner': {'noeyes': True, 'eyes': 5, 'move': 'walk', 'speed': 0.9, 'mouth': True, 'body': ['................', 'o..............o', '.o...oooooo...o.', '..o.obbbbbbo.o..', '...ogbbbbbbgo...', 'oo.obggbbggbo.oo', '..oobggbbggboo..', '..oobbbbbbbboo..', 'oo.obBBbbBBbo.oo', '..oogbgbbgbgoo..', '.o.obBBbbBBbo.o.', 'o..oooooooooo..o'], 'colors': [{'name': 'Glow', 'o': '#0e0a18', 'b': '#2c2444', 'B': '#1c1630', 'g': '#4affb0', 'l': '#a8f0d0', 'p': '#9a82e8', 'e': '#0e0a18'}, {'name': 'Ember', 'o': '#0e0a18', 'b': '#2c2444', 'B': '#1c1630', 'g': '#ff9a3a', 'l': '#ffd8a0', 'p': '#e86a6a', 'e': '#0e0a18'}, {'name': 'Frost', 'o': '#0e0a18', 'b': '#2c2444', 'B': '#1c1630', 'g': '#58d8ff', 'l': '#c8f0ff', 'p': '#8aa8ff', 'e': '#0e0a18'}, {'name': 'Bubblegum', 'o': '#0e0a18', 'b': '#3a2850', 'B': '#1c1630', 'g': '#ff6ac8', 'l': '#ffc0ec', 'p': '#c88aff', 'e': '#0e0a18'}], 'lines': ['*skitters silently*', "i only look spooky. i'm very nice!", "my eyes glow because i'm happy.", "i made you a web. it's mostly a hammock.", 'eight legs, zero plans.', '*waves three legs at once*', 'dark is cozy. the glow is for finding snacks.']}})
+# <<< GLOWSPINNER
+# >>> PIRATES (written by tools/pirate_apply.py)
+NEW_ANIMALS.update({'Prismate': {'eyes': 6, 'move': 'walk', 'speed': 1.0, 'mouth': True, 'body': ['.....oooooo.....', '...osssssssso...', '..osssssssssso..', '..oSSSSSSSSSSo..', '.obbbbbbbbbbbbo.', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obsbbbbbbbbbbsbo', 'obbbbbbbbbbbbbbo', 'oBbbbbbbbbbbbbBo', '.oBBbbbbbbbbBBo.', '..ooBBBBBBBBoo..'], 'colors': [{'name': 'Prism', 'o': '#2a1a48', 'b': '#9a6aff', 'B': '#7a4ad8', 'l': '#d8c0ff', 's': '#ff6a8a', 'S': '#d8486a', 'p': '#ff9ab0', 'e': '#2a1a48'}], 'lines': ['i can be any colour. today: this one!', "pick my colours! no wait, i'll pick. no, you!", "the sea's a different blue every hour. so am i.", '*changes to match the sunset*', "i'm a pirate. ...a very fashionable pirate.", 'two colours is plenty. i have range.']}, 'Deckhand': {'eyes': 4, 'move': 'walk', 'speed': 1.0, 'mouth': True, 'body': ['....oooooooo....', '..occcccccccco..', '..onnnnnnnnnno..', '.obbbbbbbbbbbbo.', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obpbbbbbbbbbbpbo', 'oBbbbbbbbbbbbbBo', 'oxxxxxxxxxxxxxxo', 'obwwwwwwwwwwwwbo', 'oxxxxxxxxxxxxxxo', '.oooBBBBBBBBooo.'], 'colors': [{'name': 'Navy', 'o': '#1a2440', 'b': '#ffd8b0', 'B': '#e0a878', 'c': '#f4f4f4', 'n': '#2a4a9a', 'x': '#2a4a9a', 'w': '#f4f4f4', 'p': '#ff9a8a', 'e': '#1a2440'}, {'name': 'Crimson', 'o': '#401a1a', 'b': '#ffd8b0', 'B': '#e0a878', 'c': '#f4e8e0', 'n': '#9a2a2a', 'x': '#9a2a2a', 'w': '#f4f4f4', 'p': '#ff9a8a', 'e': '#401a1a'}, {'name': 'Seafoam', 'o': '#1a3a38', 'b': '#ffd8b0', 'B': '#e0a878', 'c': '#f4f8f4', 'n': '#2a9a8a', 'x': '#2a9a8a', 'w': '#f4f4f4', 'p': '#ff9a8a', 'e': '#1a3a38'}], 'lines': ['swabbing the deck! again!', "aye aye! ...what's an aye?", 'i found a mop. best day ever.', '*hums a sea shanty*', 'the sea is big. the mop is bigger.', 'ten more decks to go!']}, 'Cannonball': {'eyes': 6, 'move': 'walk', 'speed': 0.8, 'mouth': True, 'body': ['.......yy.......', '.......ff.......', '....oooooooo....', '..ooBbbbbbbBoo..', '.oBbbbbbbbbbbBo.', '.obbbllbbllbbbo.', 'obbbllbbbbllbbbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', '.obbbbbbbbbbbbo.', '.oBBbbbbbbbbBBo.', '..ooBBBBBBBBoo..'], 'colors': [{'name': 'Iron', 'o': '#10101a', 'b': '#4a4a5e', 'B': '#2c2c3c', 'l': '#a8a8c0', 'y': '#ffd23a', 'f': '#c88a3a', 'e': '#10101a'}, {'name': 'Gold', 'o': '#3a2a08', 'b': '#e8b830', 'B': '#b88a10', 'l': '#fff0a0', 'y': '#ff6a3a', 'f': '#8a5a2a', 'e': '#3a2a08'}, {'name': 'Powder Blue', 'o': '#102040', 'b': '#6aa0e0', 'B': '#3a68b0', 'l': '#d0e8ff', 'y': '#ffd23a', 'f': '#c88a3a', 'e': '#102040'}], 'lines': ['BOOM! ...just kidding. mostly.', "don't mind the fuse. it's a hat.", "i'm very round and very brave.", '*sizzles nervously*', 'who lit that? ...it was me.', "i roll. that's my whole plan."]}, 'Parrotail': {'eyes': 6, 'move': 'float', 'speed': 1.0, 'mouth': False, 'body': ['....oooooooo....', '...okkkkkkkko...', '..okkkggggkkko..', '..okkkkkkkkkko..', '.obbbbbbbbbbbbo.', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbbbyyyybbbbbo', 'oBbbbbbyybbbbbBo', '.oBbwwbbbbwwbBo.', '.oBbwwbbbbwwbBo.', 'ooo.oBBBBBBo.ooo'], 'colors': [{'name': 'Scarlet', 'o': '#3a0a0a', 'b': '#e83a3a', 'B': '#a81a1a', 'k': '#14141c', 'g': '#ffd23a', 'y': '#ffb02a', 'w': '#2a8ae8', 'e': '#14141c'}, {'name': 'Emerald', 'o': '#0a2a14', 'b': '#3ac860', 'B': '#1a8a3a', 'k': '#14141c', 'g': '#ffd23a', 'y': '#ffb02a', 'w': '#2a8ae8', 'e': '#14141c'}, {'name': 'Blue-Gold', 'o': '#0a1a3a', 'b': '#3a80e8', 'B': '#1a50b0', 'k': '#14141c', 'g': '#ffd23a', 'y': '#ffb02a', 'w': '#ffd23a', 'e': '#14141c'}], 'lines': ['pieces of eight! pieces of eight!', 'polly wants... a promotion.', "squawk! i'm the captain now.", '*repeats whatever you just said*', "treasure's thataway. or maybe not.", "i'm not a pirate. i'm a hat enthusiast."]}, 'Inkbeard': {'eyes': 5, 'move': 'float', 'speed': 0.9, 'mouth': True, 'body': ['.....oooooo.....', '..oookkkkkkooo..', '.okkkkggggkkkko.', '..obbbbbbbbbbo..', '.obbbbbbbbbbbbo.', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'oBbbbbbbbbbbbbBo', '.obBBbbbbbbBBbo.', 'oBbBobBbbBboBbBo', 'oBoBoBoBBoBoBoBo', '.o.o.o.oo.o.o.o.'], 'colors': [{'name': 'Midnight', 'o': '#10081e', 'b': '#5a3a9a', 'B': '#38226a', 'k': '#14141c', 'g': '#ffd23a', 'e': '#10081e'}, {'name': 'Crimson Ink', 'o': '#2a0810', 'b': '#b82a4a', 'B': '#7a1a30', 'k': '#14141c', 'g': '#ffd23a', 'e': '#2a0810'}, {'name': 'Abyss', 'o': '#04141c', 'b': '#2a8aa8', 'B': '#1a5a78', 'k': '#14141c', 'g': '#ffd23a', 'e': '#04141c'}], 'lines': ['eight arms and every one holds treasure.', "my beard is mostly ink. don't ask.", '*tips hat with three arms at once*', 'the sea gave me this chest. i gave it hugs.', 'captain squid at your service. glub.', 'i have the best beard on any seven seas.']}})
+# <<< PIRATES
+# >>> SOULS (written by tools/soul_apply.py)
+NEW_ANIMALS.update({'Vengecko': {'eyes': 4, 'move': 'walk', 'speed': 1.1, 'mouth': False, 'body': ['.f.f...ss...f.f.', '.fooobbbbbbooof.', 'ofbbbbbbbbbbbbfo', '.obkbbbbbbbbkbo.', '.obbbbbbbbbbbbo.', '..obbbbbbbbbbo..', '..oBbsbbbbsbBo..', '.obbssbbbbssbbo.', '.obxssxbbxssxbo.', '.oBbxsbbbbsxbBBo', '..oBBbbbbbbBBBBo', '.ooo.obbbbooBBBo'], 'colors': [{'name': 'Revenant', 'o': '#10281a', 'b': '#5ab868', 'B': '#3a8a4a', 'f': '#2a6a3a', 'k': '#10281a', 'x': '#2a2a2a', 's': '#6affea', 'e': '#10281a'}, {'name': 'Ashen', 'o': '#1a2a22', 'b': '#8aa88a', 'B': '#607a62', 'f': '#46604a', 'k': '#1a2a22', 'x': '#303838', 's': '#8ad8ff', 'e': '#1a2a22'}, {'name': 'Ember Scale', 'o': '#3a1408', 'b': '#e0784a', 'B': '#b0502a', 'f': '#8a3a1a', 'k': '#3a1408', 'x': '#2a2020', 's': '#ffd23a', 'e': '#3a1408'}, {'name': 'Violet Vengeance', 'o': '#241048', 'b': '#8a6ad8', 'B': '#6244b0', 'f': '#4a2c90', 'k': '#241048', 'x': '#2a2030', 's': '#ff8aff', 'e': '#241048'}], 'lines': ['i exploded. i got better.', 'overcharged. over it. over here.', "the souls gave me a second chance. i'm using it on revenge.", "who set off my implode?? ...i'll find out.", '*glares in several voices*', "i'm not angry. we're angry.", 'death was a setback.', 'unfinished business: yes. also a lot of souls.']}})
+# <<< SOULS
 PROWL_KINDS = list(PROWL)
 
 
@@ -4736,7 +4751,7 @@ CANDLE_COST = 40                  # hearts per Spirit Candle (ghosts come out, e
 FEATURES = {"arena": False,           # ⚔️ Arena battles, battle codes, rivals, battle music, Pull the Strings
             "climb": False,           # 🪟 Blips climbing onto your windows (Windows only)
             "cursor_play": False,     # 🖱️ Blips chasing and "stealing" the mouse pointer (Windows only)
-            "silvertear": False}      # 🤖 Silvertear-03, the mecha kaiju (coming in 1.1)
+            "silvertear": True}       # 🤖 Silvertear-03, the mecha kaiju (back on, dev builds)
 if os.environ.get("BLIP_ARENA") == "1":      # 🧪 testing: run the app with BLIP_ARENA=1 to switch the parked Arena back on
     FEATURES["arena"] = True
 # 🚧 Parked Blips: their art and chats stay in the game (anyone who already caught one keeps it), but they don't show up
@@ -5101,6 +5116,8 @@ def skin_locked(save, kind, idx):
     col = cols[idx % len(cols)]
     if col.get("unlock") == "sketch":                 # 🗞️ Field Sketch: yours once you've spotted the cryptid
         return kind not in save.get("cryptids", [])
+    if col.get("unlock") == "merch" and col["name"] != CAKE_DAY.get("skin_name", "Cursed Figure"):    # 🎟️ merch skins are free for everyone now
+        return False
     return bool(col.get("event") or col.get("unlock")) and f"{kind}:{col['name']}" not in save.get("skins", [])
 
 
@@ -9048,6 +9065,18 @@ _NEW_TYPES.setdefault('stone', set()).add('Stonemantle')
 _NEW_TYPES.setdefault('splash', set()).add('Tidemantle')
 _NEW_TYPES.setdefault('frost', set()).add('Rimeveil')
 # <<< FOUNDER TYPES
+# >>> SOULS TYPE (written by tools/soul_apply.py)
+_NEW_TYPES.setdefault('volt', set()).add('Vengecko')
+# <<< SOULS TYPE
+# >>> PIRATES TYPE (written by tools/pirate_apply.py)
+_NEW_TYPES.setdefault('splash', set()).update({'Deckhand', 'Inkbeard'}); _NEW_TYPES.setdefault('sprout', set()).add('Prismate'); _NEW_TYPES.setdefault('spark', set()).add('Cannonball'); _NEW_TYPES.setdefault('gust', set()).add('Parrotail')
+# <<< PIRATES TYPE
+# >>> GLOWSPINNER TYPE (written by tools/glowspinner_apply.py)
+_NEW_TYPES.setdefault('volt', set()).add('Glowspinner')
+# <<< GLOWSPINNER TYPE
+# >>> PROTOBLIP TYPE (written by tools/protoblip_apply.py)
+_NEW_TYPES.setdefault('cosmic', set()).add('Protoblip')
+# <<< PROTOBLIP TYPE
 _NEW_TYPE_OF = {k: t for t, ks in _NEW_TYPES.items() for k in ks}
 _NEW_TYPE_OF.update({k: ts[0] for k, ts in EGYPT_TYPES.items()})     # 🏺 the gods' types
 # Dual types: these Blips have 2 types. They take both types' strengths and weaknesses when they're hit (so a hit can be
@@ -11848,7 +11877,7 @@ class DigSite:
 
 class App:
     """Runs every pet on screen."""
-    MAX_PETS = 12
+    MAX_PETS = 15
 
     def __init__(self):
         self.root = tk.Tk()

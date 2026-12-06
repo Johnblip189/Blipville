@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blipville VR</title>
+<style>html,body{margin:0;height:100%;background:#1a0f33;overflow:hidden;font-family:system-ui,sans-serif}
+#hud{position:fixed;left:0;right:0;top:8px;text-align:center;color:#ffe9a8;font-weight:800;text-shadow:0 2px 6px #000;pointer-events:none;font-size:13px;padding:0 10px}</style></head>
+<body><div id="hud">Blipville VR · click the island = cookie · 1/2 = cookie/ball · drag = look · wheel = zoom island · in VR: laser + trigger, grip = grab, A = switch tool, B = call Blips, sticks = spin / zoom / raise</div>
+<script type="module">
+import * as THREE from './three.module.js';
+import { VRButton } from './jsm/VRButton.js';
+const BASE_Y = 0.95, VOX = 0.0135, DEPTH = 4, R = 0.75;
+const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+renderer.xr.enabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; document.body.appendChild(renderer.domElement); document.body.appendChild(VRButton.createButton(renderer));
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x3a2a6a, 6, 22);
+const cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 80), rig = new THREE.Group(); rig.position.set(0, 0, 1.35); rig.add(cam); scene.add(rig); cam.position.set(0, 1.4, 0);
+let yaw = 0, pitch = -0.3;
+// ---- sky: a dusk gradient dome, stars, drifting clouds
+const sky = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader: "varying vec3 p;void main(){float h=normalize(p).y;vec3 lo=vec3(.95,.55,.6),mid=vec3(.42,.28,.7),hi=vec3(.08,.06,.25);vec3 c=h<0.?mix(lo,vec3(.3,.2,.5),min(1.,-h*3.)):mix(lo,mix(mid,hi,smoothstep(.15,.7,h)),smoothstep(0.,.3,h));gl_FragColor=vec4(c,1.);}" }));
+scene.add(sky);
+{ const pts = []; for (let i = 0; i < 300; i++) { const a = Math.random() * 6.28, h = 0.25 + Math.random() * 0.75, r = 38; pts.push(Math.cos(a) * r * Math.sqrt(1 - h * h), h * r, Math.sin(a) * r * Math.sqrt(1 - h * h)); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfff6d8, size: 0.25, fog: false }))); }
+scene.add(new THREE.HemisphereLight(0xdcd0ff, 0x5a4a80, 1.05));
+const sun = new THREE.DirectionalLight(0xfff0d0, 1.5); sun.position.set(2.5, 4, 2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1, near: 0.5, far: 12 }); scene.add(sun);
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.9 }, o));
+const clouds = [];
+for (let i = 0; i < 9; i++) { const g = new THREE.Group(); for (let j = 0; j < 4; j++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.5 + Math.random() * 0.5, 0.18, 0.3 + Math.random() * 0.3), new THREE.MeshBasicMaterial({ color: 0xffd8e8, transparent: true, opacity: 0.85 })); b.position.set(j * 0.45, Math.random() * 0.08, Math.random() * 0.2); g.add(b); }
+  const a = i / 9 * 6.28; g.position.set(Math.cos(a) * (5 + (i % 3)), 0.2 + (i % 4) * 0.5, Math.sin(a) * (5 + (i % 3))); g.scale.setScalar(2); scene.add(g); clouds.push({ g, a, r: 5 + (i % 3), s: 0.01 + (i % 3) * 0.004 }); }
+// ---- the island (everything lives in `isl`, so it can be spun, zoomed and raised as one)
+const isl = new THREE.Group(); isl.position.set(0, BASE_Y, 0); scene.add(isl);
+const POND = { x: -0.3, z: -0.26, r: 0.16 };
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function heightAt(x, z) { const r = Math.hypot(x, z); let h = 0.012 * Math.sin(x * 9) * Math.cos(z * 7) + 0.01 * Math.sin((x + z) * 5) + 0.018 * Math.exp(-((x - 0.3) ** 2 + (z + 0.3) ** 2) / 0.02);
+  h -= 0.045 * (1 - smooth(POND.r * 0.7, POND.r * 1.5, Math.hypot(x - POND.x, z - POND.z))); h -= 0.07 * smooth(R * 0.8, R, r); return h; }
+{ const rings = 28, segs = 96, pos = [], col = [], idx = [], cG = new THREE.Color(0x66bf5c), cG2 = new THREE.Color(0x4f9f4f), cS = new THREE.Color(0xe8d49a), cE = new THREE.Color(0x8a6a48), cP = new THREE.Color(0xe6cf98);
+  for (let i = 0; i <= rings; i++) { const r = R * i / rings; for (let j = 0; j < segs; j++) { const a = j / segs * 6.2832, x = Math.cos(a) * r, z = Math.sin(a) * r; pos.push(x, heightAt(x, z), z);
+    const dp = Math.hypot(x - POND.x, z - POND.z), c = cG.clone().lerp(cG2, 0.5 + 0.5 * Math.sin(x * 23 + z * 17)); c.lerp(cS, 1 - smooth(POND.r * 1.1, POND.r * 1.7, dp)); c.lerp(cE, smooth(R * 0.88, R, r));
+    const pd = Math.abs(Math.sin(0.5) * x - Math.cos(0.5) * z + 0.05); if (pd < 0.045 && dp > POND.r * 1.2) c.lerp(cP, 0.85 * (1 - pd / 0.045)); col.push(c.r, c.g, c.b); } }
+  for (let i = 0; i < rings; i++) for (let j = 0; j < segs; j++) { const a = i * segs + j, b = i * segs + (j + 1) % segs, c = (i + 1) * segs + j, d = (i + 1) * segs + (j + 1) % segs; idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  var ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })); ground.receiveShadow = true; ground.castShadow = true; isl.add(ground); }
+{ const g = new THREE.CylinderGeometry(R * 0.98, 0.06, 0.8, 18, 5, true), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 1 + 0.1 * Math.sin(i * 12.9898) * (y > -0.7 ? 1 : 0.3); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); p.setY(i, y - 0.4 - 0.05); } g.computeVertexNormals();
+  const rock = new THREE.Mesh(g, mat(0x6a5a78, { flatShading: true })); rock.castShadow = true; isl.add(rock);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.0, R * 0.98, 0.07, 48, 1, true), mat(0x7a5a3a)); rim.position.y = -0.1; isl.add(rim); }
+const water = new THREE.Mesh(new THREE.CircleGeometry(POND.r * 1.15, 32), new THREE.MeshStandardMaterial({ color: 0x69b8ff, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.88 })); water.rotation.x = -Math.PI / 2; water.position.set(POND.x, heightAt(POND.x, POND.z) + 0.02, POND.z); isl.add(water);
+const solids = [];                                             // trees and houses Blips walk around
+const box = (w, h, d, c, x, y, z, parent = isl, o = {}) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, o)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
+function tree(x, z, s = 1) { s *= 0.72; const y = heightAt(x, z); box(0.03 * s, 0.09 * s, 0.03 * s, 0x7a5030, x, y + 0.045 * s, z); [[0.14, 0.07, 0.09], [0.1, 0.06, 0.15], [0.065, 0.06, 0.21]].forEach(([w, h, o], i) => box(w * s, h * s, w * s, [0x3f9a4a, 0x4aa856, 0x58b862][i], x, y + (0.1 + o - 0.09) * s + 0.02, z)); solids.push({ x, z, r: 0.07 * s }); }
+function house(x, z, wall, roof, ry = 0) { const g = new THREE.Group(), y = heightAt(x, z); g.position.set(x, y, z); g.rotation.y = ry; isl.add(g); box(0.15, 0.1, 0.13, wall, 0, 0.05, 0, g); const r = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.08, 4), mat(roof)); r.rotation.y = Math.PI / 4; r.position.y = 0.14; r.castShadow = true; g.add(r);
+  box(0.035, 0.055, 0.01, 0x5a3a2a, 0, 0.028, 0.07, g); box(0.03, 0.03, 0.01, 0xffe08a, -0.05, 0.065, 0.07, g, { emissive: 0xffd060, emissiveIntensity: 0.6 }); box(0.03, 0.03, 0.01, 0xffe08a, 0.05, 0.065, 0.07, g, { emissive: 0xffd060, emissiveIntensity: 0.6 }); solids.push({ x, z, r: 0.11 }); }
+tree(0.45, 0.2, 1.1); tree(0.52, -0.05, 0.9); tree(-0.5, 0.3, 1.2); tree(-0.42, 0.45, 0.8); tree(0.2, 0.52, 1); tree(-0.1, 0.55, 0.85); tree(0.55, -0.3, 1);
+house(-0.05, -0.42, 0xffc8d8, 0xc0506a, 0.1); house(0.3, -0.3, 0xc8e8ff, 0x4a78c0, -0.4); house(-0.52, -0.05, 0xfff0b0, 0xd89030, 0.9);
+for (let i = 0; i < 14; i++) { const a = i * 2.3, r = 0.2 + (i * 0.037) % 0.5, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.hypot(x - POND.x, z - POND.z) > 0.22 && !solids.some(s => Math.hypot(s.x - x, s.z - z) < s.r)) box(0.015, 0.035, 0.015, [0xff7aa8, 0xffd23a, 0xffffff, 0x9ad8ff][i % 4], x, heightAt(x, z) + 0.018, z); }
+for (let i = 0; i < 5; i++) { const a = 1.1 + i * 0.3, x = Math.cos(a) * 0.66, z = Math.sin(a) * 0.66; box(0.012, 0.05, 0.012, 0x6a4a2a, x, heightAt(x, z) + 0.025, z); }   // a little fence
+{ const x = POND.x + 0.02, z = POND.z + 0.18; for (let i = 0; i < 5; i++) box(0.05, 0.008, 0.018, 0xa87848, POND.x - 0.14 + i * 0.07, heightAt(POND.x, POND.z) + 0.03, POND.z - 0.01 + Math.sin(i * 0.7) * 0.004); }   // a bridge over the pond
+for (const [x, z] of [[0.18, 0.1], [-0.3, 0.1]]) { const y = heightAt(x, z); box(0.012, 0.12, 0.012, 0x2a2a3a, x, y + 0.06, z); const b = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe9a0 })); b.position.set(x, y + 0.13, z); isl.add(b); const l = new THREE.PointLight(0xffd890, 0.5, 0.5); l.position.copy(b.position); isl.add(l); }
+// ---- Blips: voxel models of their real pixels
+function voxelGeo(grid) {
+  const h = grid.length, solid = new Map(), key = (x, y, z) => x + "," + y + "," + z;
+  for (let y = 0; y < h; y++) for (let x = 0; x < 16; x++) { const c = grid[y][x]; if (!c) continue; const edge = !(grid[y - 1] && grid[y - 1][x]) || !(grid[y + 1] && grid[y + 1][x]) || !(x > 0 && grid[y][x - 1]) || !(x < 15 && grid[y][x + 1]);
+    const col = new THREE.Color(c); if (edge && col.r + col.g + col.b < 0.9) col.lerp(new THREE.Color(0x6a5a8a), 0.45); col.convertSRGBToLinear(); for (let z = 0; z < DEPTH; z++) solid.set(key(x, h - 1 - y, z), col); }
+  const pos = [], col = [], nor = [], D = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]], SH = [.82,.82,1,.6,1,.7];
+  const Q = [[[1,0,0],[1,1,0],[1,1,1],[1,0,1]], [[0,0,1],[0,1,1],[0,1,0],[0,0,0]], [[0,1,0],[0,1,1],[1,1,1],[1,1,0]], [[0,0,1],[0,0,0],[1,0,0],[1,0,1]], [[0,0,1],[1,0,1],[1,1,1],[0,1,1]], [[1,0,0],[0,0,0],[0,1,0],[1,1,0]]];
+  for (const [k, c] of solid) { const [x, y, z] = k.split(",").map(Number);
+    for (let i = 0; i < 6; i++) { if (solid.has(key(x + D[i][0], y + D[i][1], z + D[i][2]))) continue; const q = Q[i].map(v => [(x + v[0] - 8) * VOX, (y + v[1]) * VOX, (z + v[2] - DEPTH / 2) * VOX]);
+      for (const j of [0, 1, 2, 0, 2, 3]) { pos.push(...q[j]); nor.push(...D[i]); col.push(c.r * SH[i], c.g * SH[i], c.b * SH[i]); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); return g;
+}
+function label(text, color = "#ffe9a8", w = 0.24) { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const g = c.getContext("2d"); g.font = "800 34px system-ui"; g.textAlign = "center"; g.fillStyle = color; g.shadowColor = "#000"; g.shadowBlur = 6; g.fillText(text, 128, 44);
+  const t = new THREE.CanvasTexture(c), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); s.scale.set(w, w / 4, 1); s.userData.tex = t; s.userData.c = c; return s; }
+function setLabel(s, text, color = "#ffe9a8") { const c = s.userData.c, g = c.getContext("2d"); g.clearRect(0, 0, 256, 64); g.font = "800 34px system-ui"; g.textAlign = "center"; g.fillStyle = color; g.shadowColor = "#000"; g.shadowBlur = 6; g.fillText(text, 128, 44); s.userData.tex.needsUpdate = true; }
+const blips = [], hearts = [], cookies = [];
+const data = await (await fetch("blips.json")).json();
+function freeSpot() { for (let k = 0; k < 40; k++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 0.6, x = Math.cos(a) * r, z = Math.sin(a) * r; if (!solids.some(s => Math.hypot(s.x - x, s.z - z) < s.r) && Math.hypot(x - POND.x, z - POND.z) > POND.r * 0.9) return [x, z]; } return [0, 0.3]; }
+for (const [name, d] of Object.entries(data)) {
+  const m = new THREE.Mesh(voxelGeo(d.grid), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })); m.castShadow = true; m.position.y = 0;
+  const g = new THREE.Group(); g.add(m); const l = label(name); l.position.y = 13 * VOX + 0.06; l.visible = false; g.add(l); const [x, z] = freeSpot(); g.position.set(x, heightAt(x, z), z); isl.add(g);
+  const b = { g, m, l, name, tx: x, tz: z, wait: Math.random() * 2, bob: Math.random() * 6, hop: 0, chase: null, held: null, hd: 0, pet: 0, vy: 0 }; m.userData.blip = b; blips.push(b); }
+function love(b, s = 1) { const h = label("♥", "#ff5a86", 0.1); h.position.copy(b.g.position); h.position.y += 13 * VOX + 0.08; isl.add(h); hearts.push({ h, t: 0 }); b.hop = 1; }
+function pickTarget(b) { const [x, z] = freeSpot(); b.tx = x; b.tz = z; b.wait = 1 + Math.random() * 3; }
+// ---- tools: cookie (a Blip runs over and eats it) and ball (they chase it and bonk it)
+let tool = "cookie"; const ball = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), mat(0xff5a7a, { roughness: 0.4 })); ball.castShadow = true; ball.visible = false; scene.add(ball); ball.userData = { v: new THREE.Vector3(), live: false };
+function dropCookie(local) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 8), mat(0xc88c40)); c.scale.y = 0.55; c.castShadow = true; c.position.set(local.x, heightAt(local.x, local.z) + 0.35, local.z); isl.add(c); cookies.push({ c, vy: 0 });
+  let best = null, bd = 99; for (const b of blips) if (!b.chase && !b.held) { const d = Math.hypot(b.g.position.x - local.x, b.g.position.z - local.z); if (d < bd) { bd = d; best = b; } } if (best) best.chase = cookies[cookies.length - 1]; }
+function throwBall(from, dir) { ball.visible = true; ball.position.copy(from); ball.userData.v.copy(dir).multiplyScalar(1.6); ball.userData.live = true; }
+// ---- input: laser from the right hand, grip grabs, stick spins/zooms/raises the island
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), hands = [];
+const laserMat = new THREE.LineBasicMaterial({ color: 0xffe9a8 });
+for (let i = 0; i < 2; i++) { const c = renderer.xr.getController(i); c.add(new THREE.Mesh(new THREE.SphereGeometry(0.025, 16, 12), mat(0xffc8e0, { roughness: 0.3 }))); const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -3)]), laserMat); ln.name = "laser"; c.add(ln);
+  const tl = label("cookie", "#ffffff", 0.14); tl.position.set(0, 0.07, 0.02); c.add(tl); c.userData = { tl, last: new THREE.Vector3(), prevA: false, prevB: false, hover: null };
+  c.addEventListener("connected", e => { c.userData.gp = e.data.gamepad; c.userData.hand = e.data.handedness; });
+  c.addEventListener("selectstart", () => { const p = aim(c); if (!p) return; if (tool === "cookie") dropCookie(isl.worldToLocal(p.clone())); else { const o = new THREE.Vector3(), d = new THREE.Vector3(); c.getWorldPosition(o); c.getWorldDirection(d); throwBall(o, d.negate()); } buzz(c, 0.3, 40); });
+  c.addEventListener("squeezestart", () => { const b = c.userData.hover; if (b && !b.held) { b.held = c; b.hd = c.userData.hdist; love(b, .6); buzz(c, 0.5, 60); } });
+  c.addEventListener("squeezeend", () => { for (const b of blips) if (b.held === c) b.held = null; });
+  rig.add(c); hands.push(c); }
+function buzz(c, a, ms) { const gp = c.userData.gp; try { gp && gp.hapticActuators && gp.hapticActuators[0] && gp.hapticActuators[0].pulse(a, ms); } catch (e) { } }
+const reticle = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.04, 24), new THREE.MeshBasicMaterial({ color: 0xffe9a8, side: THREE.DoubleSide, depthTest: false })); reticle.rotation.x = -Math.PI / 2; reticle.visible = false; reticle.renderOrder = 5; scene.add(reticle);
+function castFrom(origin, dir) { ray.set(origin, dir); const hits = ray.intersectObjects([ground, ...blips.map(b => b.m)], false); return hits[0] || null; }
+function aim(c) { const o = new THREE.Vector3(), d = new THREE.Vector3(); c.getWorldPosition(o); c.getWorldDirection(d); d.negate(); const h = castFrom(o, d); return h ? h.point : null; }
+function setTool(t) { tool = t; for (const c of hands) setLabel(c.userData.tl, t === "cookie" ? "🍪 cookie" : "⚽ ball", "#ffffff"); }
+setTool("cookie");
+let drag = null, moved = 0, scaleTarget = 1;
+addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY]; moved = 0; });
+addEventListener("pointermove", e => { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy); yaw -= dx * 0.004; pitch = Math.max(-1.3, Math.min(0.3, pitch - dy * 0.004)); });
+addEventListener("pointerup", e => { drag = null; if (moved < 6 && !renderer.xr.isPresenting) { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, cam); const h = ray.intersectObjects([ground, ...blips.map(b => b.m)])[0]; if (h) { const lp = isl.worldToLocal(h.point.clone()); if (tool === "cookie") dropCookie(lp); else { const o = new THREE.Vector3(); cam.getWorldPosition(o); throwBall(o.add(new THREE.Vector3(0, -0.2, 0)), h.point.clone().sub(o).normalize()); } } } });
+addEventListener("wheel", e => { scaleTarget = Math.min(2.2, Math.max(0.4, scaleTarget * (e.deltaY > 0 ? 0.92 : 1.08))); });
+addEventListener("keydown", e => { if (e.key === "1") setTool("cookie"); if (e.key === "2") setTool("ball"); });
+function callAll(p) { const lp = isl.worldToLocal(p.clone()); for (const b of blips) if (!b.held) { const a = Math.random() * 6.28, r = Math.random() * 0.18; b.tx = lp.x + Math.cos(a) * r; b.tz = lp.z + Math.sin(a) * r; b.wait = 0; b.hop = 1; } }
+let last = performance.now(), T = 0;
+const tmpO = new THREE.Vector3(), tmpD = new THREE.Vector3(), camW = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt; const xr = renderer.xr.isPresenting;
+  if (!xr) { cam.position.set(0, 1.4, 0); cam.rotation.set(pitch, yaw, 0, "YXZ"); isl.scale.lerp(new THREE.Vector3(scaleTarget, scaleTarget, scaleTarget), 0.2); }
+  cam.getWorldPosition(camW);
+  for (const cl of clouds) { cl.a += cl.s * dt; cl.g.position.x = Math.cos(cl.a) * cl.r; cl.g.position.z = Math.sin(cl.a) * cl.r; }
+  isl.position.y += (BASE_Y + Math.sin(T * 0.6) * 0.006 - isl.position.y) * 0.02 * (xr ? 0 : 1) * 0;          // (bob handled below)
+  // controllers: hover, laser, sticks, buttons
+  let hoverB = null, reticlePt = null;
+  for (const c of hands) { const u = c.userData, gp = u.gp, ln = c.getObjectByName("laser"); c.getWorldPosition(tmpO); c.getWorldDirection(tmpD); tmpD.negate();
+    const h = xr ? castFrom(tmpO.clone(), tmpD.clone()) : null; u.hover = null; ln.visible = xr; if (h) { ln.scale.z = h.distance / 3; if (h.object.userData.blip) { u.hover = h.object.userData.blip; u.hdist = h.distance; } else { reticlePt = h.point; } } else ln.scale.z = 1;
+    if (u.hover) hoverB = u.hover;
+    if (gp && xr) { const ax = gp.axes, sx = ax.length > 2 ? ax[2] : 0, sy = ax.length > 3 ? ax[3] : 0;
+      if (Math.abs(sx) > 0.15) isl.rotation.y -= sx * 1.6 * dt;                                           // stick left/right: spin the island
+      if (Math.abs(sy) > 0.15) { const s = Math.min(2.2, Math.max(0.4, isl.scale.x * (1 - sy * 0.9 * dt))); isl.scale.setScalar(s); }  // stick up/down: zoom
+      const A = gp.buttons[4] && gp.buttons[4].pressed, B = gp.buttons[5] && gp.buttons[5].pressed;
+      if (A && !u.prevA) { setTool(tool === "cookie" ? "ball" : "cookie"); buzz(c, 0.2, 30); } if (B && !u.prevB) { const p = aim(c) || (tmpO.clone().add(tmpD.clone().multiplyScalar(0.5))); callAll(p); buzz(c, 0.4, 50); }
+      u.prevA = A; u.prevB = B;
+      if (u.hand === "left" && gp.buttons[3] && gp.buttons[3].pressed) isl.position.y += 0.4 * dt * (Math.abs(sy) > 0.2 ? -Math.sign(sy) : 0); }   // left stick click + up/down: raise or lower the island
+  }
+  if (xr && reticlePt) { reticle.visible = true; reticle.position.copy(reticlePt).y += 0.004; } else reticle.visible = false;
+  if (!xr) { ray.setFromCamera(mouse, cam); const h = ray.intersectObjects([ground, ...blips.map(b => b.m)])[0]; if (h && h.object.userData.blip) hoverB = h.object.userData.blip; else if (h) { reticle.visible = true; reticle.position.copy(h.point).y += 0.004; } }
+  for (const b of blips) b.l.visible = (b === hoverB) || !!b.held;
+  // ball physics (world space)
+  if (ball.userData.live) { const v = ball.userData.v; v.y -= 4 * dt; ball.position.addScaledVector(v, dt); const lp = isl.worldToLocal(ball.position.clone()), gy = isl.localToWorld(new THREE.Vector3(lp.x, heightAt(lp.x, lp.z) + 0.03, lp.z)).y;
+    if (Math.hypot(lp.x, lp.z) < R && ball.position.y < gy) { ball.position.y = gy; v.y = Math.abs(v.y) * 0.62; v.x *= 0.85; v.z *= 0.85; if (v.length() < 0.15) { v.set(0, 0, 0); } } else if (ball.position.y < -3) { ball.userData.live = false; ball.visible = false; }
+    for (const b of blips) { if (!b.chase && !b.held && ball.userData.live && v.length() < 0.6) b.chase = ball; if (b.chase === ball) { const bw = new THREE.Vector3(); b.g.getWorldPosition(bw); if (bw.distanceTo(ball.position) < 0.05) { love(b); v.set((Math.random() - 0.5) * 0.8, 1.1, (Math.random() - 0.5) * 0.8); b.chase = null; } } } }
+  for (const b of blips) {
+    b.bob += dt; const p = b.g.position;
+    if (b.held) { const c = b.held; c.getWorldPosition(tmpO); c.getWorldDirection(tmpD); tmpD.negate(); const wp = tmpO.clone().addScaledVector(tmpD, b.hd); const lp = isl.worldToLocal(wp); p.set(lp.x, Math.max(lp.y, heightAt(lp.x, lp.z) + 0.01), lp.z); b.g.rotation.z = Math.sin(b.bob * 9) * 0.12; b.vy = 0; continue; }
+    b.g.rotation.z = 0; const gy = heightAt(p.x, p.z);
+    if (p.y > gy + 0.002) { b.vy -= 2.2 * dt; p.y = Math.max(gy, p.y + b.vy * dt); if (p.y <= gy) b.vy = 0; continue; }
+    if (b.chase) { if (b.chase === ball) { const lp = isl.worldToLocal(ball.position.clone()); b.tx = lp.x; b.tz = lp.z; } else if (b.chase.c && b.chase.c.parent) { b.tx = b.chase.c.position.x; b.tz = b.chase.c.position.z; } else b.chase = null; b.wait = 0; }
+    const dx = b.tx - p.x, dz = b.tz - p.z, dist = Math.hypot(dx, dz), sp = b.chase ? 0.2 : 0.09;
+    if (dist > 0.03 && b.wait <= 0) { p.x += dx / dist * sp * dt; p.z += dz / dist * sp * dt; for (const s of solids) { const ox = p.x - s.x, oz = p.z - s.z, od = Math.hypot(ox, oz); if (od < s.r) { p.x = s.x + ox / od * s.r; p.z = s.z + oz / od * s.r; } } p.y = heightAt(p.x, p.z) + Math.abs(Math.sin(b.bob * 7)) * 0.012; }
+    else { p.y = heightAt(p.x, p.z) + Math.max(b.hop, 0) * Math.abs(Math.sin(b.hop * 3.14)) * 0.05;
+      if (b.chase && b.chase !== ball && dist <= 0.05) { const i = cookies.indexOf(b.chase); if (i >= 0) { isl.remove(b.chase.c); cookies.splice(i, 1); } b.chase = null; love(b, 1.4); pickTarget(b); }
+      b.wait -= dt; if (b.wait <= 0 && !b.chase) pickTarget(b); }
+    b.hop = Math.max(0, b.hop - dt * 1.6);
+    b.g.getWorldPosition(tmpO); const ty = Math.atan2(camW.x - tmpO.x, camW.z - tmpO.z) - isl.rotation.y; let d = ty - b.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); b.g.rotation.y += d * 0.1;
+  }
+  for (const k of cookies) { const gy = heightAt(k.c.position.x, k.c.position.z) + 0.012; if (k.c.position.y > gy) { k.vy += 3 * dt; k.c.position.y = Math.max(gy, k.c.position.y - k.vy * dt); } }
+  for (let i = hearts.length - 1; i >= 0; i--) { const h = hearts[i]; h.t += dt; h.h.position.y += 0.2 * dt; h.h.material.opacity = 1 - h.t / 0.9; if (h.t > 0.9) { isl.remove(h.h); hearts.splice(i, 1); } }
+  for (const c of hands) { c.getWorldPosition(tmpO); const sp = tmpO.distanceTo(c.userData.last) / Math.max(dt, 0.001); c.userData.last.copy(tmpO);
+    for (const b of blips) { b.g.getWorldPosition(tmpD); if (!b.held && tmpD.distanceTo(tmpO) < 0.13 && sp > 0.15 && sp < 2) { b.pet += dt; if (b.pet > 0.6) { b.pet = 0; love(b); buzz(c, 0.4, 80); } } } }
+  renderer.render(scene, cam);
+});
+addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+window.__blipvr = { blips, dropCookie, cam, love, isl, heightAt, setView: (y, p) => { yaw = y; pitch = p; }, setTool, throwBall, ball };
+</script></body></html>

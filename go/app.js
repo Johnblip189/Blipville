@@ -1921,8 +1921,8 @@
     pointer = { x: e.clientX, y: e.clientY };
     if (skyGodAt(e.clientX, e.clientY)) { callSkyGod(); return; }
     if (moonAt(e.clientX, e.clientY)) { window.BlipMoon.open(); return; }
-    if (manorAt(e.clientX, e.clientY)) { sfx("pop"); window.BlipManor.open(); return; }
-    if (riftAt(e.clientX, e.clientY)) { sfx("pop"); window.BlipRift.open(); return; }
+    if (!petAt(e.clientX, e.clientY) && manorAt(e.clientX, e.clientY)) { sfx("pop"); window.BlipManor.open(); return; }
+    if (!petAt(e.clientX, e.clientY) && riftAt(e.clientX, e.clientY)) { sfx("pop"); window.BlipRift.open(); return; }
     if (sightingAt(e.clientX, e.clientY)) { befriend(); return; }
     if (!petAt(e.clientX, e.clientY) && (nexusTap(e.clientX, e.clientY) || caveTap(e.clientX, e.clientY) || griffinTap(e.clientX, e.clientY) || peddlerTap(e.clientX, e.clientY) || gardenTap(e.clientX, e.clientY))) return;
     const p = petAt(e.clientX, e.clientY);

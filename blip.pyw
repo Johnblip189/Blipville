@@ -8987,37 +8987,44 @@ class Maintenance:
 
 
 # ----------------------------------------------------------------------------- the Arena ⚔️
-# Teams of 3 battle automatically; you get one ✨ Awaken per battle. There are 10 types: 8 elements that are each strong
+# Teams of 3 battle automatically; you get one ✨ Awaken per battle. There are 14 types: 12 elements (the 4 newest are Metal, Toxic, Light and Sand) that are each strong
 # against 2 others (ARENA_BEATS), plus 👻 Phantom and 🪐 Cosmic, which play by their own rules. Every Blip's type and stats
 # come from here (the website version gets the same table).
 # A battle code is "BLIP1-" + base64 of {"n": name, "t": [[kind, color, can_awaken], ...]}: send it to a friend and
 # they battle your team (the computer plays it).
 ARENA_TYPES = {"spark": ("🔥", "Spark"), "splash": ("💧", "Splash"), "sprout": ("🌿", "Sprout"), "volt": ("⚡", "Volt"),
                "stone": ("🪨", "Stone"), "gust": ("🌪️", "Gust"), "frost": ("❄️", "Frost"), "sweet": ("🍬", "Sweet"),
-               "phantom": ("👻", "Phantom"), "cosmic": ("🪐", "Cosmic")}
+               "phantom": ("👻", "Phantom"), "cosmic": ("🪐", "Cosmic"),
+               "metal": ("⚙️", "Metal"), "toxic": ("☣️", "Toxic"), "light": ("✨", "Light"), "sand": ("🏜️", "Sand")}
 # Who's strong against whom (x1.5 damage; the other way round it's x0.7). Every element beats 2 and loses to 2 (Spark,
 # Stone and Gust also beat one of the rule-breakers). 👻 Phantom is weak to 🔥 Spark and 🪐 Cosmic; 🪐 Cosmic is weak to
 # 🪨 Stone and 🌪️ Gust.
-ARENA_BEATS = {"spark": ["sprout", "frost", "phantom"],   # burns leaves, melts ice, lights up the dark ghosts hide in
+ARENA_BEATS = {"spark": ["sprout", "frost", "phantom", "metal"],   # burns leaves, melts ice and steel, lights up the dark ghosts hide in
                "splash": ["spark", "stone"],    # puts out fires, wears down rock
-               "sprout": ["splash", "stone"],   # drinks water, roots crack rock
-               "volt": ["splash", "gust"],      # zaps water, charges up storms
-               "stone": ["spark", "sweet", "cosmic"],     # smothers fire, crunches candy, asteroids knock planets about
-               "gust": ["sprout", "sweet", "cosmic"],     # blows away leaves and sprinkles; solar wind scatters stardust
+               "sprout": ["splash", "stone", "sand"],   # drinks water, roots crack rock and hold the dunes
+               "volt": ["splash", "gust", "metal"],      # zaps water, charges up storms, runs through wires
+               "stone": ["spark", "sweet", "cosmic", "toxic"],     # smothers fire, crunches candy, asteroids knock planets about, buries goo
+               "gust": ["sprout", "sweet", "cosmic", "sand"],     # blows away leaves and sprinkles; solar wind scatters stardust; clears the dust
                "frost": ["gust", "volt"],       # freezes the wind, jams the circuits
                "sweet": ["frost", "volt"],      # warm cocoa melts frost, sticky syrup gums up gadgets
-               "phantom": [], "cosmic": ["phantom"]}    # starlight banishes ghosts
+               "phantom": [], "cosmic": ["phantom", "light"],    # starlight banishes ghosts and out-shines the sun
+               "metal": ["frost", "stone", "toxic"],      # cracks ice, drills rock, seals goo in a drum
+               "toxic": ["sprout", "sweet", "splash"],    # wilts leaves, spoils candy, pollutes the pond
+               "light": ["phantom", "toxic"],             # dawn chases ghosts and burns away the muck
+               "sand": ["volt", "splash", "light"]}       # grit shorts out circuits, soaks up puddles and dims the sun
 # 🪐 Cosmic: only strong against Phantom, but its hits land as critical hits 1 in 4 times (others: 1 in 10)
 COSMIC_CRIT = 0.25
 # 👻 Phantom (the Phantom Knight's very own type): never super effective, but 1 in 5 hits passes right through it
 PHANTOM_DODGE = 0.2
-TYPE_OF = {"Phantom Knight": "phantom", "Mythkeeper": "cosmic", **{k: "volt" for k in list(GIZMOS) + list(SHOPKEEPERS)}}      # machines are Volt
+TYPE_OF = {"Phantom Knight": "phantom", "Mythkeeper": "cosmic", **{k: "metal" for k in list(GIZMOS) + list(SHOPKEEPERS)}}      # machines are Metal
 FORM_MOVES = {"Purrkin": "Cinder Claw", "Strawbeel": "Milk Coil", "Daybeam": "Staff Swing", "Nightpearl": "Pestle Pound", "Lead Javelin": "Javelin Strike", "Diamond Ladybug": "Diamond Dazzle", "Puppet Box": "Pull the Strings", "Puppet Master": "Final Curtain", "Blipmaker": "Creator's Spark", "Byte": "Bug Fix", "Phantom Knight": "Phantom Slash", "Spectral Knight": "Spectral Oath", "Phantom Champion": "Champion's Charge",
               "Phantom Sovereign": "Sovereign's Judgment"}
 ARENA_MOVES = {"spark": ["Ember Pounce", "Sizzle Swipe", "Flare Boop"], "splash": ["Bubble Burst", "Splash Slam", "Tidal Hug"],
                "sprout": ["Leaf Whirl", "Vine Bop", "Petal Storm"], "phantom": ["Phantom Slash", "Soul Strike", "Spectral Lance"],
                "volt": ["Zap Bop", "Static Hug", "Thunder Tap"], "stone": ["Pebble Toss", "Boulder Bump", "Rockslide"],
                "gust": ["Breeze Slap", "Twister Twirl", "Gale Puff"], "frost": ["Snowball", "Icicle Poke", "Frost Nip"],
+               "metal": ["Gear Grind", "Bolt Bash", "Steel Slam"], "toxic": ["Sludge Splat", "Venom Nip", "Spore Puff"],
+               "light": ["Glow Beam", "Sunny Flash", "Halo Tap"], "sand": ["Dust Devil", "Grit Toss", "Sandstorm Swat"],
                "sweet": ["Sprinkle Shot", "Sugar Rush", "Taffy Tangle"], "cosmic": ["Star Beam", "Meteor Boop", "Moon Drop"]}
 _SPARK = {"Lioness", "Caracal", "Phoenix", "Dragon", "Magmaw", "Will-o'-Wisp", "Jersey Devil", "Fox", "Kitsune", "Chochin", "Amber Raptor", "Comet",
           "Rocket", "Black Hole", "Star", "Moon", "Fennec", "Tiger", "Lion", "Cheetah", "Gigabot", "Robo Bear", "Robo Bunny",
@@ -9108,6 +9115,24 @@ DUAL_TYPES = {
  **{k: tuple(ts) for k, ts in EGYPT_TYPES.items() if len(ts) == 2},     # 🏺 most gods have 2 types
 }
 
+# >>> NEW ELEMENTS (written by tools/types_apply.py): ⚙️ Metal, ☣️ Toxic, ✨ Light and 🏜️ Sand. Who has them is decided here, on top of everything above.
+def _retype(kinds, t1, t2=None):
+    for k in kinds:
+        TYPE_OF.pop(k, None); DUAL_TYPES.pop(k, None); _NEW_TYPE_OF.pop(k, None)
+        if t2: DUAL_TYPES[k] = (t1, t2)
+        else: TYPE_OF[k] = t1
+_retype(["Robo Bear", "Robo Bunny", "Robo Hen", "Robo Fox", "Mecha Bear", "Toaster", "Kettle", "Radio", "Desk Fan", "Microwave", "Washing Machine", "Camera",
+         "Typewriter", "Gramophone", "Walkie-Talkie", "Cassette", "Floppy Disk", "CRT Monitor", "Handheld", "Calculator", "Alarm Clock", "Vacuum", "Drone", "Rover",
+         "Satellite", "Printer", "Robot Arm", "Compass", "Metronome", "Joystick", "Telephone", "Cuckoo Clock", "Tinker"], "metal")
+_retype(["Gigabot", "Silvertear-03"], "metal", "volt"); _retype(["Clockwork Rex"], "metal", "stone"); _retype(["Wind-Up Hare"], "metal", "phantom")
+_retype(["Snake", "Slime", "King Slime", "Ecto Slime", "Globster", "Pufferfish", "Stingray", "Sea Urchin", "Skunk", "Shroomy", "Fungus Sage", "Flytrap"], "toxic")
+_retype(["Death Worm"], "toxic", "stone"); _retype(["Apep"], "toxic", "phantom"); _retype(["Serket"], "toxic", "stone")
+_retype(["Firstlight", "Light Bulb", "Desk Lamp", "Unicorn", "Mirror Spirit", "Golden Blip", "Glowspinner", "Pixie"], "light")
+_retype(["Daybeam", "Ra"], "light", "spark"); _retype(["Ma'at"], "light", "cosmic"); _retype(["Hathor"], "light", "sweet")
+_retype(["Camel", "Fennec", "Meerkat", "Frilled Lizard", "Mongoose"], "sand")
+_retype(["Sandsnapper"], "sand", "stone"); _retype(["Khepri"], "sand", "spark"); _retype(["Sekhmet"], "sand", "spark"); _retype(["Set"], "sand", "volt")
+# <<< NEW ELEMENTS
+
 
 def arena_types(st):
     """A Blip's 1 or 2 types."""
@@ -9176,9 +9201,11 @@ def _arena_stats(kind):
 #   3. a 💥 big move: hits hard, but can miss
 #   4. 🍪 Snack: heals 35% of its HP, once per Blip per battle
 BIG_MOVES = {"spark": "Blaze Burst", "splash": "Tidal Wave", "sprout": "Bloom Blast", "volt": "Thunder Crash", "stone": "Avalanche",
-             "gust": "Cyclone", "frost": "Blizzard", "sweet": "Sugar Storm", "phantom": "Nightmare", "cosmic": "Supernova"}
+             "gust": "Cyclone", "frost": "Blizzard", "sweet": "Sugar Storm", "phantom": "Nightmare", "cosmic": "Supernova",
+             "metal": "Iron Crash", "toxic": "Toxic Flood", "light": "Solar Flare", "sand": "Dune Collapse"}
 QUICK_MOVES = {"spark": "Flicker Dash", "splash": "Splish Dash", "sprout": "Seed Flick", "volt": "Zip Zap", "stone": "Pebble Flick",
-               "gust": "Swoosh", "frost": "Frost Flick", "sweet": "Sprinkle Flick", "phantom": "Shadow Blink", "cosmic": "Star Dart"}
+               "gust": "Swoosh", "frost": "Frost Flick", "sweet": "Sprinkle Flick", "phantom": "Shadow Blink", "cosmic": "Star Dart",
+               "metal": "Rivet Dart", "toxic": "Spit Up", "light": "Glint", "sand": "Grain Flick"}
 # 🎭 Pull the Strings (Puppet Box and Puppet Master): once per battle, 2 Shadow Night Shift Blips join the back of your
 # team. They're puppets, so they're a bit weaker (SUMMON_HP of their HP, SUMMON_ATK of their attack).
 SUMMON_SLOT = {"Puppet Box": 0, "Puppet Master": 1}      # which move button it replaces
@@ -9538,7 +9565,8 @@ ARENA_FXD = 1.0                                   # seconds one move's animation
 ARENA_FX_COL = {"spark": ("#ff6a2a", "#ffd23a", "#fff2a0"), "splash": ("#3a98ff", "#9ad8ff", "#e8f8ff"), "sprout": ("#3ab84a", "#9ae86a", "#d8ffb0"),
                 "volt": ("#ffe23a", "#fff7a0", "#ffffff"), "stone": ("#7a6a5a", "#b8a898", "#4a3a2a"), "gust": ("#c8f0ff", "#ffffff", "#8ad0e8"),
                 "frost": ("#8ad0ff", "#e8faff", "#ffffff"), "sweet": ("#ff7ab8", "#ffc8e0", "#fff0a0"), "phantom": ("#9868ff", "#d8b8ff", "#4a2a8a"),
-                "cosmic": ("#ffd23a", "#ffffff", "#7a8aff"), "plain": ("#ffffff", "#ffe8a0", "#ffb04a")}
+                "cosmic": ("#ffd23a", "#ffffff", "#7a8aff"), "metal": ("#aab4c8", "#e8eef8", "#6a7488"), "toxic": ("#8ad02a", "#c8f06a", "#5a2a8a"),
+                "light": ("#fff2a0", "#ffffff", "#ffd23a"), "sand": ("#e8c070", "#f6dca0", "#b08040"), "plain": ("#ffffff", "#ffe8a0", "#ffb04a")}
 
 
 def _fx_rand(i, j=0):

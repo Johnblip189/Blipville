@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=153">
+<link rel="stylesheet" href="style.css?v=154">
 </head>
 <body>
 <canvas id="world"></canvas>
@@ -406,9 +406,10 @@
     </ul>
     <div class="saveBox">
       <div class="sheetTitle small">💾 Save code</div>
-      <div class="muted small">Your town saves on this device automatically. To back it up or move it to another phone, browser or the Windows app (right-click a pet → 💾 Save code), copy your save code, then paste it there and tap Load.</div>
+      <div class="muted small"><b>Back up your town!</b> If your browser clears its data (or you switch phones), your save code is the only way to get it back. Your town saves on this device automatically. To back it up or move it to another phone, browser or the Windows app (right-click a pet → 💾 Save code), copy your save code, then paste it there and tap Load.</div>
       <textarea id="saveCode" rows="2" placeholder="Paste a save code here…" spellcheck="false" autocomplete="off"></textarea>
       <div class="saveRow"><button id="copySave">Copy my save code</button><button id="loadSave">Load this code</button></div>
+      <div class="saveRow"><button id="fileSave">⬇️ Save as a file</button><button id="fileLoad">📂 Load from a file</button></div><input type="file" id="saveFile" accept=".txt,text/plain" hidden>
       <button id="transferBtn" class="xferBtn">🚀 Take 3 Blips to Blipville 2</button>
       <div class="earlyRow"><input id="secretCode" placeholder="🔑 Secret or 🎟️ merch code" autocomplete="off" spellcheck="false" maxlength="32"><button id="secretGo">Enter</button></div>
       <div id="secretMsg" class="small gold"></div>
@@ -432,17 +433,18 @@
   </div>
 </div>
 
-<script src="data.js?v=153"></script>
-<script src="countdown.js?v=153"></script>
-<script src="sin.js?v=153"></script>
-<script src="moon.js?v=153"></script>
-<script src="statues.js?v=153"></script>
-<script src="manor.js?v=153"></script>
-<script src="rift.js?v=153"></script>
-<script src="shade.js?v=153"></script>
-<script src="worlds.js?v=153"></script>
-<script src="worlds2.js?v=153"></script>
-<script src="time.js?v=153"></script>
-<script src="app.js?v=153"></script>
+<div id="saveNag" hidden><span>💾 <b>Back up your town.</b> If your browser clears its data you lose everything. Your save code gets it back.</span><button id="nagCopy">Copy code</button><button id="nagFile">Save file</button><button id="nagLater" aria-label="Later">✕</button></div>
+<script src="data.js?v=154"></script>
+<script src="countdown.js?v=154"></script>
+<script src="sin.js?v=154"></script>
+<script src="moon.js?v=154"></script>
+<script src="statues.js?v=154"></script>
+<script src="manor.js?v=154"></script>
+<script src="rift.js?v=154"></script>
+<script src="shade.js?v=154"></script>
+<script src="worlds.js?v=154"></script>
+<script src="worlds2.js?v=154"></script>
+<script src="time.js?v=154"></script>
+<script src="app.js?v=154"></script>
 </body>
 </html>

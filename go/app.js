@@ -3129,7 +3129,7 @@
   $("copySave").onclick = async () => {
     const code = saveCode();
     $("saveCode").value = code;
-    try { await navigator.clipboard.writeText(code); toast("💾 Save code copied! Paste it somewhere safe (like a note or a message to yourself).", 4.5); }
+    try { await navigator.clipboard.writeText(code); toast("💾 Save code copied! Paste it somewhere safe (like a note or a message to yourself).", 4.5); markBacked(); }
     catch (e) { $("saveCode").select(); toast("💾 Here's your save code. Copy it and keep it somewhere safe.", 4); }
     sfx("coin");
   };
@@ -3142,6 +3142,26 @@
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } catch (e) { frozen = false; toast("Couldn't save on this browser (private mode?)."); return; }
     location.reload();
   };
+  // 🛟 Never lose a town: ask the browser to keep our storage, offer a save FILE (safer than the clipboard), and nudge now and then to back up.
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* not supported */ }
+  const markBacked = () => { save.codeAt = Date.now(); persist(); const n = $("saveNag"); if (n) n.hidden = true; };
+  $("fileSave").onclick = () => {
+    const code = saveCode(), a = document.createElement("a"), d = new Date();
+    a.href = URL.createObjectURL(new Blob([code], { type: "text/plain" })); a.download = `blipville-save-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.txt`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    markBacked(); toast("💾 Save file downloaded. Keep it somewhere safe (Files, Drive, email it to yourself).", 4.5); sfx("coin");
+  };
+  $("fileLoad").onclick = () => $("saveFile").click();
+  $("saveFile").onchange = (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => { $("saveCode").value = String(r.result || "").trim(); toast("📂 Loaded the file into the box. Tap 'Load this code' to use it.", 4.5); }; r.readAsText(f); e.target.value = "";
+  };
+  const nagDue = () => !anySheetOpen() && pets.length >= 3 && stat("days") >= 2 && Date.now() - (save.nagAt || 0) > 864e5 && (!save.codeAt || Date.now() - save.codeAt > 5 * 864e5);
+  const nagCheck = () => { const n = $("saveNag"); if (!n || !n.hidden || !nagDue()) return; n.hidden = false; save.nagAt = Date.now(); persist(); };
+  $("nagCopy").onclick = () => { $("copySave").onclick(); markBacked(); };
+  $("nagFile").onclick = () => $("fileSave").onclick();
+  $("nagLater").onclick = () => { $("saveNag").hidden = true; };
+  setTimeout(nagCheck, 25000); setInterval(nagCheck, 300000);
   window.blipvilleSaveCode = { saveCode, readCode };
 
   // 🚀 Blipville 2 transfer: choose 3 Blips from your town, lock them in, and copy a code to import into Blipville 2.

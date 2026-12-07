@@ -10,6 +10,15 @@ from redraw_cull import mirror
 
 # base -> list of stages (stage 1 = AWAKENED[base], later ones = AWAKEN_STAGES[base])
 FORMS = {
+ "Anubis": [
+  {"name": "Judge Anubis", "move": "walk", "speed": 1.0, "feet": False, "mouth": False, "ghost": False,
+   "lines": ["*the scales tip. your heart is lighter than a feather*", "i weigh hearts. yours is very heavy. (with love)", "judgement is just a long hug", "the Duat has good snacks", "*the sun disc hums*"],
+   "half": ["oa....yy", "oaA..yyy", "oaAooyyy", "oaAbbbyy", "obbbbbbb", "obbbbbbb", "oBbbbbbb", "obbbbbkk", "oYnyynyy", "oYnwynwy", ".oBBbbss", "..ooBBBB"],
+   "colors": [{"name": "Sacred", "o": "#000000", "b": "#1a1a22", "a": "#ffd23a", "y": "#ffd23a", "n": "#2a4ab8", "Y": "#ffd23a", "k": "#3a3a4a", "s": "#ff5a2a", "w": "#ffffff", "e": "#ffd23a"},
+              {"name": "Moonlit", "o": "#242a4a", "b": "#343a5e", "a": "#bda86c", "y": "#d8dce8", "n": "#3d57b8", "Y": "#bda86c", "k": "#474d76", "s": "#bd6063", "w": "#bdc3e3", "e": "#ffd23a"},
+              {"name": "Sunset", "o": "#000000", "b": "#532e24", "a": "#ffb836", "y": "#ffb836", "n": "#5f5294", "Y": "#ffb836", "k": "#6b4642", "s": "#ff5e2a", "w": "#ffdaca", "e": "#ffd23a"},
+              {"name": "Duat Gold", "unlock": "anubis", "o": "#0a0600", "b": "#d8b040", "a": "#2adac0", "y": "#fff0a0", "n": "#1a8a8a", "Y": "#2adac0", "k": "#8a6a20", "s": "#a8602a", "w": "#fff8e0", "e": "#2adac0"}]},
+ ],
  "Wendigo": [
   {"name": "Famished Wendigo", "move": "walk", "speed": 0.8, "feet": False, "mouth": False, "ghost": False,
    "lines": ["so hungry… so cold…", "*the antlers keep growing*", "i can smell the snow coming", "winter wants a friend", "*scratches at the frost*"],

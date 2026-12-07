@@ -401,6 +401,7 @@
     if (on && !quiet) sfx("boop");
   }
 
+  const awakenLocked = (b) => b === "Anubis" && !isCreator() && !(save.skins || []).includes("Anubis:Duat Gold");      // 🏺 Judge Anubis is code-only for now
   const awLevel = (b) => Math.max(+((save.awakenLevel || {})[b]) || 0, save.awakened.includes(b) ? 1 : 0);
   // ⭐ creator perks: the secret creator code is remembered on this device (never in the save, so save codes don't pass it on)
   const CREATOR = new Set(D.groups.creator || []);
@@ -482,7 +483,9 @@
   function burst(p, kind, n) {
     for (let i = 0; i < n; i++) p.particles.push({ kind, x: rnd(-26, 26) * S / 4, y: 13 * S + rnd(-6, 6), vx: rnd(-20, 20), vy: rnd(-70, -40), life: rnd(1, 1.6), born: now() });
   }
+  const anubisPerk = (p) => p && (AWAKEN_BASE[p.kind] || p.kind) === "Anubis" && (KINDS[p.kind].colors[p.color % KINDS[p.kind].colors.length] || {}).name === "Duat Gold";      // 🏺 the code skin pays x4
   function reward(p, n) {
+    if (anubisPerk(p)) n *= 4;
     save.hearts += n; persist(); updateHearts(true);
     if (p) p.particles.push({ kind: "plus", text: `+${n} 💖`, x: 30 * S / 4, y: 13 * S + 4, vx: 0, vy: -26, life: 1.6, born: now() });
   }
@@ -2098,7 +2101,7 @@
       b.appendChild(thumb(p.kind, i, false, 3)); b.append((locked ? "🔒 " : "") + col.name + (col.event && !locked ? " ✨" : ""));
       if (!locked && i !== p.color) { const pr = doc().createElement("small"); pr.className = "price"; pr.append(pxImg(cc.icon), ` ${cc.cost}`); b.appendChild(pr); }
       b.onclick = () => {
-        if (locked) { toast(col.unlock === "puppet" ? `🔒 ${col.name}: fend off this robo's Bad Dream to unlock it! (tap a Puppet Master 5 times)` : col.unlock === "sketch" ? `🔒 ${col.name}: spot this cryptid in the wild to unlock its sketch! 🗞️` : col.unlock === "merch" ? `🔒 ${col.name} comes with Blipville merch: type its 🎟️ code in ? → 🔑 Secret code.` : `🔒 ${col.name} is a ${(EVENTS.find((e) => e.id === col.event) || EVENT).icon} ${(EVENTS.find((e) => e.id === col.event) || EVENT).name} skin.${col.event === EVENT.id ? ` Earn it in the event! (tap ${EVENT.icon} at the top)` : " That event is over."}`, 4); return; }
+        if (locked) { toast(col.unlock === "anubis" ? `🔒 ${col.name}: a secret code unlocks this skin. It makes his hearts count x4! 🏺` : col.unlock === "puppet" ? `🔒 ${col.name}: fend off this robo's Bad Dream to unlock it! (tap a Puppet Master 5 times)` : col.unlock === "sketch" ? `🔒 ${col.name}: spot this cryptid in the wild to unlock its sketch! 🗞️` : col.unlock === "merch" ? `🔒 ${col.name} comes with Blipville merch: type its 🎟️ code in ? → 🔑 Secret code.` : `🔒 ${col.name} is a ${(EVENTS.find((e) => e.id === col.event) || EVENT).icon} ${(EVENTS.find((e) => e.id === col.event) || EVENT).name} skin.${col.event === EVENT.id ? ` Earn it in the event! (tap ${EVENT.icon} at the top)` : " That event is over."}`, 4); return; }
         if (i === p.color) return;
         if (!isCreator()) {                                   // 🍬🧪 a treat changes the color
           if (save.hearts < cc.cost) { toast(`${cc.icon === "potion" ? "🧪 A Color Potion" : "🍬 A Color Candy"} costs ${cc.cost} 💖. You have ${save.hearts}. Care for your Blips to earn more!`, 3.5); return; }
@@ -2111,7 +2114,7 @@
     });
     $("sheetNap").textContent = p.state === "sleep" ? "☀️ Wake" : "💤 Nap";
     const awBase = AWAKEN_BASE[p.kind] || p.kind, aw = $("sheetAwaken"), chain = AWAKEN_CHAIN[awBase], stg = awStage(p.kind);
-    aw.hidden = !chain;
+    aw.hidden = !chain || awakenLocked(awBase);
     aw.textContent = !chain ? "" : stg >= chain.length ? "💤 Normal form" :
       `✨ Awaken${stg ? " again" : ""}${awLevel(awBase) > stg ? "!" : ` · ${STAGE_COSTS[stg]} 💖`}`;
     $("sheetAwakenBack").hidden = !(chain && stg > 0 && stg < chain.length) || p.od >= 3;
@@ -2212,7 +2215,7 @@
   $("sheetAwakenBack").onclick = () => sheetPet && toNormal(sheetPet);
   $("sheetAwaken").onclick = () => {
     const p = sheetPet; if (!p) return;
-    const base = AWAKEN_BASE[p.kind] || p.kind, chain = AWAKEN_CHAIN[base]; if (!chain) return;
+    const base = AWAKEN_BASE[p.kind] || p.kind, chain = AWAKEN_CHAIN[base]; if (!chain || awakenLocked(base)) return;
     const stg = awStage(p.kind);
     if (stg >= chain.length) { toNormal(p); return; }
     const form = chain[stg];
@@ -3672,6 +3675,7 @@
     cv.addEventListener("pointermove", aim); cv.addEventListener("pointerdown", aim);
   }
   // ⭐ secret codes (creator code; early access codes work here too) and the creator's dev sheet
+  const ANUBIS_HASHES = ["25083715e0e3d9aa1f195ff4e84ca852274905fc11384fabee679d44c2044b9d", "aa5dffe2bd6b03cf200b24a7012078aedd0069a1a4473797b090a8527682d7ea", "81d63773ef59403a470718f2be856e7e0ceeaec07b82f0007c1d54f6b684f33d"];
   $("secretGo").onclick = async () => {
     const code = normCode($("secretCode").value);
     if (!code) return;
@@ -3697,6 +3701,14 @@
       const own = pets.some((p) => p.kind === "Vengecko"), g = own ? null : addPet("Vengecko", { name: "Vengecko", quiet: true });
       sfx("fanfare"); $("secretMsg").textContent = g ? "🦎 Vengecko has risen. It remembers who did it." : "🦎 Vengecko is already with you.";
       if (g) { say(g, "i'm back. who set off my implode?", 5); setFace(g, "happy", 2); burst(g, "heart", 8); } persist(true);
+    } else if (ANUBIS_HASHES.includes(h)) {                                                                                  // 🏺 Anubis codes (only the hashes live here)
+      save.skins = save.skins || []; if (!save.skins.includes("Anubis:Duat Gold")) save.skins.push("Anubis:Duat Gold");
+      save.gods = save.gods || []; if (!save.gods.includes("Anubis")) save.gods.push("Anubis");
+      const si = KINDS.Anubis.colors.findIndex((c) => c.name === "Duat Gold"); let a = pets.find((p) => p.kind === "Anubis" || AWAKEN_BASE[p.kind] === "Anubis"), fresh = false;
+      if (!a) { a = addPet("Anubis", { name: "Anubis", quiet: true }); fresh = !!a; }
+      if (a && si >= 0) a.color = si % KINDS[a.kind].colors.length;
+      sfx("fanfare"); $("secretMsg").textContent = fresh ? "🏺 Anubis joins your town in his Duat Gold skin. His hearts count x4!" : "🏺 Your Anubis wears Duat Gold now. His hearts count x4!";
+      if (a) { say(a, "*the scales tip* …you may pass.", 5); setFace(a, "happy", 2); burst(a, "heart", 10); } persist(true);
     } else if (merchPrefix(code)) await redeemMerch(code);
     else $("secretMsg").textContent = "Hmm, that code doesn't do anything.";
   };
@@ -3792,6 +3804,7 @@
     const cols = KINDS[kind].colors, col = cols[i % cols.length];
     if (isCreator()) return false;                         // the owner has every skin
     if (col.unlock === "sketch") return !(save.cryptids || []).includes(kind);   // 🗞️ Field Sketch: yours once you've spotted the cryptid
+    if (col.unlock === "anubis") return !(save.skins || []).includes("Anubis:Duat Gold");          // 🏺 code-only
     if (col.unlock === "merch" && col.name !== ((D.cakeDay || {}).skin_name || "Cursed Figure")) return false;   // 🎟️ merch skins are free for everyone now (Cake Day's Cursed Figure still has to be earned)
     return !!(col.event || col.unlock) && !(save.skins || []).includes(`${kind}:${col.name}`);
   }

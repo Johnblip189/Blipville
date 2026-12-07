@@ -1,5 +1,7 @@
 ## 🌍 Blipville 1.9: The Remaster
 
+> **1.9.3:** ✨ Anubis has a secret. 🏺 (Plus a few more surprises for those with codes.)
+>
 > **1.9.2:** ✨ Four new battle types: ⚙️ Metal, ☣️ Toxic, ✨ Light and 🏜️ Sand, with their own icons, moves and effects. Plus new pixel icons for the top bar. 🎨
 >
 > **1.9.1:** ✨ The Founder statues are hidden around the Manor now. Go looking. 🗿

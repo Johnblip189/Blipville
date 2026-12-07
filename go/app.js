@@ -2637,7 +2637,7 @@
   };
   const apexHave = () => (save.apexNexusCores = save.apexNexusCores || []);
   const apexProg = () => (save.apexProgress = save.apexProgress || {});
-  const isTech = (kind) => { const base = AWAKEN_BASE[kind] || kind, st = AR.stats[base] || {}; return /^Robo /.test(base) || typesOf(st).some((t) => t === "volt" || t === "spark" || t === "cosmic"); };
+  const isTech = (kind) => { const base = AWAKEN_BASE[kind] || kind, st = AR.stats[base] || {}; return /^Robo /.test(base) || typesOf(st).some((t) => t === "volt" || t === "metal" || t === "spark" || t === "cosmic"); };
   const STAR_ORDER = ["emerald", "amber", "crimson", "cobalt", "obsidian"];                  // clockwise from the top, like the star's points
   const centersAvail = (b) => STAR_ORDER.filter((id) => apexHave().includes(id) || (b && b.loan === id));
   function centerOf(f, b) {                                                                 // which Core is in this Nexus Blip's torso
@@ -2784,7 +2784,8 @@
   const FXCOL = { spark: ["#ff6a2a", "#ffd23a", "#fff2a0"], splash: ["#3a98ff", "#9ad8ff", "#e8f8ff"], sprout: ["#3ab84a", "#9ae86a", "#d8ffb0"],
     volt: ["#ffe23a", "#fff7a0", "#ffffff"], stone: ["#7a6a5a", "#b8a898", "#4a3a2a"], gust: ["#c8f0ff", "#ffffff", "#8ad0e8"],
     frost: ["#8ad0ff", "#e8faff", "#ffffff"], sweet: ["#ff7ab8", "#ffc8e0", "#fff0a0"], phantom: ["#9868ff", "#d8b8ff", "#4a2a8a"],
-    cosmic: ["#ffd23a", "#ffffff", "#7a8aff"], plain: ["#ffffff", "#ffe8a0", "#ffb04a"] };
+    cosmic: ["#ffd23a", "#ffffff", "#7a8aff"], metal: ["#aab4c8", "#e8eef8", "#6a7488"], toxic: ["#8ad02a", "#c8f06a", "#5a2a8a"],
+    light: ["#fff2a0", "#ffffff", "#ffd23a"], sand: ["#e8c070", "#f6dca0", "#b08040"], plain: ["#ffffff", "#ffe8a0", "#ffb04a"] };
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const easeOutBack = (q) => { const k = 1.7; return 1 + (k + 1) * Math.pow(q - 1, 3) + k * Math.pow(q - 1, 2); };
   const srand = (i, j = 0) => { let x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -2828,6 +2829,10 @@
       else if (type === "frost") { y += s * 22; c.save(); c.translate(x, y); c.rotate(Math.PI / 4 + i); c.fillRect(-w / 2, -w, w, w * 2); c.restore(); }
       else if (type === "sweet") { y += s * 40; c.save(); c.translate(x, y); c.rotate(i * 1.3 + s * 5); c.fillRect(-4, -1.5, 8, 3); c.restore(); }
       else if (type === "phantom") { y -= s * 50; c.globalAlpha = fade * 0.7; c.beginPath(); c.arc(x, y, w + 2 - q * 2, 0, 6.3); c.fill(); }
+      else if (type === "metal") { y += s * s * 160; c.save(); c.translate(x, y); c.rotate(i + s * 8); c.fillRect(-w / 2, -w / 2, w + 1, w + 1); c.restore(); }
+      else if (type === "toxic") { y -= s * 38; c.globalAlpha = fade * 0.85; c.beginPath(); c.arc(x, y, w * 0.9, 0, 6.3); c.fill(); c.strokeStyle = cols[2]; c.lineWidth = 1; c.stroke(); }
+      else if (type === "light") { const rr = 4 + 22 * e; c.fillRect(Math.round(cx - 1), Math.round(cy - rr), 2, rr * 2); c.fillRect(Math.round(cx - rr), Math.round(cy - 1), rr * 2, 2); c.fillRect(Math.round(x), Math.round(y), 2, 2); }
+      else if (type === "sand") { x += s * 60; y += Math.sin(s * 14 + i) * 4 + s * 12; c.fillRect(Math.round(x - 20), Math.round(y), w * 0.7, w * 0.7); }
       else if (type === "cosmic") { const tw = Math.floor(s * 20 + i) % 2 ? 1 : 0.5; c.fillRect(Math.round(x) - 1, Math.round(y) - 5 * tw, 2, 10 * tw); c.fillRect(Math.round(x) - 5 * tw, Math.round(y) - 1, 10 * tw, 2); }
       else c.fillRect(Math.round(x), Math.round(y), w, w);
     }

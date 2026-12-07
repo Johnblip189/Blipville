@@ -20,6 +20,12 @@ ICONS = {
  "pass": (dict(m="#8a6a3a", k="#2a2438", w="#f6eedc"), [
   ".m..........", ".mkkkkkkkkk.", ".mkkwwwwwkk.", ".mkwwwwwwwk.", ".mkwkwwkwwk.", ".mkwwwwwwwk.",
   ".mkkwwwwwkk.", ".mkkwkwkwkk.", ".mkkkkkkkkk.", ".m..........", ".m..........", ".m.........."]),
+ "toxic": (dict(g="#7ad028", G="#4a9a1c", l="#c8f06a"), [
+  ".....gg.....", ".....gg.....", "....glGg....", "....glGg....", "...gllGGg...", "..ggllGGGg..",
+  "..glGGGGGg..", "..gGGGGGGg..", "..gGGGGGGg..", "...gGGGGg...", "....gggg....", "............"]),
+ "sand": (dict(s="#e8c070", S="#c89a48", d="#b08040", D="#8a6030", l="#f6dca0"), [
+  "............", "............", ".....ll.....", "....llss....", "...llsssS...", "..lssssssS..",
+  ".lsssssssSS.", "lsssssssssSS", "dddddddddddd", "dDdDdDdDdDdD", "DDDDDDDDDDDD", "............"]),
  "look": (dict(y="#ffd23a", Y="#fff4b0", p="#ff8ac0"), [
   "....y.......", "....y.......", "...yYy......", ".yyyYyyy....", "...yYy......", "....y.......",
   "....y...p...", ".......pYp..", "......ppYpp.", ".......pYp..", "........p...", "............"]),
@@ -33,6 +39,22 @@ def gear():
             tooth = d <= 5.7 and (a < 14 or a > 31) and d > 3.6
             if (d <= 4.5 or tooth) and d > 1.7: g[y][x] = pal[1] if x + y > 12 else (pal[2] if x + y < 8 and d > 2.4 else pal[0])
     return g
+def nut():
+    g = [[None] * 12 for _ in range(12)]
+    for y in range(12):
+        for x in range(12):
+            dx, dy = x - 5.5, y - 5.5
+            if abs(dy) <= 5.4 and abs(dx) * 0.866 + abs(dy) * 0.5 <= 4.9 and math.hypot(dx, dy) > 2.0:
+                g[y][x] = H("#8a96ae") if x + y > 11 else (H("#e0e8f6") if x + y < 8 else H("#b4bfd4"))
+    return g
+def sun():
+    g = [[None] * 12 for _ in range(12)]
+    for y in range(12):
+        for x in range(12):
+            dx, dy = x - 5.5, y - 5.5; d = math.hypot(dx, dy); a = math.degrees(math.atan2(dy, dx)) % 45
+            if d <= 3.3: g[y][x] = H("#fff4b0") if x + y < 10 else H("#ffd23a")
+            elif 4.2 <= d <= 5.8 and (a < 9 or a > 36): g[y][x] = H("#ffd23a")
+    return g
 def render(name, g):
     im = Image.new("RGBA", (14, 14), (0, 0, 0, 0))
     for y in range(12):
@@ -44,5 +66,5 @@ def render(name, g):
 for n, (pal, rows) in ICONS.items():
     assert all(len(r) == 12 for r in rows) and len(rows) == 12, (n, [len(r) for r in rows])
     render(n, [[H(pal[c]) if c in pal else None for c in r] for r in rows])
-render("workshop", gear())
+render("workshop", gear()); render("metal", nut()); render("light", sun())
 print("icons drawn")

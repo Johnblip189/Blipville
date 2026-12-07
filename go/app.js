@@ -401,6 +401,7 @@
     if (on && !quiet) sfx("boop");
   }
 
+  const awakenLocked = (b) => b === "Anubis" && !isCreator() && !(save.skins || []).includes("Anubis:Duat Gold");      // 🏺 Judge Anubis is code-only for now
   const awLevel = (b) => Math.max(+((save.awakenLevel || {})[b]) || 0, save.awakened.includes(b) ? 1 : 0);
   // ⭐ creator perks: the secret creator code is remembered on this device (never in the save, so save codes don't pass it on)
   const CREATOR = new Set(D.groups.creator || []);
@@ -2113,7 +2114,7 @@
     });
     $("sheetNap").textContent = p.state === "sleep" ? "☀️ Wake" : "💤 Nap";
     const awBase = AWAKEN_BASE[p.kind] || p.kind, aw = $("sheetAwaken"), chain = AWAKEN_CHAIN[awBase], stg = awStage(p.kind);
-    aw.hidden = !chain;
+    aw.hidden = !chain || awakenLocked(awBase);
     aw.textContent = !chain ? "" : stg >= chain.length ? "💤 Normal form" :
       `✨ Awaken${stg ? " again" : ""}${awLevel(awBase) > stg ? "!" : ` · ${STAGE_COSTS[stg]} 💖`}`;
     $("sheetAwakenBack").hidden = !(chain && stg > 0 && stg < chain.length) || p.od >= 3;
@@ -2214,7 +2215,7 @@
   $("sheetAwakenBack").onclick = () => sheetPet && toNormal(sheetPet);
   $("sheetAwaken").onclick = () => {
     const p = sheetPet; if (!p) return;
-    const base = AWAKEN_BASE[p.kind] || p.kind, chain = AWAKEN_CHAIN[base]; if (!chain) return;
+    const base = AWAKEN_BASE[p.kind] || p.kind, chain = AWAKEN_CHAIN[base]; if (!chain || awakenLocked(base)) return;
     const stg = awStage(p.kind);
     if (stg >= chain.length) { toNormal(p); return; }
     const form = chain[stg];

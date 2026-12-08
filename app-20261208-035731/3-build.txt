@@ -1,0 +1,74 @@
+321 INFO: PyInstaller: 6.11.1, contrib hooks: 2026.11
+321 INFO: Python: 3.12.10
+349 INFO: Platform: Windows-2025Server-10.0.26100-SP0
+349 INFO: Python environment: C:\hostedtoolcache\windows\Python\3.12.10\x64
+351 INFO: wrote D:\a\Blipville\Blipville\Blipville.spec
+359 INFO: Module search paths (PYTHONPATH):
+['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Scripts\\pyinstaller.exe',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python312.zip',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\DLLs',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages',
+ 'D:\\a\\Blipville\\Blipville']
+628 INFO: checking Analysis
+628 INFO: Building Analysis because Analysis-00.toc is non existent
+628 INFO: Running Analysis Analysis-00.toc
+628 INFO: Target bytecode optimization level: 0
+628 INFO: Initializing module dependency graph...
+632 INFO: Initializing module graph hook caches...
+648 INFO: Analyzing base_library.zip ...
+1950 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+3923 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+5268 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+5906 INFO: Caching module dependency graph...
+6017 INFO: Looking for Python shared library...
+6041 INFO: Using Python shared library: C:\hostedtoolcache\windows\Python\3.12.10\x64\python312.dll
+6041 INFO: Analyzing D:\a\Blipville\Blipville\blip.pyw
+7218 INFO: Processing pre-find-module-path hook 'hook-tkinter.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+7218 INFO: TclTkInfo: initializing cached Tcl/Tk info...
+8151 INFO: Processing standard module hook 'hook-_tkinter.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+8222 INFO: Processing standard module hook 'hook-PIL.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+8319 INFO: Processing standard module hook 'hook-PIL.Image.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+8595 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+8595 INFO: SetuptoolsInfo: initializing cached setuptools info...
+9469 INFO: Processing standard module hook 'hook-xml.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+9493 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+9527 INFO: Processing standard module hook 'hook-PIL.ImageFilter.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+10070 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+10102 INFO: Processing standard module hook 'hook-packaging.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+10518 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+10553 INFO: Processing module hooks (post-graph stage)...
+10557 WARNING: Hidden import "pkg_resources" not found!
+10796 INFO: Processing standard module hook 'hook-PIL.SpiderImagePlugin.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+10889 INFO: Processing standard module hook 'hook-_tkinter.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+10901 INFO: Performing binary vs. data reclassification (928 entries)
+11540 INFO: Looking for ctypes DLLs
+11735 INFO: Analyzing run-time hooks ...
+11737 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+11739 INFO: Including run-time hook 'pyi_rth__tkinter.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+11767 INFO: Looking for dynamic libraries
+11928 INFO: Extra DLL search directories (AddDllDirectory): []
+11928 INFO: Extra DLL search directories (PATH): []
+12732 WARNING: Library not found: could not resolve 'api-ms-win-core-path-l1-1-0.dll', dependency of 'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python312.dll'.
+12754 INFO: Warnings written to D:\a\Blipville\Blipville\build\Blipville\warn-Blipville.txt
+12782 INFO: Graph cross-reference written to D:\a\Blipville\Blipville\build\Blipville\xref-Blipville.html
+12819 INFO: checking PYZ
+12819 INFO: Building PYZ because PYZ-00.toc is non existent
+12819 INFO: Building PYZ (ZlibArchive) D:\a\Blipville\Blipville\build\Blipville\PYZ-00.pyz
+13251 INFO: Building PYZ (ZlibArchive) D:\a\Blipville\Blipville\build\Blipville\PYZ-00.pyz completed successfully.
+13289 INFO: checking PKG
+13289 INFO: Building PKG because PKG-00.toc is non existent
+13289 INFO: Building PKG (CArchive) Blipville.pkg
+18665 INFO: Building PKG (CArchive) Blipville.pkg completed successfully.
+18685 INFO: Bootloader C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+18685 INFO: checking EXE
+18685 INFO: Building EXE because EXE-00.toc is non existent
+18685 INFO: Building EXE from EXE-00.toc
+18685 INFO: Copying bootloader EXE to D:\a\Blipville\Blipville\dist\Blipville.exe
+18689 INFO: Copying icon to EXE
+18691 INFO: Copying 0 resources to EXE
+18691 INFO: Embedding manifest in EXE
+18693 INFO: Appending PKG archive to EXE
+18703 INFO: Fixing EXE headers
+18796 INFO: Building EXE from EXE-00.toc completed successfully.

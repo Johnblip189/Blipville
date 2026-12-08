@@ -486,6 +486,7 @@
   const anubisPerk = (p) => p && (AWAKEN_BASE[p.kind] || p.kind) === "Anubis" && (KINDS[p.kind].colors[p.color % KINDS[p.kind].colors.length] || {}).name === "Duat Gold";      // 🏺 the code skin pays x4
   function reward(p, n) {
     if (anubisPerk(p)) n *= 4;
+    if (p && p.kind === "Owner's Mirrorshade" && p.color % KINDS[p.kind].colors.length === 0) n *= 10;      // 👑 the gold Owner skin pays x10
     save.hearts += n; persist(); updateHearts(true);
     if (p) p.particles.push({ kind: "plus", text: `+${n} 💖`, x: 30 * S / 4, y: 13 * S + 4, vx: 0, vy: -26, life: 1.6, born: now() });
   }
@@ -3767,7 +3768,7 @@
     } else if (h === "e930a774821192921427e2a437fd31b9fc3db8989cd3f24fe5f7c24d85f8d007") {                                                                                  // 👑 Owner's Mirrorshade
       save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes("Owner's Mirrorshade")) save.merchKinds.push("Owner's Mirrorshade");
       const own = pets.some((p) => p.kind === "Owner's Mirrorshade"), g = own ? null : addPet("Owner's Mirrorshade", { name: "Mirrorshade", quiet: true });
-      sfx("fanfare"); $("secretMsg").textContent = g ? "👑 Owner's Mirrorshade is yours. The gold skin hits and endures 10x." : own ? "👑 Owner's Mirrorshade is already with you." : "Your town is full. Make room first!";
+      sfx("fanfare"); $("secretMsg").textContent = g ? "👑 Owner's Mirrorshade is yours. The gold skin hits, endures and earns hearts 10x." : own ? "👑 Owner's Mirrorshade is already with you." : "Your town is full. Make room first!";
       if (g) { say(g, "…", 4); burst(g, "heart", 10); } persist(true);
     } else if (RIVAL_CODES[h]) {                                                                                             // 🥊 each Arena rival's ace Blip, tagged with its owner
       const [kind, tag] = RIVAL_CODES[h]; const own = pets.some((p) => p.name === tag);

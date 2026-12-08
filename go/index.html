@@ -29,6 +29,7 @@
     <button class="pill icon" id="boardBtn" aria-label="Quest Board" title="Quest Board" hidden><img class="px" src="icons/px/board.png" alt=""></button>
     <button class="pill icon" id="bagBtn" aria-label="Bag" title="Your bag" hidden><img class="px" src="icons/px/bag.png" alt=""></button>
     <button class="pill icon" id="meBtn" aria-label="Your character" title="Your character" hidden><img class="px" src="icons/px/me.png" alt=""></button>
+    <button class="pill icon" id="adventBtn" aria-label="Advent calendar" title="Advent calendar" hidden><img class="px" src="icons/px/advent.png" alt=""></button>
     <button class="pill icon" id="monthBtn" aria-label="Month one gift" title="1 month of Blipville: claim your gift" hidden><img class="px" src="icons/px/month.png" alt=""></button>
     <button class="pill icon" id="passBtn" aria-label="Pirate Pass" title="Pirate Pass" hidden><img class="px" src="icons/px/pass.png" alt=""></button>
     <button class="pill icon" id="eventBtn" aria-label="Event" title="Spiky Week event" hidden>🦔</button>
@@ -146,6 +147,14 @@
     <button class="lure" id="passBuy" hidden></button><div class="muted small" id="passPrem" hidden>⭐ Premium unlocked</div>
     <div class="psLabels"><span>FREE</span><span>⭐ PREMIUM</span></div>
     <div id="passTrack"></div>
+    <div class="row"><button class="close" onclick="this.closest('.sheet').hidden=true">Close</button></div>
+  </div>
+</div>
+<div class="sheet" id="adventSheet" hidden>
+  <div class="card">
+    <div class="sheetTitle">🎄 Advent Calendar</div>
+    <div class="muted small" id="advIntro"></div>
+    <div id="advGrid"></div>
     <div class="row"><button class="close" onclick="this.closest('.sheet').hidden=true">Close</button></div>
   </div>
 </div>

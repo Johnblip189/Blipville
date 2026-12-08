@@ -4039,6 +4039,42 @@
   $("monthBtn").onclick = m1Claim;
   m1Refresh(); setInterval(m1Refresh, 60000);
   if (m1Open()) setTimeout(() => toast("🎂 It's been a month! Tap the cake to get a gift.", 6), 3000);
+  // 🎄 Advent calendar: a door a day from Dec 1 to Dec 24. Every door you missed is still yours for free, so nobody falls behind.
+  const ADV = { month: 11, last: 24, until: 31, hat: "Santa Hat", big: { 6: "prismPotion", 12: "prismPotion", 18: "prismPotion" } };
+  const advHearts = (d) => (d === 24 ? 300 : 10 + d * 5);
+  const advNow = () => { const n = new Date(); return n.getMonth() === ADV.month ? Math.min(n.getDate(), ADV.last) : -1; };
+  const advOpenWin = () => { const n = new Date(); return n.getMonth() === ADV.month && n.getDate() <= ADV.until; };
+  const advDoors = () => (save.advent = save.advent || []);
+  function advReady() { const t = advNow(); let n = 0; for (let d = 1; d <= t; d++) if (!advDoors().includes(d)) n++; return n; }
+  function advRefresh() { const on = advOpenWin() || !!window.__BLIP_DEV; $("adventBtn").hidden = !on; $("adventBtn").classList.toggle("ping", on && advReady() > 0); }
+  function advOpen(d) {
+    if (d > advNow() || advDoors().includes(d)) return;
+    advDoors().push(d);
+    const p = pets.find((q) => !["sleep", "held"].includes(q.state)) || pets[0], hr = advHearts(d), bits = [`+${hr} 💖`];
+    reward(p, hr);
+    if (ADV.big[d]) { giveItem(ADV.big[d]); bits.push(`a ${ITEMS[ADV.big[d]].name}`); }
+    if (d === ADV.last) { if (!save.hatsOwned.includes(ADV.hat)) save.hatsOwned.push(ADV.hat); bits.push(`a ${ADV.hat}`); if (p) wearItem(p, ADV.hat); }
+    sfx("fanfare"); vibrate([20, 30, 20]);
+    if (p) { say(p, d === ADV.last ? "merry blipmas! 🎄" : "ooh, a present!", 4); setFace(p, "happy", 3); burst(p, "heart", 8); }
+    toast(`🎄 Door ${d}: ${bits.join(" and ")}!`, 4.5);
+    persist(true); advRefresh(); advDraw();
+  }
+  function advDraw() {
+    const t = advNow(), g = $("advGrid"); g.innerHTML = "";
+    const missed = []; for (let d = 1; d < t; d++) if (!advDoors().includes(d)) missed.push(d);
+    $("advIntro").textContent = t < 1 ? "The doors open on Dec 1." : missed.length ? `You missed ${missed.length} door${missed.length > 1 ? "s" : ""}, so they're all free. Tap any glowing door!` : "One new door every day until Dec 24. Come back tomorrow!";
+    for (let d = 1; d <= ADV.last; d++) {
+      const b = doc().createElement("button"), got = advDoors().includes(d);
+      b.className = got ? "open" : d <= t ? "ready" : "later"; if (ADV.big[d] || d === ADV.last) b.classList.add("big");
+      b.innerHTML = got ? `✓<small>+${advHearts(d)}</small>` : String(d);
+      b.setAttribute("aria-label", `Door ${d}${got ? ", opened" : d <= t ? ", ready" : ", not yet"}`);
+      b.onclick = () => (d <= t ? advOpen(d) : toast(`🎄 Door ${d} opens on Dec ${d}.`, 2));
+      g.appendChild(b);
+    }
+  }
+  $("adventBtn").onclick = () => { advDraw(); openSheet("adventSheet"); };
+  advRefresh(); setInterval(advRefresh, 60000);
+  if (advOpenWin() && advReady() > 0) setTimeout(() => toast(`🎄 Advent calendar: ${advReady()} door${advReady() > 1 ? "s" : ""} to open!`, 5), 3500);
   // event Blips wander in on their own, so there's always someone to pet: if none are in town, one arrives
   setInterval(() => {
     if (!eventOn() || pets.length >= maxPets()) return;

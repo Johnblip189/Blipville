@@ -4809,7 +4809,7 @@ CANDLE_COST = 40                  # hearts per Spirit Candle (ghosts come out, e
 
 # 🚧 Parked for after 1.0: the code stays, nothing is removed from anyone's save, and flipping one to True brings it back
 # (menus, trophies and quests included). Keep tools/export_go_data.py in step so the website matches.
-FEATURES = {"arena": False,           # ⚔️ Arena battles, battle codes, rivals, battle music, Pull the Strings
+FEATURES = {"arena": True,            # ⚔️ Arena battles, battle codes, rivals, battle music, Pull the Strings
             "climb": False,           # 🪟 Blips climbing onto your windows (Windows only)
             "cursor_play": False,     # 🖱️ Blips chasing and "stealing" the mouse pointer (Windows only)
             "silvertear": True}       # 🤖 Silvertear-03, the mecha kaiju (back on, dev builds)

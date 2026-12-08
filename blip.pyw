@@ -33,6 +33,7 @@ W, H = 220, 180               # window size (room for speech bubbles / hearts ab
 KEY = "#ff00fe"               # "invisible" color (made transparent on Windows)
 FPS = 30
 # Filled in by the GitHub build (see .github/workflows/build-exe.yml). "dev" means "running from source".
+ENCOUNTER_RATE = 2          # ✨ wandering visitors show up this many times as often
 APP_VERSION = "dev"
 APP_BUILT = ""                      # UTC time the .exe was built, e.g. 2026-11-17T01:20:00Z
 APP_NAME = "Blipville"
@@ -10429,6 +10430,8 @@ class Arena:
         self.battle.bg = arena_bg_for(name)
         self.battle.grudge = self.app.save.setdefault("grudge", {})        # 🐦 Dodoom's Grudge is kept in the save
         self.log.append(f"⚔️ {name} wants to battle! Pick a move.")
+        if any(f.kind == OWNER_KIND and f.color == 0 for f in self.battle.sides[0]):
+            self.log.append("👑 Owner skin: 10x attack and HP!")
         self.queue = []
         self.battle.fx, self.fx_t0, self.end_t = {"kind": "enter"}, time.time(), None
         self.app.sound.play("whoosh")
@@ -12859,7 +12862,7 @@ class App:
         if self.sightings:
             return
         if now >= self.next_dodoom:
-            self.next_dodoom = now + random.uniform(10, 25) * 60
+            self.next_dodoom = now + random.uniform(10, 25) * 60 / ENCOUNTER_RATE
             ground = [p for p in self.pets if p.state in ("idle", "walk") and p.perch is None]
             if ground and (os.environ.get("BLIP_TEST_DODOOM") or random.random() < 0.4):
                 self.sightings.append(WildDodoom(self, random.choice(ground)))
@@ -12896,7 +12899,7 @@ class App:
                 return
         if now < self.next_sighting:
             return
-        wait = random.uniform(8, 20) * 60          # the next one shows up in 8-20 minutes (sooner at night)
+        wait = random.uniform(8, 20) * 60 / ENCOUNTER_RATE          # the next one shows up in 8-20 minutes, doubled up for now (sooner at night)
         self.next_sighting = now + (wait / 2 if is_night() else wait)
         left = [k for k in CRYPTID_KINDS if not self.is_unlocked(k)]
         if left and self.pets:

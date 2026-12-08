@@ -4608,8 +4608,10 @@
     }
   }
   {                                                                                    // ✨ visit on 10 different days and the Starborn come out
-    const ks = D.groups.starborn || [], need = ks.filter((k) => !(save.merchKinds || []).includes(k));
-    if (need.length && stat("days") >= 10) {
+    const Z = D.zodiac || [], zk = Z.map((z) => z[0]), dt = new Date(), md = (dt.getMonth() + 1) * 100 + dt.getDate();
+    let sign = Z.length ? [...Z].sort((a, b) => b[1] * 100 + b[2] - (a[1] * 100 + a[2]))[0][0] : null; for (const [n, m, d] of [...Z].sort((a, b) => a[1] * 100 + a[2] - (b[1] * 100 + b[2]))) if (md >= m * 100 + d) sign = n;     // ♈ whose season is it?
+    const ks = [...(D.groups.starborn || []).filter((k) => !zk.includes(k) && stat("days") >= 10), ...(sign ? [sign] : [])], need = ks.filter((k) => !(save.merchKinds || []).includes(k));
+    if (need.length) {
       save.merchKinds = save.merchKinds || []; need.forEach((k) => save.merchKinds.push(k));
       setTimeout(() => { const g = pets.length < maxPets() ? addPet(need[0], { name: need[0], quiet: true }) : null; sfx("fanfare"); toast("✨ The Starborn are out tonight!", 3); if (g) { say(g, "✨ the Starborn are out tonight!", 4); burst(g, "heart", 10); } persist(true); }, 2200);
     }

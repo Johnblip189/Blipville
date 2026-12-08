@@ -1395,6 +1395,7 @@
   // ------------------------------------------------------------------ cryptid sightings
   // Every few minutes a cryptid shows up in town, each its own way (Mothman lands on a lamp post, Nessie
   // pops out of the water…). Tap it before it gets away to befriend it! Scenes come from blip.pyw.
+  const ENCOUNTER_RATE = 2;                                                       // ✨ wandering visitors show up this many times as often
   let sighting = null, nextSighting = now() + rnd(2, 5) * 60;
   let nextKaiju = now() + rnd(15, 30) * 60;
   let nextLegend = now() + rnd(1, 2) * 60;
@@ -1447,7 +1448,7 @@
         if (leftL.length && $("nsSheet").hidden) { startSighting(pick(leftL)); return; }
       }
       if (t >= nextKaiju) {
-        nextKaiju = t + rnd(30, 60) * 60;
+        nextKaiju = t + rnd(30, 60) * 60 / ENCOUNTER_RATE;
         const leftK = (D.groups.kaiju || []).filter((k) => !isUnlocked(k));
         if (leftK.length && $("nsSheet").hidden) { startSighting(pick(leftK)); return; }
       }
@@ -1462,7 +1463,7 @@
         if (leftG.length && $("nsSheet").hidden) { startSighting(pick(leftG)); return; }
       }
       if (t < nextSighting) return;
-      const wait = rnd(4, 9) * 60; nextSighting = t + (isNight() ? wait / 2 : wait);
+      const wait = rnd(4, 9) * 60 / ENCOUNTER_RATE; nextSighting = t + (isNight() ? wait / 2 : wait);
       const left = D.groups.cryptids.filter((k) => !isUnlocked(k));
       if (left.length && $("nsSheet").hidden) startSighting(pick(left));
       return;
@@ -1917,7 +1918,7 @@
   function dodoStep(t) {
     if (!dodo) {
       if (t < nextDodo || cave || !pets.length) return;
-      const forced = nextDodo < 0; nextDodo = t + rnd(10, 25) * 60;
+      const forced = nextDodo < 0; nextDodo = t + rnd(10, 25) * 60 / ENCOUNTER_RATE;
       if ((!forced && Math.random() > 0.4) || sighting || !$("nsSheet").hidden || [...doc().querySelectorAll(".sheet")].some((q) => !q.hidden)) return;
       const left = Math.random() < 0.5, tgt = pick(pets.filter((p) => !["held", "sleep"].includes(p.state)));
       if (!tgt) return;
@@ -2332,7 +2333,7 @@
   }
   function newBattle(mine, theirs, foe, reward) {
     return { sides: [mine.map(fighter), theirs.map(fighter)], idx: [0, 0], awLeft: [1, 1], summoned: [false, false], turn: 0, winner: null, last: null, foe, reward,
-             bg: arenaBgFor(foe), queue: [], log: [`⚔️ ${foe} wants to battle! Pick a move.`], st: { ranged: 0, slams: 0, counters: 0, lunges: 0 }, takenSum: 0, maxSum0: mine.reduce((s, e) => s + AR.stats[AWAKEN_BASE[e[0]] || e[0]].hp, 0), trial: null, stage: null, drone: false, loan: null };
+             bg: arenaBgFor(foe), queue: [], log: [`⚔️ ${foe} wants to battle! Pick a move.`, ...(mine.some((e) => e[0] === "Owner's Mirrorshade" && +e[1] === 0) ? ["👑 Owner skin: 10x attack and HP!"] : [])], st: { ranged: 0, slams: 0, counters: 0, lunges: 0 }, takenSum: 0, maxSum0: mine.reduce((s, e) => s + AR.stats[AWAKEN_BASE[e[0]] || e[0]].hp, 0), trial: null, stage: null, drone: false, loan: null };
   }
   const active = (b, s) => b.sides[s][b.idx[s]] || null;
   // one Awaken per battle, but a Blip that can awaken more than once may keep going (the Lurker!)

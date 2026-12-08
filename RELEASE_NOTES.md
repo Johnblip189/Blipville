@@ -1,5 +1,7 @@
 ## 🌍 Blipville 1.9: The Remaster
 
+> **1.10.1:** ⚔️ The Arena is open! Plus a few more surprises: the stars are out, and something's wrong with the Manor clock. 🕰️
+>
 > **1.10.0:** 🎄 An Advent calendar, a few new Blips, and more for desktop players, including the Bag and the Manor. Plus some surprises for those with codes. ✨
 >
 > **1.9.3:** ✨ Anubis has a secret. 🏺 (Plus a few more surprises for those with codes.)

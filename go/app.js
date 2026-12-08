@@ -75,7 +75,7 @@
   const $ = (id) => doc().getElementById(id) || document.getElementById(id);
 
   // ------------------------------------------------------------------ save (per device)
-  let save = { hearts: 0, hatched: [], pets: [], lastDay: null, lastSeen: null, hatsOwned: [], sound: false, peeked: [], nightsWon: 0, cryptids: [], kaiju: [], gifts: [], worlds: [], world: null, legends: [], ghosts: [], badDreams: [], eventKinds: [], merch: [], merchKinds: [], redeemed: [], trophies: [], stats: {}, awakened: [], awakenLevel: {}, rivalsBeaten: [], skins: [], eventPoints: {}, transfer: null, skyEclipse: false, board: {}, custom: [] };
+  let save = { hearts: 0, hatched: [], pets: [], lastDay: null, lastSeen: null, hatsOwned: [], sound: false, peeked: [], nightsWon: 0, cryptids: [], kaiju: [], gifts: [], worlds: [], world: null, legends: [], ghosts: [], badDreams: [], eventKinds: [], merch: [], merchKinds: [], redeemed: [], trophies: [], stats: {}, awakened: [], awakenLevel: {}, rivalsBeaten: [], skins: [], eventPoints: {}, grudge: {}, transfer: null, skyEclipse: false, board: {}, custom: [] };
   // 💾 save safety: check every field when loading, keep the last good save as a backup, never throw away a damaged save,
   // and tell the player when saving fails instead of failing silently
   const SAVE_DEFAULTS = JSON.parse(JSON.stringify(save)), BAK_KEY = SAVE_KEY + "-backup", BROKEN_KEY = SAVE_KEY + "-broken";
@@ -1907,10 +1907,49 @@
     for (const p of [...pets].sort((a, b) => (a === held ? 1 : 0) - (b === held ? 1 : 0))) drawPet(p, t);
     playerStep(t, dt); plRefreshPad();
     drawBalls();
-    sightingStep(t);
+    sightingStep(t); dodoStep(t);
     view.requestAnimationFrame(() => frame(id));
   }
 
+  // 🐦 A wild Dodoom wanders through town now and then (rare). It looks harmless. It picks a Blip and BONKS it: knocks it over, or steals 1 💖.
+  // Tap it and it waddles away, staring at you the whole time. (Cameo only: it can't be caught. Dodoom itself comes from Dino World.)
+  let dodo = null, nextDodo = now() + rnd(8, 20) * 60;
+  function dodoStep(t) {
+    if (!dodo) {
+      if (t < nextDodo || cave || !pets.length) return;
+      const forced = nextDodo < 0; nextDodo = t + rnd(10, 25) * 60;
+      if ((!forced && Math.random() > 0.4) || sighting || !$("nsSheet").hidden || [...doc().querySelectorAll(".sheet")].some((q) => !q.hidden)) return;
+      const left = Math.random() < 0.5, tgt = pick(pets.filter((p) => !["held", "sleep"].includes(p.state)));
+      if (!tgt) return;
+      dodo = { x: left ? -10 * S : W + 10 * S, dir: left ? 1 : -1, t0: t, color: Math.floor(Math.random() * 4), mode: "in", tgt, bonkAt: 0, stare: 0 };
+      say(tgt, "...is that a bird?", 3);
+      return;
+    }
+    const d = dodo, u = 50 * (S / 4);
+    if (d.mode === "in") {
+      if (!pets.includes(d.tgt) || d.tgt.state === "held") d.mode = "out";
+      else {
+        const dx = d.tgt.x - d.x; d.dir = dx > 0 ? 1 : -1; d.x += d.dir * u * 1.6 * Math.min(0.05, t - (d.last || t)) * 1;
+        if (Math.abs(dx) < 11 * S) {                                     // BONK
+          const p = d.tgt; d.mode = "bonked"; d.bonkAt = t;
+          if (save.hearts > 0 && Math.random() < 0.5) { save.hearts -= 1; updateHearts(true); persist(); say(p, "my heart!!", 2.5); toast(`🐦 A wild Dodoom bonked ${p.name} and stole 1 💖!`, 3.5); }
+          else { p.state = "fall"; p.vy = 520; p.vx = d.dir * 220; p.y = 1; toast(`🐦 A wild Dodoom bonked ${p.name} right over!`, 3.5); say(p, "bonk!", 2); }
+          sfx("thud"); vibrate(30);
+        }
+      }
+    } else if (d.mode === "bonked") { if (t - d.bonkAt > 1.1) { d.mode = "out"; d.dir = -d.dir; } }
+    else if (d.mode === "out") d.x += d.dir * u * (d.stare ? 1 : 1.9) * Math.min(0.05, t - (d.last || t));
+    d.last = t;
+    if (d.x < -14 * S || d.x > W + 14 * S) { dodo = null; return; }
+    const bob = Math.abs(Math.sin((t - d.t0) * (d.mode === "out" && d.stare ? 5 : 8))) * 1.2 * (S / 4), left = Math.round(d.x - 8 * S), top = Math.round(GROUND - 13 * S - bob);
+    const g = grid("Dodoom", d.color, { t, live: true, state: "walk", look: [0, 0], blink: false });
+    drawGrid(ctx, g, left, top, S);
+  }
+  const dodoAt = (x, y) => !!dodo && dodo.mode !== "bonked" && Math.abs(x - dodo.x) < 9 * S && y > GROUND - 15 * S && y < GROUND + 4;
+  function dodoTap() {
+    if (!dodo) return; sfx("pop");
+    if (!dodo.stare) { dodo.stare = 1; dodo.mode = "out"; dodo.dir = dodo.x < W / 2 ? -1 : 1; toast("🐦 …it waddles away. It does not stop staring at you.", 3.5); }
+  }
   // ------------------------------------------------------------------ touch: tap = pet, drag = toss, hold = menu
   let held = null, press = null, holdTimer = null, trail = [];
   function petAt(x, y) {
@@ -1927,6 +1966,7 @@
     if (!petAt(e.clientX, e.clientY) && manorAt(e.clientX, e.clientY)) { sfx("pop"); window.BlipManor.open(); return; }
     if (!petAt(e.clientX, e.clientY) && riftAt(e.clientX, e.clientY)) { sfx("pop"); window.BlipRift.open(); return; }
     if (sightingAt(e.clientX, e.clientY)) { befriend(); return; }
+    if (dodoAt(e.clientX, e.clientY)) { dodoTap(); return; }
     if (!petAt(e.clientX, e.clientY) && (nexusTap(e.clientX, e.clientY) || caveTap(e.clientX, e.clientY) || griffinTap(e.clientX, e.clientY) || peddlerTap(e.clientX, e.clientY) || gardenTap(e.clientX, e.clientY))) return;
     const p = petAt(e.clientX, e.clientY);
     if (!p) return;
@@ -2262,9 +2302,12 @@
   function fighter([kind, color, canAw, sin, od, sin2]) {
     const base = AWAKEN_BASE[kind] || kind, st = AR.stats[base];
     const lvl = Math.min(+canAw || 0, (AWAKEN_CHAIN[base] || []).length);
-    return { base, kind: base, color: +color, lvl, stage: 0, canAw: lvl > 0, hp: st.hp, max: st.hp, aw: false, snacked: false, atkMult: 1, sin: sin || null, sin2: sin2 || null, od: od | 0, sinOn: false, spare: 0 };
+    const own = base === "Owner's Mirrorshade" && +color === 0 ? 10 : 1;                 // 👑 the gold Owner skin hits and endures 10x
+    return { base, kind: base, color: +color, lvl, stage: 0, canAw: lvl > 0, hp: st.hp * own, max: st.hp * own, aw: false, snacked: false, atkMult: own, sin: sin || null, sin2: sin2 || null, od: od | 0, sinOn: false, spare: 0 };
   }
   const fst = (f) => f.so || AR.stats[f.kind];
+  const DOD = D.dodoom || { def: 0.15, under: 0.12, under_cap: 0.4, stack: 0.25, stack_max: 8, grudge: 0.02, grudge_cap: 0.5 };
+  const lvOf = (f) => ((AR.stats[f.base] || {}).lv | 0) + (f.stage | 0);          // a power level: common 0, rare and friends 1, legends 2, +1 per Awakening
   // backgrounds: little scenes 120 x 40 units, the same as the desktop app's (from blip.pyw)
   const fnv = (t) => { let h = 2166136261; for (const b of new TextEncoder().encode(t)) h = Math.imul(h ^ b, 16777619) >>> 0; return h; };
   const arenaBgFor = (foe) => (D.rivalBgs || {})[foe] || (D.friendBgs || ["meadow"])[fnv(foe) % (D.friendBgs || ["meadow"]).length];
@@ -2373,7 +2416,15 @@
     if (sinS("pride") && mult < 1 && Math.random() < sinS("pride")) mult = 1;               // pride ignores a bad matchup
     const crit = Math.random() < (sinS("pride") ? 0.1 + 0.25 * sinS("pride") : typesOf(fst(att)).includes("cosmic") ? D.cosmicCrit || 0.25 : 0.1);
     const bigHit = sinS("sloth") === 1 ? 2.2 : sinS("sloth") && att.spare ? 1.6 : 1; if (sinS("sloth") === 0.5) att.spare = 0;
-    let dmg = Math.max(1, Math.round(fst(att).atk * (att.atkMult || 1) * m.power * mult * rnd(0.85, 1.15) * (crit ? 1.5 : 1) * (1 + 0.25 * sinS("wrath")) * bigHit));
+    // 🐦 Dodoom: Peck of Doom stacks, Grudge grows against a species, "def" and Underestimated soften hits aimed at it
+    const pk = m.stack ? 1 + m.stack * Math.min(att.pecks | 0, DOD.stack_max) : 1;
+    const gr = side === 0 && fst(att).dodoom ? 1 + Math.min(DOD.grudge_cap, DOD.grudge * ((save.grudge || {})[dfn.base] | 0)) : 1;
+    let dm = pk * gr * (1 - (fst(dfn).def || 0)), dodNote = "";
+    if (fst(dfn).dodoom) { const gap = lvOf(att) - lvOf(dfn); if (gap > 0) { const cut = Math.min(DOD.under_cap, DOD.under * gap); dm *= 1 - cut; dodNote = ` · underestimated! (-${Math.round(cut * 100)}%)`; } }
+    const hitOnce = () => Math.max(1, Math.round(fst(att).atk * (att.atkMult || 1) * m.power * mult * rnd(0.85, 1.15) * (crit ? 1.5 : 1) * (1 + 0.25 * sinS("wrath")) * bigHit * dm));
+    let dmg = hitOnce(); for (let h = 1; h < (m.hits || 1); h++) dmg += hitOnce();
+    if (m.stack) { att.pecks = (att.pecks | 0) + 1; if (att.pecks > 1) dodNote += ` · stack x${att.pecks}`; }
+    if (gr > 1) dodNote += ` · grudge +${Math.round((gr - 1) * 100)}%`;
     if (m.cap) dmg = Math.min(m.cap, dmg);                                                  // 🎨 custom Blip moves can never go past 25 damage
     let back = 0;
     if (dfn.braced) { back = Math.round(dmg * 0.8); dmg = Math.max(1, Math.round(dmg * 0.4)); dfn.braced = false; if (1 - side === 0) b.st.counters++; att.hp = Math.max(1, att.hp - back); }   // 🛡️ Shield Counter: take less, give some back
@@ -2385,9 +2436,10 @@
     }
     battleFx(b, { kind: "hit", side, type: m.type, dmg, mult, crit, ranged: !!m.ranged, out: dfn.hp === 0, dfn, hpFrom: dfn.hp + dmg });
     if (side === 0) { if (m.ranged) b.st.ranged++; if (m.slam) b.st.slams++; if (m.core === "cobalt") b.st.lunges++; } else b.takenSum += dmg;
-    let line = `${att.kind} used ${m.name}! ${dmg} damage` + effectText(mult) + (crit ? " · critical!" : "") + (back ? ` · countered for ${back}!` : "") + sinNote;
+    let line = `${att.kind} used ${m.name}! ${dmg} damage` + effectText(mult) + (crit ? " · critical!" : "") + (back ? ` · countered for ${back}!` : "") + ((m.hits || 1) > 1 ? ` · hit ${m.hits} times!` : "") + dodNote + sinNote;
     if (dfn.hp === 0) {
       b.idx[1 - side]++; line += ` · ${dfn.kind} is out!`;
+      if (side === 0 && fst(att).dodoom) { const G = (save.grudge = save.grudge || {}); G[dfn.base] = (G[dfn.base] | 0) + 1; line += ` · 😠 ${att.kind} will remember ${dfn.base}! (grudge +${Math.round(Math.min(DOD.grudge_cap, DOD.grudge * G[dfn.base]) * 100)}%)`; persist(); }
       if (!active(b, 1 - side)) b.winner = side; else line += ` ${active(b, 1 - side).kind} jumps in!`;
     }
     return line;
@@ -3675,6 +3727,7 @@
     cv.addEventListener("pointermove", aim); cv.addEventListener("pointerdown", aim);
   }
   // ⭐ secret codes (creator code; early access codes work here too) and the creator's dev sheet
+  const RIVAL_CODES = {"ff1c6169190dda01abb759379fb70c81b007083542dfdc3f86861b900fdb8b3c": ["Fox", "Rae's Fox"], "5cc059d75501ecba15a5d32f1deb4e714ea79bdd80d190405fcedf21da7deb0c": ["Phoenix", "Rex's Phoenix"], "bf3c2595c25dc17001bd9a3a4f95f49dd52bd14cadc64b9abff704d5df47126b": ["Dragon", "Coco's Dragon"], "e21c88f07c8a2cdbb97d05a051482fa730edc81bc0da4d068fcc799126c45948": ["Ghost Captain", "Nyx's Captain"], "f80527df85bdbdd4e990884f50b48a198aef93567c79ccb79fbdd0c50a471ea7": ["Tidal Titan", "Kai's Titan"], "d366434aa75a0135bb1ecca0d156285fe3b28f62f906a199b608cf081af917ce": ["Puppet Box", "Master's Box"]};
   const ANUBIS_HASHES = ["25083715e0e3d9aa1f195ff4e84ca852274905fc11384fabee679d44c2044b9d", "aa5dffe2bd6b03cf200b24a7012078aedd0069a1a4473797b090a8527682d7ea", "81d63773ef59403a470718f2be856e7e0ceeaec07b82f0007c1d54f6b684f33d"];
   $("secretGo").onclick = async () => {
     const code = normCode($("secretCode").value);
@@ -3709,6 +3762,17 @@
       if (a && si >= 0) a.color = si % KINDS[a.kind].colors.length;
       sfx("fanfare"); $("secretMsg").textContent = fresh ? "🏺 Anubis joins your town in his Duat Gold skin. His hearts count x4!" : "🏺 Your Anubis wears Duat Gold now. His hearts count x4!";
       if (a) { say(a, "*the scales tip* …you may pass.", 5); setFace(a, "happy", 2); burst(a, "heart", 10); } persist(true);
+    } else if (h === "e930a774821192921427e2a437fd31b9fc3db8989cd3f24fe5f7c24d85f8d007") {                                                                                  // 👑 Owner's Mirrorshade
+      save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes("Owner's Mirrorshade")) save.merchKinds.push("Owner's Mirrorshade");
+      const own = pets.some((p) => p.kind === "Owner's Mirrorshade"), g = own ? null : addPet("Owner's Mirrorshade", { name: "Mirrorshade", quiet: true });
+      sfx("fanfare"); $("secretMsg").textContent = g ? "👑 Owner's Mirrorshade is yours. The gold skin hits and endures 10x." : own ? "👑 Owner's Mirrorshade is already with you." : "Your town is full. Make room first!";
+      if (g) { say(g, "…", 4); burst(g, "heart", 10); } persist(true);
+    } else if (RIVAL_CODES[h]) {                                                                                             // 🥊 each Arena rival's ace Blip, tagged with its owner
+      const [kind, tag] = RIVAL_CODES[h]; const own = pets.some((p) => p.name === tag);
+      if (!own) { if (SECRET.has(kind)) { save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(kind)) save.merchKinds.push(kind); } }
+      const g = own ? null : addPet(kind, { name: tag, quiet: true });
+      sfx("fanfare"); $("secretMsg").textContent = g ? `🥊 ${tag} joins your town!` : own ? `🥊 ${tag} is already with you.` : "Your town is full. Make room first!";
+      if (g) { say(g, "*wears a little owner's tag*", 4); setFace(g, "happy", 2); burst(g, "heart", 8); } persist(true);
     } else if (merchPrefix(code)) await redeemMerch(code);
     else $("secretMsg").textContent = "Hmm, that code doesn't do anything.";
   };
@@ -4032,6 +4096,42 @@
   $("monthBtn").onclick = m1Claim;
   m1Refresh(); setInterval(m1Refresh, 60000);
   if (m1Open()) setTimeout(() => toast("🎂 It's been a month! Tap the cake to get a gift.", 6), 3000);
+  // 🎄 Advent calendar: a door a day from Dec 1 to Dec 24. Every door you missed is still yours for free, so nobody falls behind.
+  const ADV = { month: 11, last: 24, until: 31, hat: "Santa Hat", big: { 6: "prismPotion", 12: "prismPotion", 18: "prismPotion" } };
+  const advHearts = (d) => (d === 24 ? 300 : 10 + d * 5);
+  const advNow = () => { const n = new Date(); return n.getMonth() === ADV.month ? Math.min(n.getDate(), ADV.last) : -1; };
+  const advOpenWin = () => { const n = new Date(); return n.getMonth() === ADV.month && n.getDate() <= ADV.until; };
+  const advDoors = () => (save.advent = save.advent || []);
+  function advReady() { const t = advNow(); let n = 0; for (let d = 1; d <= t; d++) if (!advDoors().includes(d)) n++; return n; }
+  function advRefresh() { const on = advOpenWin() || !!window.__BLIP_DEV; $("adventBtn").hidden = !on; $("adventBtn").classList.toggle("ping", on && advReady() > 0); }
+  function advOpen(d) {
+    if (d > advNow() || advDoors().includes(d)) return;
+    advDoors().push(d);
+    const p = pets.find((q) => !["sleep", "held"].includes(q.state)) || pets[0], hr = advHearts(d), bits = [`+${hr} 💖`];
+    reward(p, hr);
+    if (ADV.big[d]) { giveItem(ADV.big[d]); bits.push(`a ${ITEMS[ADV.big[d]].name}`); }
+    if (d === ADV.last) { if (!save.hatsOwned.includes(ADV.hat)) save.hatsOwned.push(ADV.hat); bits.push(`a ${ADV.hat}`); if (p) wearItem(p, ADV.hat); }
+    sfx("fanfare"); vibrate([20, 30, 20]);
+    if (p) { say(p, d === ADV.last ? "merry blipmas! 🎄" : "ooh, a present!", 4); setFace(p, "happy", 3); burst(p, "heart", 8); }
+    toast(`🎄 Door ${d}: ${bits.join(" and ")}!`, 4.5);
+    persist(true); advRefresh(); advDraw();
+  }
+  function advDraw() {
+    const t = advNow(), g = $("advGrid"); g.innerHTML = "";
+    const missed = []; for (let d = 1; d < t; d++) if (!advDoors().includes(d)) missed.push(d);
+    $("advIntro").textContent = t < 1 ? "The doors open on Dec 1." : missed.length ? `You missed ${missed.length} door${missed.length > 1 ? "s" : ""}, so they're all free. Tap any glowing door!` : "One new door every day until Dec 24. Come back tomorrow!";
+    for (let d = 1; d <= ADV.last; d++) {
+      const b = doc().createElement("button"), got = advDoors().includes(d);
+      b.className = got ? "open" : d <= t ? "ready" : "later"; if (ADV.big[d] || d === ADV.last) b.classList.add("big");
+      b.innerHTML = got ? `✓<small>+${advHearts(d)}</small>` : String(d);
+      b.setAttribute("aria-label", `Door ${d}${got ? ", opened" : d <= t ? ", ready" : ", not yet"}`);
+      b.onclick = () => (d <= t ? advOpen(d) : toast(`🎄 Door ${d} opens on Dec ${d}.`, 2));
+      g.appendChild(b);
+    }
+  }
+  $("adventBtn").onclick = () => { advDraw(); openSheet("adventSheet"); };
+  advRefresh(); setInterval(advRefresh, 60000);
+  if (advOpenWin() && advReady() > 0) setTimeout(() => toast(`🎄 Advent calendar: ${advReady()} door${advReady() > 1 ? "s" : ""} to open!`, 5), 3500);
   // event Blips wander in on their own, so there's always someone to pet: if none are in town, one arrives
   setInterval(() => {
     if (!eventOn() || pets.length >= maxPets()) return;
@@ -4807,7 +4907,7 @@
   $("maintRetry").onclick = () => { $("maintRetry").textContent = "Checking…"; checkStatus().finally(() => { $("maintRetry").textContent = "Check again"; }); };
   checkStatus(); setInterval(checkStatus, 2 * 60 * 1000);
 
-  window.blipvilleGo = { sheet: () => pets[0] && openPetSheet(pets[0]), time: { open: () => window.BlipTime && window.BlipTime.open() }, moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
+  window.blipvilleGo = { sheet: () => pets[0] && openPetSheet(pets[0]), dodo: { force: () => { nextDodo = -1; }, state: () => dodo, tap: dodoTap }, fight: { newBattle, actMove, active, fighter },  time: { open: () => window.BlipTime && window.BlipTime.open() }, moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
                          nightShift: NS, checkStatus, sighting: () => sighting, tapSighting: () => sighting && befriend(), checkTrophies, openTrophies, ghostAlpha, openArena, battleCodeFor, readBattleCode, arena: () => arenaBattle, arenaTick, arenaPick, aiMove, musicNow: () => music.name, spawnSighting: () => { nextSighting = 0; }, startSighting: (k, ago = 0) => { startSighting(k); sighting.t0 -= ago; },
                          setSeason: (s) => { seasonOverride = s; weather = []; }, plays: () => plays,
                          startPlay: (type, a, b) => { const t = now(); a.playing = b.playing = true;

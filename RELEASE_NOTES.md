@@ -1,5 +1,7 @@
 ## 🌍 Blipville 1.9: The Remaster
 
+> **1.10.0:** 🎄 An Advent calendar, a few new Blips, and more for desktop players, including the Bag and the Manor. Plus some surprises for those with codes. ✨
+>
 > **1.9.3:** ✨ Anubis has a secret. 🏺 (Plus a few more surprises for those with codes.)
 >
 > **1.9.2:** ✨ Four new battle types: ⚙️ Metal, ☣️ Toxic, ✨ Light and 🏜️ Sand, with their own icons, moves and effects. Plus new pixel icons for the top bar. 🎨

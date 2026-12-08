@@ -69,6 +69,7 @@ data = {
     "arenaBgs": bl.ARENA_BGS, "finalFormBgs": bl.FINAL_FORM_BGS, "phantomDodge": bl.PHANTOM_DODGE, "cosmicCrit": bl.COSMIC_CRIT, "arenaMusic": bl.ARENA_MUSIC, "summon": {"hp": bl.SUMMON_HP, "atk": bl.SUMMON_ATK}, "puppetRival": bl.PUPPET_RIVAL, "shadowSkins": bl.SHADOW_SKINS, "arenaPix": bl.ARENA_PIX, "rivalBgs": bl.RIVAL_BGS, "friendBgs": bl.FRIEND_BGS,
         "awakenForm": bl.AWAKEN_FORM, "awakenChain": bl.AWAKEN_CHAIN, "stageCosts": bl.STAGE_COSTS,
     "crystalCost": bl.CRYSTAL_COST,
+    "dodoom": bl.DODOOM_PASSIVE,
     "arena": {"stats": bl.ARENA_STATS, "types": bl.ARENA_TYPES, "beats": bl.ARENA_BEATS,
               "rivals": [{"name": n, "reward": r, "team": t} for n, r, t in bl.ARENA_RIVALS]},
     "accessoryTints": bl.ACCESSORY_TINTS,

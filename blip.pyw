@@ -3442,6 +3442,7 @@ AWAKEN_STAGES = {
 AWAKENED['Phantom Knight'] = {"name": "Spectral Knight", "eyes": 5, "move": "float", "speed": 1.15, "feet": False, "mouth": False, "ghost": True, "lines": ["*my armor glows with spirit fire*", "the oath awakens", "en garde!", "i am the castle's shield"], "body": ["......rrrr......", ".....rrrrrr.....", "...oooooooooo...", "..ohhhhhhhhhho..", ".ohhghhhhhhghho.", ".ohvvvvvvvvvvho.", ".ohhhhhhhhhhhho.", "oossssssssssssoo", "aaosgssssssgsoaa", ".osssssssssssso.", ".wwwwwwwwwwwwww.", "w.ww.ww..ww.ww.w"], "colors": [{"name": "Iron", "o": "#1a1a2a", "h": "#a8b0c8", "v": "#0a0a14", "s": "#8a90a8", "b": "#e83a5a", "a": "#c8d0e8", "r": "#e83a5a", "w": "#c8e0ff", "e": "#5affd8", "g": "#5affd8"}, {"name": "Gilded", "o": "#3a2a0a", "h": "#e8c86a", "v": "#2a1a04", "s": "#c8a040", "b": "#5a8aff", "a": "#fff0b0", "r": "#5a8aff", "w": "#fff8d0", "e": "#ff5a3a", "g": "#ff8a3a"}]}
 AWAKEN_STAGES['Phantom Knight'] = [{"name": "Phantom Champion", "eyes": 5, "move": "float", "speed": 1.3, "feet": False, "mouth": False, "ghost": True, "lines": ["*spectral flames roar*", "a hundred battles, never lost", "my blade cuts through worlds", "CHAAARGE!"], "body": ["f.....rrrr.....f", "ff..o.rrrr.o..ff", "ff.ohooooooho.ff", "f.ohhhhhhhhhho.f", "ffohhghhhhghhoff", "fohvvvvvvvvvvhof", "fohhhhhhhhhhhhof", "oossssssssssssoo", "aaosgssssssgsoaa", "aaossssssssssoaa", ".fwwwwwwwwwwwwf.", "f.ww.ww..ww.ww.f"], "colors": [{"name": "Iron", "o": "#1a1a2a", "h": "#a8b0c8", "v": "#0a0a14", "s": "#8a90a8", "b": "#e83a5a", "a": "#c8d0e8", "r": "#e83a5a", "w": "#c8e0ff", "e": "#5affd8", "g": "#5affd8", "f": "#5affd8"}, {"name": "Gilded", "o": "#3a2a0a", "h": "#e8c86a", "v": "#2a1a04", "s": "#c8a040", "b": "#5a8aff", "a": "#fff0b0", "r": "#5a8aff", "w": "#fff8d0", "e": "#ff5a3a", "g": "#ff8a3a", "f": "#ff8a3a"}]}, {"name": "Phantom Sovereign", "eyes": 5, "move": "float", "speed": 1.45, "feet": False, "mouth": False, "ghost": True, "lines": ["KNEEL BEFORE THE PHANTOM CROWN", "*every armor in the castle salutes*", "the realm of ghosts is mine", "the final oath is sworn."], "body": ["y.y.y..yy..y.y.y", "yyyyyyyyyyyyyyyy", "cyyyyyyyyyyyyyyc", "cooooooooooooooc", "cohhghhhhhhghhoc", "cohvvvvvvvvvvhoc", "cohhhhhhhhhhhhoc", "coossssssssssooc", "caaosgssssgsoaac", "caosssgssgsssoac", "cwwwwwwwwwwwwwwc", ".w.ww.wwww.ww.w."], "colors": [{"name": "Sovereign", "o": "#1a1a2a", "h": "#a8b0c8", "v": "#0a0a14", "s": "#8a90a8", "b": "#e83a5a", "a": "#c8d0e8", "r": "#e83a5a", "w": "#c8e0ff", "e": "#5affd8", "g": "#5affd8", "y": "#ffd23a", "c": "#3a1a6a"}, {"name": "Golden Age", "o": "#3a2a0a", "h": "#e8c86a", "v": "#2a1a04", "s": "#c8a040", "b": "#5a8aff", "a": "#fff0b0", "r": "#5a8aff", "w": "#fff8d0", "e": "#ff5a3a", "g": "#ff8a3a", "y": "#ffffff", "c": "#8a1a2a"}]}]
 # >>> NEW AWAKENINGS (written by tools/awaken_new.py)
+AWAKENED['Dodoom'] = {'name': 'Dodoom Supreme', 'eyes': 5, 'move': 'walk', 'speed': 0.9, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['*stares. the stare has weight now*', 'i was never harmless.', 'peck. peck. (twice)', 'the grudge list is long.', '*eyes glow a little*'], 'body': ['................', '.....oooooo.....', '...oobbbbbBoo...', '..ogggbbbbgggo..', '.obgGgbbbbgGgBo.', '.obgggbbbbgggBo.', 'aobbbbkkkkbbbBoa', 'aabbbbbKKbbbbbaa', '.obllllllllllBo.', '.obllllllllllBo.', '..ooolloollooo..', '...ffooffooff...'], 'colors': [{'name': 'Dusty', 'o': '#2a2218', 'b': '#c9b48c', 'l': '#f0e4c8', 'a': '#a8946c', 'k': '#ffb02a', 'K': '#c8741a', 'f': '#e0802a', 'g': '#ff4a3a', 'G': '#ffffff', 'e': '#ff4a3a'}, {'name': 'Sunny', 'o': '#3a2a0a', 'b': '#ffd84a', 'l': '#fff4b0', 'a': '#e0b030', 'k': '#ff8a2a', 'K': '#c85a14', 'f': '#e0702a', 'g': '#ff4a3a', 'G': '#ffffff', 'e': '#ff4a3a'}, {'name': 'Mud', 'o': '#1a140e', 'b': '#7a6248', 'l': '#b8a07c', 'a': '#5a4630', 'k': '#e8a028', 'K': '#a8741a', 'f': '#a8581a', 'g': '#ff4a3a', 'G': '#ffffff', 'e': '#ff4a3a'}, {'name': 'Berry', 'o': '#2a1030', 'b': '#b878d8', 'l': '#ecd0f8', 'a': '#8a50a8', 'k': '#ffc02a', 'K': '#d0881a', 'f': '#e8802a', 'g': '#ff4a3a', 'G': '#ffffff', 'e': '#ff4a3a'}], 'noeyes': True}
 AWAKENED['Anubis'] = {'name': 'Judge Anubis', 'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['*the scales tip. your heart is lighter than a feather*', 'i weigh hearts. yours is very heavy. (with love)', 'judgement is just a long hug', 'the Duat has good snacks', '*the sun disc hums*'], 'body': ['oa....yyyy....ao', 'oaA..yyyyyy..Aao', 'oaAooyyyyyyooAao', 'oaAbbbyyyybbbAao', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'oBbbbbbbbbbbbbBo', 'obbbbbkkkkbbbbBo', 'oYnyynyyyynyynYo', 'oYnwynwyywnywnYo', '.oBBbbssssbbBBo.', '..ooBBBBBBBBoo..'], 'colors': [{'name': 'Sacred', 'o': '#000000', 'b': '#1a1a22', 'a': '#ffd23a', 'y': '#ffd23a', 'n': '#2a4ab8', 'Y': '#ffd23a', 'k': '#3a3a4a', 's': '#ff5a2a', 'w': '#ffffff', 'e': '#ffd23a'}, {'name': 'Moonlit', 'o': '#242a4a', 'b': '#343a5e', 'a': '#bda86c', 'y': '#d8dce8', 'n': '#3d57b8', 'Y': '#bda86c', 'k': '#474d76', 's': '#bd6063', 'w': '#bdc3e3', 'e': '#ffd23a'}, {'name': 'Sunset', 'o': '#000000', 'b': '#532e24', 'a': '#ffb836', 'y': '#ffb836', 'n': '#5f5294', 'Y': '#ffb836', 'k': '#6b4642', 's': '#ff5e2a', 'w': '#ffdaca', 'e': '#ffd23a'}, {'name': 'Duat Gold', 'unlock': 'anubis', 'o': '#0a0600', 'b': '#d8b040', 'a': '#2adac0', 'y': '#fff0a0', 'n': '#1a8a8a', 'Y': '#2adac0', 'k': '#8a6a20', 's': '#a8602a', 'w': '#fff8e0', 'e': '#2adac0'}]}
 AWAKENED['Wendigo'] = {'name': 'Famished Wendigo', 'eyes': 5, 'move': 'walk', 'speed': 0.8, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['so hungry… so cold…', '*the antlers keep growing*', 'i can smell the snow coming', 'winter wants a friend', '*scratches at the frost*'], 'body': ['h.hh........hh.h', '.hhHh.h..h.hHhh.', '..hhHhhHHhhHhh..', '....oooooooo....', '...olllLLlllo...', '..ollllllllllo..', '..ollllllllllo..', '..oLlllkklllLo..', '...okllLLllko...', '...owlwllwlwo...', '..oBrbrbbrbrBo..', '.ob.oBRBBRBo.Bo.'], 'colors': [{'name': 'Frost', 'o': '#0a0e1a', 'h': '#d8d0c0', 'l': '#e8e4dc', 'k': '#0a0a14', 'w': '#ffffff', 'b': '#2a2a3a', 'r': '#8a8a9a', 'e': '#6ae0ff'}, {'name': 'Ashen', 'o': '#12100e', 'h': '#b8b0a0', 'l': '#c8c0b4', 'k': '#0a0806', 'w': '#f0ece4', 'b': '#3a3430', 'r': '#7a746a', 'e': '#ffe27a'}, {'name': 'Bloodmoon', 'o': '#1a0a0e', 'h': '#d8c0b8', 'l': '#e0c8c4', 'k': '#14060a', 'w': '#fff0ec', 'b': '#3a1a22', 'r': '#8a4a54', 'e': '#ff4a5a'}]}
 AWAKEN_STAGES['Wendigo'] = [{'name': 'Hollow Wendigo', 'eyes': 5, 'move': 'walk', 'speed': 0.9, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['there is nothing inside. it is very quiet.', '*the hollow opens its eyes*', "come closer. it's warmer in here.", 'the woods are in my chest now', 'i was someone, once'], 'body': ['hh.hh.h..h.hh.hh', 'hHhhHhhHHhhHhhHh', '.hhHhhHhhHhhHhh.', '..hoHooooooHoh..', '..okkklLLlkkko..', '..okkkllllkkko..', '..okkkllllkkko..', '..oLlllkklllLo..', '...olllLLlllo...', '...owwlwwlwwo...', '.oBrbrbrrbrbrBo.', 'obB.oBRBBRBo.BBo'], 'colors': [{'name': 'Frost', 'o': '#06080e', 'h': '#c8c0b0', 'l': '#d8d4cc', 'k': '#05050a', 'w': '#ffffff', 'b': '#1a1a28', 'r': '#6a6a7a', 'e': '#6ae0ff'}, {'name': 'Soot', 'o': '#0a0806', 'h': '#a09888', 'l': '#b4aca0', 'k': '#040302', 'w': '#e8e4dc', 'b': '#2a2420', 'r': '#5a544a', 'e': '#ffa83a'}, {'name': 'Crimson', 'o': '#12060a', 'h': '#c8a8a4', 'l': '#d4b4b0', 'k': '#0a0206', 'w': '#ffe8e4', 'b': '#2a0e16', 'r': '#7a3a44', 'e': '#ff3a4a'}]}, {'name': 'Wendigo Eternal', 'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['THE WINTER NEVER ENDS', '*the antlers crown the sky*', 'i am every cold night', 'the frost remembers your name', 'hungry. always hungry. (pets help)'], 'body': ['h.h.h.hhhh.h.h.h', 'hhhhhhHhhHhhhhhh', '.hHhhHhhhhHhhHh.', '..hHohhHHhhoHh..', '..okkklLLlkkko..', '..okkkllllkkko..', '..okkkllllkkko..', '..oLlllkklllLo..', '...olllLLlllo...', '...owwlwwlwwo...', '.oBrbeerreebrBo.', 'obB.oBRBBRBo.BBo'], 'colors': [{'name': 'Eternal Ice', 'o': '#02040a', 'h': '#e8e4f4', 'l': '#dcd8e8', 'k': '#02020a', 'w': '#ffffff', 'b': '#101428', 'r': '#5a6a9a', 'e': '#8af4ff'}, {'name': 'Pyre', 'o': '#0a0402', 'h': '#e8d0b0', 'l': '#d8c4a8', 'k': '#060201', 'w': '#fff4e0', 'b': '#241008', 'r': '#8a4a22', 'e': '#ff8a2a'}, {'name': 'Void', 'o': '#04020a', 'h': '#d0c4f0', 'l': '#c4b8e4', 'k': '#030108', 'w': '#f4eeff', 'b': '#140a2a', 'r': '#5a3a9a', 'e': '#c88aff'}]}]
@@ -4112,6 +4113,10 @@ NEW_ANIMALS.update({'Prismate': {'eyes': 6, 'move': 'walk', 'speed': 1.0, 'mouth
 # >>> SOULS (written by tools/soul_apply.py)
 NEW_ANIMALS.update({'Vengecko': {'eyes': 4, 'move': 'walk', 'speed': 1.1, 'mouth': False, 'body': ['.f.f...ss...f.f.', '.fooobbbbbbooof.', 'ofbbbbbbbbbbbbfo', '.obkbbbbbbbbkbo.', '.obbbbbbbbbbbbo.', '..obbbbbbbbbbo..', '..oBbsbbbbsbBo..', '.obbssbbbbssbbo.', '.obxssxbbxssxbo.', '.oBbxsbbbbsxbBBo', '..oBBbbbbbbBBBBo', '.ooo.obbbbooBBBo'], 'colors': [{'name': 'Revenant', 'o': '#10281a', 'b': '#5ab868', 'B': '#3a8a4a', 'f': '#2a6a3a', 'k': '#10281a', 'x': '#2a2a2a', 's': '#6affea', 'e': '#10281a'}, {'name': 'Ashen', 'o': '#1a2a22', 'b': '#8aa88a', 'B': '#607a62', 'f': '#46604a', 'k': '#1a2a22', 'x': '#303838', 's': '#8ad8ff', 'e': '#1a2a22'}, {'name': 'Ember Scale', 'o': '#3a1408', 'b': '#e0784a', 'B': '#b0502a', 'f': '#8a3a1a', 'k': '#3a1408', 'x': '#2a2020', 's': '#ffd23a', 'e': '#3a1408'}, {'name': 'Violet Vengeance', 'o': '#241048', 'b': '#8a6ad8', 'B': '#6244b0', 'f': '#4a2c90', 'k': '#241048', 'x': '#2a2030', 's': '#ff8aff', 'e': '#241048'}], 'lines': ['i exploded. i got better.', 'overcharged. over it. over here.', "the souls gave me a second chance. i'm using it on revenge.", "who set off my implode?? ...i'll find out.", '*glares in several voices*', "i'm not angry. we're angry.", 'death was a setback.', 'unfinished business: yes. also a lot of souls.']}})
 # <<< SOULS
+# >>> DODOOM (written by tools/dodoom_apply.py)
+NEW_ANIMALS.update({'Dodoom': {'eyes': 5, 'noeyes': True, 'move': 'walk', 'speed': 0.8, 'mouth': False, 'body': ['................', '.....oooooo.....', '...oobbbbbboo...', '..owwwbbbbwwwo..', '.obwewbbbbwewbo.', '.obwwwbbbbwwwbo.', 'aobbbbkkkkbbbboa', 'aabbbbbKKbbbbbaa', '.obllllllllllbo.', '.obllllllllllbo.', '..ooolloollooo..', '...ffooffooff...'], 'colors': [{'name': 'Dusty', 'o': '#2a2218', 'b': '#c9b48c', 'l': '#f0e4c8', 'a': '#a8946c', 'k': '#ffb02a', 'K': '#c8741a', 'f': '#e0802a', 'w': '#ffffff', 'e': '#14101a'}, {'name': 'Sunny', 'o': '#3a2a0a', 'b': '#ffd84a', 'l': '#fff4b0', 'a': '#e0b030', 'k': '#ff8a2a', 'K': '#c85a14', 'f': '#e0702a', 'w': '#ffffff', 'e': '#14101a'}, {'name': 'Mud', 'o': '#1a140e', 'b': '#7a6248', 'l': '#b8a07c', 'a': '#5a4630', 'k': '#e8a028', 'K': '#a8741a', 'f': '#a8581a', 'w': '#ffffff', 'e': '#14101a'}, {'name': 'Berry', 'o': '#2a1030', 'b': '#b878d8', 'l': '#ecd0f8', 'a': '#8a50a8', 'k': '#ffc02a', 'K': '#d0881a', 'f': '#e8802a', 'w': '#ffffff', 'e': '#14101a'}], 'lines': ['*stares*', "i'm harmless. (don't test it.)", '*blinks. once. slowly*', 'peck. peck. peck. peck.', 'i remember everything you did.', 'nothing to see here. just a bird.']}})
+TAB_GROUPS[0][1].append('Dodoom')       # Dino World
+# <<< DODOOM
 PROWL_KINDS = list(PROWL)
 
 
@@ -7307,7 +7312,7 @@ SAVE_LISTS = ("awakened", "bad_dreams", "merch", "merch_kinds", "redeemed", "cry
               "rivals_beaten", "skins", "trophies", "unlocked", "worlds", "gizmos")
 SAVE_COUNTS = ("hearts", "nights_won")
 SAVE_FLAGS = ("auto_update", "climb", "cursor_play", "sound", "voices", "weather", "slot2")
-SAVE_DICTS = ("awaken_level", "event_points", "stats", "quests", "gizmo_quests")
+SAVE_DICTS = ("awaken_level", "event_points", "stats", "quests", "gizmo_quests", "grudge")
 SAVE_NOTES = []                     # what happened while loading, shown to the player once
 SAVE_STATE = {"failed": 0.0, "warned": 0.0, "backed_up": 0.0}
 
@@ -8635,7 +8640,7 @@ SAVE_CODE_KEYS = {"hearts": "hearts", "hatched": "hatched", "hats_owned": "hatsO
                   "ghosts": "ghosts", "trophies": "trophies", "stats": "stats", "awakened": "awakened", "awaken_level": "awakenLevel",
                   "rivals_beaten": "rivalsBeaten", "slot2": "slot2", "skins": "skins", "event_points": "eventPoints", "event_kinds": "eventKinds",
                   "gods": "gods", "bad_dreams": "badDreams", "merch": "merch", "merch_kinds": "merchKinds", "redeemed": "redeemed",
-                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests", "transfer": "transfer"}
+                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests", "transfer": "transfer", "grudge": "grudge"}
 
 
 def make_save_code(save, town):
@@ -8665,7 +8670,7 @@ def read_save_code(text):
                 continue
             if k in ("hearts", "nights_won"):
                 v = max(0, int(v))
-            elif k in ("stats", "awaken_level", "event_points"):
+            elif k in ("stats", "awaken_level", "event_points", "grudge"):
                 v = {str(a): int(b) for a, b in dict(v).items()}
             elif k == "world":
                 v = str(v) if v else None
@@ -9085,6 +9090,9 @@ _NEW_TYPES.setdefault('splash', set()).update({'Deckhand', 'Inkbeard'}); _NEW_TY
 # >>> GLOWSPINNER TYPE (written by tools/glowspinner_apply.py)
 _NEW_TYPES.setdefault('volt', set()).add('Glowspinner')
 # <<< GLOWSPINNER TYPE
+# >>> DODOOM TYPE (written by tools/dodoom_apply.py)
+_NEW_TYPES.setdefault('stone', set()).add('Dodoom')       # stubborn and tanky
+# <<< DODOOM TYPE
 # >>> PROTOBLIP TYPE (written by tools/protoblip_apply.py)
 _NEW_TYPES.setdefault('cosmic', set()).add('Protoblip')
 # <<< PROTOBLIP TYPE
@@ -9191,10 +9199,11 @@ def _arena_stats(kind):
                  "sprout" if base in _SPROUT or tab.startswith("Plants") else ["spark", "splash", "sprout"][h % 3])
     tier = CREATOR_TIER.get(base) or (1.2 if base in LEGENDS or base in KAIJU else 1.12 if base in RARE or base in CRYPTIDS or base in GHOSTS
             else 1.15 if base in EGYPT_GODS else 1.1 if base in ROBOTS else 1.05 if base in GIFTS else 1.0)
+    lv = 2 if tier >= 1.15 else 1 if tier > 1.0 else 0
     if kind in AWAKEN_BASE:
         tier *= 1.25 * 1.18 ** (awaken_stage(kind) - 1)
     v = VARIANTS[base]
-    return {"type": kind_type, **({"type2": DUAL_TYPES[base][1]} if base in DUAL_TYPES else {}), "hp": round((70 + h % 41) * tier), "atk": round((15 + (h >> 8) % 9) * tier),
+    return {"lv": lv, "type": kind_type, **({"type2": DUAL_TYPES[base][1]} if base in DUAL_TYPES else {}), "hp": round((70 + h % 41) * tier), "atk": round((15 + (h >> 8) % 9) * tier),
             "spd": round((6 + (h >> 16) % 10) * v.get("speed", 1.0) * (1.1 if kind in AWAKEN_BASE else 1)),
             "move": FORM_MOVES.get(kind) or (f"{kind.split()[0]} Nova" if kind in AWAKEN_BASE else ARENA_MOVES[kind_type][(h >> 4) % 3])}
 
@@ -9234,6 +9243,19 @@ def _arena_moves(kind, st):
 ARENA_STATS = {k: _arena_stats(k) for k in VARIANTS}
 for _k, _st in ARENA_STATS.items():
     _st["moves"] = _arena_moves(_k, _st)
+
+
+# >>> DODOOM STATS (written by tools/dodoom_apply.py)
+# Dodoom: low attack, high HP, and a "def" (a slice of every hit is shrugged off). Underestimated: less damage from Blips with a higher
+# power level (lv: common 0, rare and friends 1, legends 2, plus +1 per Awakening). Peck of Doom: weak, but +25% per use in one battle (up to 8 uses).
+# Grudge: every KO of one species gives Dodoom a lasting bonus against it (+2% each, up to +50%), saved with the player's save.
+DODOOM_PASSIVE = {"def": 0.15, "under": 0.12, "under_cap": 0.4, "stack": 0.25, "stack_max": 8, "grudge": 0.02, "grudge_cap": 0.5}
+for _dk, _hp, _atk, _spd, _hits in (("Dodoom", 112, 13, 5, 1), ("Dodoom Supreme", 150, 17, 6, 2)):
+    if _dk in ARENA_STATS:
+        _s = ARENA_STATS[_dk]
+        _s.update({"type": "stone", "hp": _hp, "atk": _atk, "spd": _spd, "def": DODOOM_PASSIVE["def"], "dodoom": True, "move": "Peck of Doom"})
+        _s["moves"][0] = {"name": "Peck of Doom", "type": "stone", "power": 0.75, "acc": 1.0, "stack": DODOOM_PASSIVE["stack"], "hits": _hits}
+# <<< DODOOM STATS
 
 # Arena backgrounds: little scenes 120 x 40 "units" (y down), drawn behind the battle. Shapes: ["rect", color, x, y, w, h],
 # ["poly", color, [x, y, x, y, ...]], ["circ", color, cx, cy, r], ["pix", sprite, x, y, unit] (a sprite from ARENA_PIX).
@@ -9403,6 +9425,7 @@ class Fighter:
         self.max_hp = self.hp = st["hp"]
         self.snacked = False                              # 🍪 one Snack per Blip per battle
         self.atk_mult = 1.0
+        self.pecks = 0                                    # 🐦 Dodoom's Peck of Doom stacks up within one battle
 
     @property
     def awakened(self):
@@ -9433,6 +9456,7 @@ class Battle:
         self.turn = 0
         self.winner = None
         self.last = None                                  # (attacker side, damage, effective)
+        self.grudge = {}                                  # 🐦 Dodoom's Grudge: species -> KOs (the Arena points this at the save)
 
     def active(self, side):
         return self.sides[side][self.idx[side]] if self.idx[side] < len(self.sides[side]) else None
@@ -9537,15 +9561,38 @@ class Battle:
             return f"{att.kind} used {m['name']}… but it passed right through {dfn.kind}! 👻"
         mult = type_mult(m["type"], arena_types(dfn.st))
         crit = self.rng.random() < (COSMIC_CRIT if "cosmic" in arena_types(att.st) else 0.1)
-        dmg = max(1, round(att.st["atk"] * att.atk_mult * m["power"] * mult * self.rng.uniform(0.85, 1.15) * (1.5 if crit else 1)))
+        D_ = DODOOM_PASSIVE                               # 🐦 Dodoom: Peck of Doom stacks, Grudge grows, "def" and Underestimated soften hits aimed at it
+        pk = 1 + m["stack"] * min(att.pecks, D_["stack_max"]) if m.get("stack") else 1
+        gr = 1 + min(D_["grudge_cap"], D_["grudge"] * self.grudge.get(dfn.base, 0)) if side == 0 and att.st.get("dodoom") else 1
+        dm, note = pk * gr * (1 - dfn.st.get("def", 0)), ""
+        if dfn.st.get("dodoom"):
+            gap = (att.st.get("lv", 0) + att.stage) - (dfn.st.get("lv", 0) + dfn.stage)
+            if gap > 0:
+                cut = min(D_["under_cap"], D_["under"] * gap)
+                dm *= 1 - cut
+                note += f" · underestimated! (-{round(cut * 100)}%)"
+        dmg = 0
+        for _h in range(m.get("hits", 1)):
+            dmg += max(1, round(att.st["atk"] * att.atk_mult * m["power"] * mult * self.rng.uniform(0.85, 1.15) * (1.5 if crit else 1) * dm))
+        if m.get("stack"):
+            att.pecks += 1
+            if att.pecks > 1:
+                note += f" · stack x{att.pecks}"
+        if gr > 1:
+            note += f" · grudge +{round((gr - 1) * 100)}%"
+        if m.get("hits", 1) > 1:
+            note += f" · hit {m['hits']} times!"
         dfn.hp = max(0, dfn.hp - dmg)
         self.last = (side, dmg, mult)
         self.fx = {"kind": "hit", "side": side, "type": m["type"], "dmg": dmg, "mult": mult, "crit": crit, "ranged": bool(m.get("ranged")),
                    "out": dfn.hp == 0, "dfn": dfn, "hp_from": dfn.hp + dmg}
-        line = f"{att.kind} used {m['name']}! {dmg} damage" + effect_text(mult) + (" · critical!" if crit else "")
+        line = f"{att.kind} used {m['name']}! {dmg} damage" + effect_text(mult) + (" · critical!" if crit else "") + note
         if dfn.hp == 0:
             self.idx[1 - side] += 1
             line += f" · {dfn.kind} is out!"
+            if side == 0 and att.st.get("dodoom"):
+                self.grudge[dfn.base] = self.grudge.get(dfn.base, 0) + 1
+                line += f" · 😠 {att.kind} will remember {dfn.base}! (grudge +{round(min(DODOOM_PASSIVE['grudge_cap'], DODOOM_PASSIVE['grudge'] * self.grudge[dfn.base]) * 100)}%)"
             if self.active(1 - side) is None:
                 self.winner = side
             else:
@@ -9737,6 +9784,7 @@ class Arena:
             return
         self.battle, self.foe, self.reward, self.log, self.done = Battle(mine, theirs), name, reward, [], False
         self.battle.bg = arena_bg_for(name)
+        self.battle.grudge = self.app.save.setdefault("grudge", {})        # 🐦 Dodoom's Grudge is kept in the save
         self.log.append(f"⚔️ {name} wants to battle! Pick a move.")
         self.queue = []
         self.battle.fx, self.fx_t0, self.end_t = {"kind": "enter"}, time.time(), None

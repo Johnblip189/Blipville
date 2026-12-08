@@ -33,6 +33,7 @@ W, H = 220, 180               # window size (room for speech bubbles / hearts ab
 KEY = "#ff00fe"               # "invisible" color (made transparent on Windows)
 FPS = 30
 # Filled in by the GitHub build (see .github/workflows/build-exe.yml). "dev" means "running from source".
+ENCOUNTER_RATE = 2          # ✨ wandering visitors show up this many times as often
 APP_VERSION = "dev"
 APP_BUILT = ""                      # UTC time the .exe was built, e.g. 2026-11-17T01:20:00Z
 APP_NAME = "Blipville"
@@ -3442,6 +3443,7 @@ AWAKEN_STAGES = {
 AWAKENED['Phantom Knight'] = {"name": "Spectral Knight", "eyes": 5, "move": "float", "speed": 1.15, "feet": False, "mouth": False, "ghost": True, "lines": ["*my armor glows with spirit fire*", "the oath awakens", "en garde!", "i am the castle's shield"], "body": ["......rrrr......", ".....rrrrrr.....", "...oooooooooo...", "..ohhhhhhhhhho..", ".ohhghhhhhhghho.", ".ohvvvvvvvvvvho.", ".ohhhhhhhhhhhho.", "oossssssssssssoo", "aaosgssssssgsoaa", ".osssssssssssso.", ".wwwwwwwwwwwwww.", "w.ww.ww..ww.ww.w"], "colors": [{"name": "Iron", "o": "#1a1a2a", "h": "#a8b0c8", "v": "#0a0a14", "s": "#8a90a8", "b": "#e83a5a", "a": "#c8d0e8", "r": "#e83a5a", "w": "#c8e0ff", "e": "#5affd8", "g": "#5affd8"}, {"name": "Gilded", "o": "#3a2a0a", "h": "#e8c86a", "v": "#2a1a04", "s": "#c8a040", "b": "#5a8aff", "a": "#fff0b0", "r": "#5a8aff", "w": "#fff8d0", "e": "#ff5a3a", "g": "#ff8a3a"}]}
 AWAKEN_STAGES['Phantom Knight'] = [{"name": "Phantom Champion", "eyes": 5, "move": "float", "speed": 1.3, "feet": False, "mouth": False, "ghost": True, "lines": ["*spectral flames roar*", "a hundred battles, never lost", "my blade cuts through worlds", "CHAAARGE!"], "body": ["f.....rrrr.....f", "ff..o.rrrr.o..ff", "ff.ohooooooho.ff", "f.ohhhhhhhhhho.f", "ffohhghhhhghhoff", "fohvvvvvvvvvvhof", "fohhhhhhhhhhhhof", "oossssssssssssoo", "aaosgssssssgsoaa", "aaossssssssssoaa", ".fwwwwwwwwwwwwf.", "f.ww.ww..ww.ww.f"], "colors": [{"name": "Iron", "o": "#1a1a2a", "h": "#a8b0c8", "v": "#0a0a14", "s": "#8a90a8", "b": "#e83a5a", "a": "#c8d0e8", "r": "#e83a5a", "w": "#c8e0ff", "e": "#5affd8", "g": "#5affd8", "f": "#5affd8"}, {"name": "Gilded", "o": "#3a2a0a", "h": "#e8c86a", "v": "#2a1a04", "s": "#c8a040", "b": "#5a8aff", "a": "#fff0b0", "r": "#5a8aff", "w": "#fff8d0", "e": "#ff5a3a", "g": "#ff8a3a", "f": "#ff8a3a"}]}, {"name": "Phantom Sovereign", "eyes": 5, "move": "float", "speed": 1.45, "feet": False, "mouth": False, "ghost": True, "lines": ["KNEEL BEFORE THE PHANTOM CROWN", "*every armor in the castle salutes*", "the realm of ghosts is mine", "the final oath is sworn."], "body": ["y.y.y..yy..y.y.y", "yyyyyyyyyyyyyyyy", "cyyyyyyyyyyyyyyc", "cooooooooooooooc", "cohhghhhhhhghhoc", "cohvvvvvvvvvvhoc", "cohhhhhhhhhhhhoc", "coossssssssssooc", "caaosgssssgsoaac", "caosssgssgsssoac", "cwwwwwwwwwwwwwwc", ".w.ww.wwww.ww.w."], "colors": [{"name": "Sovereign", "o": "#1a1a2a", "h": "#a8b0c8", "v": "#0a0a14", "s": "#8a90a8", "b": "#e83a5a", "a": "#c8d0e8", "r": "#e83a5a", "w": "#c8e0ff", "e": "#5affd8", "g": "#5affd8", "y": "#ffd23a", "c": "#3a1a6a"}, {"name": "Golden Age", "o": "#3a2a0a", "h": "#e8c86a", "v": "#2a1a04", "s": "#c8a040", "b": "#5a8aff", "a": "#fff0b0", "r": "#5a8aff", "w": "#fff8d0", "e": "#ff5a3a", "g": "#ff8a3a", "y": "#ffffff", "c": "#8a1a2a"}]}]
 # >>> NEW AWAKENINGS (written by tools/awaken_new.py)
+AWAKENED['Dodoom'] = {'name': 'Dodoom Supreme', 'eyes': 5, 'move': 'walk', 'speed': 0.9, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['*stares. the stare has weight now*', 'i was never harmless.', 'peck. peck. (twice)', 'the grudge list is long.', '*eyes glow a little*'], 'body': ['................', '.....oooooo.....', '...oobbbbbBoo...', '..ogggbbbbgggo..', '.obgGgbbbbgGgBo.', '.obgggbbbbgggBo.', 'aobbbbkkkkbbbBoa', 'aabbbbbKKbbbbbaa', '.obllllllllllBo.', '.obllllllllllBo.', '..ooolloollooo..', '...ffooffooff...'], 'colors': [{'name': 'Dusty', 'o': '#2a2218', 'b': '#c9b48c', 'l': '#f0e4c8', 'a': '#a8946c', 'k': '#ffb02a', 'K': '#c8741a', 'f': '#e0802a', 'g': '#ff4a3a', 'G': '#ffffff', 'e': '#ff4a3a'}, {'name': 'Sunny', 'o': '#3a2a0a', 'b': '#ffd84a', 'l': '#fff4b0', 'a': '#e0b030', 'k': '#ff8a2a', 'K': '#c85a14', 'f': '#e0702a', 'g': '#ff4a3a', 'G': '#ffffff', 'e': '#ff4a3a'}, {'name': 'Mud', 'o': '#1a140e', 'b': '#7a6248', 'l': '#b8a07c', 'a': '#5a4630', 'k': '#e8a028', 'K': '#a8741a', 'f': '#a8581a', 'g': '#ff4a3a', 'G': '#ffffff', 'e': '#ff4a3a'}, {'name': 'Berry', 'o': '#2a1030', 'b': '#b878d8', 'l': '#ecd0f8', 'a': '#8a50a8', 'k': '#ffc02a', 'K': '#d0881a', 'f': '#e8802a', 'g': '#ff4a3a', 'G': '#ffffff', 'e': '#ff4a3a'}], 'noeyes': True}
 AWAKENED['Anubis'] = {'name': 'Judge Anubis', 'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['*the scales tip. your heart is lighter than a feather*', 'i weigh hearts. yours is very heavy. (with love)', 'judgement is just a long hug', 'the Duat has good snacks', '*the sun disc hums*'], 'body': ['oa....yyyy....ao', 'oaA..yyyyyy..Aao', 'oaAooyyyyyyooAao', 'oaAbbbyyyybbbAao', 'obbbbbbbbbbbbbBo', 'obbbbbbbbbbbbbBo', 'oBbbbbbbbbbbbbBo', 'obbbbbkkkkbbbbBo', 'oYnyynyyyynyynYo', 'oYnwynwyywnywnYo', '.oBBbbssssbbBBo.', '..ooBBBBBBBBoo..'], 'colors': [{'name': 'Sacred', 'o': '#000000', 'b': '#1a1a22', 'a': '#ffd23a', 'y': '#ffd23a', 'n': '#2a4ab8', 'Y': '#ffd23a', 'k': '#3a3a4a', 's': '#ff5a2a', 'w': '#ffffff', 'e': '#ffd23a'}, {'name': 'Moonlit', 'o': '#242a4a', 'b': '#343a5e', 'a': '#bda86c', 'y': '#d8dce8', 'n': '#3d57b8', 'Y': '#bda86c', 'k': '#474d76', 's': '#bd6063', 'w': '#bdc3e3', 'e': '#ffd23a'}, {'name': 'Sunset', 'o': '#000000', 'b': '#532e24', 'a': '#ffb836', 'y': '#ffb836', 'n': '#5f5294', 'Y': '#ffb836', 'k': '#6b4642', 's': '#ff5e2a', 'w': '#ffdaca', 'e': '#ffd23a'}, {'name': 'Duat Gold', 'unlock': 'anubis', 'o': '#0a0600', 'b': '#d8b040', 'a': '#2adac0', 'y': '#fff0a0', 'n': '#1a8a8a', 'Y': '#2adac0', 'k': '#8a6a20', 's': '#a8602a', 'w': '#fff8e0', 'e': '#2adac0'}]}
 AWAKENED['Wendigo'] = {'name': 'Famished Wendigo', 'eyes': 5, 'move': 'walk', 'speed': 0.8, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['so hungry… so cold…', '*the antlers keep growing*', 'i can smell the snow coming', 'winter wants a friend', '*scratches at the frost*'], 'body': ['h.hh........hh.h', '.hhHh.h..h.hHhh.', '..hhHhhHHhhHhh..', '....oooooooo....', '...olllLLlllo...', '..ollllllllllo..', '..ollllllllllo..', '..oLlllkklllLo..', '...okllLLllko...', '...owlwllwlwo...', '..oBrbrbbrbrBo..', '.ob.oBRBBRBo.Bo.'], 'colors': [{'name': 'Frost', 'o': '#0a0e1a', 'h': '#d8d0c0', 'l': '#e8e4dc', 'k': '#0a0a14', 'w': '#ffffff', 'b': '#2a2a3a', 'r': '#8a8a9a', 'e': '#6ae0ff'}, {'name': 'Ashen', 'o': '#12100e', 'h': '#b8b0a0', 'l': '#c8c0b4', 'k': '#0a0806', 'w': '#f0ece4', 'b': '#3a3430', 'r': '#7a746a', 'e': '#ffe27a'}, {'name': 'Bloodmoon', 'o': '#1a0a0e', 'h': '#d8c0b8', 'l': '#e0c8c4', 'k': '#14060a', 'w': '#fff0ec', 'b': '#3a1a22', 'r': '#8a4a54', 'e': '#ff4a5a'}]}
 AWAKEN_STAGES['Wendigo'] = [{'name': 'Hollow Wendigo', 'eyes': 5, 'move': 'walk', 'speed': 0.9, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['there is nothing inside. it is very quiet.', '*the hollow opens its eyes*', "come closer. it's warmer in here.", 'the woods are in my chest now', 'i was someone, once'], 'body': ['hh.hh.h..h.hh.hh', 'hHhhHhhHHhhHhhHh', '.hhHhhHhhHhhHhh.', '..hoHooooooHoh..', '..okkklLLlkkko..', '..okkkllllkkko..', '..okkkllllkkko..', '..oLlllkklllLo..', '...olllLLlllo...', '...owwlwwlwwo...', '.oBrbrbrrbrbrBo.', 'obB.oBRBBRBo.BBo'], 'colors': [{'name': 'Frost', 'o': '#06080e', 'h': '#c8c0b0', 'l': '#d8d4cc', 'k': '#05050a', 'w': '#ffffff', 'b': '#1a1a28', 'r': '#6a6a7a', 'e': '#6ae0ff'}, {'name': 'Soot', 'o': '#0a0806', 'h': '#a09888', 'l': '#b4aca0', 'k': '#040302', 'w': '#e8e4dc', 'b': '#2a2420', 'r': '#5a544a', 'e': '#ffa83a'}, {'name': 'Crimson', 'o': '#12060a', 'h': '#c8a8a4', 'l': '#d4b4b0', 'k': '#0a0206', 'w': '#ffe8e4', 'b': '#2a0e16', 'r': '#7a3a44', 'e': '#ff3a4a'}]}, {'name': 'Wendigo Eternal', 'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': False, 'mouth': False, 'ghost': False, 'lines': ['THE WINTER NEVER ENDS', '*the antlers crown the sky*', 'i am every cold night', 'the frost remembers your name', 'hungry. always hungry. (pets help)'], 'body': ['h.h.h.hhhh.h.h.h', 'hhhhhhHhhHhhhhhh', '.hHhhHhhhhHhhHh.', '..hHohhHHhhoHh..', '..okkklLLlkkko..', '..okkkllllkkko..', '..okkkllllkkko..', '..oLlllkklllLo..', '...olllLLlllo...', '...owwlwwlwwo...', '.oBrbeerreebrBo.', 'obB.oBRBBRBo.BBo'], 'colors': [{'name': 'Eternal Ice', 'o': '#02040a', 'h': '#e8e4f4', 'l': '#dcd8e8', 'k': '#02020a', 'w': '#ffffff', 'b': '#101428', 'r': '#5a6a9a', 'e': '#8af4ff'}, {'name': 'Pyre', 'o': '#0a0402', 'h': '#e8d0b0', 'l': '#d8c4a8', 'k': '#060201', 'w': '#fff4e0', 'b': '#241008', 'r': '#8a4a22', 'e': '#ff8a2a'}, {'name': 'Void', 'o': '#04020a', 'h': '#d0c4f0', 'l': '#c4b8e4', 'k': '#030108', 'w': '#f4eeff', 'b': '#140a2a', 'r': '#5a3a9a', 'e': '#c88aff'}]}]
@@ -3689,10 +3691,19 @@ CREATOR["Lead Javelin"] = {"eyes": 5, "move": "walk", "speed": 1.0, "mouth": Fal
 MOD_KINDS = ["Guardian"]
 # Blips that belong to one moderator code only (the code's SHA-256 → its Blips). Nobody else gets them, creators included.
 MOD_CODE_KINDS = {"f7442ad71cf1853b4834396505ec91f5cbba914d1e9c7f208351b22fd8f7f05a": ["Diamond Ladybug"], "0bb9bdbccfd89b52a0e0eec873ff96f4c8d391b45d2ceb8217ef2c98389c87c4": ["Lead Javelin"]}
+# >>> OWNER MIRRORSHADE (written by tools/nexus_apply.py)
+OWNER_KIND, OWNER_MULT = "Owner's Mirrorshade", 10
+OWNER_HASH = "e930a774821192921427e2a437fd31b9fc3db8989cd3f24fe5f7c24d85f8d007"   # redeem code (only the hash is kept)
+CREATOR["Owner's Mirrorshade"] = {'eyes': 6, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'body': ['o......vv......o', 'oo...yyyyyy...oo', 'oao.yyyyyyyy.oao', 'oaAooooooooooAao', 'wbbbbbbbbbbbbbbw', 'wvbbbbbbbbbbbbvw', 'wbbbbbbbbbbbbbbw', 'wvbbllllllllbbvw', 'owbllllNNllllbwo', '.owllllllllllwo.', '..oBLLLLLLLLBo..', '...oooooooooo...'], 'colors': [{'o': '#0a0208', 'b': '#1c1022', 'l': '#33182a', 'N': '#05020a', 'n': '#05020a', 'a': '#ffd23a', 'w': '#c8901a', 'v': '#fff0a0', 'y': '#ffd23a', 'e': '#fff0a0', 'A': '#8a6a10', 'B': '#0a0510', 'L': '#4a2038', 'name': 'Owner'}, {'o': '#0a0208', 'b': '#1c1022', 'l': '#33182a', 'N': '#05020a', 'n': '#05020a', 'a': '#8a2030', 'w': '#7a1020', 'v': '#ff4a4a', 'y': '#d0283a', 'e': '#ff2a2a', 'A': '#5a1020', 'B': '#0a0510', 'L': '#4a2038', 'name': 'Mirror'}], 'lines': ['…', '*one red eye blinks, slowly*', "the owner's reflection. don't stare.", 'i see what the Blipmaker sees', 'mirror, mirror. who owns the town?']}
+# <<< OWNER MIRRORSHADE
 CREATOR_KINDS = list(CREATOR)
+# 🏺 Anubis codes and 🥊 rival codes (same as the website: only hashes are kept)
+ANUBIS_HASHES = ["25083715e0e3d9aa1f195ff4e84ca852274905fc11384fabee679d44c2044b9d", "aa5dffe2bd6b03cf200b24a7012078aedd0069a1a4473797b090a8527682d7ea", "81d63773ef59403a470718f2be856e7e0ceeaec07b82f0007c1d54f6b684f33d"]
+RIVAL_CODES = {"ff1c6169190dda01abb759379fb70c81b007083542dfdc3f86861b900fdb8b3c": ("Fox", "Rae's Fox"), "5cc059d75501ecba15a5d32f1deb4e714ea79bdd80d190405fcedf21da7deb0c": ("Phoenix", "Rex's Phoenix"), "bf3c2595c25dc17001bd9a3a4f95f49dd52bd14cadc64b9abff704d5df47126b": ("Dragon", "Coco's Dragon"), "e21c88f07c8a2cdbb97d05a051482fa730edc81bc0da4d068fcc799126c45948": ("Ghost Captain", "Nyx's Captain"), "f80527df85bdbdd4e990884f50b48a198aef93567c79ccb79fbdd0c50a471ea7": ("Tidal Titan", "Kai's Titan"), "d366434aa75a0135bb1ecca0d156285fe3b28f62f906a199b608cf081af917ce": ("Puppet Box", "Master's Box")}
+
 MOD_HASHES = ["6e6e301874df69891f4ba7711c723a7799ac9379dfad867095bbd7cfdf8d44f0", "f7442ad71cf1853b4834396505ec91f5cbba914d1e9c7f208351b22fd8f7f05a", "0bb9bdbccfd89b52a0e0eec873ff96f4c8d391b45d2ceb8217ef2c98389c87c4"]   # SHA-256 of each moderator code
 CREATOR_HASH = "93fa66c3b5183cf0d553717e662d951be88789482b1fb136208624c8ab7c6d56"   # SHA-256 of the creator code (the code itself is never in here)
-CREATOR_TIER = {"Blipmaker": 2.0, "Byte": 1.3, "Diamond Ladybug": 1.3, "Lead Javelin": 1.3}
+CREATOR_TIER = {"Owner's Mirrorshade": 1.6, "Blipmaker": 2.0, "Byte": 1.3, "Diamond Ladybug": 1.3, "Lead Javelin": 1.3}
 CREATOR_BOSS = ["The Blipmaker (boss)", [["Blipmaker", 0, 0], ["Lurker", 0, 3], ["Phantom Knight", 0, 3]]]
 CREATOR_BOSS_REWARD = 50
 # 🤖 Silvertear-03 (she/her): a mecha kaiju (silver plates over a charcoal frame, a brow horn, swept-back fins, a dark visor with wide
@@ -4112,6 +4123,21 @@ NEW_ANIMALS.update({'Prismate': {'eyes': 6, 'move': 'walk', 'speed': 1.0, 'mouth
 # >>> SOULS (written by tools/soul_apply.py)
 NEW_ANIMALS.update({'Vengecko': {'eyes': 4, 'move': 'walk', 'speed': 1.1, 'mouth': False, 'body': ['.f.f...ss...f.f.', '.fooobbbbbbooof.', 'ofbbbbbbbbbbbbfo', '.obkbbbbbbbbkbo.', '.obbbbbbbbbbbbo.', '..obbbbbbbbbbo..', '..oBbsbbbbsbBo..', '.obbssbbbbssbbo.', '.obxssxbbxssxbo.', '.oBbxsbbbbsxbBBo', '..oBBbbbbbbBBBBo', '.ooo.obbbbooBBBo'], 'colors': [{'name': 'Revenant', 'o': '#10281a', 'b': '#5ab868', 'B': '#3a8a4a', 'f': '#2a6a3a', 'k': '#10281a', 'x': '#2a2a2a', 's': '#6affea', 'e': '#10281a'}, {'name': 'Ashen', 'o': '#1a2a22', 'b': '#8aa88a', 'B': '#607a62', 'f': '#46604a', 'k': '#1a2a22', 'x': '#303838', 's': '#8ad8ff', 'e': '#1a2a22'}, {'name': 'Ember Scale', 'o': '#3a1408', 'b': '#e0784a', 'B': '#b0502a', 'f': '#8a3a1a', 'k': '#3a1408', 'x': '#2a2020', 's': '#ffd23a', 'e': '#3a1408'}, {'name': 'Violet Vengeance', 'o': '#241048', 'b': '#8a6ad8', 'B': '#6244b0', 'f': '#4a2c90', 'k': '#241048', 'x': '#2a2030', 's': '#ff8aff', 'e': '#241048'}], 'lines': ['i exploded. i got better.', 'overcharged. over it. over here.', "the souls gave me a second chance. i'm using it on revenge.", "who set off my implode?? ...i'll find out.", '*glares in several voices*', "i'm not angry. we're angry.", 'death was a setback.', 'unfinished business: yes. also a lot of souls.']}})
 # <<< SOULS
+# >>> DODOOM (written by tools/dodoom_apply.py)
+NEW_ANIMALS.update({'Dodoom': {'eyes': 5, 'noeyes': True, 'move': 'walk', 'speed': 0.8, 'mouth': False, 'body': ['................', '.....oooooo.....', '...oobbbbbboo...', '..owwwbbbbwwwo..', '.obwewbbbbwewbo.', '.obwwwbbbbwwwbo.', 'aobbbbkkkkbbbboa', 'aabbbbbKKbbbbbaa', '.obllllllllllbo.', '.obllllllllllbo.', '..ooolloollooo..', '...ffooffooff...'], 'colors': [{'name': 'Dusty', 'o': '#2a2218', 'b': '#c9b48c', 'l': '#f0e4c8', 'a': '#a8946c', 'k': '#ffb02a', 'K': '#c8741a', 'f': '#e0802a', 'w': '#ffffff', 'e': '#14101a'}, {'name': 'Sunny', 'o': '#3a2a0a', 'b': '#ffd84a', 'l': '#fff4b0', 'a': '#e0b030', 'k': '#ff8a2a', 'K': '#c85a14', 'f': '#e0702a', 'w': '#ffffff', 'e': '#14101a'}, {'name': 'Mud', 'o': '#1a140e', 'b': '#7a6248', 'l': '#b8a07c', 'a': '#5a4630', 'k': '#e8a028', 'K': '#a8741a', 'f': '#a8581a', 'w': '#ffffff', 'e': '#14101a'}, {'name': 'Berry', 'o': '#2a1030', 'b': '#b878d8', 'l': '#ecd0f8', 'a': '#8a50a8', 'k': '#ffc02a', 'K': '#d0881a', 'f': '#e8802a', 'w': '#ffffff', 'e': '#14101a'}], 'lines': ['*stares*', "i'm harmless. (don't test it.)", '*blinks. once. slowly*', 'peck. peck. peck. peck.', 'i remember everything you did.', 'nothing to see here. just a bird.']}})
+TAB_GROUPS[0][1].append('Dodoom')       # Dino World
+# <<< DODOOM
+# >>> ELEMENTALS (written by tools/elementals_apply.py)
+LEGENDS.update({'Starforge Ram': {'eyes': 5, 'move': 'walk', 'feet': True, 'mouth': False, 'speed': 0.7, 'lines': ["*CLANG* (that's my hello)", 'i was forged inside a falling star', 'my horns ring like a bell', "careful. i'm still a little hot.", 'ramming speed is the only speed'], 'body': ['hh............hh', 'hHh.oooooooo.hHh', 'hHhobbbbbbbbohHh', '.hhobbbbbbbbohh.', '..obbbbbbbbbbo..', '..obbbbbbbbbbo..', '..obbbbbbbbbbo..', '..obllllllllbo..', '.obbllllllllbbo.', '.obbggggggggbbo.', '.obbggggggggbbo.', '.oooooHHHHooooo.'], 'colors': [{'name': 'Starforge', 'l': '#b4bed4', 'o': '#10121c', 'b': '#8a94aa', 'h': '#c8d0e0', 'H': '#5a6278', 'r': '#e8f0ff', 'g': '#ff9a2a', 'p': '#ff9a8a', 'e': '#10121c'}, {'name': 'Nebula Steel', 'l': '#aa9ad8', 'o': '#0e0a1e', 'b': '#7a6aa8', 'h': '#b8a8e8', 'H': '#4a3a78', 'r': '#f0e8ff', 'g': '#4adaff', 'p': '#ff9ac8', 'e': '#0e0a1e'}]}, 'Bog Matriarch': {'eyes': 5, 'move': 'walk', 'feet': True, 'mouth': True, 'speed': 0.6, 'lines': ['*glorp*', 'the swamp is my kingdom. mind the puddles', "i brew a very strong tea. no, you can't have any", 'my warts are a crown, thank you', 'bubble bubble… hello, dear'], 'body': ['.....s.ss.s.....', '..oooossssoooo..', '.obbbbbbbbbbbbo.', 'obbwbbbbbbbbwbbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbbwbbbbwbbbbo', 'obttttttttttttbo', 'obbllllllllllbbo', '.obbllllllllllbbo.', '..oooooooooooo..'], 'colors': [{'name': 'Bog', 'l': '#c0e090', 'o': '#102a14', 'b': '#6aa83a', 's': '#c8e84a', 'w': '#e8f8a0', 't': '#a050c8', 'p': '#e8a090', 'e': '#102a14'}, {'name': 'Blight', 'l': '#d0b0e8', 'o': '#1a0a2a', 'b': '#8a5ab0', 's': '#e0ff6a', 'w': '#f0e0ff', 't': '#6aff4a', 'p': '#ffa0c0', 'e': '#1a0a2a'}]}, 'Glasswing Seraph': {'eyes': 5, 'move': 'flutter', 'feet': False, 'mouth': False, 'speed': 0.9, 'lines': ['*a soft chime, like a spoon on a glass*', "i'm made of spun sugar and sunrise", "hold still. i'm collecting the light", "even the shadows taste sweet when i'm near", '*shines gently on your cookie*'], 'body': ['....yyyyyyyy....', '....y......y....', 'hh..oobbbboo..hh', 'hhhoobbbbbboohhh', 'hhhobbbbbbbbohhh', '.hhobbbbbbbbohh.', '..obbbbbbbbbbo..', '..obpbbbbbbpbo..', '..obllllllllbo..', '.obbllllllllbbo.', '.obbbbbbbbbbbbo.', '.oooooo..oooooo.'], 'colors': [{'name': 'Sunrise', 'o': '#8a4a2a', 'b': '#fff0b0', 'h': '#ffffff', 'y': '#ffd84a', 'l': '#ffe08a', 'p': '#ffb0a0', 'e': '#6a3a1a'}, {'name': 'Moonglass', 'o': '#3a4a8a', 'b': '#e0ecff', 'h': '#ffffff', 'y': '#a8d8ff', 'l': '#c0d8ff', 'p': '#ffb0e0', 'e': '#2a3a6a'}]}, 'Dunescale Drake': {'eyes': 5, 'move': 'walk', 'feet': True, 'mouth': True, 'speed': 0.9, 'lines': ['*sand pours off my back*', "i sleep under the dunes. it's very cozy", 'the wind wrote my name in the sand', "don't worry. i only bury the rude ones", '*shakes, and the room fills with grit*'], 'body': ['....s..ss..s....', '..s.ssossoss.s..', '..sosbbbbbbsos..', '.sobbbbbbbbbbos.', 'sobbbbbbbbbbbbos', 'sobbbbbbbbbbbbos', 'sobbbbbbbbbbbbos', 'sobpbbbbbbbbpbos', 'bobbllllllllbbob', 'bbobbbllllbbbobb', '..obbbbbbbbbbo..', '...oooooooooo...'], 'colors': [{'name': 'Dune', 'o': '#3a2a10', 'b': '#e8c070', 's': '#c89a48', 'l': '#f6dca0', 'p': '#e8907a', 'e': '#2a1a08'}, {'name': 'Red Mesa', 'o': '#3a1408', 'b': '#d8784a', 's': '#a8502a', 'l': '#f0b890', 'p': '#ffa08a', 'e': '#2a0e06'}, {'name': 'Moon Sand', 'o': '#242a3a', 'b': '#c8d0e0', 's': '#8a96b0', 'l': '#eef2ff', 'p': '#f0a0c0', 'e': '#1a2030'}]}})
+LEGEND_WORLD.update({'Starforge Ram': 'Space World', 'Bog Matriarch': 'Plant World', 'Glasswing Seraph': 'Sweets World', 'Dunescale Drake': 'Dino World'})
+# <<< ELEMENTALS
+# >>> NEXUS (written by tools/nexus_apply.py: the five Nexus Blips; each wakes when you take its Core)
+NEXUS_ID = {'Nexus Griffin': 'obsidian', 'Nexus Manta': 'cobalt', 'Nexus Scorpion': 'amber', 'Nexus Cobra': 'crimson', 'Nexus Dragon': 'emerald'}
+NEXUS_NAME = {v: k for k, v in NEXUS_ID.items()}
+NEXUS_KINDS = list(NEXUS_ID)
+NEW_ANIMALS.update({'Nexus Griffin': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*wings click open*', 'Nexus online… mostly', "i'm the first Core. i'm kind of a big deal", '*polishes talons*'], 'body': ['ww..oooooooo..ww', 'wkw.obbbbbbo.wkw', 'wwwobbbbbbbbowww', 'kwwobbbbbbbbowwk', 'kwwobllbbllbowwk', '.kwovvvvvvvvowk.', '.kwovvvvvvvvowk.', '..wobbbnnbbbow..', '..womnnnnnnmow..', '...obmggggmbo...', '...obkkllkkbo...', '.aaooooooooooaa.'], 'colors': [{'name': 'Core', 'o': '#04040a', 'b': '#3a3e52', 'l': '#6a7090', 'k': '#20222e', 'v': '#10121c', 'w': '#4a5278', 'n': '#ffd23a', 'm': '#8a90a8', 'g': '#ffd23a', 'a': '#ffd23a', 'e': '#ffd23a'}]}, 'Nexus Manta': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*glides silently*', 'tide levels: nominal', 'wing span: excellent', 'bzzzt… hello'], 'body': ['..oo........oo..', '.okbo.oooo.obko.', 'owwbbbboobbbbwwo', 'owwbbbkkkkbbbwwo', 'wwwbbbbllbbbbwww', 'wwbvvvvvvvvvvbww', 'wwbvvvvvvvvvvbww', '.wobbkkkkkkbbow.', '..owbbggggbbwo..', '...owbbggbbwo...', '....owbkkbwo....', '.....ooggoo.....'], 'colors': [{'name': 'Core', 'o': '#06101e', 'b': '#2a62c8', 'l': '#7ab0ff', 'k': '#14306a', 'v': '#0a1630', 'w': '#1c4a9a', 'g': '#38f0ff', 'm': '#8aa0c0', 'e': '#38f0ff'}]}, 'Nexus Scorpion': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*clamps open and shut*', 'sandstorm protocol: standby', "my tail is a cannon. don't worry about it", 'armor integrity 100%'], 'body': ['......oggo......', 'oo....obbo....oo', 'okko..okko..okko', 'okbko.okko.okbko', '.okbboobboobbko.', '..obvvvvvvvvbo..', '..obvvvvvvvvbo..', '..obmbllllbmbo..', '...obbgllgbbo...', '...obbkkkkbbo...', '....obbkkbbo....', '.....oooooo.....'], 'colors': [{'name': 'Core', 'o': '#2a1604', 'b': '#c8801a', 'l': '#ffd88a', 'k': '#7a4a0a', 'v': '#1a0e02', 'g': '#ff6a1a', 'm': '#9a9aa8', 'e': '#ff6a1a'}]}, 'Nexus Cobra': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*hood flares, vents glow*', 'running warm. as usual', 'ssss-ystems nominal', "don't poke the Core"], 'body': ['.....oooooo.....', '....obbbbbbo....', '...obkbbbbkbo...', '.oobkbbllbbkboo.', 'obbbbbbllbbbbbbo', 'obvvvvvvvvvvvvbo', 'obvvvvvvvvvvvvbo', '.obbkgkkkkgkbbo.', '..obbmggggmbbo..', '...obbggggbbo...', '....obmkkmbo....', '..oooooooooooo..'], 'colors': [{'name': 'Core', 'o': '#2a0606', 'b': '#c8342a', 'l': '#ff8a6a', 'k': '#6a1410', 'v': '#1a0404', 'g': '#ffb02a', 'm': '#9aa0a8', 'e': '#ffe23a'}]}, 'Nexus Dragon': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*sniffs, steam from the nostrils*', "i'm a very serious dragon", 'canopy scan: all clear', '*vents crackle*'], 'body': ['.oo..........oo.', '.oko........oko.', '..okooobboooko..', '..obbbbbbbbbbo..', '.owbbbbllbbbbwo.', 'wwobvvvvvvvvboww', 'wwobvvvvvvvvboww', '.wobbnnkknnbbow.', '..obbllllllbbo..', '...obbggggbbo...', '....obbggbbo....', '.....oooooo.....'], 'colors': [{'name': 'Core', 'o': '#04140a', 'b': '#1f8a50', 'l': '#7affc0', 'k': '#0e4a2a', 'v': '#06180e', 'w': '#0e5a34', 'n': '#0a2a18', 'g': '#5affd8', 'm': '#8ab8a0', 'e': '#5affd8'}]}})
+TAB_GROUPS.append(('Nexus ⚡', list(NEXUS_ID)))
+# <<< NEXUS
 PROWL_KINDS = list(PROWL)
 
 
@@ -5114,6 +5140,19 @@ def event_on():
     return (EVENT["start"] <= today or EARLY_EVENT) and today <= EVENT["until"] and not event_paused()
 
 
+def anubis_perk(pet):
+    """🏺 Anubis in the Duat Gold skin (from a secret code) earns x4 hearts."""
+    if pet is None or AWAKEN_BASE.get(pet.kind, pet.kind) != "Anubis":
+        return False
+    cols = kind_colors(pet.kind)
+    return cols[pet.palette % len(cols)].get("name") == "Duat Gold"
+
+
+def awaken_locked(save, base):
+    """🏺 Judge Anubis is code-only for now."""
+    return base == "Anubis" and not save.get("creator") and "Anubis:Duat Gold" not in save.get("skins", [])
+
+
 def skin_locked(save, kind, idx):
     """Event skins (and special unlockable colors, like the Shadow crew) stay locked until you earn them."""
     cols = kind_colors(kind)
@@ -5984,6 +6023,10 @@ class Blip:
         self.menu.add_cascade(label="🔄 Updates", menu=upd)
         self.menu.add_command(label=f"{EVENT['icon']} {EVENT['name']}…", command=lambda: EventWindow(app))
         self.event_entry = self.menu.index("end")
+        self.menu.add_command(label="🏚️ The Manor…", command=lambda: ManorWindow(app))
+        self.menu.add_command(label="⚡ The Nexus…", command=lambda: NexusWindow(app))
+        self.menu.add_command(label="🎒 Bag…", command=lambda: BagWindow(app))
+        self.menu.add_command(label="🎄 Advent calendar…", command=lambda: AdventWindow(app))
         self.menu.add_command(label="💾 Save code (move your town)…", command=lambda: SaveCodeWindow(app))
         talk = tk.Menu(self.menu, tearoff=0)
         talk.add_command(label="💬 Join the Blipville Discord…", command=lambda: self.open_link(DISCORD_URL, "come say hi on discord!"))
@@ -6309,6 +6352,9 @@ class Blip:
         if base not in AWAKEN_CHAIN:
             return
         chain, stage = AWAKEN_CHAIN[base], awaken_stage(self.kind)
+        if awaken_locked(app.save, base) and not back and stage < len(chain):
+            self.say("a secret code wakes this one…", 3)
+            return
         if back or stage >= len(chain):                 # back to normal
             self.kind = base
             self.palette %= len(kind_colors(base))
@@ -6578,10 +6624,12 @@ class Blip:
         if base in AWAKEN_CHAIN:
             chain, stage = AWAKEN_CHAIN[base], awaken_stage(self.kind)
             again = ["", "again ", "a third time "][min(stage, 2)]
-            label = ("💤 Back to normal form" if stage >= len(chain) else
+            locked = awaken_locked(self.app.save, base) and stage < len(chain)
+            label = ("🔒 Awakening (a secret code unlocks it)" if locked else
+                     "💤 Back to normal form" if stage >= len(chain) else
                      f"✨ Awaken {again}into {chain[stage]}!" if self.app.awaken_level(base) > stage else
                      f"✨ Awaken {again}… (Awakening Crystal, {STAGE_COSTS[stage]} 💖)")
-            self.menu.entryconfigure(self.awaken_entry, label=label, state="normal")
+            self.menu.entryconfigure(self.awaken_entry, label=label, state="disabled" if locked else "normal")
             self.menu.entryconfigure(self.awaken_back_entry, state="normal" if 0 < stage < len(chain) else "disabled")
         else:
             self.menu.entryconfigure(self.awaken_entry, label="✨ Awaken (this Blip has no Awakened form)", state="disabled")
@@ -7304,10 +7352,11 @@ def load_custom_blips():
 # save is kept as save.bak.json, a broken save is copied aside before anything replaces it, and a failed write is
 # reported to the player instead of silently forgotten.
 SAVE_LISTS = ("awakened", "bad_dreams", "merch", "merch_kinds", "redeemed", "cryptids", "event_kinds", "ghosts", "gifts", "gods", "hatched", "hats_owned", "kaiju", "legends", "peeked",
-              "rivals_beaten", "skins", "trophies", "unlocked", "worlds", "gizmos")
+              "rivals_beaten", "skins", "trophies", "unlocked", "worlds", "gizmos", "apex_cores")
 SAVE_COUNTS = ("hearts", "nights_won")
 SAVE_FLAGS = ("auto_update", "climb", "cursor_play", "sound", "voices", "weather", "slot2")
-SAVE_DICTS = ("awaken_level", "event_points", "stats", "quests", "gizmo_quests")
+SAVE_INT_LISTS = ("advent",)
+SAVE_DICTS = ("awaken_level", "event_points", "stats", "quests", "gizmo_quests", "grudge", "inventory", "founder_placed", "founder_got")
 SAVE_NOTES = []                     # what happened while loading, shown to the player once
 SAVE_STATE = {"failed": 0.0, "warned": 0.0, "backed_up": 0.0}
 
@@ -7364,6 +7413,13 @@ def sanitize_save(data):
             if clean != d[k]:
                 fixed.append(k)
             d[k] = list(dict.fromkeys(clean))           # no duplicates either
+    for k in SAVE_INT_LISTS:
+        if k in d:
+            v = d[k] if isinstance(d[k], list) else []
+            clean = sorted({x for x in v if isinstance(x, int) and not isinstance(x, bool) and 1 <= x <= 24})
+            if clean != d[k]:
+                fixed.append(k)
+            d[k] = clean
     for k in SAVE_FLAGS:
         if k in d and not isinstance(d[k], bool):
             d[k] = bool(d[k]) if isinstance(d[k], (int, float)) else None; fixed.append(k)
@@ -8205,6 +8261,575 @@ class Sighting:
                                            "*rubs eyes* huh?", "it got away!"]), 3)
 
 
+# >>> MANOR (the Manor: seven hidden Founder statues, their trials, and the Fountain of Sins)
+FOUNDER_STATUES = [{"name":"Firstlight","job":"Creator (the centre of the star)","joke":"FIRSTLIGHT, the Spark. Made the first light for fun. Nobody asked.","body":["y..y.yy..yy.y..y",".y.yy.y..y.yy.y.","..yooooooooooy..",".oobbbbbbbbbBoo.","obbbbbbbbbbbbbBo","obvbbbbbbbbbbvBo","obbbbbbbbbbbbbBo","obpbbbbbbbbbbpBo","oBbbbyyyyyybbbBo",".obbbyyllyybbBo.",".oBBbbbvvbbbBBo.","..ooBBBBBBBBoo.."],"pal":{"o":"#3b3b41","b":"#bdbdc3","l":"#c4c4ca","p":"#a7a7ad","y":"#a6a6ac","v":"#5a5a60"},"col":{"o":"#1a1030","b":"#fff4d8","l":"#ffffff","p":"#ffb8c0","y":"#ffcf3a","v":"#5a3a8a","e":"#2a1a48"}},{"name":"Hourglint","job":"Time","joke":"HOURGLINT, Time. Please do not touch. Please do not wait either.","body":[".cccccccccccccc.",".obbbbbbbbbbbBo.",".obbbbbbbbbbbBo.","..obbbbbbbbbBo..","..obbbbbbbbbBo..","..obbbbbbbbbBo..","..opbbbbbbbbpo..","....oobbbBoo....","....oooyyooo....","...obbbbbbbBo...",".obbyyyyyyyybBo.",".cccccccccccccc."],"pal":{"o":"#3e3e44","b":"#717177","l":"#9c9ca2","c":"#95959b","w":"#babac0","k":"#47474d","y":"#94949a","p":"#9c9ca2"},"col":{"o":"#101c38","b":"#4a78c8","l":"#9ac0ff","c":"#d8b040","w":"#f4f0e0","k":"#3a2a10","y":"#ff9a3a","p":"#ff9ab4","e":"#0a1226"}},{"name":"Spanglow","job":"Space","joke":"SPANGLOW, Space. Plenty of room around this statue. Plenty.","body":["w...oooooooo...w","..ooobbbbbBooo..",".obbbbbbbbbbbBo.","obbbbbbbbbbbbbBo","obbwbbbbbbbbwbBo","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","cobbbbbbbbbbbBoc","ccobbbbbbbbbBocc","cccobbbbbbbBoccc",".ccooobbbBooocc.","....oooooooo...."],"pal":{"o":"#38383e","b":"#59595f","l":"#8a8a90","c":"#a7a7ad","w":"#c4c4ca","p":"#96969c"},"col":{"o":"#140a30","b":"#4a3a9a","l":"#a88ae8","c":"#ffd23a","w":"#ffffff","p":"#ff8ab4","e":"#ffe27a"}},{"name":"Duskmirror","job":"Underworld, the backwards world","joke":"DUSKMIRROR, the Backwards World. Plaque reads fine in a mirror.","body":["gg.oo......oo.gg","g.obbo....oBBog.",".obbbbooooBBBBo.","obbbbbbbkBBBBBBo","obbbbbbbkBBBBBBo","obbbbbbbkBBBBBBo","obbbbbbkkBBBBBBo","obpbbbbbkBBBBpBo","obbbbbbkkBBBBBBo",".obbbbbbkBBBBBo.",".ooBbbbbkBBBBoo.","..oooooookoooo.."],"pal":{"o":"#34343a","b":"#98989e","B":"#424248","l":"#acacb2","k":"#6b6b71","g":"#ffd23a","p":"#ffd23a"},"col":{"o":"#0c0818","b":"#b8a8f0","B":"#2a1a44","l":"#d8d0ff","k":"#d03a4a","g":"#ffd23a","p":"#ffd23a","e":"#ff5a6a"}},{"name":"Stonemantle","job":"Land","joke":"STONEMANTLE, the Land. Posed for this one. Hasn't moved since.","body":[".....oooooo.....","...oobwwwwBoo...","..obbbbwwbbbBo..",".obbbbbbbbbbbBo.","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","orbbbbbbbbbbbbro",".orrbbbbbbbbrro.",".oBbrrbbbbrrbBo.","..ooBBBBBBBBoo.."],"pal":{"o":"#38383e","b":"#6e6e74","l":"#939399","w":"#bbbbc1","r":"#818187","p":"#919197"},"col":{"o":"#1a0e0a","b":"#7a6a62","l":"#b8a8a0","w":"#f4f0ec","r":"#ff6a1a","p":"#ff8a6a","e":"#ffb83a"}},{"name":"Tidemantle","job":"Sea","joke":"TIDEMANTLE, the Sea. The statue is dry. It is not happy about it.","body":["...cccccc.......","..cwwwwwwc..cc..",".cwwccccwwccwwc.",".cwcobbbbbocwc..","obcbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","obpbbbbbbbbbbpBo","cbbbbbbbbbbbbbBc",".cbbbbbbbbbbbBc.",".oBbbbbbbbbbBBo.","..ooBBBBBBBBoo.."],"pal":{"o":"#38383e","b":"#6a6a70","l":"#9c9ca2","c":"#98989e","w":"#bdbdc3","p":"#9c9ca2"},"col":{"o":"#06142a","b":"#2a70d8","l":"#8ac8ff","c":"#58d8f0","w":"#e8f8ff","p":"#ff9ab4","e":"#06101e"}},{"name":"Rimeveil","job":"Frozen void","joke":"RIMEVEIL, the Frozen Void. Very cool. Very, very cool.","body":["w.w.w.w..w.w.w.w",".w.w.w.ww.w.w.w.","..oooowwwwoooo..",".obbbbbbbbbbbBo.","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","obpbbbbbbbbbbpBo","oBbbbbbbbbbbbbBo","oBbBbbbbbbbbBbBo","oBBBbbBbbBbbBBBo","w.wBw.wBBw.wBw.w"],"pal":{"o":"#44444a","b":"#a6a6ac","B":"#85858b","l":"#bdbdc3","w":"#c4c4ca","p":"#a5a5ab"},"col":{"o":"#14284a","b":"#a8d8f0","B":"#6aa0c8","l":"#eaf8ff","w":"#ffffff","p":"#ffb0d0","e":"#0a1a38"}}]
+MANOR_LW, MANOR_LH, MANOR_SC = 320, 180, 2
+MANOR_SPOT = [("hall", 126, 141), ("hall", 303, 152), ("tunnel", 62, 150), ("tunnel", 178, 150), ("tunnel", 250, 150), ("fountain", 52, 150), ("fountain", 268, 150)]
+MANOR_GEM = ["#ffd23a", "#4aa0ff", "#8a6aff", "#d03a4a", "#b09a88", "#2a90ff", "#b8f0ff"]
+MANOR_SINS = [("#e03a22", "“Break something.”"), ("#9a4ae0", "“You deserve a crown.”"), ("#e8b820", "“Just a little more.”"), ("#3ab85a", "“Why do they get one?”"),
+              ("#6a82c0", "“Later. Always later.”"), ("#e8802a", "“Is there any more?”"), ("#ee5aa6", "“Look at me.”")]
+MANOR_TITLE = {"hall": "The Manor", "tunnel": "Under the Town", "fountain": "The Fountain"}
+FOUNDER_DROP = QUEST_BOARD["at"][:10]                       # the Founders wake up on the same day as the Quest Board
+
+
+def manor_hot(room):
+    spots = [(f"st{i}", cx - 15, feet - 40, 30, 42) for i, (r, cx, feet) in enumerate(MANOR_SPOT) if r == room]
+    if room == "hall":
+        base = [("door", 38, 70, 44, 80), ("exit", 232, 66, 50, 84), ("paint", 128, 34, 64, 50), ("clock", 284, 40, 30, 70)]
+    elif room == "tunnel":
+        base = [("back", 0, 40, 36, 110), ("fwd", 284, 40, 36, 110)] + [(f"sin{i}", 46 + i * 33, 56, 24, 30) for i in range(7)]
+    else:
+        base = [("back", 0, 40, 36, 110), ("water", 100, 78, 120, 70)]
+    return base + spots
+
+
+def shade_hex(h, k):
+    n = int(h[1:], 16)
+    return "#%02x%02x%02x" % (int(((n >> 16) & 255) * k), int(((n >> 8) & 255) * k), int((n & 255) * k))
+
+
+class ManorWindow:
+    """🏚️ A hall, a cellar door, a tunnel under the town with seven plaques, and the Fountain of Sins.
+    Seven Founder statues are hidden around it. Find one, fit its stone, and the Founder wakes up in your town."""
+
+    def __init__(self, app):
+        self.app, self.room, self.msg, self.msg_until, self.beam, self.t0 = app, "hall", "", 0.0, None, time.monotonic()
+        self.win = tk.Toplevel(app.root)
+        self.win.title("Blipville: The Manor")
+        self.win.configure(bg="#0c0a14")
+        self.win.resizable(False, False)
+        self.win.attributes("-topmost", True)
+        self.c = tk.Canvas(self.win, width=MANOR_LW * MANOR_SC, height=MANOR_LH * MANOR_SC + 26, bg="#0c0a14", highlightthickness=0)
+        self.c.pack(padx=6, pady=6)
+        self.c.bind("<Button-1>", self.click)
+        self.c.bind("<Motion>", self.motion)
+        self.hover = None
+        got = app.founder_check()
+        if got:
+            self.say("🪨 You earned the " + " and ".join(got) + " Stone! Find its statue and place it.", 7)
+        else:
+            self.say("A quiet hall. Something is watching.", 4)
+        self.tick()
+
+    # ---- state helpers
+    def found(self):
+        return self.app.save.setdefault("manor_found", [])
+
+    def placed(self, i):
+        return bool(self.app.save.get("founder_placed", {}).get(str(i)))
+
+    def seen(self, i):
+        return i in self.found() or self.placed(i) or self.app.has_item(f"founderStone{i}")
+
+    def say(self, text, secs=3.0):
+        self.msg, self.msg_until = text, time.monotonic() + secs
+
+    # ---- input
+    def hit(self, e):
+        x, y = e.x / MANOR_SC, e.y / MANOR_SC
+        for id, hx, hy, hw, hh in reversed(manor_hot(self.room)):
+            if hx <= x < hx + hw and hy <= y < hy + hh:
+                return id
+        return None
+
+    def motion(self, e):
+        h = self.hit(e)
+        self.hover = h
+        self.c.config(cursor="hand2" if h else "")
+
+    def go(self, room):
+        if room == "__close":
+            self.win.destroy()
+            return
+        self.room = room
+        self.say({"hall": "The hall. Dust, and a faint hum.", "tunnel": "Seven plaques glow along the tunnel wall.",
+                  "fountain": "The water glows." if self.app.can_take_water() else "The basin is still. Come back tomorrow."}[room], 4)
+
+    def click(self, e):
+        h = self.hit(e)
+        if not h or self.beam:
+            return
+        a = self.app
+        if h.startswith("st"):
+            return self.tap_statue(int(h[2:]))
+        if self.room == "hall":
+            if h == "exit":
+                self.go("__close")
+            elif h == "door":
+                self.go("tunnel")
+            elif h == "paint":
+                self.say("The portrait's eyes follow you. Then it blinks.", 3)
+            elif h == "clock":
+                self.say("The clock ticks. Somewhere, something ticks back.", 3)
+        elif self.room == "tunnel":
+            if h == "back":
+                self.go("hall")
+            elif h == "fwd":
+                self.go("fountain")
+            elif h.startswith("sin"):
+                self.say(MANOR_SINS[int(h[3:])][1], 3)
+        else:
+            if h == "back":
+                self.go("tunnel")
+            elif h == "water":
+                if a.take_water():
+                    a.sound.play("fanfare")
+                    self.say("You fill a little vial. It is warm, and it hums.", 4)
+                else:
+                    self.say("The water is still. The fountain only gives one vial a day.", 4)
+
+    def tap_statue(self, i):
+        a, S = self.app, FOUNDER_STATUES[i]
+        if not self.seen(i):
+            self.found().append(i)
+            write_save(a.save)
+            self.say("A statue, hidden in the dust: " + S["name"] + "!", 5)
+        elif self.placed(i):
+            self.say(S["name"] + " is awake. It is somewhere in your town.", 4)
+        elif a.has_item(f"founderStone{i}"):
+            if a.place_founder(i):
+                self.beam = (i, time.monotonic(), False)
+                self.say("The stone fits. The socket begins to glow…", 4)
+        else:
+            self.say(S["joke"] + " " + a.founder_hint(i), 7)
+
+    # ---- drawing
+    def R(self, x, y, w, h, col):
+        k = MANOR_SC
+        self.c.create_rectangle(x * k, y * k, (x + w) * k, (y + h) * k, fill=col, outline="")
+
+    def draw_statue(self, i, cx, feet, now):
+        S, k = FOUNDER_STATUES[i], 1.6
+        live = self.placed(i) or (self.beam and self.beam[0] == i and now - self.beam[1] > 1.6)
+        pal = S["col"] if live else S["pal"]
+        x0, y0 = cx - 8 * k, feet - 12 * k - 9
+        self.R(cx - 14, feet - 8, 28, 4, "#6a667a")
+        self.R(cx - 14, feet - 5, 28, 3, "#3a3648")
+        self.R(cx - 14, feet - 8, 28, 1, "#8a869c")
+        for y, row in enumerate(S["body"]):
+            for x, ch in enumerate(row):
+                if ch == ".":
+                    continue
+                col = "#e8e8f0" if ch == "*" else pal.get(ch) or (shade_hex(pal[ch.lower()], 0.78) if ch.lower() in pal else "#8a8a96")
+                self.R(x0 + x * k, y0 + y * k, k + 0.2, k + 0.2, col)
+        gx, gy = x0 + 7 * k, y0 + 2 * k
+        self.R(gx - 1, gy - 1, k * 2 + 2, k * 2 + 2, MANOR_GEM[i] if live else "#05030a")
+        if self.hover == f"st{i}":
+            self.R(cx - 15, y0 - 4, 30, 40, "#2a2840")
+
+    def draw_room(self, now):
+        R, room = self.R, self.room
+        if room == "hall":
+            R(0, 0, 320, 180, "#1a1626")
+            R(0, 0, 320, 150, "#241e36")
+            for x in range(0, 320, 40):
+                R(x, 0, 2, 150, "#2e2744")
+            R(0, 150, 320, 30, "#14101e")
+            for x in range(0, 320, 32):
+                R(x, 150, 1, 30, "#2a2440")
+            R(38, 70, 44, 80, "#4a2e1a"); R(42, 74, 36, 76, "#3a2212"); R(72, 112, 3, 3, "#e8b820")            # the cellar door
+            R(232, 66, 50, 84, "#5a3a22"); R(236, 70, 42, 80, "#4a2e1a"); R(268, 112, 3, 3, "#e8b820")          # the way out
+            R(128, 34, 64, 50, "#6a4a22"); R(131, 37, 58, 44, "#2a2038")                                          # the portrait
+            R(150, 44, 20, 22, "#c8a888"); R(152, 40, 16, 8, "#4a3a2a"); R(155, 52, 3, 2, "#14101e"); R(163, 52, 3, 2, "#14101e")
+            R(284, 40, 30, 70, "#4a3a2a"); R(288, 46, 22, 22, "#e8dcc0"); R(298, 50, 1, 8, "#14101e"); R(298, 57, 6, 1, "#14101e")   # the tall clock
+        elif room == "tunnel":
+            R(0, 0, 320, 180, "#0e0c16")
+            for y in range(0, 150, 14):
+                for x in range((y // 14) % 2 * 10 - 10, 320, 20):
+                    R(x, y, 19, 13, "#1a1626")
+            R(0, 150, 320, 30, "#0a0810")
+            for i, (col, _w) in enumerate(MANOR_SINS):
+                pulse = 0.7 + 0.3 * math.sin(now * 2 + i)
+                R(46 + i * 33, 56, 24, 30, shade_hex(col, 0.35 * pulse))
+                R(48 + i * 33, 58, 20, 26, shade_hex(col, 0.7 * pulse))
+            R(0, 40, 36, 110, "#14101e"); R(284, 40, 36, 110, "#14101e")
+            R(10, 90, 16, 6, "#8a869c"); R(294, 90, 16, 6, "#8a869c")
+        else:
+            R(0, 0, 320, 180, "#0c0a18")
+            R(0, 150, 320, 30, "#0a0812")
+            R(100, 100, 120, 50, "#3a3648"); R(104, 104, 112, 44, "#2a2640")
+            glow = 0.6 + 0.4 * math.sin(now * 2)
+            water = "#7a3ae0" if self.app.can_take_water() else "#3a2a6a"
+            R(108, 96, 104, 12, shade_hex(water, glow if self.app.can_take_water() else 0.8))
+            R(150, 60, 20, 40, "#4a4660"); R(154, 62, 12, 36, shade_hex(water, glow))
+            R(0, 40, 36, 110, "#14101e"); R(10, 90, 16, 6, "#8a869c")
+        for i, (r, cx, feet) in enumerate(MANOR_SPOT):
+            if r != room:
+                continue
+            if self.seen(i):
+                self.draw_statue(i, cx, feet, now)
+            else:
+                ph = (now * 0.25 + i * 0.37) % 1
+                if ph < 0.12:
+                    R(cx + math.sin(i * 4) * 5, feet - 24, 2, 2, "#ffffff")
+        if self.beam:
+            i, t0, done = self.beam
+            e = now - t0
+            if e > 1.6 and not done:
+                self.beam = (i, t0, True)
+                self.app.founder_summon(i)
+            if e > 3.2:
+                self.beam = None
+            elif MANOR_SPOT[i][0] == room and e < 2.4:
+                cx, feet = MANOR_SPOT[i][1], MANOR_SPOT[i][2]
+                self.R(cx - 12, 0, 24, feet - 20, "#fff4d0")
+
+    def tick(self):
+        try:
+            if not self.win.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        now = time.monotonic()
+        c = self.c
+        c.delete("all")
+        self.draw_room(now)
+        h = MANOR_LH * MANOR_SC
+        c.create_rectangle(0, h, MANOR_LW * MANOR_SC, h + 26, fill="#0c0a14", outline="")
+        c.create_text(8, h + 13, anchor="w", fill="#ffd23a", font=("Segoe UI", 10, "bold"), text=MANOR_TITLE[self.room])
+        if now < self.msg_until:
+            c.create_text(MANOR_LW * MANOR_SC - 8, h + 13, anchor="e", fill="#e8e4f4", font=("Segoe UI", 9), text=self.msg, width=MANOR_LW * MANOR_SC - 130)
+        self.win.after(60, self.tick)
+# <<< MANOR
+
+# >>> NEXUS WINDOW (written by tools/nexus_apply.py)
+class NexusWindow:
+    """⚡ The five Cores. Click one: it goes in your Bag and its Nexus Blip wakes up. (The trials come later.)"""
+    ORDER = ["obsidian", "crimson", "cobalt", "amber", "emerald"]
+
+    def __init__(self, app):
+        self.app = app
+        self.win = tk.Toplevel(app.root)
+        self.win.title("Blipville: Nexus")
+        self.win.configure(bg="#1d1a2e")
+        self.win.resizable(False, False)
+        self.win.attributes("-topmost", True)
+        tk.Label(self.win, text="⚡ The Nexus", font=("Segoe UI", 15, "bold"), fg="#ffd23a", bg="#1d1a2e").pack(padx=12, pady=(10, 2))
+        tk.Label(self.win, text="Five Cores sleep here. Click one to take it and wake its Blip.", fg="#c8c4e0", bg="#1d1a2e", font=("Segoe UI", 9)).pack()
+        self.row = tk.Frame(self.win, bg="#1d1a2e")
+        self.row.pack(padx=12, pady=8)
+        self.msg = tk.Label(self.win, text="", fg="#ffffff", bg="#1d1a2e", font=("Segoe UI", 10), wraplength=380)
+        self.msg.pack(pady=(0, 4))
+        tk.Button(self.win, text="Close", command=self.win.destroy).pack(pady=(0, 10))
+        self.draw()
+
+    def draw(self):
+        for w in self.row.winfo_children():
+            w.destroy()
+        have = self.app.save.get("apex_cores", [])
+        for cid in self.ORDER:
+            f = tk.Frame(self.row, bg="#2a2640", highlightthickness=2, highlightbackground="#ffd23a" if cid in have else "#3a3458")
+            f.pack(side="left", padx=4)
+            cv = tk.Canvas(f, width=64, height=64, bg="#2a2640", highlightthickness=0)
+            cv.pack(padx=4, pady=(4, 0))
+            BagWindow.paint(cv, cid + "Core", 4, 4, 4)
+            if cid not in have:
+                cv.create_rectangle(0, 0, 64, 64, fill="#1d1a2e", stipple="gray50", outline="")
+            tk.Label(f, text=NEXUS_NAME[cid][6:] if cid in have else "???", fg="#ffffff" if cid in have else "#8a86a8", bg="#2a2640", font=("Segoe UI", 9, "bold")).pack(pady=(0, 4))
+            for w in (f, cv):
+                w.bind("<Button-1>", lambda e, c=cid: self.take(c))
+
+    def take(self, cid):
+        app = self.app
+        have = app.save.setdefault("apex_cores", [])
+        kind = NEXUS_NAME[cid]
+        if cid not in have:
+            have.append(cid)
+            app.give_item(cid + "Core")
+            app.sound.play("fanfare")
+            self.msg.config(text=f"The {cid.title()} Core is yours. {kind} wakes up!")
+        else:
+            self.msg.config(text=f"{kind} is already awake.")
+        write_save(app.save)
+        if not any(p.kind == kind for p in app.pets):
+            pet = app.add_pet(kind, kind, greet=False)
+            if pet:
+                pet.say("⚡ Nexus online!", 4)
+                pet.burst("heart", 10)
+        self.draw()
+# <<< NEXUS WINDOW
+
+
+# >>> INVENTORY (the Bag: same items and save key as the website)
+CORE_ORB = ["....oooo....", "..oobbbboo..", ".obbllbbbbo.", ".oblllbbbbo.", "obbllbggbbBo", "obbbbgggbbBo", "obbbbgggbbBo", "obbbbbggbBBo", ".obbbbbbbBo.", ".oBbbbbbBBo.", "..ooBBBBoo..", "....oooo...."]
+STAR_ART = [".....ee.....", ".....ee.....", "....eeee....", "kkkkeeeeaaaa", ".kkkkeeaaaa.", "..kkkwwaaa..", "...kkwwaa...", "..ccwwwwrr..", "..ccc..rrr..", ".cccc..rrrr.", ".ccc....rrr.", ".cc......rr."]
+VIAL_ART = ["...cc...", "...gg...", "..gllg..", "..gwwg..", ".gwWWwg.", ".gwWWwg.", ".gwwwwg.", "..gggg.."]
+ITEMS = {
+    "obsidianCore": {"name": "Obsidian Core", "art": CORE_ORB, "pal": {"o": "#0a0a14", "b": "#2a2e44", "B": "#1a1c2c", "l": "#6a7090", "g": "#ffd23a"}, "text": "The black Core. It woke the griffin."},
+    "crimsonCore": {"name": "Crimson Core", "art": CORE_ORB, "pal": {"o": "#2a0606", "b": "#c8342a", "B": "#8a1c14", "l": "#ff8a6a", "g": "#ffe08a"}, "text": "Warm as magma. It woke the cobra."},
+    "cobaltCore": {"name": "Cobalt Core", "art": CORE_ORB, "pal": {"o": "#06101e", "b": "#2a62c8", "B": "#1a3a80", "l": "#7ab0ff", "g": "#aaffff"}, "text": "Cold and bright. It woke the manta."},
+    "amberCore": {"name": "Amber Core", "art": CORE_ORB, "pal": {"o": "#2a1604", "b": "#c8801a", "B": "#8a5410", "l": "#ffd88a", "g": "#fff4c0"}, "text": "Heavy as sandstone. It woke the scorpion."},
+    "emeraldCore": {"name": "Emerald Core", "art": CORE_ORB, "pal": {"o": "#04140a", "b": "#1f8a50", "B": "#0e5a30", "l": "#7affc0", "g": "#d8fff0"}, "text": "Green as the canopy. It woke the dragon."},
+    "waterOfSins": {"name": "Water of Sins", "art": VIAL_ART, "pal": {"g": "#c8d0e8", "w": "#7a3ae0", "W": "#b07aff", "c": "#6a5a40", "l": "#ffffff"}, "use": "sin", "text": "From the fountain under the Manor. Use it on a Blip... it may change it forever."},
+    "prismPotion": {"name": "Prism Potion", "art": VIAL_ART, "pal": {"g": "#dfe6f5", "w": "#ff6ac8", "W": "#6ae8ff", "c": "#8a6a40", "l": "#ffffff"}, "use": "prism", "text": "Pour it on one Blip: every colour on it becomes yours to change, any time, for free."},
+    "nexusStar": {"name": "Nexus Star", "art": STAR_ART, "pal": {"e": "#3ae88a", "a": "#ffb02a", "r": "#ff5a3a", "c": "#4a90ff", "k": "#8a90b8", "w": "#ffffff"}, "text": "The five Cores, joined into one. It points somewhere..."},
+}
+FOUNDER_NAMES = ["Firstlight", "Hourglint", "Spanglow", "Duskmirror", "Stonemantle", "Tidemantle", "Rimeveil"]
+_FSTONE = [["#8a6a00", "#ffd23a", "#b88a10", "#fff4b0", "#ffffff"], ["#0a1a3a", "#4aa0ff", "#2a68c0", "#a8d4ff", "#ffe0a0"], ["#1a0e3a", "#8a6aff", "#5a3ac0", "#c8b8ff", "#ffffff"],
+           ["#2a0610", "#d03a4a", "#8a1c2c", "#ff8a98", "#ffd23a"], ["#2a2018", "#b09a88", "#7a6a5c", "#e0d0c0", "#ffffff"], ["#04162e", "#2a90ff", "#1a5aa8", "#8ac8ff", "#d8fff8"],
+           ["#102838", "#b8f0ff", "#7ab8d8", "#f0ffff", "#ffffff"]]
+for _i, (_n, _c) in enumerate(zip(FOUNDER_NAMES, _FSTONE)):
+    ITEMS[f"founderStone{_i}"] = {"name": f"{_n} Stone", "art": CORE_ORB, "pal": dict(zip("obBlg", _c)),
+                                  "text": "A stone cut for one of the Founders' statues. It fits a socket in the Manor's gallery."}
+
+
+def item_cells(item):
+    """(row, col, color) for an item sprite, with an automatic dark outline (not for the round Cores)."""
+    rows, pal, out = item["art"], item["pal"], []
+    filled = lambda r, k: 0 <= r < len(rows) and 0 <= k < len(rows[r]) and rows[r][k] != "."
+    if rows is not CORE_ORB:
+        for r, row in enumerate(rows):
+            for k, ch in enumerate(row):
+                if ch != ".":
+                    for dr, dk in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                        if not filled(r + dr, k + dk):
+                            out.append((r + dr, k + dk, "#14101e"))
+    for r, row in enumerate(rows):
+        for k, ch in enumerate(row):
+            if ch != ".":
+                out.append((r, k, pal.get(ch, "#ff00ff")))
+    return out
+
+
+class BagWindow:
+    """🎒 Your potions, Cores and stones."""
+
+    def __init__(self, app):
+        self.app, self.sel = app, None
+        self.win = tk.Toplevel(app.root)
+        self.win.title("Blipville: Bag")
+        self.win.configure(bg="#1d1a2e")
+        self.win.resizable(False, False)
+        self.win.attributes("-topmost", True)
+        tk.Label(self.win, text="🎒 Your bag", font=("Segoe UI", 15, "bold"), fg="#ffd23a", bg="#1d1a2e").pack(padx=12, pady=(10, 4))
+        self.grid = tk.Frame(self.win, bg="#1d1a2e")
+        self.grid.pack(padx=12, pady=4)
+        self.detail = tk.Frame(self.win, bg="#2a2640", width=360, height=130)
+        self.detail.pack(padx=12, pady=6, fill="x")
+        self.detail.pack_propagate(False)
+        tk.Button(self.win, text="Close", command=self.win.destroy).pack(pady=(0, 10))
+        self.draw()
+
+    @staticmethod
+    def paint(c, id, x, y, s):
+        for r, k, color in item_cells(ITEMS[id]):
+            c.create_rectangle(x + k * s, y + r * s, x + (k + 1) * s, y + (r + 1) * s, fill=color, outline="")
+
+    def draw(self):
+        inv = self.app.inventory()
+        rank = lambda i: (0 if ITEMS[i].get("use") else 1 if ITEMS[i]["name"].endswith("Core") else 2 if ITEMS[i]["name"].endswith("Stone") else 3, ITEMS[i]["name"])
+        ids = sorted([k for k, n in inv.items() if k in ITEMS and n > 0], key=rank)
+        for w in self.grid.winfo_children():
+            w.destroy()
+        cells = max(12, -(-len(ids) // 4) * 4)
+        for n in range(cells):
+            f = tk.Frame(self.grid, bg="#2a2640", width=70, height=70, highlightthickness=2, highlightbackground="#ffd23a" if n < len(ids) and ids[n] == self.sel else "#3a3458")
+            f.grid(row=n // 4, column=n % 4, padx=3, pady=3)
+            f.pack_propagate(False)
+            if n < len(ids):
+                i = ids[n]
+                cv = tk.Canvas(f, width=60, height=60, bg="#2a2640", highlightthickness=0)
+                cv.pack()
+                self.paint(cv, i, 6, 6, 4)
+                if inv[i] > 1:
+                    cv.create_text(54, 52, text=f"×{inv[i]}", fill="#ffffff", font=("Segoe UI", 9, "bold"), anchor="se")
+                cv.bind("<Button-1>", lambda e, i=i: self.pick(i))
+        for w in self.detail.winfo_children():
+            w.destroy()
+        if self.sel not in ids:
+            self.sel = ids[0] if ids else None
+        if not self.sel:
+            tk.Label(self.detail, text="Nothing here yet. Potions, Cores and stones you find show up in your bag.", fg="#c8c4e0", bg="#2a2640",
+                     wraplength=330, font=("Segoe UI", 10)).pack(expand=True)
+            return
+        i = self.sel
+        cv = tk.Canvas(self.detail, width=80, height=80, bg="#2a2640", highlightthickness=0)
+        cv.pack(side="left", padx=8)
+        self.paint(cv, i, 4, 4, 6)
+        box = tk.Frame(self.detail, bg="#2a2640")
+        box.pack(side="left", fill="both", expand=True, padx=4)
+        tk.Label(box, text=ITEMS[i]["name"] + (f" ×{inv[i]}" if inv[i] > 1 else ""), font=("Segoe UI", 11, "bold"), fg="#ffffff", bg="#2a2640", anchor="w").pack(fill="x")
+        tk.Label(box, text=ITEMS[i]["text"], font=("Segoe UI", 9), fg="#c8c4e0", bg="#2a2640", wraplength=230, justify="left", anchor="w").pack(fill="x")
+        use = ITEMS[i].get("use")
+        if use:
+            tk.Button(box, text="Use", command=lambda: self.app.use_item(i, self)).pack(anchor="w", pady=4)
+
+    def pick(self, i):
+        self.sel = i
+        self.draw()
+# <<< INVENTORY
+
+
+ADVENT = {"month": 12, "last": 24, "until": 31, "hat": "Santa Hat", "big": (6, 12, 18), "big_bonus": 100}
+
+
+def advent_hearts(d):
+    return 300 if d == 24 else 10 + d * 5
+
+
+class AdventWindow:
+    """🎄 24 doors, one a day from Dec 1 to Dec 24. Every door you missed is still yours for free."""
+
+    def __init__(self, app):
+        self.app = app
+        self.win = tk.Toplevel(app.root)
+        self.win.title("Blipville: Advent calendar")
+        self.win.configure(bg="#14301f")
+        self.win.resizable(False, False)
+        self.win.attributes("-topmost", True)
+        tk.Label(self.win, text="🎄 Advent Calendar", font=("Segoe UI", 16, "bold"), fg="#ffd23a", bg="#14301f").pack(padx=14, pady=(12, 2))
+        self.intro = tk.Label(self.win, text="", font=("Segoe UI", 10), fg="#e8f4e8", bg="#14301f", wraplength=360, justify="center")
+        self.intro.pack(padx=14)
+        self.grid = tk.Frame(self.win, bg="#14301f")
+        self.grid.pack(padx=14, pady=10)
+        self.msg = tk.Label(self.win, text="", font=("Segoe UI", 10, "bold"), fg="#ffd23a", bg="#14301f")
+        self.msg.pack(pady=(0, 4))
+        tk.Button(self.win, text="Close", command=self.win.destroy).pack(pady=(0, 12))
+        self.draw()
+
+    def draw(self):
+        app = self.app
+        for w in self.grid.winfo_children():
+            w.destroy()
+        today, got = app.advent_today(), app.save.get("advent", [])
+        missed = [d for d in range(1, today) if d not in got]
+        self.intro.config(text="The doors open on Dec 1." if today < 1 else
+                          f"You missed {len(missed)} door{'s' if len(missed) != 1 else ''}, so they're all free. Click any glowing door!" if missed else
+                          "One new door every day until Dec 24. Come back tomorrow!")
+        for d in range(1, ADVENT["last"] + 1):
+            opened, ready = d in got, d <= today
+            star = "★" if (d in ADVENT["big"] or d == ADVENT["last"]) else ""
+            txt = f"✓\n+{advent_hearts(d)}" if opened else f"{d}{star}"
+            bg = "#3a2a4a" if opened else "#c8342a" if ready else "#2a4a3a"
+            b = tk.Button(self.grid, text=txt, width=5, height=2, bg=bg, fg="#ffd23a" if opened else "#ffffff", font=("Segoe UI", 11, "bold"),
+                          relief="raised", bd=2, activebackground="#e04a3a", command=lambda d=d: self.click(d))
+            b.grid(row=(d - 1) // 6, column=(d - 1) % 6, padx=3, pady=3)
+
+    def click(self, d):
+        app = self.app
+        if d > app.advent_today():
+            self.msg.config(text=f"Door {d} opens on Dec {d}.")
+            return
+        r = app.advent_open(d)
+        if r:
+            self.msg.config(text=r)
+        self.draw()
+
+
+class WildDodoom:
+    """🐦 A wild Dodoom wanders along the bottom of your screen (rare). It picks one of your Blips and BONKS it:
+    knocks it over, or steals 1 💖. Click it and it waddles away, staring at you the whole time."""
+
+    def __init__(self, app, target):
+        self.app, self.target = app, target
+        self.kind, self.mode, self.stare, self.last = "Dodoom", "in", False, time.monotonic()
+        self.color = random.randrange(len(kind_colors("Dodoom")))
+        self.root = root = tk.Toplevel(app.root)
+        root.withdraw()
+        root.overrideredirect(True)
+        root.attributes("-topmost", True)
+        bg = KEY
+        if sys.platform == "win32" and not LAYERED:
+            root.attributes("-transparentcolor", KEY)
+        elif sys.platform == "darwin":
+            try:
+                root.attributes("-transparent", True)
+                bg = "systemTransparent"
+            except tk.TclError:
+                pass
+        root.config(bg=bg)
+        self.cw, self.ch = ART_W * SCALE, ART_H * SCALE
+        self.canvas = make_canvas(root, self.cw, self.ch, bg)
+        self.canvas.pack()
+        self.canvas.bind("<ButtonPress-1>", self.on_click)
+        self.left, _top, self.right, self.bottom = work_area(root)
+        from_left = random.random() < 0.5
+        self.x = self.left - self.cw if from_left else self.right
+        self.dir = 1 if from_left else -1
+        self.born = time.monotonic()
+        show_window(root, self.canvas, self.cw, self.ch, self.x, self.bottom - self.ch)
+        target.say("...is that a bird?", 3)
+
+    def art(self, now):
+        v = VARIANTS["Dodoom"]
+        pal = {**kind_colors("Dodoom")[self.color], **v.get("extra", {})}
+        g = [[px_color(pal, ch) if ch != "." else None for ch in row] + [None] * (ART_W - len(row)) for row in v["body"]]
+        g.append([None] * ART_W)
+        return g[:ART_H] if len(g) > ART_H else g
+
+    def draw(self, now):
+        c = self.canvas
+        c.delete("all")
+        bob = abs(math.sin((now - self.born) * (5 if self.stare else 8))) * 4
+        for y, row in enumerate(self.art(now)):
+            x = 0
+            while x < ART_W:
+                color = row[x]
+                if color is None:
+                    x += 1
+                    continue
+                x2 = x
+                while x2 + 1 < ART_W and row[x2 + 1] == color:
+                    x2 += 1
+                c.create_rectangle(x * SCALE, y * SCALE - bob, (x2 + 1) * SCALE, (y + 1) * SCALE - bob, fill=color, outline="")
+                x = x2 + 1
+        if isinstance(c, PixelCanvas):
+            c.flush()
+
+    def step(self, now):
+        dt = min(0.1, now - self.last)
+        self.last = now
+        t = self.target
+        if self.mode == "in":
+            if t not in self.app.pets or t.state == "held":
+                self.mode = "out"
+            else:
+                cx = t.wx + W / 2 - self.cw / 2
+                self.dir = 1 if cx > self.x else -1
+                self.x += self.dir * 150 * dt
+                if abs(cx - self.x) < 40:                                   # BONK
+                    self.mode, self.bonk_at = "bonked", now
+                    if self.app.hearts() > 0 and random.random() < 0.5:
+                        self.app.save["hearts"] = self.app.hearts() - 1
+                        write_save(self.app.save)
+                        t.say("my heart!!", 2.5)
+                        t.show_reward("-1 💖")
+                    else:
+                        t.vx, t.vy = self.dir * 16, -22
+                        t.set_state("fall")
+                        t.say("bonk!", 2)
+                    self.app.sound.play("thud") if "thud" in getattr(self.app.sound, "names", ["thud"]) else self.app.sound.play("boing")
+        elif self.mode == "bonked":
+            if now - self.bonk_at > 1.1:
+                self.mode, self.dir = "out", -self.dir
+        else:
+            self.x += self.dir * (80 if self.stare else 170) * dt
+        if self.x < self.left - self.cw - 20 or self.x > self.right + 20:
+            self.leave()
+            return
+        self.root.geometry(f"+{int(self.x)}+{int(self.bottom - self.ch)}")
+        self.draw(now)
+
+    def on_click(self, e):
+        if self.mode != "bonked" and not self.stare:
+            self.stare, self.mode = True, "out"
+            self.dir = -1 if self.x + self.cw / 2 < (self.left + self.right) / 2 else 1
+            self.app.sound.play("boing")
+            witness = next((p for p in self.app.pets if p.state not in ("sleep", "held")), None)
+            if witness:
+                witness.say("it's still staring at me...", 3)
+
+    def leave(self):
+        if self in self.app.sightings:
+            self.app.sightings.remove(self)
+        try:
+            if isinstance(self.canvas, PixelCanvas):
+                self.canvas.destroy()
+            self.root.destroy()
+        except tk.TclError:
+            pass
+
+
 # ----------------------------------------------------------------------------- self-updating (Windows .exe)
 # The app checks GitHub now and then. If there's a newer Blipville.exe it asks first, then downloads it,
 # saves the town, swaps the file and starts again. Running from source (blip.pyw), it just links to the download.
@@ -8635,7 +9260,7 @@ SAVE_CODE_KEYS = {"hearts": "hearts", "hatched": "hatched", "hats_owned": "hatsO
                   "ghosts": "ghosts", "trophies": "trophies", "stats": "stats", "awakened": "awakened", "awaken_level": "awakenLevel",
                   "rivals_beaten": "rivalsBeaten", "slot2": "slot2", "skins": "skins", "event_points": "eventPoints", "event_kinds": "eventKinds",
                   "gods": "gods", "bad_dreams": "badDreams", "merch": "merch", "merch_kinds": "merchKinds", "redeemed": "redeemed",
-                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests", "transfer": "transfer"}
+                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests", "transfer": "transfer", "grudge": "grudge", "advent": "advent", "inventory": "inventory", "founder_placed": "founderPlaced", "founder_got": "founderGot", "water_day": "waterDay", "apex_cores": "apexNexusCores"}
 
 
 def make_save_code(save, town):
@@ -8665,13 +9290,15 @@ def read_save_code(text):
                 continue
             if k in ("hearts", "nights_won"):
                 v = max(0, int(v))
-            elif k in ("stats", "awaken_level", "event_points"):
+            elif k in ("stats", "awaken_level", "event_points", "grudge", "inventory", "founder_placed", "founder_got"):
                 v = {str(a): int(b) for a, b in dict(v).items()}
+            elif k == "advent":
+                v = sorted({int(x) for x in v if str(x).isdigit() and 1 <= int(x) <= 24})
             elif k == "world":
                 v = str(v) if v else None
             elif k == "slot2":
                 v = bool(v)
-            elif k == "transfer":
+            elif k in ("transfer", "water_day"):
                 v = str(v)
             else:
                 v = [str(x) for x in v]
@@ -9085,6 +9712,22 @@ _NEW_TYPES.setdefault('splash', set()).update({'Deckhand', 'Inkbeard'}); _NEW_TY
 # >>> GLOWSPINNER TYPE (written by tools/glowspinner_apply.py)
 _NEW_TYPES.setdefault('volt', set()).add('Glowspinner')
 # <<< GLOWSPINNER TYPE
+# >>> DODOOM TYPE (written by tools/dodoom_apply.py)
+_NEW_TYPES.setdefault('stone', set()).add('Dodoom')       # stubborn and tanky
+# <<< DODOOM TYPE
+# >>> ELEMENTALS TYPE (written by tools/elementals_apply.py)
+_NEW_TYPES.setdefault('metal', set()).add('Starforge Ram')
+_NEW_TYPES.setdefault('toxic', set()).add('Bog Matriarch')
+_NEW_TYPES.setdefault('light', set()).add('Glasswing Seraph')
+_NEW_TYPES.setdefault('sand', set()).add('Dunescale Drake')
+# <<< ELEMENTALS TYPE
+# >>> NEXUS TYPE (written by tools/nexus_apply.py)
+_NEW_TYPES.setdefault('cosmic', set()).add('Nexus Griffin')
+_NEW_TYPES.setdefault('splash', set()).add('Nexus Manta')
+_NEW_TYPES.setdefault('stone', set()).add('Nexus Scorpion')
+_NEW_TYPES.setdefault('spark', set()).add('Nexus Cobra')
+_NEW_TYPES.setdefault('sprout', set()).add('Nexus Dragon')
+# <<< NEXUS TYPE
 # >>> PROTOBLIP TYPE (written by tools/protoblip_apply.py)
 _NEW_TYPES.setdefault('cosmic', set()).add('Protoblip')
 # <<< PROTOBLIP TYPE
@@ -9191,10 +9834,11 @@ def _arena_stats(kind):
                  "sprout" if base in _SPROUT or tab.startswith("Plants") else ["spark", "splash", "sprout"][h % 3])
     tier = CREATOR_TIER.get(base) or (1.2 if base in LEGENDS or base in KAIJU else 1.12 if base in RARE or base in CRYPTIDS or base in GHOSTS
             else 1.15 if base in EGYPT_GODS else 1.1 if base in ROBOTS else 1.05 if base in GIFTS else 1.0)
+    lv = 2 if tier >= 1.15 else 1 if tier > 1.0 else 0
     if kind in AWAKEN_BASE:
         tier *= 1.25 * 1.18 ** (awaken_stage(kind) - 1)
     v = VARIANTS[base]
-    return {"type": kind_type, **({"type2": DUAL_TYPES[base][1]} if base in DUAL_TYPES else {}), "hp": round((70 + h % 41) * tier), "atk": round((15 + (h >> 8) % 9) * tier),
+    return {"lv": lv, "type": kind_type, **({"type2": DUAL_TYPES[base][1]} if base in DUAL_TYPES else {}), "hp": round((70 + h % 41) * tier), "atk": round((15 + (h >> 8) % 9) * tier),
             "spd": round((6 + (h >> 16) % 10) * v.get("speed", 1.0) * (1.1 if kind in AWAKEN_BASE else 1)),
             "move": FORM_MOVES.get(kind) or (f"{kind.split()[0]} Nova" if kind in AWAKEN_BASE else ARENA_MOVES[kind_type][(h >> 4) % 3])}
 
@@ -9235,6 +9879,25 @@ ARENA_STATS = {k: _arena_stats(k) for k in VARIANTS}
 for _k, _st in ARENA_STATS.items():
     _st["moves"] = _arena_moves(_k, _st)
 
+
+# >>> DODOOM STATS (written by tools/dodoom_apply.py)
+# Dodoom: low attack, high HP, and a "def" (a slice of every hit is shrugged off). Underestimated: less damage from Blips with a higher
+# power level (lv: common 0, rare and friends 1, legends 2, plus +1 per Awakening). Peck of Doom: weak, but +25% per use in one battle (up to 8 uses).
+# Grudge: every KO of one species gives Dodoom a lasting bonus against it (+2% each, up to +50%), saved with the player's save.
+DODOOM_PASSIVE = {"def": 0.15, "under": 0.12, "under_cap": 0.4, "stack": 0.25, "stack_max": 8, "grudge": 0.02, "grudge_cap": 0.5}
+for _dk, _hp, _atk, _spd, _hits in (("Dodoom", 112, 13, 5, 1), ("Dodoom Supreme", 150, 17, 6, 2)):
+    if _dk in ARENA_STATS:
+        _s = ARENA_STATS[_dk]
+        _s.update({"type": "stone", "hp": _hp, "atk": _atk, "spd": _spd, "def": DODOOM_PASSIVE["def"], "dodoom": True, "move": "Peck of Doom"})
+        _s["moves"][0] = {"name": "Peck of Doom", "type": "stone", "power": 0.75, "acc": 1.0, "stack": DODOOM_PASSIVE["stack"], "hits": _hits}
+# <<< DODOOM STATS
+# >>> NEXUS STATS (written by tools/nexus_apply.py)
+for _nk, _nt in {'Nexus Griffin': 'cosmic', 'Nexus Manta': 'splash', 'Nexus Scorpion': 'stone', 'Nexus Cobra': 'spark', 'Nexus Dragon': 'sprout'}.items():
+    if _nk in ARENA_STATS:
+        ARENA_STATS[_nk].update({"type": _nt, "hp": 140, "atk": 24, "spd": 12, "move": "Core Strike"})
+        ARENA_STATS[_nk]["moves"] = [{"name": "Core Strike", "type": _nt, "power": 1.3, "acc": 1.0}, {"name": "Nexus Dash", "type": _nt, "power": 0.8, "acc": 1.0, "fast": True},
+                                    {"name": "Core Burst", "type": _nt, "power": 1.9, "acc": 0.75}, {"name": "Snack", "type": "", "power": 0, "acc": 1.0, "heal": SNACK_HEAL}]
+# <<< NEXUS STATS
 # Arena backgrounds: little scenes 120 x 40 "units" (y down), drawn behind the battle. Shapes: ["rect", color, x, y, w, h],
 # ["poly", color, [x, y, x, y, ...]], ["circ", color, cx, cy, r], ["pix", sprite, x, y, unit] (a sprite from ARENA_PIX).
 ARENA_PIX = {
@@ -9403,6 +10066,10 @@ class Fighter:
         self.max_hp = self.hp = st["hp"]
         self.snacked = False                              # 🍪 one Snack per Blip per battle
         self.atk_mult = 1.0
+        if self.base == OWNER_KIND and self.color == 0:    # 👑 the gold Owner skin hits and endures 10x
+            self.atk_mult = OWNER_MULT
+            self.max_hp = self.hp = st["hp"] * OWNER_MULT
+        self.pecks = 0                                    # 🐦 Dodoom's Peck of Doom stacks up within one battle
 
     @property
     def awakened(self):
@@ -9433,6 +10100,7 @@ class Battle:
         self.turn = 0
         self.winner = None
         self.last = None                                  # (attacker side, damage, effective)
+        self.grudge = {}                                  # 🐦 Dodoom's Grudge: species -> KOs (the Arena points this at the save)
 
     def active(self, side):
         return self.sides[side][self.idx[side]] if self.idx[side] < len(self.sides[side]) else None
@@ -9537,15 +10205,38 @@ class Battle:
             return f"{att.kind} used {m['name']}… but it passed right through {dfn.kind}! 👻"
         mult = type_mult(m["type"], arena_types(dfn.st))
         crit = self.rng.random() < (COSMIC_CRIT if "cosmic" in arena_types(att.st) else 0.1)
-        dmg = max(1, round(att.st["atk"] * att.atk_mult * m["power"] * mult * self.rng.uniform(0.85, 1.15) * (1.5 if crit else 1)))
+        D_ = DODOOM_PASSIVE                               # 🐦 Dodoom: Peck of Doom stacks, Grudge grows, "def" and Underestimated soften hits aimed at it
+        pk = 1 + m["stack"] * min(att.pecks, D_["stack_max"]) if m.get("stack") else 1
+        gr = 1 + min(D_["grudge_cap"], D_["grudge"] * self.grudge.get(dfn.base, 0)) if side == 0 and att.st.get("dodoom") else 1
+        dm, note = pk * gr * (1 - dfn.st.get("def", 0)), ""
+        if dfn.st.get("dodoom"):
+            gap = (att.st.get("lv", 0) + att.stage) - (dfn.st.get("lv", 0) + dfn.stage)
+            if gap > 0:
+                cut = min(D_["under_cap"], D_["under"] * gap)
+                dm *= 1 - cut
+                note += f" · underestimated! (-{round(cut * 100)}%)"
+        dmg = 0
+        for _h in range(m.get("hits", 1)):
+            dmg += max(1, round(att.st["atk"] * att.atk_mult * m["power"] * mult * self.rng.uniform(0.85, 1.15) * (1.5 if crit else 1) * dm))
+        if m.get("stack"):
+            att.pecks += 1
+            if att.pecks > 1:
+                note += f" · stack x{att.pecks}"
+        if gr > 1:
+            note += f" · grudge +{round((gr - 1) * 100)}%"
+        if m.get("hits", 1) > 1:
+            note += f" · hit {m['hits']} times!"
         dfn.hp = max(0, dfn.hp - dmg)
         self.last = (side, dmg, mult)
         self.fx = {"kind": "hit", "side": side, "type": m["type"], "dmg": dmg, "mult": mult, "crit": crit, "ranged": bool(m.get("ranged")),
                    "out": dfn.hp == 0, "dfn": dfn, "hp_from": dfn.hp + dmg}
-        line = f"{att.kind} used {m['name']}! {dmg} damage" + effect_text(mult) + (" · critical!" if crit else "")
+        line = f"{att.kind} used {m['name']}! {dmg} damage" + effect_text(mult) + (" · critical!" if crit else "") + note
         if dfn.hp == 0:
             self.idx[1 - side] += 1
             line += f" · {dfn.kind} is out!"
+            if side == 0 and att.st.get("dodoom"):
+                self.grudge[dfn.base] = self.grudge.get(dfn.base, 0) + 1
+                line += f" · 😠 {att.kind} will remember {dfn.base}! (grudge +{round(min(DODOOM_PASSIVE['grudge_cap'], DODOOM_PASSIVE['grudge'] * self.grudge[dfn.base]) * 100)}%)"
             if self.active(1 - side) is None:
                 self.winner = side
             else:
@@ -9654,9 +10345,10 @@ class Arena:
                 p = self.team[i]
                 base = AWAKEN_BASE.get(p.kind, p.kind)
                 st = ARENA_STATS[base]
+                om = OWNER_MULT if base == OWNER_KIND and p.palette % len(kind_colors(base)) == 0 else 1     # 👑 the gold Owner skin
                 draw_sprite(c, base, p.palette % len(kind_colors(base)), x + 30, y=104, scale=5)
                 c.create_text(x + 70, 174, text=f"{type_label(st)} {base}", fill="#ffffff", font=("Segoe UI", 9, "bold"), width=132)
-                c.create_text(x + 70, 188, text=f"❤ {st['hp']}  ⚔ {st['atk']}  💨 {st['spd']}" + ("  ✨" if self.team_entry(p)[2] else ""),
+                c.create_text(x + 70, 188, text=f"❤ {st['hp'] * om}  ⚔ {st['atk'] * om}  💨 {st['spd']}" + ("  ✨" if self.team_entry(p)[2] else "") + ("  👑 10x" if om > 1 else ""),
                               fill="#c8c0e0", font=("Segoe UI", 8))
             else:
                 c.create_text(x + 70, 146, text="empty", fill="#6a6290", font=("Segoe UI", 10, "bold"))
@@ -9737,7 +10429,10 @@ class Arena:
             return
         self.battle, self.foe, self.reward, self.log, self.done = Battle(mine, theirs), name, reward, [], False
         self.battle.bg = arena_bg_for(name)
+        self.battle.grudge = self.app.save.setdefault("grudge", {})        # 🐦 Dodoom's Grudge is kept in the save
         self.log.append(f"⚔️ {name} wants to battle! Pick a move.")
+        if any(f.kind == OWNER_KIND and f.color == 0 for f in self.battle.sides[0]):
+            self.log.append("👑 Owner skin: 10x attack and HP!")
         self.queue = []
         self.battle.fx, self.fx_t0, self.end_t = {"kind": "enter"}, time.time(), None
         self.app.sound.play("whoosh")
@@ -10830,6 +11525,8 @@ class Collection:
         return self.app.save.setdefault("peeked", [])
 
     def how(self, k):
+        if k in FOUNDER_NAMES:
+            return "a secret... somewhere dark" if k == "Firstlight" else "earn its stone, then find its hidden statue in the Manor 🏚️"
         return f"survive Night {UNLOCKS[k]}" if k in UNLOCKS else "spot it in the wild" if k in CRYPTIDS else "catch it in the city" if k in KAIJU else "a limited-time gift" if k in GIFTS else "earn it in Prowl Week" if k in PROWL else f"find it in {LEGEND_WORLD[k]}" if k in LEGENDS else "meet it at night" if k in GHOSTS else "hatch from an egg"
 
     def draw(self):
@@ -11947,6 +12644,7 @@ class App:
         self.plays = []                            # games of catch / tag going on right now
         self.sightings = []                        # a cryptid sneaking past right now
         self.next_sighting = time.monotonic() + random.uniform(6, 14) * 60
+        self.next_dodoom = time.monotonic() + (6 if os.environ.get("BLIP_TEST_DODOOM") else random.uniform(8, 20) * 60)   # 🐦 a wild Dodoom
         self.next_kaiju = time.monotonic() + random.uniform(30, 60) * 60     # kaiju are much rarer
         self.next_legend = time.monotonic() + random.uniform(1, 3) * 60      # world legends, while visiting a world
         self.next_ghost = time.monotonic() + random.uniform(2, 5) * 60       # ghosts, at night or with a Spirit Candle
@@ -12164,6 +12862,12 @@ class App:
             s.step(now)
         if self.sightings:
             return
+        if now >= self.next_dodoom:
+            self.next_dodoom = now + random.uniform(10, 25) * 60 / ENCOUNTER_RATE
+            ground = [p for p in self.pets if p.state in ("idle", "walk") and p.perch is None]
+            if ground and (os.environ.get("BLIP_TEST_DODOOM") or random.random() < 0.4):
+                self.sightings.append(WildDodoom(self, random.choice(ground)))
+                return
         world = self.world()
         if world and now >= self.next_legend:
             self.next_legend = now + random.uniform(3, 7) * 60
@@ -12196,7 +12900,7 @@ class App:
                 return
         if now < self.next_sighting:
             return
-        wait = random.uniform(8, 20) * 60          # the next one shows up in 8-20 minutes (sooner at night)
+        wait = random.uniform(8, 20) * 60 / ENCOUNTER_RATE          # the next one shows up in 8-20 minutes, doubled up for now (sooner at night)
         self.next_sighting = now + (wait / 2 if is_night() else wait)
         left = [k for k in CRYPTID_KINDS if not self.is_unlocked(k)]
         if left and self.pets:
@@ -12348,6 +13052,8 @@ class App:
                             parent=parent)
 
     def is_unlocked(self, kind):
+        if kind in NEXUS_ID:                              # ⚡ wakes when its Core is taken
+            return NEXUS_ID[kind] in self.save.get("apex_cores", [])
         if kind in self.save.get("merch_kinds", []):     # 🎟️ came with a merch code
             return True
         if kind in SECRET_KINDS:                         # 🕳️ a hidden Blip: only once it's been found
@@ -12415,6 +13121,8 @@ class App:
             return                                            # one at a time, so each one gets its moment
 
     def add_hearts(self, n, pet=None):
+        if pet is not None and n > 0 and anubis_perk(pet):
+            n *= 4
         self.save["hearts"] = self.hearts() + n
         write_save(self.save)
         if pet is not None:
@@ -12665,6 +13373,188 @@ class App:
         self.save_town()
         self.root.destroy()
 
+    def redeem_anubis(self, parent):
+        """🏺 Anubis in his Duat Gold skin: his hearts count x4, and Judge Anubis can awaken."""
+        from tkinter import messagebox
+        skins = self.save.setdefault("skins", [])
+        if "Anubis:Duat Gold" not in skins:
+            skins.append("Anubis:Duat Gold")
+        gods = self.save.setdefault("gods", [])
+        if "Anubis" not in gods:
+            gods.append("Anubis")
+        cols = kind_colors("Anubis")
+        idx = next((i for i, c in enumerate(cols) if c.get("name") == "Duat Gold"), 0)
+        pet = next((p for p in self.pets if AWAKEN_BASE.get(p.kind, p.kind) == "Anubis"), None)
+        fresh = pet is None
+        if fresh:
+            pet = self.add_pet("Anubis", "Anubis", greet=False)
+        if pet:
+            pet.palette = idx % len(kind_colors(pet.kind))
+            pet._drawn = None
+            pet.say("*the scales tip* …you may pass.", 5)
+            pet.burst("heart", 10)
+        write_save(self.save)
+        self.sound.play("fanfare")
+        messagebox.showinfo("🏺 Anubis", ("Anubis joins your town in his Duat Gold skin." if fresh else "Your Anubis wears Duat Gold now.")
+                            + "\n\nHis hearts count x4, and he can awaken into Judge Anubis!", parent=parent)
+
+    def redeem_rival(self, digest, parent):
+        """🥊 An Arena rival's ace Blip, unchanged, with the owner's tag as its name."""
+        from tkinter import messagebox
+        kind, tag = RIVAL_CODES[digest]
+        if any(p.name == tag for p in self.pets):
+            messagebox.showinfo("🥊 Rival code", f"{tag} is already with you.", parent=parent)
+            return
+        if len(self.pets) >= self.MAX_PETS:
+            messagebox.showinfo("🥊 Rival code", "Your town is full. Make room first!", parent=parent)
+            return
+        if kind in SECRET_KINDS and kind not in self.save.setdefault("merch_kinds", []):
+            self.save["merch_kinds"].append(kind)
+        pet = self.add_pet(kind, tag, greet=False)
+        if pet:
+            pet.say("*wears a little owner's tag*", 4)
+            pet.burst("heart", 8)
+        write_save(self.save)
+        self.sound.play("fanfare")
+        messagebox.showinfo("🥊 Rival code", f"{tag} joins your town!", parent=parent)
+
+    # ----- 🎒 the Bag
+    def inventory(self):
+        inv = self.save.get("inventory")
+        if not isinstance(inv, dict):
+            inv = self.save["inventory"] = {}
+        return inv
+
+    def has_item(self, id, n=1):
+        return self.inventory().get(id, 0) >= n
+
+    def give_item(self, id, n=1):
+        self.inventory()[id] = self.inventory().get(id, 0) + n
+        write_save(self.save)
+
+    def take_item(self, id, n=1):
+        if not self.has_item(id, n):
+            return False
+        inv = self.inventory()
+        inv[id] -= n
+        if inv[id] <= 0:
+            del inv[id]
+        write_save(self.save)
+        return True
+
+    # ----- 🏚️ Manor: Founder trials, stones, statues, the Fountain of Sins
+    def founder_trial(self, i):
+        sv = self.save
+        return [None,
+                (f"Visit Blipville on 14 different days ({min(self.stat('days'), 14)}/14).", self.stat("days") >= 14),
+                ("Unlock Space World.", "Space World" in sv.get("worlds", [])),
+                (f"Befriend 5 ghosts ({min(len(sv.get('ghosts', [])), 5)}/5).", len(sv.get("ghosts", [])) >= 5),
+                ("Unlock Plant World and Dino World.", "Plant World" in sv.get("worlds", []) and "Dino World" in sv.get("worlds", [])),
+                ("Unlock Ocean World.", "Ocean World" in sv.get("worlds", [])),
+                (f"Win 10 Arena battles ({min(self.stat('arena_wins'), 10)}/10).", self.stat("arena_wins") >= 10)][i]
+
+    def founder_open(self):
+        return time.strftime("%Y-%m-%d") >= FOUNDER_DROP
+
+    def founder_check(self):
+        """Earn any Founder stones whose trial you've finished (checked whenever you enter the Manor)."""
+        got = []
+        if not self.founder_open():
+            return got
+        placed, gotd = self.save.setdefault("founder_placed", {}), self.save.setdefault("founder_got", {})
+        for i in range(1, 7):
+            tr = self.founder_trial(i)
+            if tr[1] and not placed.get(str(i)) and not self.has_item(f"founderStone{i}") and not gotd.get(str(i)):
+                gotd[str(i)] = 1
+                self.give_item(f"founderStone{i}")
+                got.append(FOUNDER_NAMES[i])
+                self.sound.play("fanfare")
+        if got:
+            write_save(self.save)
+        return got
+
+    def founder_hint(self, i):
+        if i == 0:
+            return "Its stone is hidden somewhere dark… and rare."
+        if not self.founder_open():
+            return "The socket is waiting. Come back on Dec 9."
+        return "Trial: " + self.founder_trial(i)[0]
+
+    def place_founder(self, i):
+        if not self.take_item(f"founderStone{i}"):
+            return False
+        self.save.setdefault("founder_placed", {})[str(i)] = 1
+        write_save(self.save)
+        return True
+
+    def founder_summon(self, i):
+        kind = FOUNDER_NAMES[i]
+        if kind not in VARIANTS:
+            return
+        mk = self.save.setdefault("merch_kinds", [])
+        if kind not in mk:
+            mk.append(kind)
+        write_save(self.save)
+        if any(p.kind == kind for p in self.pets):
+            return
+        pet = self.add_pet(kind, kind, greet=False)
+        if pet:
+            self.sound.play("fanfare")
+            pet.say(f"✨ {kind} joined your town!", 4)
+            pet.burst("heart", 10)
+
+    def can_take_water(self):
+        return self.save.get("water_day") != time.strftime("%Y-%m-%d")
+
+    def take_water(self):
+        if not self.can_take_water():
+            return False
+        self.save["water_day"] = time.strftime("%Y-%m-%d")
+        self.give_item("waterOfSins")
+        return True
+
+    def use_item(self, id, bag=None):
+        """Potions are used on a Blip. (Those Blip changes arrive with the features that use them.)"""
+        from tkinter import messagebox
+        messagebox.showinfo("Bag", f"{ITEMS[id]['name']} can't be used in the app yet. Keep it safe: it comes with your save code.", parent=bag.win if bag else None)
+
+    # ----- 🎄 Advent calendar (same doors and rewards as the website, saved in the same save code)
+    def advent_today(self):
+        t = time.localtime()
+        return min(t.tm_mday, ADVENT["last"]) if t.tm_mon == ADVENT["month"] else -1
+
+    def advent_open_window(self):
+        t = time.localtime()
+        return t.tm_mon == ADVENT["month"] and t.tm_mday <= ADVENT["until"]
+
+    def advent_ready(self):
+        got = self.save.get("advent", [])
+        return sum(1 for d in range(1, self.advent_today() + 1) if d not in got)
+
+    def advent_open(self, d):
+        got = self.save.setdefault("advent", [])
+        if d > self.advent_today() or d in got:
+            return None
+        got.append(d)
+        pet = next((p for p in self.pets if p.state not in ("sleep", "held")), None) or (self.pets[0] if self.pets else None)
+        hearts = advent_hearts(d)
+        bits = [f"+{hearts} 💖"]
+        if d in ADVENT["big"]:
+            hearts += ADVENT["big_bonus"]               # the website gives a Prism Potion here; the app has no potions, so hearts
+            bits = [f"+{hearts} 💖 (a big door!)"]
+        if d == ADVENT["last"]:
+            owned = self.save.setdefault("hats_owned", [])
+            if ADVENT["hat"] not in owned:
+                owned.append(ADVENT["hat"])
+            bits.append(f"a {ADVENT['hat']}")
+        self.add_hearts(hearts, pet)
+        if pet:
+            pet.say("merry blipmas! 🎄" if d == ADVENT["last"] else "ooh, a present!", 4)
+            pet.burst("heart", 8)
+        self.sound.play("fanfare")
+        write_save(self.save)
+        return f"Door {d}: " + " and ".join(bits) + "!"
+
     # ----- desktop-only fun: climbing windows, playing with the mouse pointer
     # ----- ⭐ creator perks (the secret creator code)
     def enter_secret_code(self, parent):
@@ -12678,6 +13568,25 @@ class App:
             self.redeem_merch(code, parent)
             return
         digest = hashlib.sha256(code.encode()).hexdigest()
+        if digest in ANUBIS_HASHES:
+            self.redeem_anubis(parent)
+            return
+        if digest in RIVAL_CODES:
+            self.redeem_rival(digest, parent)
+            return
+        if digest == OWNER_HASH:
+            from tkinter import messagebox
+            mk = self.save.setdefault("merch_kinds", [])
+            if OWNER_KIND not in mk:
+                mk.append(OWNER_KIND)
+            write_save(self.save)
+            pet = None if any(p.kind == OWNER_KIND for p in self.pets) else self.add_pet(OWNER_KIND, "Mirrorshade", greet=False)
+            if pet:
+                pet.say("…", 4)
+                pet.burst("heart", 10)
+            self.sound.play("fanfare")
+            messagebox.showinfo("👑 Owner's code", "Owner's Mirrorshade is yours. The gold skin hits and endures 10x.", parent=parent)
+            return
         if digest in MOD_HASHES:
             self.save["mod"] = True
             self.save["mod_code"] = digest

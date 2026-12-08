@@ -26,6 +26,9 @@ ICONS = {
  "sand": (dict(s="#e8c070", S="#c89a48", d="#b08040", D="#8a6030", l="#f6dca0"), [
   "............", "............", ".....ll.....", "....llss....", "...llsssS...", "..lssssssS..",
   ".lsssssssSS.", "lsssssssssSS", "dddddddddddd", "dDdDdDdDdDdD", "DDDDDDDDDDDD", "............"]),
+ "advent": (dict(g="#2f9a4a", G="#1c6a32", y="#ffd23a", r="#e03a22", b="#6a3a1a"), [
+  ".....yy.....", "....gyyg....", "....gggg....", "...gGgrGg...", "...gggggg...", "..gGgggyGg..",
+  "..gggrgggg..", ".gggggggGgg.", ".gGgyggrggG.", "....bbbb....", "....bbbb....", "............"]),
  "look": (dict(y="#ffd23a", Y="#fff4b0", p="#ff8ac0"), [
   "....y.......", "....y.......", "...yYy......", ".yyyYyyy....", "...yYy......", "....y.......",
   "....y...p...", ".......pYp..", "......ppYpp.", ".......pYp..", "........p...", "............"]),

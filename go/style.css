@@ -578,3 +578,14 @@ html.park #arenaBtn, html.park #meBtn, html.park #monthBtn, html.park #eventBtn,
 #saveNag span { flex: 1 1 200px; }
 #saveNag button { border: 0; border-radius: 10px; padding: 8px 10px; background: #5a4aa8; color: var(--text); font: 800 12px var(--font); }
 #saveNag #nagLater { background: transparent; }
+
+/* 🎄 advent calendar */
+#advGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0; }
+#advGrid button { aspect-ratio: 1; border: 2px solid rgba(255,255,255,.12); border-radius: 10px; background: #2a4a3a; color: #fff; font: 800 16px var(--font); position: relative; padding: 0; }
+#advGrid button.open { background: #3a2a4a; color: #ffd23a; }
+#advGrid button.ready { background: #b8322a; animation: advPulse 1.4s ease-in-out infinite; }
+#advGrid button.later { opacity: .45; }
+#advGrid button.big::after { content: "★"; position: absolute; top: 1px; right: 4px; font-size: 11px; color: #ffd23a; }
+#advGrid button small { display: block; font: 700 10px var(--font); }
+@keyframes advPulse { 50% { box-shadow: 0 0 0 4px rgba(255,210,58,.45); } }
+#adventBtn.ping { animation: advPulse 1.4s ease-in-out infinite; }

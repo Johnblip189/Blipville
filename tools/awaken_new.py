@@ -10,6 +10,15 @@ from redraw_cull import mirror
 
 # base -> list of stages (stage 1 = AWAKENED[base], later ones = AWAKEN_STAGES[base])
 FORMS = {
+ "Dodoom": [
+  {"name": "Dodoom Supreme", "noeyes": True, "move": "walk", "speed": 0.9, "feet": False, "mouth": False, "ghost": False,
+   "lines": ["*stares. the stare has weight now*", "i was never harmless.", "peck. peck. (twice)", "the grudge list is long.", "*eyes glow a little*"],
+   "half": ["........", ".....ooo", "...oobbb", "..ogggbb", ".obgGgbb", ".obgggbb", "aobbbbkk", "aabbbbbK", ".oblllll", ".oblllll", "..ooollo", "...ffoof"],
+   "colors": [{"name": "Dusty", "o": "#2a2218", "b": "#c9b48c", "l": "#f0e4c8", "a": "#a8946c", "k": "#ffb02a", "K": "#c8741a", "f": "#e0802a", "g": "#ff4a3a", "G": "#ffffff", "e": "#ff4a3a"},
+              {"name": "Sunny", "o": "#3a2a0a", "b": "#ffd84a", "l": "#fff4b0", "a": "#e0b030", "k": "#ff8a2a", "K": "#c85a14", "f": "#e0702a", "g": "#ff4a3a", "G": "#ffffff", "e": "#ff4a3a"},
+              {"name": "Mud", "o": "#1a140e", "b": "#7a6248", "l": "#b8a07c", "a": "#5a4630", "k": "#e8a028", "K": "#a8741a", "f": "#a8581a", "g": "#ff4a3a", "G": "#ffffff", "e": "#ff4a3a"},
+              {"name": "Berry", "o": "#2a1030", "b": "#b878d8", "l": "#ecd0f8", "a": "#8a50a8", "k": "#ffc02a", "K": "#d0881a", "f": "#e8802a", "g": "#ff4a3a", "G": "#ffffff", "e": "#ff4a3a"}]},
+ ],
  "Anubis": [
   {"name": "Judge Anubis", "move": "walk", "speed": 1.0, "feet": False, "mouth": False, "ghost": False,
    "lines": ["*the scales tip. your heart is lighter than a feather*", "i weigh hearts. yours is very heavy. (with love)", "judgement is just a long hug", "the Duat has good snacks", "*the sun disc hums*"],
@@ -115,6 +124,7 @@ def body(half):
 def entry(st):
     d = {"name": st["name"], "eyes": 5, "move": st["move"], "speed": st["speed"], "feet": st["feet"], "mouth": st["mouth"], "ghost": st["ghost"],
          "lines": st["lines"], "body": body(st["half"]), "colors": st["colors"]}
+    if st.get("noeyes"): d["noeyes"] = True            # eyes are part of the drawing
     return repr(d)
 
 

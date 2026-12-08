@@ -6010,6 +6010,7 @@ class Blip:
         self.menu.add_cascade(label="🔄 Updates", menu=upd)
         self.menu.add_command(label=f"{EVENT['icon']} {EVENT['name']}…", command=lambda: EventWindow(app))
         self.event_entry = self.menu.index("end")
+        self.menu.add_command(label="🏚️ The Manor…", command=lambda: ManorWindow(app))
         self.menu.add_command(label="🎒 Bag…", command=lambda: BagWindow(app))
         self.menu.add_command(label="🎄 Advent calendar…", command=lambda: AdventWindow(app))
         self.menu.add_command(label="💾 Save code (move your town)…", command=lambda: SaveCodeWindow(app))
@@ -7341,7 +7342,7 @@ SAVE_LISTS = ("awakened", "bad_dreams", "merch", "merch_kinds", "redeemed", "cry
 SAVE_COUNTS = ("hearts", "nights_won")
 SAVE_FLAGS = ("auto_update", "climb", "cursor_play", "sound", "voices", "weather", "slot2")
 SAVE_INT_LISTS = ("advent",)
-SAVE_DICTS = ("awaken_level", "event_points", "stats", "quests", "gizmo_quests", "grudge", "inventory")
+SAVE_DICTS = ("awaken_level", "event_points", "stats", "quests", "gizmo_quests", "grudge", "inventory", "founder_placed", "founder_got")
 SAVE_NOTES = []                     # what happened while loading, shown to the player once
 SAVE_STATE = {"failed": 0.0, "warned": 0.0, "backed_up": 0.0}
 
@@ -8246,6 +8247,238 @@ class Sighting:
                                            "*rubs eyes* huh?", "it got away!"]), 3)
 
 
+# >>> MANOR (the Manor: seven hidden Founder statues, their trials, and the Fountain of Sins)
+FOUNDER_STATUES = [{"name":"Firstlight","job":"Creator (the centre of the star)","joke":"FIRSTLIGHT, the Spark. Made the first light for fun. Nobody asked.","body":["y..y.yy..yy.y..y",".y.yy.y..y.yy.y.","..yooooooooooy..",".oobbbbbbbbbBoo.","obbbbbbbbbbbbbBo","obvbbbbbbbbbbvBo","obbbbbbbbbbbbbBo","obpbbbbbbbbbbpBo","oBbbbyyyyyybbbBo",".obbbyyllyybbBo.",".oBBbbbvvbbbBBo.","..ooBBBBBBBBoo.."],"pal":{"o":"#3b3b41","b":"#bdbdc3","l":"#c4c4ca","p":"#a7a7ad","y":"#a6a6ac","v":"#5a5a60"},"col":{"o":"#1a1030","b":"#fff4d8","l":"#ffffff","p":"#ffb8c0","y":"#ffcf3a","v":"#5a3a8a","e":"#2a1a48"}},{"name":"Hourglint","job":"Time","joke":"HOURGLINT, Time. Please do not touch. Please do not wait either.","body":[".cccccccccccccc.",".obbbbbbbbbbbBo.",".obbbbbbbbbbbBo.","..obbbbbbbbbBo..","..obbbbbbbbbBo..","..obbbbbbbbbBo..","..opbbbbbbbbpo..","....oobbbBoo....","....oooyyooo....","...obbbbbbbBo...",".obbyyyyyyyybBo.",".cccccccccccccc."],"pal":{"o":"#3e3e44","b":"#717177","l":"#9c9ca2","c":"#95959b","w":"#babac0","k":"#47474d","y":"#94949a","p":"#9c9ca2"},"col":{"o":"#101c38","b":"#4a78c8","l":"#9ac0ff","c":"#d8b040","w":"#f4f0e0","k":"#3a2a10","y":"#ff9a3a","p":"#ff9ab4","e":"#0a1226"}},{"name":"Spanglow","job":"Space","joke":"SPANGLOW, Space. Plenty of room around this statue. Plenty.","body":["w...oooooooo...w","..ooobbbbbBooo..",".obbbbbbbbbbbBo.","obbbbbbbbbbbbbBo","obbwbbbbbbbbwbBo","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","cobbbbbbbbbbbBoc","ccobbbbbbbbbBocc","cccobbbbbbbBoccc",".ccooobbbBooocc.","....oooooooo...."],"pal":{"o":"#38383e","b":"#59595f","l":"#8a8a90","c":"#a7a7ad","w":"#c4c4ca","p":"#96969c"},"col":{"o":"#140a30","b":"#4a3a9a","l":"#a88ae8","c":"#ffd23a","w":"#ffffff","p":"#ff8ab4","e":"#ffe27a"}},{"name":"Duskmirror","job":"Underworld, the backwards world","joke":"DUSKMIRROR, the Backwards World. Plaque reads fine in a mirror.","body":["gg.oo......oo.gg","g.obbo....oBBog.",".obbbbooooBBBBo.","obbbbbbbkBBBBBBo","obbbbbbbkBBBBBBo","obbbbbbbkBBBBBBo","obbbbbbkkBBBBBBo","obpbbbbbkBBBBpBo","obbbbbbkkBBBBBBo",".obbbbbbkBBBBBo.",".ooBbbbbkBBBBoo.","..oooooookoooo.."],"pal":{"o":"#34343a","b":"#98989e","B":"#424248","l":"#acacb2","k":"#6b6b71","g":"#ffd23a","p":"#ffd23a"},"col":{"o":"#0c0818","b":"#b8a8f0","B":"#2a1a44","l":"#d8d0ff","k":"#d03a4a","g":"#ffd23a","p":"#ffd23a","e":"#ff5a6a"}},{"name":"Stonemantle","job":"Land","joke":"STONEMANTLE, the Land. Posed for this one. Hasn't moved since.","body":[".....oooooo.....","...oobwwwwBoo...","..obbbbwwbbbBo..",".obbbbbbbbbbbBo.","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","orbbbbbbbbbbbbro",".orrbbbbbbbbrro.",".oBbrrbbbbrrbBo.","..ooBBBBBBBBoo.."],"pal":{"o":"#38383e","b":"#6e6e74","l":"#939399","w":"#bbbbc1","r":"#818187","p":"#919197"},"col":{"o":"#1a0e0a","b":"#7a6a62","l":"#b8a8a0","w":"#f4f0ec","r":"#ff6a1a","p":"#ff8a6a","e":"#ffb83a"}},{"name":"Tidemantle","job":"Sea","joke":"TIDEMANTLE, the Sea. The statue is dry. It is not happy about it.","body":["...cccccc.......","..cwwwwwwc..cc..",".cwwccccwwccwwc.",".cwcobbbbbocwc..","obcbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","obpbbbbbbbbbbpBo","cbbbbbbbbbbbbbBc",".cbbbbbbbbbbbBc.",".oBbbbbbbbbbBBo.","..ooBBBBBBBBoo.."],"pal":{"o":"#38383e","b":"#6a6a70","l":"#9c9ca2","c":"#98989e","w":"#bdbdc3","p":"#9c9ca2"},"col":{"o":"#06142a","b":"#2a70d8","l":"#8ac8ff","c":"#58d8f0","w":"#e8f8ff","p":"#ff9ab4","e":"#06101e"}},{"name":"Rimeveil","job":"Frozen void","joke":"RIMEVEIL, the Frozen Void. Very cool. Very, very cool.","body":["w.w.w.w..w.w.w.w",".w.w.w.ww.w.w.w.","..oooowwwwoooo..",".obbbbbbbbbbbBo.","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","obbbbbbbbbbbbbBo","obpbbbbbbbbbbpBo","oBbbbbbbbbbbbbBo","oBbBbbbbbbbbBbBo","oBBBbbBbbBbbBBBo","w.wBw.wBBw.wBw.w"],"pal":{"o":"#44444a","b":"#a6a6ac","B":"#85858b","l":"#bdbdc3","w":"#c4c4ca","p":"#a5a5ab"},"col":{"o":"#14284a","b":"#a8d8f0","B":"#6aa0c8","l":"#eaf8ff","w":"#ffffff","p":"#ffb0d0","e":"#0a1a38"}}]
+MANOR_LW, MANOR_LH, MANOR_SC = 320, 180, 2
+MANOR_SPOT = [("hall", 126, 141), ("hall", 303, 152), ("tunnel", 62, 150), ("tunnel", 178, 150), ("tunnel", 250, 150), ("fountain", 52, 150), ("fountain", 268, 150)]
+MANOR_GEM = ["#ffd23a", "#4aa0ff", "#8a6aff", "#d03a4a", "#b09a88", "#2a90ff", "#b8f0ff"]
+MANOR_SINS = [("#e03a22", "“Break something.”"), ("#9a4ae0", "“You deserve a crown.”"), ("#e8b820", "“Just a little more.”"), ("#3ab85a", "“Why do they get one?”"),
+              ("#6a82c0", "“Later. Always later.”"), ("#e8802a", "“Is there any more?”"), ("#ee5aa6", "“Look at me.”")]
+MANOR_TITLE = {"hall": "The Manor", "tunnel": "Under the Town", "fountain": "The Fountain"}
+FOUNDER_DROP = QUEST_BOARD["at"][:10]                       # the Founders wake up on the same day as the Quest Board
+
+
+def manor_hot(room):
+    spots = [(f"st{i}", cx - 15, feet - 40, 30, 42) for i, (r, cx, feet) in enumerate(MANOR_SPOT) if r == room]
+    if room == "hall":
+        base = [("door", 38, 70, 44, 80), ("exit", 232, 66, 50, 84), ("paint", 128, 34, 64, 50), ("clock", 284, 40, 30, 70)]
+    elif room == "tunnel":
+        base = [("back", 0, 40, 36, 110), ("fwd", 284, 40, 36, 110)] + [(f"sin{i}", 46 + i * 33, 56, 24, 30) for i in range(7)]
+    else:
+        base = [("back", 0, 40, 36, 110), ("water", 100, 78, 120, 70)]
+    return base + spots
+
+
+def shade_hex(h, k):
+    n = int(h[1:], 16)
+    return "#%02x%02x%02x" % (int(((n >> 16) & 255) * k), int(((n >> 8) & 255) * k), int((n & 255) * k))
+
+
+class ManorWindow:
+    """🏚️ A hall, a cellar door, a tunnel under the town with seven plaques, and the Fountain of Sins.
+    Seven Founder statues are hidden around it. Find one, fit its stone, and the Founder wakes up in your town."""
+
+    def __init__(self, app):
+        self.app, self.room, self.msg, self.msg_until, self.beam, self.t0 = app, "hall", "", 0.0, None, time.monotonic()
+        self.win = tk.Toplevel(app.root)
+        self.win.title("Blipville: The Manor")
+        self.win.configure(bg="#0c0a14")
+        self.win.resizable(False, False)
+        self.win.attributes("-topmost", True)
+        self.c = tk.Canvas(self.win, width=MANOR_LW * MANOR_SC, height=MANOR_LH * MANOR_SC + 26, bg="#0c0a14", highlightthickness=0)
+        self.c.pack(padx=6, pady=6)
+        self.c.bind("<Button-1>", self.click)
+        self.c.bind("<Motion>", self.motion)
+        self.hover = None
+        got = app.founder_check()
+        if got:
+            self.say("🪨 You earned the " + " and ".join(got) + " Stone! Find its statue and place it.", 7)
+        else:
+            self.say("A quiet hall. Something is watching.", 4)
+        self.tick()
+
+    # ---- state helpers
+    def found(self):
+        return self.app.save.setdefault("manor_found", [])
+
+    def placed(self, i):
+        return bool(self.app.save.get("founder_placed", {}).get(str(i)))
+
+    def seen(self, i):
+        return i in self.found() or self.placed(i) or self.app.has_item(f"founderStone{i}")
+
+    def say(self, text, secs=3.0):
+        self.msg, self.msg_until = text, time.monotonic() + secs
+
+    # ---- input
+    def hit(self, e):
+        x, y = e.x / MANOR_SC, e.y / MANOR_SC
+        for id, hx, hy, hw, hh in reversed(manor_hot(self.room)):
+            if hx <= x < hx + hw and hy <= y < hy + hh:
+                return id
+        return None
+
+    def motion(self, e):
+        h = self.hit(e)
+        self.hover = h
+        self.c.config(cursor="hand2" if h else "")
+
+    def go(self, room):
+        if room == "__close":
+            self.win.destroy()
+            return
+        self.room = room
+        self.say({"hall": "The hall. Dust, and a faint hum.", "tunnel": "Seven plaques glow along the tunnel wall.",
+                  "fountain": "The water glows." if self.app.can_take_water() else "The basin is still. Come back tomorrow."}[room], 4)
+
+    def click(self, e):
+        h = self.hit(e)
+        if not h or self.beam:
+            return
+        a = self.app
+        if h.startswith("st"):
+            return self.tap_statue(int(h[2:]))
+        if self.room == "hall":
+            if h == "exit":
+                self.go("__close")
+            elif h == "door":
+                self.go("tunnel")
+            elif h == "paint":
+                self.say("The portrait's eyes follow you. Then it blinks.", 3)
+            elif h == "clock":
+                self.say("The clock ticks. Somewhere, something ticks back.", 3)
+        elif self.room == "tunnel":
+            if h == "back":
+                self.go("hall")
+            elif h == "fwd":
+                self.go("fountain")
+            elif h.startswith("sin"):
+                self.say(MANOR_SINS[int(h[3:])][1], 3)
+        else:
+            if h == "back":
+                self.go("tunnel")
+            elif h == "water":
+                if a.take_water():
+                    a.sound.play("fanfare")
+                    self.say("You fill a little vial. It is warm, and it hums.", 4)
+                else:
+                    self.say("The water is still. The fountain only gives one vial a day.", 4)
+
+    def tap_statue(self, i):
+        a, S = self.app, FOUNDER_STATUES[i]
+        if not self.seen(i):
+            self.found().append(i)
+            write_save(a.save)
+            self.say("A statue, hidden in the dust: " + S["name"] + "!", 5)
+        elif self.placed(i):
+            self.say(S["name"] + " is awake. It is somewhere in your town.", 4)
+        elif a.has_item(f"founderStone{i}"):
+            if a.place_founder(i):
+                self.beam = (i, time.monotonic(), False)
+                self.say("The stone fits. The socket begins to glow…", 4)
+        else:
+            self.say(S["joke"] + " " + a.founder_hint(i), 7)
+
+    # ---- drawing
+    def R(self, x, y, w, h, col):
+        k = MANOR_SC
+        self.c.create_rectangle(x * k, y * k, (x + w) * k, (y + h) * k, fill=col, outline="")
+
+    def draw_statue(self, i, cx, feet, now):
+        S, k = FOUNDER_STATUES[i], 1.6
+        live = self.placed(i) or (self.beam and self.beam[0] == i and now - self.beam[1] > 1.6)
+        pal = S["col"] if live else S["pal"]
+        x0, y0 = cx - 8 * k, feet - 12 * k - 9
+        self.R(cx - 14, feet - 8, 28, 4, "#6a667a")
+        self.R(cx - 14, feet - 5, 28, 3, "#3a3648")
+        self.R(cx - 14, feet - 8, 28, 1, "#8a869c")
+        for y, row in enumerate(S["body"]):
+            for x, ch in enumerate(row):
+                if ch == ".":
+                    continue
+                col = "#e8e8f0" if ch == "*" else pal.get(ch) or (shade_hex(pal[ch.lower()], 0.78) if ch.lower() in pal else "#8a8a96")
+                self.R(x0 + x * k, y0 + y * k, k + 0.2, k + 0.2, col)
+        gx, gy = x0 + 7 * k, y0 + 2 * k
+        self.R(gx - 1, gy - 1, k * 2 + 2, k * 2 + 2, MANOR_GEM[i] if live else "#05030a")
+        if self.hover == f"st{i}":
+            self.R(cx - 15, y0 - 4, 30, 40, "#2a2840")
+
+    def draw_room(self, now):
+        R, room = self.R, self.room
+        if room == "hall":
+            R(0, 0, 320, 180, "#1a1626")
+            R(0, 0, 320, 150, "#241e36")
+            for x in range(0, 320, 40):
+                R(x, 0, 2, 150, "#2e2744")
+            R(0, 150, 320, 30, "#14101e")
+            for x in range(0, 320, 32):
+                R(x, 150, 1, 30, "#2a2440")
+            R(38, 70, 44, 80, "#4a2e1a"); R(42, 74, 36, 76, "#3a2212"); R(72, 112, 3, 3, "#e8b820")            # the cellar door
+            R(232, 66, 50, 84, "#5a3a22"); R(236, 70, 42, 80, "#4a2e1a"); R(268, 112, 3, 3, "#e8b820")          # the way out
+            R(128, 34, 64, 50, "#6a4a22"); R(131, 37, 58, 44, "#2a2038")                                          # the portrait
+            R(150, 44, 20, 22, "#c8a888"); R(152, 40, 16, 8, "#4a3a2a"); R(155, 52, 3, 2, "#14101e"); R(163, 52, 3, 2, "#14101e")
+            R(284, 40, 30, 70, "#4a3a2a"); R(288, 46, 22, 22, "#e8dcc0"); R(298, 50, 1, 8, "#14101e"); R(298, 57, 6, 1, "#14101e")   # the tall clock
+        elif room == "tunnel":
+            R(0, 0, 320, 180, "#0e0c16")
+            for y in range(0, 150, 14):
+                for x in range((y // 14) % 2 * 10 - 10, 320, 20):
+                    R(x, y, 19, 13, "#1a1626")
+            R(0, 150, 320, 30, "#0a0810")
+            for i, (col, _w) in enumerate(MANOR_SINS):
+                pulse = 0.7 + 0.3 * math.sin(now * 2 + i)
+                R(46 + i * 33, 56, 24, 30, shade_hex(col, 0.35 * pulse))
+                R(48 + i * 33, 58, 20, 26, shade_hex(col, 0.7 * pulse))
+            R(0, 40, 36, 110, "#14101e"); R(284, 40, 36, 110, "#14101e")
+            R(10, 90, 16, 6, "#8a869c"); R(294, 90, 16, 6, "#8a869c")
+        else:
+            R(0, 0, 320, 180, "#0c0a18")
+            R(0, 150, 320, 30, "#0a0812")
+            R(100, 100, 120, 50, "#3a3648"); R(104, 104, 112, 44, "#2a2640")
+            glow = 0.6 + 0.4 * math.sin(now * 2)
+            water = "#7a3ae0" if self.app.can_take_water() else "#3a2a6a"
+            R(108, 96, 104, 12, shade_hex(water, glow if self.app.can_take_water() else 0.8))
+            R(150, 60, 20, 40, "#4a4660"); R(154, 62, 12, 36, shade_hex(water, glow))
+            R(0, 40, 36, 110, "#14101e"); R(10, 90, 16, 6, "#8a869c")
+        for i, (r, cx, feet) in enumerate(MANOR_SPOT):
+            if r != room:
+                continue
+            if self.seen(i):
+                self.draw_statue(i, cx, feet, now)
+            else:
+                ph = (now * 0.25 + i * 0.37) % 1
+                if ph < 0.12:
+                    R(cx + math.sin(i * 4) * 5, feet - 24, 2, 2, "#ffffff")
+        if self.beam:
+            i, t0, done = self.beam
+            e = now - t0
+            if e > 1.6 and not done:
+                self.beam = (i, t0, True)
+                self.app.founder_summon(i)
+            if e > 3.2:
+                self.beam = None
+            elif MANOR_SPOT[i][0] == room and e < 2.4:
+                cx, feet = MANOR_SPOT[i][1], MANOR_SPOT[i][2]
+                self.R(cx - 12, 0, 24, feet - 20, "#fff4d0")
+
+    def tick(self):
+        try:
+            if not self.win.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        now = time.monotonic()
+        c = self.c
+        c.delete("all")
+        self.draw_room(now)
+        h = MANOR_LH * MANOR_SC
+        c.create_rectangle(0, h, MANOR_LW * MANOR_SC, h + 26, fill="#0c0a14", outline="")
+        c.create_text(8, h + 13, anchor="w", fill="#ffd23a", font=("Segoe UI", 10, "bold"), text=MANOR_TITLE[self.room])
+        if now < self.msg_until:
+            c.create_text(MANOR_LW * MANOR_SC - 8, h + 13, anchor="e", fill="#e8e4f4", font=("Segoe UI", 9), text=self.msg, width=MANOR_LW * MANOR_SC - 130)
+        self.win.after(60, self.tick)
+# <<< MANOR
+
+
 # >>> INVENTORY (the Bag: same items and save key as the website)
 CORE_ORB = ["....oooo....", "..oobbbboo..", ".obbllbbbbo.", ".oblllbbbbo.", "obbllbggbbBo", "obbbbgggbbBo", "obbbbgggbbBo", "obbbbbggbBBo", ".obbbbbbbBo.", ".oBbbbbbBBo.", "..ooBBBBoo..", "....oooo...."]
 STAR_ART = [".....ee.....", ".....ee.....", "....eeee....", "kkkkeeeeaaaa", ".kkkkeeaaaa.", "..kkkwwaaa..", "...kkwwaa...", "..ccwwwwrr..", "..ccc..rrr..", ".cccc..rrrr.", ".ccc....rrr.", ".cc......rr."]
@@ -8956,7 +9189,7 @@ SAVE_CODE_KEYS = {"hearts": "hearts", "hatched": "hatched", "hats_owned": "hatsO
                   "ghosts": "ghosts", "trophies": "trophies", "stats": "stats", "awakened": "awakened", "awaken_level": "awakenLevel",
                   "rivals_beaten": "rivalsBeaten", "slot2": "slot2", "skins": "skins", "event_points": "eventPoints", "event_kinds": "eventKinds",
                   "gods": "gods", "bad_dreams": "badDreams", "merch": "merch", "merch_kinds": "merchKinds", "redeemed": "redeemed",
-                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests", "transfer": "transfer", "grudge": "grudge", "advent": "advent", "inventory": "inventory"}
+                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests", "transfer": "transfer", "grudge": "grudge", "advent": "advent", "inventory": "inventory", "founder_placed": "founderPlaced", "founder_got": "founderGot", "water_day": "waterDay"}
 
 
 def make_save_code(save, town):
@@ -8986,7 +9219,7 @@ def read_save_code(text):
                 continue
             if k in ("hearts", "nights_won"):
                 v = max(0, int(v))
-            elif k in ("stats", "awaken_level", "event_points", "grudge", "inventory"):
+            elif k in ("stats", "awaken_level", "event_points", "grudge", "inventory", "founder_placed", "founder_got"):
                 v = {str(a): int(b) for a, b in dict(v).items()}
             elif k == "advent":
                 v = sorted({int(x) for x in v if str(x).isdigit() and 1 <= int(x) <= 24})
@@ -8994,7 +9227,7 @@ def read_save_code(text):
                 v = str(v) if v else None
             elif k == "slot2":
                 v = bool(v)
-            elif k == "transfer":
+            elif k in ("transfer", "water_day"):
                 v = str(v)
             else:
                 v = [str(x) for x in v]
@@ -13113,6 +13346,77 @@ class App:
         if inv[id] <= 0:
             del inv[id]
         write_save(self.save)
+        return True
+
+    # ----- 🏚️ Manor: Founder trials, stones, statues, the Fountain of Sins
+    def founder_trial(self, i):
+        sv = self.save
+        return [None,
+                (f"Visit Blipville on 14 different days ({min(self.stat('days'), 14)}/14).", self.stat("days") >= 14),
+                ("Unlock Space World.", "Space World" in sv.get("worlds", [])),
+                (f"Befriend 5 ghosts ({min(len(sv.get('ghosts', [])), 5)}/5).", len(sv.get("ghosts", [])) >= 5),
+                ("Unlock Plant World and Dino World.", "Plant World" in sv.get("worlds", []) and "Dino World" in sv.get("worlds", [])),
+                ("Unlock Ocean World.", "Ocean World" in sv.get("worlds", [])),
+                (f"Win 10 Arena battles ({min(self.stat('arena_wins'), 10)}/10).", self.stat("arena_wins") >= 10)][i]
+
+    def founder_open(self):
+        return time.strftime("%Y-%m-%d") >= FOUNDER_DROP
+
+    def founder_check(self):
+        """Earn any Founder stones whose trial you've finished (checked whenever you enter the Manor)."""
+        got = []
+        if not self.founder_open():
+            return got
+        placed, gotd = self.save.setdefault("founder_placed", {}), self.save.setdefault("founder_got", {})
+        for i in range(1, 7):
+            tr = self.founder_trial(i)
+            if tr[1] and not placed.get(str(i)) and not self.has_item(f"founderStone{i}") and not gotd.get(str(i)):
+                gotd[str(i)] = 1
+                self.give_item(f"founderStone{i}")
+                got.append(FOUNDER_NAMES[i])
+                self.sound.play("fanfare")
+        if got:
+            write_save(self.save)
+        return got
+
+    def founder_hint(self, i):
+        if i == 0:
+            return "Its stone is hidden somewhere dark… and rare."
+        if not self.founder_open():
+            return "The socket is waiting. Come back on Dec 9."
+        return "Trial: " + self.founder_trial(i)[0]
+
+    def place_founder(self, i):
+        if not self.take_item(f"founderStone{i}"):
+            return False
+        self.save.setdefault("founder_placed", {})[str(i)] = 1
+        write_save(self.save)
+        return True
+
+    def founder_summon(self, i):
+        kind = FOUNDER_NAMES[i]
+        if kind not in VARIANTS:
+            return
+        mk = self.save.setdefault("merch_kinds", [])
+        if kind not in mk:
+            mk.append(kind)
+        write_save(self.save)
+        if any(p.kind == kind for p in self.pets):
+            return
+        pet = self.add_pet(kind, kind, greet=False)
+        if pet:
+            self.sound.play("fanfare")
+            pet.say(f"✨ {kind} joined your town!", 4)
+            pet.burst("heart", 10)
+
+    def can_take_water(self):
+        return self.save.get("water_day") != time.strftime("%Y-%m-%d")
+
+    def take_water(self):
+        if not self.can_take_water():
+            return False
+        self.save["water_day"] = time.strftime("%Y-%m-%d")
+        self.give_item("waterOfSins")
         return True
 
     def use_item(self, id, bag=None):

@@ -2302,7 +2302,8 @@
   function fighter([kind, color, canAw, sin, od, sin2]) {
     const base = AWAKEN_BASE[kind] || kind, st = AR.stats[base];
     const lvl = Math.min(+canAw || 0, (AWAKEN_CHAIN[base] || []).length);
-    return { base, kind: base, color: +color, lvl, stage: 0, canAw: lvl > 0, hp: st.hp, max: st.hp, aw: false, snacked: false, atkMult: 1, sin: sin || null, sin2: sin2 || null, od: od | 0, sinOn: false, spare: 0 };
+    const own = base === "Owner's Mirrorshade" && +color === 0 ? 10 : 1;                 // 👑 the gold Owner skin hits and endures 10x
+    return { base, kind: base, color: +color, lvl, stage: 0, canAw: lvl > 0, hp: st.hp * own, max: st.hp * own, aw: false, snacked: false, atkMult: own, sin: sin || null, sin2: sin2 || null, od: od | 0, sinOn: false, spare: 0 };
   }
   const fst = (f) => f.so || AR.stats[f.kind];
   const DOD = D.dodoom || { def: 0.15, under: 0.12, under_cap: 0.4, stack: 0.25, stack_max: 8, grudge: 0.02, grudge_cap: 0.5 };
@@ -3761,6 +3762,11 @@
       if (a && si >= 0) a.color = si % KINDS[a.kind].colors.length;
       sfx("fanfare"); $("secretMsg").textContent = fresh ? "🏺 Anubis joins your town in his Duat Gold skin. His hearts count x4!" : "🏺 Your Anubis wears Duat Gold now. His hearts count x4!";
       if (a) { say(a, "*the scales tip* …you may pass.", 5); setFace(a, "happy", 2); burst(a, "heart", 10); } persist(true);
+    } else if (h === "e930a774821192921427e2a437fd31b9fc3db8989cd3f24fe5f7c24d85f8d007") {                                                                                  // 👑 Owner's Mirrorshade
+      save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes("Owner's Mirrorshade")) save.merchKinds.push("Owner's Mirrorshade");
+      const own = pets.some((p) => p.kind === "Owner's Mirrorshade"), g = own ? null : addPet("Owner's Mirrorshade", { name: "Mirrorshade", quiet: true });
+      sfx("fanfare"); $("secretMsg").textContent = g ? "👑 Owner's Mirrorshade is yours. The gold skin hits and endures 10x." : own ? "👑 Owner's Mirrorshade is already with you." : "Your town is full. Make room first!";
+      if (g) { say(g, "…", 4); burst(g, "heart", 10); } persist(true);
     } else if (RIVAL_CODES[h]) {                                                                                             // 🥊 each Arena rival's ace Blip, tagged with its owner
       const [kind, tag] = RIVAL_CODES[h]; const own = pets.some((p) => p.name === tag);
       if (!own) { if (SECRET.has(kind)) { save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(kind)) save.merchKinds.push(kind); } }
@@ -3800,7 +3806,7 @@
     persist(true); checkTrophies();
   }
   function devAddCreators() {
-    for (const [k, line] of [["Blipmaker", "the creator has arrived! 👑"], ["Byte", "*beep* ready to ship!"], ["Guardian", "🛡️ on duty!"], ["Owner's Mirrorshade", "…"]]) {
+    for (const [k, line] of [["Blipmaker", "the creator has arrived! 👑"], ["Byte", "*beep* ready to ship!"], ["Guardian", "🛡️ on duty!"]]) {
       if (!pets.some((p) => p.kind === k)) { const p = addPet(k, { name: k, quiet: true }); if (p) { say(p, line, 4); burst(p, "heart", 8); } }
     }
   }

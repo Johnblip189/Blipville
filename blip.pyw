@@ -3691,6 +3691,8 @@ MOD_KINDS = ["Guardian"]
 # Blips that belong to one moderator code only (the code's SHA-256 → its Blips). Nobody else gets them, creators included.
 MOD_CODE_KINDS = {"f7442ad71cf1853b4834396505ec91f5cbba914d1e9c7f208351b22fd8f7f05a": ["Diamond Ladybug"], "0bb9bdbccfd89b52a0e0eec873ff96f4c8d391b45d2ceb8217ef2c98389c87c4": ["Lead Javelin"]}
 # >>> OWNER MIRRORSHADE (written by tools/nexus_apply.py)
+OWNER_KIND, OWNER_MULT = "Owner's Mirrorshade", 10
+OWNER_HASH = "e930a774821192921427e2a437fd31b9fc3db8989cd3f24fe5f7c24d85f8d007"   # redeem code (only the hash is kept)
 CREATOR["Owner's Mirrorshade"] = {'eyes': 8, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'body': ['o......vv......o', 'oo...yyyyyy...oo', 'oao.yyyyyyyy.oao', 'oaAooooooooooAao', 'wbbbbbbbbbbbbbbw', 'wvbbbbbbbbbbbbvw', 'wbbbbbbbbbbbbbbw', 'wvbbllllllllbbvw', 'owbllllNNllllbwo', '.owllllllllllwo.', '..oBLLLLLLLLBo..', '...oooooooooo...'], 'colors': [{'o': '#0a0208', 'b': '#1c1022', 'l': '#33182a', 'N': '#05020a', 'n': '#05020a', 'a': '#ffd23a', 'w': '#c8901a', 'v': '#fff0a0', 'y': '#ffd23a', 'e': '#fff0a0', 'A': '#8a6a10', 'B': '#0a0510', 'L': '#4a2038', 'name': 'Owner'}, {'o': '#0a0208', 'b': '#1c1022', 'l': '#33182a', 'N': '#05020a', 'n': '#05020a', 'a': '#8a2030', 'w': '#7a1020', 'v': '#ff4a4a', 'y': '#d0283a', 'e': '#ff2a2a', 'A': '#5a1020', 'B': '#0a0510', 'L': '#4a2038', 'name': 'Mirror'}], 'lines': ['…', '*one red eye blinks, slowly*', "the owner's reflection. don't stare.", 'i see what the Blipmaker sees', 'mirror, mirror. who owns the town?']}
 # <<< OWNER MIRRORSHADE
 CREATOR_KINDS = list(CREATOR)
@@ -10063,6 +10065,9 @@ class Fighter:
         self.max_hp = self.hp = st["hp"]
         self.snacked = False                              # 🍪 one Snack per Blip per battle
         self.atk_mult = 1.0
+        if self.base == OWNER_KIND and self.color == 0:    # 👑 the gold Owner skin hits and endures 10x
+            self.atk_mult = OWNER_MULT
+            self.max_hp = self.hp = st["hp"] * OWNER_MULT
         self.pecks = 0                                    # 🐦 Dodoom's Peck of Doom stacks up within one battle
 
     @property
@@ -13565,6 +13570,19 @@ class App:
         if digest in RIVAL_CODES:
             self.redeem_rival(digest, parent)
             return
+        if digest == OWNER_HASH:
+            from tkinter import messagebox
+            mk = self.save.setdefault("merch_kinds", [])
+            if OWNER_KIND not in mk:
+                mk.append(OWNER_KIND)
+            write_save(self.save)
+            pet = None if any(p.kind == OWNER_KIND for p in self.pets) else self.add_pet(OWNER_KIND, "Mirrorshade", greet=False)
+            if pet:
+                pet.say("…", 4)
+                pet.burst("heart", 10)
+            self.sound.play("fanfare")
+            messagebox.showinfo("👑 Owner's code", "Owner's Mirrorshade is yours. The gold skin hits and endures 10x.", parent=parent)
+            return
         if digest in MOD_HASHES:
             self.save["mod"] = True
             self.save["mod_code"] = digest
@@ -13604,7 +13622,7 @@ class App:
     def dev_add_creators(self):
         have = {p.kind for p in self.pets}
         for kind, name, line in (("Blipmaker", "Blipmaker", "the creator has arrived! 👑"), ("Byte", "Byte", "*beep* ready to ship!"),
-                                 ("Guardian", "Guardian", "🛡️ on duty!"), ("Owner's Mirrorshade", "Mirrorshade", "…")):
+                                 ("Guardian", "Guardian", "🛡️ on duty!")):
             if kind not in have:
                 pet = self.add_pet(kind, name, greet=False)
                 if pet:

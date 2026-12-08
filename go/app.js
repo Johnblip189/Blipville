@@ -2461,7 +2461,8 @@
       const b = doc().createElement("button"); b.className = arenaTeam.includes(p) ? "on" : "";
       b.appendChild(thumb(e[0], e[1], false, 3));
       const nm = doc().createElement("span"); nm.className = "typed"; nm.append(...typesOf(st).map(pxImg), ` ${e[0]}`); b.appendChild(nm);
-      const sm = doc().createElement("small"); sm.textContent = `❤${st.hp} ⚔${st.atk} 💨${st.spd}${e[2] ? " ✨" : ""}`; b.appendChild(sm);
+      const sm = doc().createElement("small"); const om = e[0] === "Owner's Mirrorshade" && +e[1] === 0 ? 10 : 1;           // 👑 the gold Owner skin
+      sm.textContent = `❤${st.hp * om} ⚔${st.atk * om} 💨${st.spd}${e[2] ? " ✨" : ""}${om > 1 ? " 👑10x" : ""}`; b.appendChild(sm);
       b.onclick = () => { if (arenaTeam.includes(p)) arenaTeam = arenaTeam.filter((q) => q !== p); else { arenaTeam.push(p); if (arenaTeam.length > 3) arenaTeam.shift(); } openArena(); };
       box.appendChild(b);
     }

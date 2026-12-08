@@ -10345,9 +10345,10 @@ class Arena:
                 p = self.team[i]
                 base = AWAKEN_BASE.get(p.kind, p.kind)
                 st = ARENA_STATS[base]
+                om = OWNER_MULT if base == OWNER_KIND and p.palette % len(kind_colors(base)) == 0 else 1     # 👑 the gold Owner skin
                 draw_sprite(c, base, p.palette % len(kind_colors(base)), x + 30, y=104, scale=5)
                 c.create_text(x + 70, 174, text=f"{type_label(st)} {base}", fill="#ffffff", font=("Segoe UI", 9, "bold"), width=132)
-                c.create_text(x + 70, 188, text=f"❤ {st['hp']}  ⚔ {st['atk']}  💨 {st['spd']}" + ("  ✨" if self.team_entry(p)[2] else ""),
+                c.create_text(x + 70, 188, text=f"❤ {st['hp'] * om}  ⚔ {st['atk'] * om}  💨 {st['spd']}" + ("  ✨" if self.team_entry(p)[2] else "") + ("  👑 10x" if om > 1 else ""),
                               fill="#c8c0e0", font=("Segoe UI", 8))
             else:
                 c.create_text(x + 70, 146, text="empty", fill="#6a6290", font=("Segoe UI", 10, "bold"))

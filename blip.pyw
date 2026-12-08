@@ -3696,6 +3696,9 @@ OWNER_KIND = "Owner's Mirrorshade"
 OWNER_HASH = "e930a774821192921427e2a437fd31b9fc3db8989cd3f24fe5f7c24d85f8d007"   # redeem code (only the hash is kept)
 CREATOR["Owner's Mirrorshade"] = {'eyes': 6, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'body': ['o......vv......o', 'oo...yyyyyy...oo', 'oao.yyyyyyyy.oao', 'oaAooooooooooAao', 'wbbbbbbbbbbbbbbw', 'wvbbbbbbbbbbbbvw', 'wbbbbbbbbbbbbbbw', 'wvbbllllllllbbvw', 'owbllllNNllllbwo', '.owllllllllllwo.', '..oBLLLLLLLLBo..', '...oooooooooo...'], 'colors': [{'o': '#0a0208', 'b': '#1c1022', 'l': '#33182a', 'N': '#05020a', 'n': '#05020a', 'a': '#ffd23a', 'w': '#c8901a', 'v': '#fff0a0', 'y': '#ffd23a', 'e': '#fff0a0', 'A': '#8a6a10', 'B': '#0a0510', 'L': '#4a2038', 'name': 'Owner'}, {'o': '#0a0208', 'b': '#1c1022', 'l': '#33182a', 'N': '#05020a', 'n': '#05020a', 'a': '#8a2030', 'w': '#7a1020', 'v': '#ff4a4a', 'y': '#d0283a', 'e': '#ff2a2a', 'A': '#5a1020', 'B': '#0a0510', 'L': '#4a2038', 'name': 'Mirror'}], 'lines': ['…', '*one red eye blinks, slowly*', "the owner's reflection. don't stare.", 'i see what the Blipmaker sees', 'mirror, mirror. who owns the town?']}
 # <<< OWNER MIRRORSHADE
+# >>> ROARING (written by tools/roaring_apply.py: a personal creator-only Blip)
+CREATOR['Roaring Knight'] = {'eyes': 5, 'move': 'walk', 'speed': 1.2, 'feet': False, 'mouth': False, 'noeyes': True, 'body': ['......rr....aaa.', '.....roor..aaaaa', '....obbbbo.aaaaa', '...obllbbbo.aaa.', '...obeebeebo.h..', '...obbbbbbbo.h..', '..oobbbbbbboo.h.', '..obBbbbbbBbo.h.', '..obBbbbbbBbo.h.', '...obbBBBbbo..h.', '...oBBo.oBBo..h.', '...ooo...ooo..o.'], 'colors': [{'name': 'Roaring', 'o': '#0a0a14', 'b': '#3a3a52', 'B': '#22222e', 'l': '#7a7a9a', 'e': '#ff3a3a', 'a': '#cfd8e8', 'h': '#6a4a2a', 'r': '#c8203a'}, {'name': 'Ember', 'o': '#1a0a04', 'b': '#6a3a1a', 'B': '#3a1c0a', 'l': '#c8803a', 'e': '#ffd23a', 'a': '#ffb050', 'h': '#4a2a10', 'r': '#ffd23a'}], 'lines': ['*the axe hums*', 'Slash EX. no questions.', 'i go first. i always go first.', '*taps the axe on the ground*', 'this Blip has a bit too much axe']}
+# <<< ROARING
 CREATOR_KINDS = list(CREATOR)
 # 🏺 Anubis codes and 🥊 rival codes (same as the website: only hashes are kept)
 ANUBIS_HASHES = ["25083715e0e3d9aa1f195ff4e84ca852274905fc11384fabee679d44c2044b9d", "aa5dffe2bd6b03cf200b24a7012078aedd0069a1a4473797b090a8527682d7ea", "81d63773ef59403a470718f2be856e7e0ceeaec07b82f0007c1d54f6b684f33d"]
@@ -3703,7 +3706,7 @@ RIVAL_CODES = {"ff1c6169190dda01abb759379fb70c81b007083542dfdc3f86861b900fdb8b3c
 
 MOD_HASHES = ["6e6e301874df69891f4ba7711c723a7799ac9379dfad867095bbd7cfdf8d44f0", "f7442ad71cf1853b4834396505ec91f5cbba914d1e9c7f208351b22fd8f7f05a", "0bb9bdbccfd89b52a0e0eec873ff96f4c8d391b45d2ceb8217ef2c98389c87c4"]   # SHA-256 of each moderator code
 CREATOR_HASH = "93fa66c3b5183cf0d553717e662d951be88789482b1fb136208624c8ab7c6d56"   # SHA-256 of the creator code (the code itself is never in here)
-CREATOR_TIER = {"Owner's Mirrorshade": 1.6, "Blipmaker": 2.0, "Byte": 1.3, "Diamond Ladybug": 1.3, "Lead Javelin": 1.3}
+CREATOR_TIER = {"Roaring Knight": 1.3, "Owner's Mirrorshade": 1.6, "Blipmaker": 2.0, "Byte": 1.3, "Diamond Ladybug": 1.3, "Lead Javelin": 1.3}
 CREATOR_BOSS = ["The Blipmaker (boss)", [["Blipmaker", 0, 0], ["Lurker", 0, 3], ["Phantom Knight", 0, 3]]]
 CREATOR_BOSS_REWARD = 50
 # 🤖 Silvertear-03 (she/her): a mecha kaiju (silver plates over a charcoal frame, a brow horn, swept-back fins, a dark visor with wide
@@ -9963,6 +9966,13 @@ if 'The Warped Core' in ARENA_STATS:
 if 'Gloamcore' in ARENA_STATS:
     ARENA_STATS['Gloamcore'].update({'type': 'phantom', 'hp': 120, 'atk': 22, 'spd': 14})
 # <<< WARPED STATS
+# >>> ROARING STATS (written by tools/roaring_apply.py)
+# Slash EX: always goes first and one-shots whatever it hits (it can still miss a Phantom's ghost-dodge). It outspeeds everything.
+if 'Roaring Knight' in ARENA_STATS:
+    ARENA_STATS['Roaring Knight'].update({'type': 'phantom', 'hp': 160, 'atk': 36, 'spd': 99, 'move': 'Slash EX'})
+    ARENA_STATS['Roaring Knight']['moves'] = [{'name': 'Slash EX', 'type': 'phantom', 'power': 9, 'acc': 1.0, 'fast': True, 'ohko': True}, {'name': 'Axe Swing', 'type': 'phantom', 'power': 1.3, 'acc': 1.0},
+                                              {'name': 'Roar', 'type': 'phantom', 'power': 0.8, 'acc': 1.0, 'fast': True}, {'name': 'Snack', 'type': '', 'power': 0, 'acc': 1.0, 'heal': SNACK_HEAL}]
+# <<< ROARING STATS
 # Arena backgrounds: little scenes 120 x 40 "units" (y down), drawn behind the battle. Shapes: ["rect", color, x, y, w, h],
 # ["poly", color, [x, y, x, y, ...]], ["circ", color, cx, cy, r], ["pix", sprite, x, y, unit] (a sprite from ARENA_PIX).
 ARENA_PIX = {
@@ -10288,6 +10298,9 @@ class Battle:
             note += f" · grudge +{round((gr - 1) * 100)}%"
         if m.get("hits", 1) > 1:
             note += f" · hit {m['hits']} times!"
+        if m.get("ohko"):
+            dmg = max(dmg, dfn.hp)                            # ⚔️ Slash EX one-shots
+            note += " · ONE SHOT!"
         dfn.hp = max(0, dfn.hp - dmg)
         self.last = (side, dmg, mult)
         self.fx = {"kind": "hit", "side": side, "type": m["type"], "dmg": dmg, "mult": mult, "crit": crit, "ranged": bool(m.get("ranged")),
@@ -13701,7 +13714,7 @@ class App:
     def dev_add_creators(self):
         have = {p.kind for p in self.pets}
         for kind, name, line in (("Blipmaker", "Blipmaker", "the creator has arrived! 👑"), ("Byte", "Byte", "*beep* ready to ship!"),
-                                 ("Guardian", "Guardian", "🛡️ on duty!")):
+                                 ("Guardian", "Guardian", "🛡️ on duty!"), ("Roaring Knight", "Roaring Knight", "*the axe hums*")):
             if kind not in have:
                 pet = self.add_pet(kind, name, greet=False)
                 if pet:

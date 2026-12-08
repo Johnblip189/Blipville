@@ -781,7 +781,8 @@
       for (const row of g) for (let x = 0; x < 16; x++) if (row[x]) row[x] = "#5c528c";
       return g;
     }
-    if (face === "sleep" || (opt.blink && face === "normal")) { for (const x of [4, 5, 10, 11]) px(x, 6, e); }
+    if (k.noeyes) { /* the eyes are part of the drawing (Mimic, Warped Core, Roaring Knight…) */ }
+    else if (face === "sleep" || (opt.blink && face === "normal")) { for (const x of [4, 5, 10, 11]) px(x, 6, e); }
     else if (face === "happy") { for (const ex of [4, 9]) { px(ex, 6, e); px(ex + 1, 5, e); px(ex + 2, 6, e); } }
     else if (face === "munch") { for (const ex of [4, 10]) { px(ex, 6, e); px(ex + 1, 6, e); } }
     else {
@@ -2428,6 +2429,7 @@
     if (m.cap) dmg = Math.min(m.cap, dmg);                                                  // 🎨 custom Blip moves can never go past 25 damage
     let back = 0;
     if (dfn.braced) { back = Math.round(dmg * 0.8); dmg = Math.max(1, Math.round(dmg * 0.4)); dfn.braced = false; if (1 - side === 0) b.st.counters++; att.hp = Math.max(1, att.hp - back); }   // 🛡️ Shield Counter: take less, give some back
+    if (m.ohko) { dmg = Math.max(dmg, dfn.hp); dodNote += " · ONE SHOT!"; }                // ⚔️ Slash EX one-shots
     dfn.hp = Math.max(0, dfn.hp - dmg); b.last = [side, dmg, mult];
     let sinNote = "";
     if (att.sinOn) {                                                                         // 😈 it can hurt itself, and some sins steal
@@ -3893,7 +3895,7 @@
     persist(true); checkTrophies();
   }
   function devAddCreators() {
-    for (const [k, line] of [["Blipmaker", "the creator has arrived! 👑"], ["Byte", "*beep* ready to ship!"], ["Guardian", "🛡️ on duty!"]]) {
+    for (const [k, line] of [["Blipmaker", "the creator has arrived! 👑"], ["Byte", "*beep* ready to ship!"], ["Guardian", "🛡️ on duty!"], ["Roaring Knight", "*the axe hums*"]]) {
       if (!pets.some((p) => p.kind === k)) { const p = addPet(k, { name: k, quiet: true }); if (p) { say(p, line, 4); burst(p, "heart", 8); } }
     }
   }

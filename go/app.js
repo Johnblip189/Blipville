@@ -781,7 +781,8 @@
       for (const row of g) for (let x = 0; x < 16; x++) if (row[x]) row[x] = "#5c528c";
       return g;
     }
-    if (face === "sleep" || (opt.blink && face === "normal")) { for (const x of [4, 5, 10, 11]) px(x, 6, e); }
+    if (k.noeyes) { /* the eyes are part of the drawing (Mimic, Warped Core, Knight of Destruction…) */ }
+    else if (face === "sleep" || (opt.blink && face === "normal")) { for (const x of [4, 5, 10, 11]) px(x, 6, e); }
     else if (face === "happy") { for (const ex of [4, 9]) { px(ex, 6, e); px(ex + 1, 5, e); px(ex + 2, 6, e); } }
     else if (face === "munch") { for (const ex of [4, 10]) { px(ex, 6, e); px(ex + 1, 6, e); } }
     else {
@@ -1326,6 +1327,7 @@
     const g = grid(full ? "Mimic" : p.kind, full ? 0 : p.color, opt);
     return full ? g : addGrin(g);
   }
+  const AFTERIMAGE = new Set(["Knight of Destruction"]);                      // 👁️ Blips that leave afterimages
   function drawPet(p, t) {
     const l = lift(p, t);
     const slip = t < (p.mimicUntil || 0);      // 🕳️ the disguise: a Blip wearing the Mimic's smile (it flickers into the Mimic now and then)
@@ -1335,7 +1337,15 @@
     const face = t < p.faceUntil ? p.face : "normal";
     if (KINDS[p.kind].ghost && !KINDS[p.kind].colors[p.color % KINDS[p.kind].colors.length].solid) ctx.globalAlpha = 0.8;   // ghosts stay a little see-through (unless the color is solid)
     const K = KINDS[p.kind], soul = K.soul ? new Set([...K.soul].map((ch) => K.colors[p.color % K.colors.length][ch]).filter(Boolean)) : null;
-    drawGrid(ctx, slipGrid(slip, p, { t, live: true, fade: p.fadeFrom != null ? [p.fadeFrom, p.fadeT0] : null, blush: t < (p.blushUntil || 0), state: p.state, face, blink: t < p.blinkUntil, look, lift: l / (S / 4), squash: t < p.squashUntil }), left, top, S,
+    const gridNow = () => slipGrid(slip, p, { t, live: true, fade: p.fadeFrom != null ? [p.fadeFrom, p.fadeT0] : null, blush: t < (p.blushUntil || 0), state: p.state, face, blink: t < p.blinkUntil, look, lift: l / (S / 4), squash: t < p.squashUntil });
+    const trail = p.trail = p.trail || [];
+    if (AFTERIMAGE.has(p.kind)) {                                                  // 👁️ afterimages: faint copies lag behind where he just was
+      if (!trail.length || t - trail[trail.length - 1].t > 0.06) { trail.push({ x: p.x, y: p.y, t }); if (trail.length > 12) trail.shift(); }
+      const g0 = gridNow(), dir = p.vx < 0 ? 1 : -1; ctx.save();
+      for (let i = 1; i <= 3; i++) { const q = trail[Math.max(0, trail.length - 1 - i * 3)] || { x: p.x, y: p.y }; const off = (q.x - p.x) + dir * i * 7 + Math.sin(t * 2.4 - i) * 3; ctx.globalAlpha = 0.2 * (4 - i) / 3; drawGrid(ctx, g0, left + Math.round(off), top - Math.round((q.y - p.y) * 0), S); }
+      ctx.restore();
+    } else trail.length = 0;
+    drawGrid(ctx, gridNow(), left, top, S,
              soul, soul ? ghostAlpha(t, p.x * 0.01) * 0.75 : 1);
     ctx.globalAlpha = 1;
     const shiftH = (p.state === "sleep" || t < p.squashUntil) ? 1 : 0;
@@ -1636,7 +1646,7 @@
     return "Trial: " + t.text(t.n ? t.n() : 0);
   }
   function grantFounderStones() { if (PARKED.has("Firstlight")) return; FOUNDERS.forEach((n, i) => { if (!founderPlaced()[i] && !hasItem("founderStone" + i)) giveItem("founderStone" + i); }); }
-  if (window.BlipManor) window.BlipManor.init({ noGallery: PARKED.has("Firstlight"), check: founderCheck, hint: founderHint, stoneHave: (i) => hasItem("founderStone" + i) && !founderPlaced()[i], placed: (i) => !!founderPlaced()[i], place: (i) => { if (!hasItem("founderStone" + i)) return false; takeItem("founderStone" + i); founderPlaced()[i] = true; persist(true); return true; }, summon: founderSummon, grantStones: () => { if (window.__BLIP_DEV) grantFounderStones(); }, setOpen: (v) => { skyCutOpen = v; }, muted: () => false,
+  if (window.BlipManor) window.BlipManor.init({ clock: () => warpedFromClock(), noGallery: PARKED.has("Firstlight"), check: founderCheck, hint: founderHint, stoneHave: (i) => hasItem("founderStone" + i) && !founderPlaced()[i], placed: (i) => !!founderPlaced()[i], place: (i) => { if (!hasItem("founderStone" + i)) return false; takeItem("founderStone" + i); founderPlaced()[i] = true; persist(true); return true; }, summon: founderSummon, grantStones: () => { if (window.__BLIP_DEV) grantFounderStones(); }, setOpen: (v) => { skyCutOpen = v; }, muted: () => false,
     canTake: () => save.waterDay !== dayStamp() || !!window.__BLIP_DEV,
     take: () => { if (save.waterDay === dayStamp() && !window.__BLIP_DEV) return false; save.waterDay = dayStamp(); giveItem("waterOfSins"); toast("🧪 Got a vial of Water of Sins!", 3); return true; } });
   function firstlightJoin(announce) {
@@ -2042,7 +2052,7 @@
   function bump(n, by = 1) { save.stats[n] = stat(n) + by; try { boardCheck(); } catch (e) {} }          // the Quest Board moves on the moment a counter changes
   const anyU = (g) => () => (g || []).some(isUnlocked), allU = (g) => () => (g || []).every(isUnlocked);
   const TCHECK = {
-    "first-pet": () => stat("pets") >= 1, "pets-100": () => stat("pets") >= 100, "cookies-25": () => stat("cookies") >= 25,
+    "warped-core": () => stat("warped_wins") >= 1, "first-pet": () => stat("pets") >= 1, "pets-100": () => stat("pets") >= 100, "cookies-25": () => stat("cookies") >= 25,
     "days-7": () => stat("days") >= 7, "full-town": () => pets.length >= maxPets(), "hats-5": () => save.hatsOwned.length >= 5,
     "egg-1": anyU(D.groups.rare), "egg-all": allU(D.groups.rare), "cryptid-1": anyU(D.groups.cryptids), "cryptid-all": allU(D.groups.cryptids),
     "kaiju-1": anyU(D.groups.kaiju), "kaiju-all": allU(D.groups.kaiju), "ghost-1": anyU(D.groups.ghosts), "ghost-all": allU(D.groups.ghosts), "dreams-all": allU([...DREAMS]),
@@ -2428,6 +2438,7 @@
     if (m.cap) dmg = Math.min(m.cap, dmg);                                                  // 🎨 custom Blip moves can never go past 25 damage
     let back = 0;
     if (dfn.braced) { back = Math.round(dmg * 0.8); dmg = Math.max(1, Math.round(dmg * 0.4)); dfn.braced = false; if (1 - side === 0) b.st.counters++; att.hp = Math.max(1, att.hp - back); }   // 🛡️ Shield Counter: take less, give some back
+    if (m.ohko) { dmg = Math.max(dmg, dfn.hp); dodNote += " · ONE SHOT!"; }                // ⚔️ Slash EX one-shots
     dfn.hp = Math.max(0, dfn.hp - dmg); b.last = [side, dmg, mult];
     let sinNote = "";
     if (att.sinOn) {                                                                         // 😈 it can hurt itself, and some sins steal
@@ -2450,6 +2461,7 @@
     b.queue = planRound(b, i); arenaTick();
   }
   function openArena() {
+    warped = null; clearTimeout(warpedTimer); $("arenaStage").classList.remove("warped"); const wl = warpedLobby; warpedLobby = false; $("arenaLobby").classList.toggle("warpedOnly", wl);
     clearTimeout(arenaTimer); arenaBattle = null;
     arenaTeam = arenaTeam.filter((p) => pets.includes(p)); if (!arenaTeam.length) arenaTeam = pets.slice(0, 3);
     $("arenaLobby").hidden = false; $("arenaFight").hidden = true;
@@ -2478,6 +2490,7 @@
     const dual = doc().createElement("div"); dual.className = "typeRow";
     dual.textContent = "Some Blips have 2 types: they get both types' strengths and weaknesses (a hit can be super effective twice!) and attack with whichever type works best.";
     tc.appendChild(dual);
+    $("warpedBtn").hidden = $("warpedNote").hidden = !(D.warpedOrder || []).length || !wl; $("warpedBtn").onclick = startWarped;
     const rv = $("arenaRivals"); rv.innerHTML = "";
     for (const r of AR.rivals) {
       const b = doc().createElement("button");
@@ -2515,6 +2528,7 @@
     if (b.queue.length) arenaTimer = setTimeout(arenaTick, 1150);
   }
   function finishBattle(b) {
+    if (b.warped) { warpedDone(b); return; }
     if (b.winner === 0) {
       bump("arena_wins"); questTick("arena_win");
       if (b.sides[1].some((f) => f.base === "Blipmaker")) { b.reward = (b.reward || 0) + ((D.creator || {}).bossReward || 50); save.beatCreator = true; b.log.push("You beat the Blipmaker! 👑"); } arenaTeam.forEach((q) => pets.includes(q) && bondUp(q, "arena"));
@@ -2528,6 +2542,90 @@
     } else b.log.push("💤 Your team needs a nap… try again!");
     if (b.trial) { const got = apexCheck(b); for (const g of got) b.log.push(`⚡ ${NEXUS[g].core} unlocked!`); }
     persist(true);
+  }
+  // ------------------------------------------------------------------ 🌑 The Warped Core: four twisted Elementals, then the Core itself. Every win drains it,
+  // and while you fight, shades creep in from the dark: shine your light on them (move your finger / mouse) or they drain your team.
+  let warped = null, warpedTimer = 0, lightRaf = 0, warpedLobby = false;
+  function warpedFromClock() { if (!(D.warpedOrder || []).length || !pets.length) return false; warpedLobby = true; closeSheets(); toast("⏰ The clock strikes thirteen…", 3); setTimeout(openArena, 1200); return true; }
+  const W_STEP = 20, W_ORDER = () => D.warpedOrder || [];
+  function startWarped() {
+    if (!arenaTeam.length) { toast("Pick at least one Blip for your team!", 2.5); return; }
+    warped = { stage: 0, hp: 100, fracs: null, minis: [], light: { x: 180, y: 70 }, last: 0, spawnAt: 0, fended: 0, bits: [], flash: 0, tipUntil: 0 };
+    warpedFight();
+  }
+  function warpedFoe() { return warped.stage < W_ORDER().length ? W_ORDER()[warped.stage] : "The Warped Core"; }
+  function warpedFight() {
+    clearTimeout(warpedTimer);
+    const foe = warpedFoe();
+    startBattle([[foe, 0, 0]], foe, 0);
+    const b = arenaBattle; b.warped = true;
+    b.sides[0].forEach((f, i) => { const fr = warped.fracs ? warped.fracs[i] ?? 1 : 1; f.hp = Math.max(Math.round(f.max * 0.3), Math.min(f.max, Math.round(f.max * fr))); });
+    b.log = [`🌑 ${foe} blocks the way! (${warped.stage < W_ORDER().length ? `${warped.stage + 1}/${W_ORDER().length + 1}` : "the Core itself"}) Shades are closing in: shine your light on them!`];
+    warped.minis = []; warped.bits = []; warped.last = 0; warped.spawnAt = 2.5; warped.tipUntil = 6;
+    $("arenaStage").classList.add("warped"); drawBattle(); startLight();
+  }
+  function warpedDone(b) {
+    if (b.warpedEnded) return; b.warpedEnded = true;
+    $("arenaStage").classList.remove("warped");
+    if (b.winner !== 0) { b.log.push("🌑 The darkness holds… (your team needs a nap, try again!)"); warped = null; persist(true); return; }
+    const w = warped; if (!w) return;
+    w.hp = Math.max(0, w.hp - W_STEP); w.fracs = b.sides[0].map((f) => f.hp / f.max + 0.25);
+    if (w.stage >= W_ORDER().length) {                                                  // the Core is gone
+      bump("warped_wins"); const first = !(save.merchKinds || []).includes("Gloamcore"); reward(pets[0], first ? 150 : 60);
+      b.log.push(`🌑 The Warped Core fades. The light holds! +${first ? 150 : 60} 💖`);
+      if (first) { save.merchKinds = save.merchKinds || []; save.merchKinds.push("Gloamcore"); const g = pets.length < maxPets() ? addPet("Gloamcore", { name: "Gloamcore", quiet: true }) : null; b.log.push("✨ A tiny Gloamcore blinks at you. It's a nightlight now."); if (g) { say(g, "boop?", 4); burst(g, "heart", 10); } }
+      sfx("fanfare"); vibrate([30, 40, 30]); checkTrophies(); warped = null; persist(true); return;
+    }
+    b.log.push(`🌑 The Core shudders… (${w.hp}% left). The next twisted Elemental steps out…`);
+    w.stage += 1; sfx("fanfare"); persist(true);
+    warpedTimer = setTimeout(() => { if (warped === w && !$("arenaSheet").hidden) warpedFight(); }, 3200);
+  }
+  const lightCv = () => $("lightCanvas");
+  function lightPos(e) { const r = lightCv().getBoundingClientRect(); if (warped) { warped.light.x = (e.clientX - r.left) / r.width * 360; warped.light.y = (e.clientY - r.top) / r.height * 200; } }
+  { const c = lightCv(); for (const ev of ["pointermove", "pointerdown"]) c.addEventListener(ev, (e) => { lightPos(e); e.preventDefault(); }); }
+  function startLight() {
+    cancelAnimationFrame(lightRaf);
+    const loop = (ms) => {
+      const b = arenaBattle;
+      if (!warped || !b || !b.warped || $("arenaSheet").hidden) { const c = lightCv().getContext("2d"); c.clearRect(0, 0, 360, 200); return; }
+      lightStep(ms / 1000, b); lightRaf = requestAnimationFrame(loop);
+    };
+    lightRaf = requestAnimationFrame(loop);
+  }
+  let miniSprite = null;
+  function lightStep(T, b) {
+    const w = warped, c = lightCv().getContext("2d"), dt = Math.min(0.05, w.last ? T - w.last : 0.016); w.last = T; w.t = (w.t || 0) + dt;
+    const R = 42, L = w.light, live = b.winner === null, core = w.stage >= W_ORDER().length;
+    if (live) {
+      if (w.t >= w.spawnAt && w.minis.length < (core ? 4 : 3)) {
+        w.spawnAt = w.t + (core ? 2.8 : 4.2) + Math.random() * 1.5; const edge = Math.floor(Math.random() * 3);     // from the top, left or right
+        w.minis.push({ x: edge === 1 ? -8 : edge === 2 ? 368 : 20 + Math.random() * 320, y: edge === 0 ? -8 : 20 + Math.random() * 100, melt: 0, ph: Math.random() * 6 });
+      }
+      const f = active(b, 0), tx = 95, ty = 128;
+      for (const m of w.minis) {
+        const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy) || 1, sp = (core ? 40 : 30) * (1 - m.melt * 0.5);
+        m.x += dx / d * sp * dt; m.y += dy / d * sp * dt + Math.sin(w.t * 3 + m.ph) * 0.3;
+        const lit = Math.hypot(m.x - L.x, m.y - L.y) < R; m.lit = lit; m.melt = Math.max(0, Math.min(1.05, m.melt + (lit ? dt / 0.85 : -dt * 0.4)));
+        if (m.melt >= 1) { m.dead = 1; w.fended++; for (let i = 0; i < 8; i++) w.bits.push({ x: m.x, y: m.y, vx: (Math.random() - 0.5) * 70, vy: (Math.random() - 0.7) * 60, life: 0.7 }); sfx("coin"); }
+        else if (d < 16 && f) {
+          m.dead = 1; const dmg = Math.max(2, Math.round(f.max * (core ? 0.09 : 0.07))); f.hp = Math.max(1, f.hp - dmg); w.flash = 0.5; sfx("thud");
+          b.log.push(`🌑 A shade drains ${f.kind}! −${dmg} HP`); drawBattle();
+        }
+      }
+      w.minis = w.minis.filter((m) => !m.dead);
+    }
+    w.bits = w.bits.filter((p) => (p.life -= dt) > 0); for (const p of w.bits) { p.x += p.vx * dt; p.y += p.vy * dt; }
+    c.clearRect(0, 0, 360, 200);
+    c.globalCompositeOperation = "source-over"; c.fillStyle = `rgba(6,2,18,${live ? 0.6 : 0.35})`; c.fillRect(0, 0, 360, 200);       // the dark…
+    const g = c.createRadialGradient(L.x, L.y, 4, L.x, L.y, R * 1.2); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.75, "rgba(0,0,0,0.9)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    c.globalCompositeOperation = "destination-out"; c.fillStyle = g; c.beginPath(); c.arc(L.x, L.y, R * 1.2, 0, 6.3); c.fill(); c.globalCompositeOperation = "source-over";   // …and your light
+    c.strokeStyle = "rgba(255,240,170,0.5)"; c.lineWidth = 1; c.beginPath(); c.arc(L.x, L.y, R, 0, 6.3); c.stroke();
+    if (!miniSprite) miniSprite = thumb("The Warped Core", 0, false, 2);
+    for (const m of w.minis) { c.globalAlpha = (m.lit ? 1 : 0.7) * (1 - m.melt * 0.7); const s = 1 - m.melt * 0.35; c.drawImage(miniSprite, m.x - 16 * s, m.y - 13 * s, 32 * s, 26 * s); }
+    c.globalAlpha = 1; c.fillStyle = "#fff6b0"; for (const p of w.bits) { c.globalAlpha = Math.max(0, p.life / 0.7); c.fillRect(p.x, p.y, 2, 2); } c.globalAlpha = 1;
+    if (w.flash > 0) { c.fillStyle = `rgba(255,40,60,${w.flash * 0.5})`; c.fillRect(0, 0, 360, 200); w.flash -= dt; }
+    c.fillStyle = "rgba(0,0,0,0.55)"; c.fillRect(118, 6, 124, 14); c.fillStyle = "#6a2a9a"; c.fillRect(120, 8, 120 * w.hp / 100, 10); c.fillStyle = "#fff"; c.font = "bold 9px sans-serif"; c.fillText(`🌑 Warped Core ${w.hp}%`, 124, 16);
+    if (w.t < w.tipUntil && live) { c.fillStyle = "#fff6b0"; c.font = "bold 10px sans-serif"; c.fillText("✨ Shine your light on the shades!", 100, 192); }
   }
   // 🎵 music for the special stages (same tunes as the Windows app): a little note scheduler on the sound-effects audio
   const music = { name: null, timer: null, next: 0, pos: [0, 0], at: [0, 0] };
@@ -2857,6 +2955,7 @@
     if (f.form) drawNexusForm(tc, f.form, 28, 12, 4, T); else drawGrid(tc, grid(f.kind, f.color, { t: T, face: o.face, od: f.sinOn ? f.od : 0, sin: f.sin, sin2: f.sin2 }), 20, 20, 7);
     if (o.flash > 0) { tc.globalCompositeOperation = "source-atop"; tc.fillStyle = `rgba(255,255,255,${o.flash})`; tc.fillRect(0, 0, 160, 130); tc.globalCompositeOperation = "source-over"; }
     c.save(); c.globalAlpha = o.alpha; c.translate(x0 + 12 + 56 + o.ox, 52 + 45 + o.oy); c.rotate(o.rot); c.scale(o.sx, o.sy);
+    if (AFTERIMAGE.has(f.base)) { const dir = x0 < 100 ? -1 : 1; for (let i = 3; i >= 1; i--) { c.globalAlpha = o.alpha * 0.2 * (4 - i) / 3; c.drawImage(tmp, -76 + dir * i * 13 + Math.sin(T * 2.4 - i) * 3, -65 + Math.sin(T * 1.7 + i) * 2); } c.globalAlpha = o.alpha; }   // 👁️ afterimages trail behind him
     c.drawImage(tmp, -76, -65); c.restore();
   }
   function fxBurst(c, type, cx, cy, s, big) {                      // s: seconds since impact (0 to 0.6)
@@ -3008,8 +3107,8 @@
     if (!aw.hidden) aw.textContent = `✨ Awaken ${active(b, 0).base}!`;
     aw.onclick = () => { const l = awakenF(b, 0); if (l) { b.log.push(l); battleFx(arenaBattle, { kind: "awaken", side: 0 }); sfx("fanfare"); drawBattle(); } };
     const back = $("arenaBack");
-    back.textContent = b.winner === null ? "🏳️ Give up" : "↩ Back to the Arena";
-    back.onclick = () => { if (b.winner === null) { b.queue = []; b.winner = 1; b.log.push("🏳️ You gave up. Next time!"); clearTimeout(arenaTimer); drawBattle(); } else openArena(); };
+    back.textContent = b.winner === null ? "🏳️ Give up" : b.warped ? "↩ Leave" : "↩ Back to the Arena";
+    back.onclick = () => { if (b.winner === null) { if (b.warped) { warped = null; } b.queue = []; b.winner = 1; b.log.push("🏳️ You gave up. Next time!"); clearTimeout(arenaTimer); drawBattle(); } else if (b.warped) closeSheets(); else openArena(); };
   }
   $("arenaBtn").onclick = openArena;
   if (!(D.features || {}).arena) $("arenaBtn").hidden = true;      // 🚧 parked for after 1.0 (blip.pyw FEATURES)
@@ -3806,7 +3905,7 @@
     persist(true); checkTrophies();
   }
   function devAddCreators() {
-    for (const [k, line] of [["Blipmaker", "the creator has arrived! 👑"], ["Byte", "*beep* ready to ship!"], ["Guardian", "🛡️ on duty!"]]) {
+    for (const [k, line] of [["Blipmaker", "the creator has arrived! 👑"], ["Byte", "*beep* ready to ship!"], ["Guardian", "🛡️ on duty!"], ["Knight of Destruction", "*the axe hums*"]]) {
       if (!pets.some((p) => p.kind === k)) { const p = addPet(k, { name: k, quiet: true }); if (p) { say(p, line, 4); burst(p, "heart", 8); } }
     }
   }
@@ -4607,6 +4706,15 @@
       setTimeout(() => { reward(pets[0], 10); say(pets[0], "daily treat! +10 💖", 4); }, 1600);
     }
   }
+  {                                                                                    // ✨ visit on 10 different days and the Starborn come out
+    const Z = D.zodiac || [], zk = Z.map((z) => z[0]), dt = new Date(), md = (dt.getMonth() + 1) * 100 + dt.getDate();
+    let sign = Z.length ? [...Z].sort((a, b) => b[1] * 100 + b[2] - (a[1] * 100 + a[2]))[0][0] : null; for (const [n, m, d] of [...Z].sort((a, b) => a[1] * 100 + a[2] - (b[1] * 100 + b[2]))) if (md >= m * 100 + d) sign = n;     // ♈ whose season is it?
+    const ks = [...(D.groups.starborn || []).filter((k) => !zk.includes(k) && stat("days") >= 10), ...(sign ? [sign] : [])], need = ks.filter((k) => !(save.merchKinds || []).includes(k));
+    if (need.length) {
+      save.merchKinds = save.merchKinds || []; need.forEach((k) => save.merchKinds.push(k));
+      setTimeout(() => { const g = pets.length < maxPets() ? addPet(need[0], { name: need[0], quiet: true }) : null; sfx("fanfare"); toast("✨ The Starborn are out tonight!", 3); if (g) { say(g, "✨ the Starborn are out tonight!", 4); burst(g, "heart", 10); } persist(true); }, 2200);
+    }
+  }
   updateHearts(false);
   persist();
   document.addEventListener("visibilitychange", () => { if (document.hidden) persist(true); });
@@ -4907,7 +5015,7 @@
   $("maintRetry").onclick = () => { $("maintRetry").textContent = "Checking…"; checkStatus().finally(() => { $("maintRetry").textContent = "Check again"; }); };
   checkStatus(); setInterval(checkStatus, 2 * 60 * 1000);
 
-  window.blipvilleGo = { sheet: () => pets[0] && openPetSheet(pets[0]), dodo: { force: () => { nextDodo = -1; }, state: () => dodo, tap: dodoTap }, fight: { newBattle, actMove, active, fighter },  time: { open: () => window.BlipTime && window.BlipTime.open() }, moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
+  window.blipvilleGo = { sheet: () => pets[0] && openPetSheet(pets[0]), dodo: { force: () => { nextDodo = -1; }, state: () => dodo, tap: dodoTap }, fight: { newBattle, actMove, active, fighter }, warped: { clock: warpedFromClock, start: startWarped, state: () => warped, step: (t) => warped && arenaBattle && lightStep(t, arenaBattle) },  time: { open: () => window.BlipTime && window.BlipTime.open() }, moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
                          nightShift: NS, checkStatus, sighting: () => sighting, tapSighting: () => sighting && befriend(), checkTrophies, openTrophies, ghostAlpha, openArena, battleCodeFor, readBattleCode, arena: () => arenaBattle, arenaTick, arenaPick, aiMove, musicNow: () => music.name, spawnSighting: () => { nextSighting = 0; }, startSighting: (k, ago = 0) => { startSighting(k); sighting.t0 -= ago; },
                          setSeason: (s) => { seasonOverride = s; weather = []; }, plays: () => plays,
                          startPlay: (type, a, b) => { const t = now(); a.playing = b.playing = true;

@@ -207,7 +207,7 @@
     if (scene === "hall") {
       if (h === "exit") go("__close"); else if (h === "door") { snd.creak(); go("tunnel"); }
       else if (h === "paint") { snd.whisper(); say("The portrait’s eyes follow you. Then it blinks.", 3); }
-      else if (h === "clock") { snd.click(); say("The clock ticks. Somewhere, something ticks back.", 3); }
+      else if (h === "clock") { snd.click(); if (api.clock && api.clock()) { say("Thirteen strokes. The hall goes dark…", 3); setTimeout(close, 1100); } else say("The clock ticks. Somewhere, something ticks back.", 3); }
     } else if (scene === "tunnel") {
       if (h === "back") { snd.step(); go("hall"); } else if (h === "fwd") { snd.step(); go("fountain"); }
       else if (h.startsWith("sin")) { snd.whisper(); say(SINS[+h.slice(3)].whisper, 3); }

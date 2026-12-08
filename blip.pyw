@@ -3696,6 +3696,9 @@ OWNER_KIND = "Owner's Mirrorshade"
 OWNER_HASH = "e930a774821192921427e2a437fd31b9fc3db8989cd3f24fe5f7c24d85f8d007"   # redeem code (only the hash is kept)
 CREATOR["Owner's Mirrorshade"] = {'eyes': 6, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'body': ['o......vv......o', 'oo...yyyyyy...oo', 'oao.yyyyyyyy.oao', 'oaAooooooooooAao', 'wbbbbbbbbbbbbbbw', 'wvbbbbbbbbbbbbvw', 'wbbbbbbbbbbbbbbw', 'wvbbllllllllbbvw', 'owbllllNNllllbwo', '.owllllllllllwo.', '..oBLLLLLLLLBo..', '...oooooooooo...'], 'colors': [{'o': '#0a0208', 'b': '#1c1022', 'l': '#33182a', 'N': '#05020a', 'n': '#05020a', 'a': '#ffd23a', 'w': '#c8901a', 'v': '#fff0a0', 'y': '#ffd23a', 'e': '#fff0a0', 'A': '#8a6a10', 'B': '#0a0510', 'L': '#4a2038', 'name': 'Owner'}, {'o': '#0a0208', 'b': '#1c1022', 'l': '#33182a', 'N': '#05020a', 'n': '#05020a', 'a': '#8a2030', 'w': '#7a1020', 'v': '#ff4a4a', 'y': '#d0283a', 'e': '#ff2a2a', 'A': '#5a1020', 'B': '#0a0510', 'L': '#4a2038', 'name': 'Mirror'}], 'lines': ['…', '*one red eye blinks, slowly*', "the owner's reflection. don't stare.", 'i see what the Blipmaker sees', 'mirror, mirror. who owns the town?']}
 # <<< OWNER MIRRORSHADE
+# >>> ROARING (written by tools/roaring_apply.py: a personal creator-only Blip)
+CREATOR['Knight of Destruction'] = {'eyes': 5, 'move': 'walk', 'speed': 1.2, 'feet': False, 'mouth': False, 'noeyes': True, 'body': ['......rr....aaa.', '.....roor..aaaaa', '....obbbbo.aaaaa', '...obllbbbo.aaa.', '...obeebeebo.h..', '...obbbbbbbo.h..', '..oobbbbbbboo.h.', '..obBbbbbbBbo.h.', '..obBbbbbbBbo.h.', '...obbBBBbbo..h.', '...oBBo.oBBo..h.', '...ooo...ooo..o.'], 'colors': [{'name': 'Roaring', 'o': '#0a0a14', 'b': '#3a3a52', 'B': '#22222e', 'l': '#7a7a9a', 'e': '#ff3a3a', 'a': '#cfd8e8', 'h': '#6a4a2a', 'r': '#c8203a'}, {'name': 'Ember', 'o': '#1a0a04', 'b': '#6a3a1a', 'B': '#3a1c0a', 'l': '#c8803a', 'e': '#ffd23a', 'a': '#ffb050', 'h': '#4a2a10', 'r': '#ffd23a'}], 'lines': ['*the axe hums*', 'Slash EX. no questions.', 'i go first. i always go first.', '*taps the axe on the ground*', 'this Blip has a bit too much axe']}
+# <<< ROARING
 CREATOR_KINDS = list(CREATOR)
 # 🏺 Anubis codes and 🥊 rival codes (same as the website: only hashes are kept)
 ANUBIS_HASHES = ["25083715e0e3d9aa1f195ff4e84ca852274905fc11384fabee679d44c2044b9d", "aa5dffe2bd6b03cf200b24a7012078aedd0069a1a4473797b090a8527682d7ea", "81d63773ef59403a470718f2be856e7e0ceeaec07b82f0007c1d54f6b684f33d"]
@@ -3703,7 +3706,7 @@ RIVAL_CODES = {"ff1c6169190dda01abb759379fb70c81b007083542dfdc3f86861b900fdb8b3c
 
 MOD_HASHES = ["6e6e301874df69891f4ba7711c723a7799ac9379dfad867095bbd7cfdf8d44f0", "f7442ad71cf1853b4834396505ec91f5cbba914d1e9c7f208351b22fd8f7f05a", "0bb9bdbccfd89b52a0e0eec873ff96f4c8d391b45d2ceb8217ef2c98389c87c4"]   # SHA-256 of each moderator code
 CREATOR_HASH = "93fa66c3b5183cf0d553717e662d951be88789482b1fb136208624c8ab7c6d56"   # SHA-256 of the creator code (the code itself is never in here)
-CREATOR_TIER = {"Owner's Mirrorshade": 1.6, "Blipmaker": 2.0, "Byte": 1.3, "Diamond Ladybug": 1.3, "Lead Javelin": 1.3}
+CREATOR_TIER = {"Knight of Destruction": 1.3, "Owner's Mirrorshade": 1.6, "Blipmaker": 2.0, "Byte": 1.3, "Diamond Ladybug": 1.3, "Lead Javelin": 1.3}
 CREATOR_BOSS = ["The Blipmaker (boss)", [["Blipmaker", 0, 0], ["Lurker", 0, 3], ["Phantom Knight", 0, 3]]]
 CREATOR_BOSS_REWARD = 50
 # 🤖 Silvertear-03 (she/her): a mecha kaiju (silver plates over a charcoal frame, a brow horn, swept-back fins, a dark visor with wide
@@ -4138,6 +4141,34 @@ NEXUS_KINDS = list(NEXUS_ID)
 NEW_ANIMALS.update({'Nexus Griffin': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*wings click open*', 'Nexus online… mostly', "i'm the first Core. i'm kind of a big deal", '*polishes talons*'], 'body': ['ww..oooooooo..ww', 'wkw.obbbbbbo.wkw', 'wwwobbbbbbbbowww', 'kwwobbbbbbbbowwk', 'kwwobllbbllbowwk', '.kwovvvvvvvvowk.', '.kwovvvvvvvvowk.', '..wobbbnnbbbow..', '..womnnnnnnmow..', '...obmggggmbo...', '...obkkllkkbo...', '.aaooooooooooaa.'], 'colors': [{'name': 'Core', 'o': '#04040a', 'b': '#3a3e52', 'l': '#6a7090', 'k': '#20222e', 'v': '#10121c', 'w': '#4a5278', 'n': '#ffd23a', 'm': '#8a90a8', 'g': '#ffd23a', 'a': '#ffd23a', 'e': '#ffd23a'}]}, 'Nexus Manta': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*glides silently*', 'tide levels: nominal', 'wing span: excellent', 'bzzzt… hello'], 'body': ['..oo........oo..', '.okbo.oooo.obko.', 'owwbbbboobbbbwwo', 'owwbbbkkkkbbbwwo', 'wwwbbbbllbbbbwww', 'wwbvvvvvvvvvvbww', 'wwbvvvvvvvvvvbww', '.wobbkkkkkkbbow.', '..owbbggggbbwo..', '...owbbggbbwo...', '....owbkkbwo....', '.....ooggoo.....'], 'colors': [{'name': 'Core', 'o': '#06101e', 'b': '#2a62c8', 'l': '#7ab0ff', 'k': '#14306a', 'v': '#0a1630', 'w': '#1c4a9a', 'g': '#38f0ff', 'm': '#8aa0c0', 'e': '#38f0ff'}]}, 'Nexus Scorpion': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*clamps open and shut*', 'sandstorm protocol: standby', "my tail is a cannon. don't worry about it", 'armor integrity 100%'], 'body': ['......oggo......', 'oo....obbo....oo', 'okko..okko..okko', 'okbko.okko.okbko', '.okbboobboobbko.', '..obvvvvvvvvbo..', '..obvvvvvvvvbo..', '..obmbllllbmbo..', '...obbgllgbbo...', '...obbkkkkbbo...', '....obbkkbbo....', '.....oooooo.....'], 'colors': [{'name': 'Core', 'o': '#2a1604', 'b': '#c8801a', 'l': '#ffd88a', 'k': '#7a4a0a', 'v': '#1a0e02', 'g': '#ff6a1a', 'm': '#9a9aa8', 'e': '#ff6a1a'}]}, 'Nexus Cobra': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*hood flares, vents glow*', 'running warm. as usual', 'ssss-ystems nominal', "don't poke the Core"], 'body': ['.....oooooo.....', '....obbbbbbo....', '...obkbbbbkbo...', '.oobkbbllbbkboo.', 'obbbbbbllbbbbbbo', 'obvvvvvvvvvvvvbo', 'obvvvvvvvvvvvvbo', '.obbkgkkkkgkbbo.', '..obbmggggmbbo..', '...obbggggbbo...', '....obmkkmbo....', '..oooooooooooo..'], 'colors': [{'name': 'Core', 'o': '#2a0606', 'b': '#c8342a', 'l': '#ff8a6a', 'k': '#6a1410', 'v': '#1a0404', 'g': '#ffb02a', 'm': '#9aa0a8', 'e': '#ffe23a'}]}, 'Nexus Dragon': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*sniffs, steam from the nostrils*', "i'm a very serious dragon", 'canopy scan: all clear', '*vents crackle*'], 'body': ['.oo..........oo.', '.oko........oko.', '..okooobboooko..', '..obbbbbbbbbbo..', '.owbbbbllbbbbwo.', 'wwobvvvvvvvvboww', 'wwobvvvvvvvvboww', '.wobbnnkknnbbow.', '..obbllllllbbo..', '...obbggggbbo...', '....obbggbbo....', '.....oooooo.....'], 'colors': [{'name': 'Core', 'o': '#04140a', 'b': '#1f8a50', 'l': '#7affc0', 'k': '#0e4a2a', 'v': '#06180e', 'w': '#0e5a34', 'n': '#0a2a18', 'g': '#5affd8', 'm': '#8ab8a0', 'e': '#5affd8'}]}})
 TAB_GROUPS.append(('Nexus ⚡', list(NEXUS_ID)))
 # <<< NEXUS
+# >>> STARBORN (written by tools/starborn_apply.py: a new tier, night-sky Blips: Lumifawn, plus the twelve zodiac signs)
+STARBORN = {'Lumifawn': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['s..s........s..s', '.o.o........o.o.', '.oooo......oooo.', '..oooooooooooo..', 'pobbbbbbbbbbbbop', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbbllllllbbbbo', '.obbbbllllbbbbo.', '.oBbbbbbbbbbbBo.', '.obbsbbbbbbsbbo.', '..oo.oooooo.oo..'], 'colors': [{'name': 'Midnight', 'o': '#120a36', 'b': '#4a3a9a', 'B': '#2e2470', 'l': '#8a7ae8', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8'}, {'name': 'Dawn', 'o': '#3a1a4a', 'b': '#ffb8d8', 'B': '#d888b8', 'l': '#fff0f8', 's': '#ffd23a', 'p': '#ff7aa8', 'e': '#3a1a4a'}], 'lines': ['*stars drift off my back*', 'i count constellations to fall asleep', 'the sky is a very long story', "make a wish. i'll hold it"]}, 'Aries': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['..yyy......yyy..', '.yooyy....yyooy.', '.yo.ooo..ooo.oy.', '.yooobbbbbboooy.', '..obbbbbbbbbbo..', 'obbbbbbbbbbbbbbo', 'obbpbbbbbbbbpbbo', 'obbbbbbbbbbbbbbo', '.oBbbybbbbybbBo.', '.obbsbybbybsbbo.', '.oBbbbbyybbbbBo.', '..oo..oooo..oo..'], 'colors': [{'name': 'Fire', 'o': '#3a1208', 'b': '#e8683a', 'B': '#b8402a', 'l': '#ffffff', 'y': '#ffd23a', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#ffd23a', 'c': '#58e8ff'}, {'name': 'Constellation', 'o': '#0a0a20', 'b': '#2a2a5a', 'B': '#1a1a3e', 'l': '#6a6ad8', 'y': '#ffe27a', 's': '#ffffff', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8a8ae8', 'c': '#58e8ff'}], 'lines': ['i go first. always.', 'Aries season, baby', 'the stars are on my side today']}, 'Taurus': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['y..............y', 'yy............yy', '.yooooooooooooy.', '..obbbbbbbbbbo..', '.obbbbbbbbbbbbo.', 'obbbbbbbbbbbbbbo', 'obbpbbbbbbbbpbbo', 'obbbbbbbbbbbbbbo', '.oBbbbybbybbbBo.', '.obbsyyyyyysbbo.', '.oBbbbyyyybbbBo.', '..oo..oooo..oo..'], 'colors': [{'name': 'Earth', 'o': '#14300f', 'b': '#5aa85a', 'B': '#3a7a3a', 'l': '#ffffff', 'y': '#d8b87a', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#7a5a3a', 'c': '#58e8ff'}, {'name': 'Constellation', 'o': '#0a0a20', 'b': '#2a2a5a', 'B': '#1a1a3e', 'l': '#6a6ad8', 'y': '#ffe27a', 's': '#ffffff', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8a8ae8', 'c': '#58e8ff'}], 'lines': ["i'm not stubborn. i'm *committed*.", 'Taurus season, baby', 'the stars are on my side today']}, 'Gemini': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['..oo........oo..', '.obbo..ss..obbo.', '.obboooooooobbo.', '..obbbbbbbbbbo..', '.obbbbbbbbbbbbo.', 'obbbbbbbbbbbbbbo', 'obbpbbbbbbbbpbbo', 'obbbbbbbbbbbbbbo', '.oBbbyyyyyybbBo.', '.obbsbybbybsbbo.', '.oBbbyyyyyybbBo.', '..oo..oooo..oo..'], 'colors': [{'name': 'Air', 'o': '#0c2a4a', 'b': '#7ac8f0', 'B': '#4a98c8', 'l': '#ffffff', 'y': '#ffffff', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#e8f4ff', 'c': '#58e8ff'}, {'name': 'Constellation', 'o': '#0a0a20', 'b': '#2a2a5a', 'B': '#1a1a3e', 'l': '#6a6ad8', 'y': '#ffe27a', 's': '#ffffff', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8a8ae8', 'c': '#58e8ff'}], 'lines': ['we were just talking about you. both of us.', 'Gemini season, baby', 'the stars are on my side today']}, 'Cancer': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['...o..o..o..o...', '...e..e..e..e...', 'yy.oooooooooo.yy', 'yyyobbbbbbbboyyy', '.yobbbbbbbbbboy.', 'obbbbbbbbbbbbbbo', 'obbpbbbbbbbbpbbo', 'obbbbbbbbbbbbbbo', '.oBbbbbyyyybbBo.', '.obbsbybbbbsbbo.', '.oBbbyyyybbbbBo.', '..oo..oooo..oo..'], 'colors': [{'name': 'Water', 'o': '#0a1a4a', 'b': '#4a78e8', 'B': '#2e50b8', 'l': '#ffffff', 'y': '#8ae8ff', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8ae8ff', 'c': '#58e8ff'}, {'name': 'Constellation', 'o': '#0a0a20', 'b': '#2a2a5a', 'B': '#1a1a3e', 'l': '#6a6ad8', 'y': '#ffe27a', 's': '#ffffff', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8a8ae8', 'c': '#58e8ff'}], 'lines': ['*sideways hug*', 'Cancer season, baby', 'the stars are on my side today']}, 'Leo': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['..yyyy....yyyy..', '.yyyyyyyyyyyyyy.', 'yyyooooooooooyyy', 'yybbbbbbbbbbbbyy', 'yobbbbbbbbbbbboy', 'obbbbbbbbbbbbbbo', 'obbpbbbbbbbbpbbo', 'obbbbbbbbbbbbbbo', '.oBbbbyyybbbbBo.', '.obbsybbbybsbbo.', '.oBbbybbyybbbBo.', '..oo..oooo..oo..'], 'colors': [{'name': 'Fire', 'o': '#3a1208', 'b': '#e8683a', 'B': '#b8402a', 'l': '#ffffff', 'y': '#ffd23a', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#ffd23a', 'c': '#58e8ff'}, {'name': 'Constellation', 'o': '#0a0a20', 'b': '#2a2a5a', 'B': '#1a1a3e', 'l': '#6a6ad8', 'y': '#ffe27a', 's': '#ffffff', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8a8ae8', 'c': '#58e8ff'}], 'lines': ['the spotlight found me. again.', 'Leo season, baby', 'the stars are on my side today']}, 'Virgo': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['...oooooooooo...', '..ohhhhhhhhhho..', '.ohhhhhhhhhhhho.', '.ohhbbbbbbbbhho.', '.ohbbbbbbbbbbho.', 'obbbbbbbbbbbbbbo', 'obbpbbbbbbbbpbbo', 'obbbbbbbbbbbbbbo', '.oBbbybybyybbBo.', '.obbsybybybsbbo.', '.oBbbyyybybbbBo.', '..oo..oooo..oo..'], 'colors': [{'name': 'Earth', 'o': '#14300f', 'b': '#5aa85a', 'B': '#3a7a3a', 'l': '#ffffff', 'y': '#d8b87a', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#7a5a3a', 'c': '#58e8ff'}, {'name': 'Constellation', 'o': '#0a0a20', 'b': '#2a2a5a', 'B': '#1a1a3e', 'l': '#6a6ad8', 'y': '#ffe27a', 's': '#ffffff', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8a8ae8', 'c': '#58e8ff'}], 'lines': ["i alphabetised your Blips. you're welcome.", 'Virgo season, baby', 'the stars are on my side today']}, 'Libra': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['oooooooooooooooo', 'o......yy......o', 'yyy..oooooo..yyy', '.obbbbbbbbbbbbo.', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbpbbbbbbbbpbbo', 'obbbbbbbbbbbbbbo', '.oBbbbyyyybbbBo.', '.obbsybbbbysbbo.', '.oBbbyyyyyybbBo.', '..oo..oooo..oo..'], 'colors': [{'name': 'Air', 'o': '#0c2a4a', 'b': '#7ac8f0', 'B': '#4a98c8', 'l': '#ffffff', 'y': '#ffffff', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#e8f4ff', 'c': '#58e8ff'}, {'name': 'Constellation', 'o': '#0a0a20', 'b': '#2a2a5a', 'B': '#1a1a3e', 'l': '#6a6ad8', 'y': '#ffe27a', 's': '#ffffff', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8a8ae8', 'c': '#58e8ff'}], 'lines': ['on one hand, snacks. on the other hand, snacks.', 'Libra season, baby', 'the stars are on my side today']}, 'Scorpio': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['.......yy.......', '......oyyo......', 'yy.oooooooooo.yy', 'yyyobbbbbbbboyyy', '.yobbbbbbbbbboy.', 'obbbbbbbbbbbbbbo', 'obbpbbbbbbbbpbbo', 'obbbbbbbbbbbbbbo', '.oBbbyybyybbbBo.', '.obbsybybyysbbo.', '.oBbbybybbybbBo.', '..oo..oooo..oo..'], 'colors': [{'name': 'Water', 'o': '#0a1a4a', 'b': '#4a78e8', 'B': '#2e50b8', 'l': '#ffffff', 'y': '#8ae8ff', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8ae8ff', 'c': '#58e8ff'}, {'name': 'Constellation', 'o': '#0a0a20', 'b': '#2a2a5a', 'B': '#1a1a3e', 'l': '#6a6ad8', 'y': '#ffe27a', 's': '#ffffff', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8a8ae8', 'c': '#58e8ff'}], 'lines': ["i know your secrets. i won't use them. probably.", 'Scorpio season, baby', 'the stars are on my side today']}, 'Sagittarius': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['.......yy.......', '.......oo.......', '..oo.oooooo.oo..', '..obbbbbbbbbbo..', '.obbbbbbbbbbbbo.', 'obbbbbbbbbbbbbbo', 'obbpbbbbbbbbpbbo', 'obbbbbbbbbbbbbbo', '.oBbbbbbyyybbBo.', '.obbsbbyybbsbbo.', '.oBbbyyybbbbbBo.', '..oo..oooo..oo..'], 'colors': [{'name': 'Fire', 'o': '#3a1208', 'b': '#e8683a', 'B': '#b8402a', 'l': '#ffffff', 'y': '#ffd23a', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#ffd23a', 'c': '#58e8ff'}, {'name': 'Constellation', 'o': '#0a0a20', 'b': '#2a2a5a', 'B': '#1a1a3e', 'l': '#6a6ad8', 'y': '#ffe27a', 's': '#ffffff', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8a8ae8', 'c': '#58e8ff'}], 'lines': ['*aims at the horizon*', 'Sagittarius season, baby', 'the stars are on my side today']}, 'Capricorn': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['..y.y......y.y..', '..oyo......oyo..', '..oyooooooooyo..', '..obbbbbbbbbbo..', '.obbbbbbbbbbbbo.', 'obbbbbbbbbbbbbbo', 'obbpbbbbbbbbpbbo', 'obbbbbbbbbbbbbbo', '.oBbbybybbbbbBo.', '.obbsybyyybsbbo.', '.oBbbyybbybbbBo.', '..oo..oooo..oo..'], 'colors': [{'name': 'Earth', 'o': '#14300f', 'b': '#5aa85a', 'B': '#3a7a3a', 'l': '#ffffff', 'y': '#d8b87a', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#7a5a3a', 'c': '#58e8ff'}, {'name': 'Constellation', 'o': '#0a0a20', 'b': '#2a2a5a', 'B': '#1a1a3e', 'l': '#6a6ad8', 'y': '#ffe27a', 's': '#ffffff', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8a8ae8', 'c': '#58e8ff'}], 'lines': ['slow climb. big view.', 'Capricorn season, baby', 'the stars are on my side today']}, 'Aquarius': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['.c..c......c..c.', '..c..c....c..c..', '..oooooooooooo..', '.obbbbbbbbbbbbo.', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbpbbbbbbbbpbbo', 'obbbbbbbbbbbbbbo', '.oBbbybybybbbBo.', '.obbsbybybysbbo.', '.oBbbybybybbbBo.', '..oo..oooo..oo..'], 'colors': [{'name': 'Air', 'o': '#0c2a4a', 'b': '#7ac8f0', 'B': '#4a98c8', 'l': '#ffffff', 'y': '#ffffff', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#e8f4ff', 'c': '#58e8ff'}, {'name': 'Constellation', 'o': '#0a0a20', 'b': '#2a2a5a', 'B': '#1a1a3e', 'l': '#6a6ad8', 'y': '#ffe27a', 's': '#ffffff', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8a8ae8', 'c': '#58e8ff'}], 'lines': ['*pours stardust*', 'Aquarius season, baby', 'the stars are on my side today']}, 'Pisces': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['................', 'cc............cc', 'ccooooo..ooooocc', '.obbbbbbbbbbbbo.', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbpbbbbbbbbpbbo', 'obbbbbbbbbbbbbbo', '.oBbbybbbbybbBo.', '.obbsyyyyyysbbo.', '.oBbbybbbbybbBo.', '..oo..oooo..oo..'], 'colors': [{'name': 'Water', 'o': '#0a1a4a', 'b': '#4a78e8', 'B': '#2e50b8', 'l': '#ffffff', 'y': '#8ae8ff', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8ae8ff', 'c': '#58e8ff'}, {'name': 'Constellation', 'o': '#0a0a20', 'b': '#2a2a5a', 'B': '#1a1a3e', 'l': '#6a6ad8', 'y': '#ffe27a', 's': '#ffffff', 'p': '#ff9ac8', 'e': '#fff2a8', 'h': '#8a8ae8', 'c': '#58e8ff'}], 'lines': ['i was dreaming. were you in it?', 'Pisces season, baby', 'the stars are on my side today']}}
+STARBORN_KINDS = list(STARBORN)
+STARBORN_DAYS = 10          # visit on this many different days and Lumifawn comes out
+ZODIAC = [('Aries', 3, 21), ('Taurus', 4, 20), ('Gemini', 5, 21), ('Cancer', 6, 21), ('Leo', 7, 23), ('Virgo', 8, 23), ('Libra', 9, 23), ('Scorpio', 10, 23), ('Sagittarius', 11, 22), ('Capricorn', 12, 22), ('Aquarius', 1, 20), ('Pisces', 2, 19)]          # (sign, start month, start day): each sign's season runs to the next one's start
+ZODIAC_KINDS = [z[0] for z in ZODIAC]
+def zodiac_now(today=None):
+    """The sign whose season it is (today = (month, day))."""
+    m, d = today or (int(time.strftime('%m')), int(time.strftime('%d')))
+    cur = max(ZODIAC, key=lambda z: (z[1], z[2]))[0]          # before the first season of the year it is still the last one
+    for n, sm, sd in sorted(ZODIAC, key=lambda z: (z[1], z[2])):
+        if (m, d) >= (sm, sd):
+            cur = n
+    return cur
+NEW_ANIMALS.update(STARBORN)
+TAB_GROUPS.append(('Starborn ✨', list(STARBORN)))
+SECRET_KINDS |= set(STARBORN)
+# <<< STARBORN
+# >>> WARPED (written by tools/warped_apply.py: the Warped Core boss, boss-only Blips plus its reward Blip)
+WARPED_FOES = {'Twisted Ram': {'eyes': 5, 'move': 'walk', 'feet': True, 'mouth': False, 'speed': 0.7, 'body': ['hh............hh', 'hHh.oooooooo.hHh', 'hHhobbbbbbbbohHh', '.hhobbbbbbbbohh.', '..obbbbbbbbbbo..', '..obbbbbbbbbbo..', '..obbbbbbbbbbo..', '..obllllllllbo..', '.obbllllllllbbo.', '.obbggggggggbbo.', '.obbggggggggbbo.', '.oooooHHHHooooo.'], 'colors': [{'name': 'Twisted', 'l': '#5a3996', 'o': '#1c0c3a', 'b': '#4a2e81', 'h': '#623e9c', 'H': '#382168', 'r': '#6e46ab', 'g': '#763041', 'p': '#763071', 'e': '#ff3040'}], 'lines': ['…the light hurts…', '*twisted whisper*', 'the Core is hungry', "you shouldn't have come"]}, 'Twisted Matriarch': {'eyes': 5, 'move': 'walk', 'feet': True, 'mouth': True, 'speed': 0.6, 'body': ['.....s.ss.s.....', '..oooossssoooo..', '.obbbbbbbbbbbbo.', 'obbwbbbbbbbbwbbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbbwbbbbwbbbbo', 'obttttttttttttbo', 'obbllllllllllbbo', '.obbllllllllllbbo.', '..oooooooooooo..'], 'colors': [{'name': 'Twisted', 'l': '#5e4274', 'o': '#1c1236', 'b': '#3e3349', 's': '#624451', 'w': '#6e487c', 't': '#521c90', 'p': '#6e3174', 'e': '#ff3040'}], 'lines': ['…the light hurts…', '*twisted whisper*', 'the Core is hungry', "you shouldn't have come"]}, 'Twisted Seraph': {'eyes': 5, 'move': 'flutter', 'feet': False, 'mouth': False, 'speed': 0.9, 'body': ['....yyyyyyyy....', '....y......y....', 'hh..oobbbboo..hh', 'hhhoobbbbbboohhh', 'hhhobbbbbbbbohhh', '.hhobbbbbbbbohh.', '..obbbbbbbbbbo..', '..obpbbbbbbpbo..', '..obllllllllbo..', '.obbllllllllbbo.', '.obbbbbbbbbbbbo.', '.oooooo..oooooo.'], 'colors': [{'name': 'Twisted', 'o': '#4a1b41', 'b': '#764684', 'h': '#764aab', 'y': '#764051', 'l': '#764271', 'p': '#76357c', 'e': '#ff3040'}], 'lines': ['…the light hurts…', '*twisted whisper*', 'the Core is hungry', "you shouldn't have come"]}, 'Twisted Drake': {'eyes': 5, 'move': 'walk', 'feet': True, 'mouth': True, 'speed': 0.9, 'body': ['....s..ss..s....', '..s.ssossoss.s..', '..sosbbbbbbsos..', '.sobbbbbbbbbbos.', 'sobbbbbbbbbbbbos', 'sobbbbbbbbbbbbos', 'sobbbbbbbbbbbbos', 'sobpbbbbbbbbpbos', 'bobbllllllllbbob', 'bbobbbllllbbbobb', '..obbbbbbbbbbo..', '...oooooooooo...'], 'colors': [{'name': 'Twisted', 'o': '#2c1234', 'b': '#6e3964', 's': '#623050', 'l': '#73417c', 'p': '#6e2d69', 'e': '#ff3040'}], 'lines': ['…the light hurts…', '*twisted whisper*', 'the Core is hungry', "you shouldn't have come"]}, 'The Warped Core': {'eyes': 5, 'move': 'float', 'speed': 0.8, 'feet': False, 'mouth': False, 'noeyes': True, 'body': ['t...oooooooo...t', '.t.ooBBBBBBoo.t.', '..oBbbbbbbbbBo..', '.oBbbbbbbbbbbBo.', 'oBbbwwwwwwwwbbBo', 'oBbwwrrrrrrwwbBo', 'oBbwwrrrrrrwwbBo', 'oBbbwwwwwwwwbbBo', '.oBbbbbbbbbbbBo.', '..oBbbbbbbbbBo..', '.t.ooBBBBBBoo.t.', 't...oooooooo...t'], 'colors': [{'name': 'Warped', 'o': '#05020f', 'B': '#1a0a30', 'b': '#3a1a5a', 'w': '#e8e0ff', 'r': '#ff2a4a', 't': '#6a2a9a', 'e': '#ff2a4a'}], 'lines': ['…', 'light. i hate light.', '*the dark leans in*']}}
+WARPED = {'Gloamcore': {'eyes': 5, 'move': 'float', 'speed': 1.0, 'feet': False, 'mouth': False, 'noeyes': True, 'body': ['t...oooooooo...t', '.t.ooBBBBBBoo.t.', '..oBbbbbbbbbBo..', '.oBbbbbbbbbbbBo.', 'oBbbwwwwwwwwbbBo', 'oBbwwrrrrrrwwbBo', 'oBbwwrrrrrrwwbBo', 'oBbbwwwwwwwwbbBo', '.oBbbbbbbbbbbBo.', '..oBbbbbbbbbBo..', '.t.ooBBBBBBoo.t.', 't...oooooooo...t'], 'colors': [{'name': 'Gloam', 'o': '#0a0a20', 'B': '#2a2060', 'b': '#4a3a9a', 'w': '#ffffff', 'r': '#58e8ff', 't': '#58e8ff', 'e': '#58e8ff'}, {'name': 'Warped', 'o': '#05020f', 'B': '#1a0a30', 'b': '#3a1a5a', 'w': '#e8e0ff', 'r': '#ff2a4a', 't': '#6a2a9a', 'e': '#ff2a4a'}], 'lines': ['*tiny glowing blink*', "i used to be the dark. now i'm a nightlight", 'you carried the light. thank you', 'boop?']}}
+WARPED_ORDER = ['Twisted Ram', 'Twisted Matriarch', 'Twisted Seraph', 'Twisted Drake']          # the four twisted Elementals, fought one after another, then the Core itself
+WARPED_BASE = {'Starforge Ram': 'Twisted Ram', 'Bog Matriarch': 'Twisted Matriarch', 'Glasswing Seraph': 'Twisted Seraph', 'Dunescale Drake': 'Twisted Drake'}
+NEW_ANIMALS.update(WARPED_FOES)
+NEW_ANIMALS.update(WARPED)
+TAB_GROUPS.append(('Warped 🌑', list(WARPED)))
+SECRET_KINDS |= set(WARPED_FOES) | set(WARPED)
+# <<< WARPED
 PROWL_KINDS = list(PROWL)
 
 
@@ -4848,6 +4879,7 @@ TROPHIES = [
     ("month-1", "🎂", "Month One", "Join the 1-month celebration (Dec 1-16)", lambda a: bool(a.save.get("month1")), 10),
     ("mouse-10", "🖱️", "Cat and Mouse", "Your Blips catch your mouse pointer 10 times", lambda a: a.stat("cursor_catches") >= 10, 15),
 ]
+TROPHIES.append(("warped-core", "🌑", "Lightbearer", "Beat the Warped Core", lambda a: a.stat("warped_wins") >= 1, 50))
 TROPHIES = [t for t in TROPHIES if FEATURES.get(PARKED_TROPHIES.get(t[0]), True)]
 DESKTOP_TROPHIES = {"climb-1", "mouse-10"}     # only the Windows app can earn these (the website leaves them out)
 BEACON_COST = 100                 # hearts per Kaiju Beacon
@@ -7037,6 +7069,16 @@ class Blip:
         pal = kind_colors(self.kind)[self.palette % len(kind_colors(self.kind))] if soul_chars else {}
         soul = {pal[ch] for ch in soul_chars if ch in pal}           # 🎭 only these colors are see-through
         soul_alpha = {"alpha": ghost_alpha(now, 0.0) * 0.75} if soul and isinstance(c, PixelCanvas) else {}
+        # afterimages trail behind the Knight of Destruction
+        if self.kind == "Knight of Destruction":
+            for i in (3, 2, 1):
+                al = {"alpha": 0.2 * (4 - i) / 3} if isinstance(c, PixelCanvas) else {"stipple": "gray25"}
+                sx = ox - i * 7
+                for y, row in enumerate(art):
+                    for x in range(ART_W):
+                        if row[x] is not None:
+                            c.create_rectangle(sx + x * SCALE, oy + y * SCALE, sx + (x + 1) * SCALE, oy + (y + 1) * SCALE,
+                                               fill=row[x], outline="", tags=("pet",), **al)
         # pixel art, merging runs of the same color into one rectangle per row
         for y, row in enumerate(art):
             x = 0
@@ -9728,6 +9770,28 @@ _NEW_TYPES.setdefault('stone', set()).add('Nexus Scorpion')
 _NEW_TYPES.setdefault('spark', set()).add('Nexus Cobra')
 _NEW_TYPES.setdefault('sprout', set()).add('Nexus Dragon')
 # <<< NEXUS TYPE
+# >>> STARBORN TYPE (written by tools/starborn_apply.py)
+_NEW_TYPES.setdefault('light', set()).add('Lumifawn')
+_NEW_TYPES.setdefault('spark', set()).add('Aries')
+_NEW_TYPES.setdefault('stone', set()).add('Taurus')
+_NEW_TYPES.setdefault('gust', set()).add('Gemini')
+_NEW_TYPES.setdefault('splash', set()).add('Cancer')
+_NEW_TYPES.setdefault('spark', set()).add('Leo')
+_NEW_TYPES.setdefault('stone', set()).add('Virgo')
+_NEW_TYPES.setdefault('gust', set()).add('Libra')
+_NEW_TYPES.setdefault('splash', set()).add('Scorpio')
+_NEW_TYPES.setdefault('spark', set()).add('Sagittarius')
+_NEW_TYPES.setdefault('stone', set()).add('Capricorn')
+_NEW_TYPES.setdefault('gust', set()).add('Aquarius')
+_NEW_TYPES.setdefault('splash', set()).add('Pisces')
+# <<< STARBORN TYPE
+# >>> WARPED TYPE (written by tools/warped_apply.py)
+_NEW_TYPES.setdefault({'Starforge Ram': 'metal', 'Bog Matriarch': 'toxic', 'Glasswing Seraph': 'light', 'Dunescale Drake': 'sand'}['Starforge Ram'], set()).add('Twisted Ram')
+_NEW_TYPES.setdefault({'Starforge Ram': 'metal', 'Bog Matriarch': 'toxic', 'Glasswing Seraph': 'light', 'Dunescale Drake': 'sand'}['Bog Matriarch'], set()).add('Twisted Matriarch')
+_NEW_TYPES.setdefault({'Starforge Ram': 'metal', 'Bog Matriarch': 'toxic', 'Glasswing Seraph': 'light', 'Dunescale Drake': 'sand'}['Glasswing Seraph'], set()).add('Twisted Seraph')
+_NEW_TYPES.setdefault({'Starforge Ram': 'metal', 'Bog Matriarch': 'toxic', 'Glasswing Seraph': 'light', 'Dunescale Drake': 'sand'}['Dunescale Drake'], set()).add('Twisted Drake')
+_NEW_TYPES.setdefault('phantom', set()).update({'The Warped Core', 'Gloamcore'})
+# <<< WARPED TYPE
 # >>> PROTOBLIP TYPE (written by tools/protoblip_apply.py)
 _NEW_TYPES.setdefault('cosmic', set()).add('Protoblip')
 # <<< PROTOBLIP TYPE
@@ -9898,6 +9962,27 @@ for _nk, _nt in {'Nexus Griffin': 'cosmic', 'Nexus Manta': 'splash', 'Nexus Scor
         ARENA_STATS[_nk]["moves"] = [{"name": "Core Strike", "type": _nt, "power": 1.3, "acc": 1.0}, {"name": "Nexus Dash", "type": _nt, "power": 0.8, "acc": 1.0, "fast": True},
                                     {"name": "Core Burst", "type": _nt, "power": 1.9, "acc": 0.75}, {"name": "Snack", "type": "", "power": 0, "acc": 1.0, "heal": SNACK_HEAL}]
 # <<< NEXUS STATS
+# >>> STARBORN STATS (written by tools/starborn_apply.py)
+for _sk, _st in {'Lumifawn': ('light', 128, 22, 15),'Aries': ('spark', 132, 24, 13), 'Taurus': ('stone', 132, 21, 13), 'Gemini': ('gust', 132, 21, 15), 'Cancer': ('splash', 132, 21, 13), 'Leo': ('spark', 132, 24, 13), 'Virgo': ('stone', 132, 21, 13), 'Libra': ('gust', 132, 21, 15), 'Scorpio': ('splash', 132, 21, 13), 'Sagittarius': ('spark', 132, 24, 13), 'Capricorn': ('stone', 132, 21, 13), 'Aquarius': ('gust', 132, 21, 15), 'Pisces': ('splash', 132, 21, 13)}.items():
+    if _sk in ARENA_STATS:
+        ARENA_STATS[_sk].update({'type': _st[0], 'hp': _st[1], 'atk': _st[2], 'spd': _st[3]})
+# <<< STARBORN STATS
+# >>> WARPED STATS (written by tools/warped_apply.py)
+for _tk, (_hp, _atk, _spd) in {'Twisted Ram': (150, 22, 10), 'Twisted Matriarch': (140, 24, 9), 'Twisted Seraph': (145, 20, 10), 'Twisted Drake': (165, 21, 8)}.items():
+    if _tk in ARENA_STATS:
+        ARENA_STATS[_tk].update({'hp': _hp, 'atk': _atk, 'spd': _spd})
+if 'The Warped Core' in ARENA_STATS:
+    ARENA_STATS['The Warped Core'].update({'type': 'phantom', 'hp': 260, 'atk': 27, 'spd': 12})
+if 'Gloamcore' in ARENA_STATS:
+    ARENA_STATS['Gloamcore'].update({'type': 'phantom', 'hp': 120, 'atk': 22, 'spd': 14})
+# <<< WARPED STATS
+# >>> ROARING STATS (written by tools/roaring_apply.py)
+# Slash EX: always goes first and one-shots whatever it hits (it can still miss a Phantom's ghost-dodge). It outspeeds everything.
+if 'Knight of Destruction' in ARENA_STATS:
+    ARENA_STATS['Knight of Destruction'].update({'type': 'phantom', 'hp': 160, 'atk': 36, 'spd': 99, 'move': 'Slash EX'})
+    ARENA_STATS['Knight of Destruction']['moves'] = [{'name': 'Slash EX', 'type': 'phantom', 'power': 9, 'acc': 1.0, 'fast': True, 'ohko': True}, {'name': 'Axe Swing', 'type': 'phantom', 'power': 1.3, 'acc': 1.0},
+                                              {'name': 'Roar', 'type': 'phantom', 'power': 0.8, 'acc': 1.0, 'fast': True}, {'name': 'Snack', 'type': '', 'power': 0, 'acc': 1.0, 'heal': SNACK_HEAL}]
+# <<< ROARING STATS
 # Arena backgrounds: little scenes 120 x 40 "units" (y down), drawn behind the battle. Shapes: ["rect", color, x, y, w, h],
 # ["poly", color, [x, y, x, y, ...]], ["circ", color, cx, cy, r], ["pix", sprite, x, y, unit] (a sprite from ARENA_PIX).
 ARENA_PIX = {
@@ -10223,6 +10308,9 @@ class Battle:
             note += f" · grudge +{round((gr - 1) * 100)}%"
         if m.get("hits", 1) > 1:
             note += f" · hit {m['hits']} times!"
+        if m.get("ohko"):
+            dmg = max(dmg, dfn.hp)                            # ⚔️ Slash EX one-shots
+            note += " · ONE SHOT!"
         dfn.hp = max(0, dfn.hp - dmg)
         self.last = (side, dmg, mult)
         self.fx = {"kind": "hit", "side": side, "type": m["type"], "dmg": dmg, "mult": mult, "crit": crit, "ranged": bool(m.get("ranged")),
@@ -13204,6 +13292,7 @@ class App:
         if self.save.get("last_day") != today:
             self.save["last_day"] = today
             self.bump("days")
+            self.starborn_check()
             free_event_blips(self.save)
             self.add_hearts(10, self.pets[0] if self.pets else None)
             if self.pets:
@@ -13450,6 +13539,21 @@ class App:
     def founder_open(self):
         return time.strftime("%Y-%m-%d") >= FOUNDER_DROP
 
+    def starborn_check(self):
+        """✨ Lumifawn comes out after enough different days; each zodiac sign is yours once you play during its season."""
+        mk = self.save.setdefault("merch_kinds", [])
+        want = ([k for k in STARBORN_KINDS if k not in ZODIAC_KINDS] if self.stat("days") >= STARBORN_DAYS else []) + [zodiac_now()]
+        new = [k for k in want if k not in mk]
+        for k in new:
+            mk.append(k)
+        if new:
+            write_save(self.save)
+            pet = None if len(self.pets) >= self.MAX_PETS else self.add_pet(new[0], new[0], greet=False)
+            if pet:
+                self.sound.play("fanfare")
+                pet.say("✨ the Starborn are out tonight!", 4)
+                pet.burst("heart", 10)
+
     def founder_check(self):
         """Earn any Founder stones whose trial you've finished (checked whenever you enter the Manor)."""
         got = []
@@ -13620,7 +13724,7 @@ class App:
     def dev_add_creators(self):
         have = {p.kind for p in self.pets}
         for kind, name, line in (("Blipmaker", "Blipmaker", "the creator has arrived! 👑"), ("Byte", "Byte", "*beep* ready to ship!"),
-                                 ("Guardian", "Guardian", "🛡️ on duty!")):
+                                 ("Guardian", "Guardian", "🛡️ on duty!"), ("Knight of Destruction", "Knight of Destruction", "*the axe hums*")):
             if kind not in have:
                 pet = self.add_pet(kind, name, greet=False)
                 if pet:

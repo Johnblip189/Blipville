@@ -2042,7 +2042,7 @@
   function bump(n, by = 1) { save.stats[n] = stat(n) + by; try { boardCheck(); } catch (e) {} }          // the Quest Board moves on the moment a counter changes
   const anyU = (g) => () => (g || []).some(isUnlocked), allU = (g) => () => (g || []).every(isUnlocked);
   const TCHECK = {
-    "first-pet": () => stat("pets") >= 1, "pets-100": () => stat("pets") >= 100, "cookies-25": () => stat("cookies") >= 25,
+    "warped-core": () => stat("warped_wins") >= 1, "first-pet": () => stat("pets") >= 1, "pets-100": () => stat("pets") >= 100, "cookies-25": () => stat("cookies") >= 25,
     "days-7": () => stat("days") >= 7, "full-town": () => pets.length >= maxPets(), "hats-5": () => save.hatsOwned.length >= 5,
     "egg-1": anyU(D.groups.rare), "egg-all": allU(D.groups.rare), "cryptid-1": anyU(D.groups.cryptids), "cryptid-all": allU(D.groups.cryptids),
     "kaiju-1": anyU(D.groups.kaiju), "kaiju-all": allU(D.groups.kaiju), "ghost-1": anyU(D.groups.ghosts), "ghost-all": allU(D.groups.ghosts), "dreams-all": allU([...DREAMS]),
@@ -2450,6 +2450,7 @@
     b.queue = planRound(b, i); arenaTick();
   }
   function openArena() {
+    warped = null; clearTimeout(warpedTimer); $("arenaStage").classList.remove("warped");
     clearTimeout(arenaTimer); arenaBattle = null;
     arenaTeam = arenaTeam.filter((p) => pets.includes(p)); if (!arenaTeam.length) arenaTeam = pets.slice(0, 3);
     $("arenaLobby").hidden = false; $("arenaFight").hidden = true;
@@ -2478,6 +2479,7 @@
     const dual = doc().createElement("div"); dual.className = "typeRow";
     dual.textContent = "Some Blips have 2 types: they get both types' strengths and weaknesses (a hit can be super effective twice!) and attack with whichever type works best.";
     tc.appendChild(dual);
+    $("warpedBtn").hidden = $("warpedNote").hidden = !(D.warpedOrder || []).length; $("warpedBtn").onclick = startWarped;
     const rv = $("arenaRivals"); rv.innerHTML = "";
     for (const r of AR.rivals) {
       const b = doc().createElement("button");
@@ -2515,6 +2517,7 @@
     if (b.queue.length) arenaTimer = setTimeout(arenaTick, 1150);
   }
   function finishBattle(b) {
+    if (b.warped) { warpedDone(b); return; }
     if (b.winner === 0) {
       bump("arena_wins"); questTick("arena_win");
       if (b.sides[1].some((f) => f.base === "Blipmaker")) { b.reward = (b.reward || 0) + ((D.creator || {}).bossReward || 50); save.beatCreator = true; b.log.push("You beat the Blipmaker! 👑"); } arenaTeam.forEach((q) => pets.includes(q) && bondUp(q, "arena"));
@@ -2528,6 +2531,89 @@
     } else b.log.push("💤 Your team needs a nap… try again!");
     if (b.trial) { const got = apexCheck(b); for (const g of got) b.log.push(`⚡ ${NEXUS[g].core} unlocked!`); }
     persist(true);
+  }
+  // ------------------------------------------------------------------ 🌑 The Warped Core: four twisted Elementals, then the Core itself. Every win drains it,
+  // and while you fight, shades creep in from the dark: shine your light on them (move your finger / mouse) or they drain your team.
+  let warped = null, warpedTimer = 0, lightRaf = 0;
+  const W_STEP = 20, W_ORDER = () => D.warpedOrder || [];
+  function startWarped() {
+    if (!arenaTeam.length) { toast("Pick at least one Blip for your team!", 2.5); return; }
+    warped = { stage: 0, hp: 100, fracs: null, minis: [], light: { x: 180, y: 70 }, last: 0, spawnAt: 0, fended: 0, bits: [], flash: 0, tipUntil: 0 };
+    warpedFight();
+  }
+  function warpedFoe() { return warped.stage < W_ORDER().length ? W_ORDER()[warped.stage] : "The Warped Core"; }
+  function warpedFight() {
+    clearTimeout(warpedTimer);
+    const foe = warpedFoe();
+    startBattle([[foe, 0, 0]], foe, 0);
+    const b = arenaBattle; b.warped = true;
+    b.sides[0].forEach((f, i) => { const fr = warped.fracs ? warped.fracs[i] ?? 1 : 1; f.hp = Math.max(Math.round(f.max * 0.3), Math.min(f.max, Math.round(f.max * fr))); });
+    b.log = [`🌑 ${foe} blocks the way! (${warped.stage < W_ORDER().length ? `${warped.stage + 1}/${W_ORDER().length + 1}` : "the Core itself"}) Shades are closing in: shine your light on them!`];
+    warped.minis = []; warped.bits = []; warped.last = 0; warped.spawnAt = 2.5; warped.tipUntil = 6;
+    $("arenaStage").classList.add("warped"); drawBattle(); startLight();
+  }
+  function warpedDone(b) {
+    if (b.warpedEnded) return; b.warpedEnded = true;
+    $("arenaStage").classList.remove("warped");
+    if (b.winner !== 0) { b.log.push("🌑 The darkness holds… (your team needs a nap, try again!)"); warped = null; persist(true); return; }
+    const w = warped; if (!w) return;
+    w.hp = Math.max(0, w.hp - W_STEP); w.fracs = b.sides[0].map((f) => f.hp / f.max + 0.25);
+    if (w.stage >= W_ORDER().length) {                                                  // the Core is gone
+      bump("warped_wins"); const first = !(save.merchKinds || []).includes("Gloamcore"); reward(pets[0], first ? 150 : 60);
+      b.log.push(`🌑 The Warped Core fades. The light holds! +${first ? 150 : 60} 💖`);
+      if (first) { save.merchKinds = save.merchKinds || []; save.merchKinds.push("Gloamcore"); const g = pets.length < maxPets() ? addPet("Gloamcore", { name: "Gloamcore", quiet: true }) : null; b.log.push("✨ A tiny Gloamcore blinks at you. It's a nightlight now."); if (g) { say(g, "boop?", 4); burst(g, "heart", 10); } }
+      sfx("fanfare"); vibrate([30, 40, 30]); checkTrophies(); warped = null; persist(true); return;
+    }
+    b.log.push(`🌑 The Core shudders… (${w.hp}% left). The next twisted Elemental steps out…`);
+    w.stage += 1; sfx("fanfare"); persist(true);
+    warpedTimer = setTimeout(() => { if (warped === w && !$("arenaSheet").hidden) warpedFight(); }, 3200);
+  }
+  const lightCv = () => $("lightCanvas");
+  function lightPos(e) { const r = lightCv().getBoundingClientRect(); if (warped) { warped.light.x = (e.clientX - r.left) / r.width * 360; warped.light.y = (e.clientY - r.top) / r.height * 200; } }
+  { const c = lightCv(); for (const ev of ["pointermove", "pointerdown"]) c.addEventListener(ev, (e) => { lightPos(e); e.preventDefault(); }); }
+  function startLight() {
+    cancelAnimationFrame(lightRaf);
+    const loop = (ms) => {
+      const b = arenaBattle;
+      if (!warped || !b || !b.warped || $("arenaSheet").hidden) { const c = lightCv().getContext("2d"); c.clearRect(0, 0, 360, 200); return; }
+      lightStep(ms / 1000, b); lightRaf = requestAnimationFrame(loop);
+    };
+    lightRaf = requestAnimationFrame(loop);
+  }
+  let miniSprite = null;
+  function lightStep(T, b) {
+    const w = warped, c = lightCv().getContext("2d"), dt = Math.min(0.05, w.last ? T - w.last : 0.016); w.last = T; w.t = (w.t || 0) + dt;
+    const R = 42, L = w.light, live = b.winner === null, core = w.stage >= W_ORDER().length;
+    if (live) {
+      if (w.t >= w.spawnAt && w.minis.length < (core ? 4 : 3)) {
+        w.spawnAt = w.t + (core ? 2.8 : 4.2) + Math.random() * 1.5; const edge = Math.floor(Math.random() * 3);     // from the top, left or right
+        w.minis.push({ x: edge === 1 ? -8 : edge === 2 ? 368 : 20 + Math.random() * 320, y: edge === 0 ? -8 : 20 + Math.random() * 100, melt: 0, ph: Math.random() * 6 });
+      }
+      const f = active(b, 0), tx = 95, ty = 128;
+      for (const m of w.minis) {
+        const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy) || 1, sp = (core ? 40 : 30) * (1 - m.melt * 0.5);
+        m.x += dx / d * sp * dt; m.y += dy / d * sp * dt + Math.sin(w.t * 3 + m.ph) * 0.3;
+        const lit = Math.hypot(m.x - L.x, m.y - L.y) < R; m.lit = lit; m.melt = Math.max(0, Math.min(1.05, m.melt + (lit ? dt / 0.85 : -dt * 0.4)));
+        if (m.melt >= 1) { m.dead = 1; w.fended++; for (let i = 0; i < 8; i++) w.bits.push({ x: m.x, y: m.y, vx: (Math.random() - 0.5) * 70, vy: (Math.random() - 0.7) * 60, life: 0.7 }); sfx("coin"); }
+        else if (d < 16 && f) {
+          m.dead = 1; const dmg = Math.max(2, Math.round(f.max * (core ? 0.09 : 0.07))); f.hp = Math.max(1, f.hp - dmg); w.flash = 0.5; sfx("thud");
+          b.log.push(`🌑 A shade drains ${f.kind}! −${dmg} HP`); drawBattle();
+        }
+      }
+      w.minis = w.minis.filter((m) => !m.dead);
+    }
+    w.bits = w.bits.filter((p) => (p.life -= dt) > 0); for (const p of w.bits) { p.x += p.vx * dt; p.y += p.vy * dt; }
+    c.clearRect(0, 0, 360, 200);
+    c.globalCompositeOperation = "source-over"; c.fillStyle = `rgba(6,2,18,${live ? 0.6 : 0.35})`; c.fillRect(0, 0, 360, 200);       // the dark…
+    const g = c.createRadialGradient(L.x, L.y, 4, L.x, L.y, R * 1.2); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.75, "rgba(0,0,0,0.9)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    c.globalCompositeOperation = "destination-out"; c.fillStyle = g; c.beginPath(); c.arc(L.x, L.y, R * 1.2, 0, 6.3); c.fill(); c.globalCompositeOperation = "source-over";   // …and your light
+    c.strokeStyle = "rgba(255,240,170,0.5)"; c.lineWidth = 1; c.beginPath(); c.arc(L.x, L.y, R, 0, 6.3); c.stroke();
+    if (!miniSprite) miniSprite = thumb("The Warped Core", 0, false, 2);
+    for (const m of w.minis) { c.globalAlpha = (m.lit ? 1 : 0.7) * (1 - m.melt * 0.7); const s = 1 - m.melt * 0.35; c.drawImage(miniSprite, m.x - 16 * s, m.y - 13 * s, 32 * s, 26 * s); }
+    c.globalAlpha = 1; c.fillStyle = "#fff6b0"; for (const p of w.bits) { c.globalAlpha = Math.max(0, p.life / 0.7); c.fillRect(p.x, p.y, 2, 2); } c.globalAlpha = 1;
+    if (w.flash > 0) { c.fillStyle = `rgba(255,40,60,${w.flash * 0.5})`; c.fillRect(0, 0, 360, 200); w.flash -= dt; }
+    c.fillStyle = "rgba(0,0,0,0.55)"; c.fillRect(118, 6, 124, 14); c.fillStyle = "#6a2a9a"; c.fillRect(120, 8, 120 * w.hp / 100, 10); c.fillStyle = "#fff"; c.font = "bold 9px sans-serif"; c.fillText(`🌑 Warped Core ${w.hp}%`, 124, 16);
+    if (w.t < w.tipUntil && live) { c.fillStyle = "#fff6b0"; c.font = "bold 10px sans-serif"; c.fillText("✨ Shine your light on the shades!", 100, 192); }
   }
   // 🎵 music for the special stages (same tunes as the Windows app): a little note scheduler on the sound-effects audio
   const music = { name: null, timer: null, next: 0, pos: [0, 0], at: [0, 0] };
@@ -3009,7 +3095,7 @@
     aw.onclick = () => { const l = awakenF(b, 0); if (l) { b.log.push(l); battleFx(arenaBattle, { kind: "awaken", side: 0 }); sfx("fanfare"); drawBattle(); } };
     const back = $("arenaBack");
     back.textContent = b.winner === null ? "🏳️ Give up" : "↩ Back to the Arena";
-    back.onclick = () => { if (b.winner === null) { b.queue = []; b.winner = 1; b.log.push("🏳️ You gave up. Next time!"); clearTimeout(arenaTimer); drawBattle(); } else openArena(); };
+    back.onclick = () => { if (b.winner === null) { if (b.warped) { warped = null; } b.queue = []; b.winner = 1; b.log.push("🏳️ You gave up. Next time!"); clearTimeout(arenaTimer); drawBattle(); } else openArena(); };
   }
   $("arenaBtn").onclick = openArena;
   if (!(D.features || {}).arena) $("arenaBtn").hidden = true;      // 🚧 parked for after 1.0 (blip.pyw FEATURES)
@@ -4916,7 +5002,7 @@
   $("maintRetry").onclick = () => { $("maintRetry").textContent = "Checking…"; checkStatus().finally(() => { $("maintRetry").textContent = "Check again"; }); };
   checkStatus(); setInterval(checkStatus, 2 * 60 * 1000);
 
-  window.blipvilleGo = { sheet: () => pets[0] && openPetSheet(pets[0]), dodo: { force: () => { nextDodo = -1; }, state: () => dodo, tap: dodoTap }, fight: { newBattle, actMove, active, fighter },  time: { open: () => window.BlipTime && window.BlipTime.open() }, moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
+  window.blipvilleGo = { sheet: () => pets[0] && openPetSheet(pets[0]), dodo: { force: () => { nextDodo = -1; }, state: () => dodo, tap: dodoTap }, fight: { newBattle, actMove, active, fighter }, warped: { start: startWarped, state: () => warped, step: (t) => warped && arenaBattle && lightStep(t, arenaBattle) },  time: { open: () => window.BlipTime && window.BlipTime.open() }, moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
                          nightShift: NS, checkStatus, sighting: () => sighting, tapSighting: () => sighting && befriend(), checkTrophies, openTrophies, ghostAlpha, openArena, battleCodeFor, readBattleCode, arena: () => arenaBattle, arenaTick, arenaPick, aiMove, musicNow: () => music.name, spawnSighting: () => { nextSighting = 0; }, startSighting: (k, ago = 0) => { startSighting(k); sighting.t0 -= ago; },
                          setSeason: (s) => { seasonOverride = s; weather = []; }, plays: () => plays,
                          startPlay: (type, a, b) => { const t = now(); a.playing = b.playing = true;

@@ -4156,6 +4156,16 @@ NEW_ANIMALS.update(STARBORN)
 TAB_GROUPS.append(('Starborn ✨', list(STARBORN)))
 SECRET_KINDS |= set(STARBORN)
 # <<< STARBORN
+# >>> WARPED (written by tools/warped_apply.py: the Warped Core boss, boss-only Blips plus its reward Blip)
+WARPED_FOES = {'Twisted Ram': {'eyes': 5, 'move': 'walk', 'feet': True, 'mouth': False, 'speed': 0.7, 'body': ['hh............hh', 'hHh.oooooooo.hHh', 'hHhobbbbbbbbohHh', '.hhobbbbbbbbohh.', '..obbbbbbbbbbo..', '..obbbbbbbbbbo..', '..obbbbbbbbbbo..', '..obllllllllbo..', '.obbllllllllbbo.', '.obbggggggggbbo.', '.obbggggggggbbo.', '.oooooHHHHooooo.'], 'colors': [{'name': 'Twisted', 'l': '#5a3996', 'o': '#1c0c3a', 'b': '#4a2e81', 'h': '#623e9c', 'H': '#382168', 'r': '#6e46ab', 'g': '#763041', 'p': '#763071', 'e': '#ff3040'}], 'lines': ['…the light hurts…', '*twisted whisper*', 'the Core is hungry', "you shouldn't have come"]}, 'Twisted Matriarch': {'eyes': 5, 'move': 'walk', 'feet': True, 'mouth': True, 'speed': 0.6, 'body': ['.....s.ss.s.....', '..oooossssoooo..', '.obbbbbbbbbbbbo.', 'obbwbbbbbbbbwbbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbbwbbbbwbbbbo', 'obttttttttttttbo', 'obbllllllllllbbo', '.obbllllllllllbbo.', '..oooooooooooo..'], 'colors': [{'name': 'Twisted', 'l': '#5e4274', 'o': '#1c1236', 'b': '#3e3349', 's': '#624451', 'w': '#6e487c', 't': '#521c90', 'p': '#6e3174', 'e': '#ff3040'}], 'lines': ['…the light hurts…', '*twisted whisper*', 'the Core is hungry', "you shouldn't have come"]}, 'Twisted Seraph': {'eyes': 5, 'move': 'flutter', 'feet': False, 'mouth': False, 'speed': 0.9, 'body': ['....yyyyyyyy....', '....y......y....', 'hh..oobbbboo..hh', 'hhhoobbbbbboohhh', 'hhhobbbbbbbbohhh', '.hhobbbbbbbbohh.', '..obbbbbbbbbbo..', '..obpbbbbbbpbo..', '..obllllllllbo..', '.obbllllllllbbo.', '.obbbbbbbbbbbbo.', '.oooooo..oooooo.'], 'colors': [{'name': 'Twisted', 'o': '#4a1b41', 'b': '#764684', 'h': '#764aab', 'y': '#764051', 'l': '#764271', 'p': '#76357c', 'e': '#ff3040'}], 'lines': ['…the light hurts…', '*twisted whisper*', 'the Core is hungry', "you shouldn't have come"]}, 'Twisted Drake': {'eyes': 5, 'move': 'walk', 'feet': True, 'mouth': True, 'speed': 0.9, 'body': ['....s..ss..s....', '..s.ssossoss.s..', '..sosbbbbbbsos..', '.sobbbbbbbbbbos.', 'sobbbbbbbbbbbbos', 'sobbbbbbbbbbbbos', 'sobbbbbbbbbbbbos', 'sobpbbbbbbbbpbos', 'bobbllllllllbbob', 'bbobbbllllbbbobb', '..obbbbbbbbbbo..', '...oooooooooo...'], 'colors': [{'name': 'Twisted', 'o': '#2c1234', 'b': '#6e3964', 's': '#623050', 'l': '#73417c', 'p': '#6e2d69', 'e': '#ff3040'}], 'lines': ['…the light hurts…', '*twisted whisper*', 'the Core is hungry', "you shouldn't have come"]}, 'The Warped Core': {'eyes': 5, 'move': 'float', 'speed': 0.8, 'feet': False, 'mouth': False, 'noeyes': True, 'body': ['t...oooooooo...t', '.t.ooBBBBBBoo.t.', '..oBbbbbbbbbBo..', '.oBbbbbbbbbbbBo.', 'oBbbwwwwwwwwbbBo', 'oBbwwrrrrrrwwbBo', 'oBbwwrrrrrrwwbBo', 'oBbbwwwwwwwwbbBo', '.oBbbbbbbbbbbBo.', '..oBbbbbbbbbBo..', '.t.ooBBBBBBoo.t.', 't...oooooooo...t'], 'colors': [{'name': 'Warped', 'o': '#05020f', 'B': '#1a0a30', 'b': '#3a1a5a', 'w': '#e8e0ff', 'r': '#ff2a4a', 't': '#6a2a9a', 'e': '#ff2a4a'}], 'lines': ['…', 'light. i hate light.', '*the dark leans in*']}}
+WARPED = {'Gloamcore': {'eyes': 5, 'move': 'float', 'speed': 1.0, 'feet': False, 'mouth': False, 'noeyes': True, 'body': ['t...oooooooo...t', '.t.ooBBBBBBoo.t.', '..oBbbbbbbbbBo..', '.oBbbbbbbbbbbBo.', 'oBbbwwwwwwwwbbBo', 'oBbwwrrrrrrwwbBo', 'oBbwwrrrrrrwwbBo', 'oBbbwwwwwwwwbbBo', '.oBbbbbbbbbbbBo.', '..oBbbbbbbbbBo..', '.t.ooBBBBBBoo.t.', 't...oooooooo...t'], 'colors': [{'name': 'Gloam', 'o': '#0a0a20', 'B': '#2a2060', 'b': '#4a3a9a', 'w': '#ffffff', 'r': '#58e8ff', 't': '#58e8ff', 'e': '#58e8ff'}, {'name': 'Warped', 'o': '#05020f', 'B': '#1a0a30', 'b': '#3a1a5a', 'w': '#e8e0ff', 'r': '#ff2a4a', 't': '#6a2a9a', 'e': '#ff2a4a'}], 'lines': ['*tiny glowing blink*', "i used to be the dark. now i'm a nightlight", 'you carried the light. thank you', 'boop?']}}
+WARPED_ORDER = ['Twisted Ram', 'Twisted Matriarch', 'Twisted Seraph', 'Twisted Drake']          # the four twisted Elementals, fought one after another, then the Core itself
+WARPED_BASE = {'Starforge Ram': 'Twisted Ram', 'Bog Matriarch': 'Twisted Matriarch', 'Glasswing Seraph': 'Twisted Seraph', 'Dunescale Drake': 'Twisted Drake'}
+NEW_ANIMALS.update(WARPED_FOES)
+NEW_ANIMALS.update(WARPED)
+TAB_GROUPS.append(('Warped 🌑', list(WARPED)))
+SECRET_KINDS |= set(WARPED_FOES) | set(WARPED)
+# <<< WARPED
 PROWL_KINDS = list(PROWL)
 
 
@@ -4866,6 +4876,7 @@ TROPHIES = [
     ("month-1", "🎂", "Month One", "Join the 1-month celebration (Dec 1-16)", lambda a: bool(a.save.get("month1")), 10),
     ("mouse-10", "🖱️", "Cat and Mouse", "Your Blips catch your mouse pointer 10 times", lambda a: a.stat("cursor_catches") >= 10, 15),
 ]
+TROPHIES.append(("warped-core", "🌑", "Lightbearer", "Beat the Warped Core", lambda a: a.stat("warped_wins") >= 1, 50))
 TROPHIES = [t for t in TROPHIES if FEATURES.get(PARKED_TROPHIES.get(t[0]), True)]
 DESKTOP_TROPHIES = {"climb-1", "mouse-10"}     # only the Windows app can earn these (the website leaves them out)
 BEACON_COST = 100                 # hearts per Kaiju Beacon
@@ -9761,6 +9772,13 @@ _NEW_TYPES.setdefault('stone', set()).add('Capricorn')
 _NEW_TYPES.setdefault('gust', set()).add('Aquarius')
 _NEW_TYPES.setdefault('splash', set()).add('Pisces')
 # <<< STARBORN TYPE
+# >>> WARPED TYPE (written by tools/warped_apply.py)
+_NEW_TYPES.setdefault({'Starforge Ram': 'metal', 'Bog Matriarch': 'toxic', 'Glasswing Seraph': 'light', 'Dunescale Drake': 'sand'}['Starforge Ram'], set()).add('Twisted Ram')
+_NEW_TYPES.setdefault({'Starforge Ram': 'metal', 'Bog Matriarch': 'toxic', 'Glasswing Seraph': 'light', 'Dunescale Drake': 'sand'}['Bog Matriarch'], set()).add('Twisted Matriarch')
+_NEW_TYPES.setdefault({'Starforge Ram': 'metal', 'Bog Matriarch': 'toxic', 'Glasswing Seraph': 'light', 'Dunescale Drake': 'sand'}['Glasswing Seraph'], set()).add('Twisted Seraph')
+_NEW_TYPES.setdefault({'Starforge Ram': 'metal', 'Bog Matriarch': 'toxic', 'Glasswing Seraph': 'light', 'Dunescale Drake': 'sand'}['Dunescale Drake'], set()).add('Twisted Drake')
+_NEW_TYPES.setdefault('phantom', set()).update({'The Warped Core', 'Gloamcore'})
+# <<< WARPED TYPE
 # >>> PROTOBLIP TYPE (written by tools/protoblip_apply.py)
 _NEW_TYPES.setdefault('cosmic', set()).add('Protoblip')
 # <<< PROTOBLIP TYPE
@@ -9936,6 +9954,15 @@ for _sk, _st in {'Lumifawn': ('light', 128, 22, 15),'Aries': ('spark', 132, 24, 
     if _sk in ARENA_STATS:
         ARENA_STATS[_sk].update({'type': _st[0], 'hp': _st[1], 'atk': _st[2], 'spd': _st[3]})
 # <<< STARBORN STATS
+# >>> WARPED STATS (written by tools/warped_apply.py)
+for _tk, (_hp, _atk, _spd) in {'Twisted Ram': (150, 22, 10), 'Twisted Matriarch': (140, 24, 9), 'Twisted Seraph': (145, 20, 10), 'Twisted Drake': (165, 21, 8)}.items():
+    if _tk in ARENA_STATS:
+        ARENA_STATS[_tk].update({'hp': _hp, 'atk': _atk, 'spd': _spd})
+if 'The Warped Core' in ARENA_STATS:
+    ARENA_STATS['The Warped Core'].update({'type': 'phantom', 'hp': 260, 'atk': 27, 'spd': 12})
+if 'Gloamcore' in ARENA_STATS:
+    ARENA_STATS['Gloamcore'].update({'type': 'phantom', 'hp': 120, 'atk': 22, 'spd': 14})
+# <<< WARPED STATS
 # Arena backgrounds: little scenes 120 x 40 "units" (y down), drawn behind the battle. Shapes: ["rect", color, x, y, w, h],
 # ["poly", color, [x, y, x, y, ...]], ["circ", color, cx, cy, r], ["pix", sprite, x, y, unit] (a sprite from ARENA_PIX).
 ARENA_PIX = {

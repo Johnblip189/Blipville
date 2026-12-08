@@ -6010,6 +6010,7 @@ class Blip:
         self.menu.add_cascade(label="🔄 Updates", menu=upd)
         self.menu.add_command(label=f"{EVENT['icon']} {EVENT['name']}…", command=lambda: EventWindow(app))
         self.event_entry = self.menu.index("end")
+        self.menu.add_command(label="🎒 Bag…", command=lambda: BagWindow(app))
         self.menu.add_command(label="🎄 Advent calendar…", command=lambda: AdventWindow(app))
         self.menu.add_command(label="💾 Save code (move your town)…", command=lambda: SaveCodeWindow(app))
         talk = tk.Menu(self.menu, tearoff=0)
@@ -7340,7 +7341,7 @@ SAVE_LISTS = ("awakened", "bad_dreams", "merch", "merch_kinds", "redeemed", "cry
 SAVE_COUNTS = ("hearts", "nights_won")
 SAVE_FLAGS = ("auto_update", "climb", "cursor_play", "sound", "voices", "weather", "slot2")
 SAVE_INT_LISTS = ("advent",)
-SAVE_DICTS = ("awaken_level", "event_points", "stats", "quests", "gizmo_quests", "grudge")
+SAVE_DICTS = ("awaken_level", "event_points", "stats", "quests", "gizmo_quests", "grudge", "inventory")
 SAVE_NOTES = []                     # what happened while loading, shown to the player once
 SAVE_STATE = {"failed": 0.0, "warned": 0.0, "backed_up": 0.0}
 
@@ -8245,6 +8246,116 @@ class Sighting:
                                            "*rubs eyes* huh?", "it got away!"]), 3)
 
 
+# >>> INVENTORY (the Bag: same items and save key as the website)
+CORE_ORB = ["....oooo....", "..oobbbboo..", ".obbllbbbbo.", ".oblllbbbbo.", "obbllbggbbBo", "obbbbgggbbBo", "obbbbgggbbBo", "obbbbbggbBBo", ".obbbbbbbBo.", ".oBbbbbbBBo.", "..ooBBBBoo..", "....oooo...."]
+STAR_ART = [".....ee.....", ".....ee.....", "....eeee....", "kkkkeeeeaaaa", ".kkkkeeaaaa.", "..kkkwwaaa..", "...kkwwaa...", "..ccwwwwrr..", "..ccc..rrr..", ".cccc..rrrr.", ".ccc....rrr.", ".cc......rr."]
+VIAL_ART = ["...cc...", "...gg...", "..gllg..", "..gwwg..", ".gwWWwg.", ".gwWWwg.", ".gwwwwg.", "..gggg.."]
+ITEMS = {
+    "obsidianCore": {"name": "Obsidian Core", "art": CORE_ORB, "pal": {"o": "#0a0a14", "b": "#2a2e44", "B": "#1a1c2c", "l": "#6a7090", "g": "#ffd23a"}, "text": "The black Core. It woke the griffin."},
+    "crimsonCore": {"name": "Crimson Core", "art": CORE_ORB, "pal": {"o": "#2a0606", "b": "#c8342a", "B": "#8a1c14", "l": "#ff8a6a", "g": "#ffe08a"}, "text": "Warm as magma. It woke the cobra."},
+    "cobaltCore": {"name": "Cobalt Core", "art": CORE_ORB, "pal": {"o": "#06101e", "b": "#2a62c8", "B": "#1a3a80", "l": "#7ab0ff", "g": "#aaffff"}, "text": "Cold and bright. It woke the manta."},
+    "amberCore": {"name": "Amber Core", "art": CORE_ORB, "pal": {"o": "#2a1604", "b": "#c8801a", "B": "#8a5410", "l": "#ffd88a", "g": "#fff4c0"}, "text": "Heavy as sandstone. It woke the scorpion."},
+    "emeraldCore": {"name": "Emerald Core", "art": CORE_ORB, "pal": {"o": "#04140a", "b": "#1f8a50", "B": "#0e5a30", "l": "#7affc0", "g": "#d8fff0"}, "text": "Green as the canopy. It woke the dragon."},
+    "waterOfSins": {"name": "Water of Sins", "art": VIAL_ART, "pal": {"g": "#c8d0e8", "w": "#7a3ae0", "W": "#b07aff", "c": "#6a5a40", "l": "#ffffff"}, "use": "sin", "text": "From the fountain under the Manor. Use it on a Blip... it may change it forever."},
+    "prismPotion": {"name": "Prism Potion", "art": VIAL_ART, "pal": {"g": "#dfe6f5", "w": "#ff6ac8", "W": "#6ae8ff", "c": "#8a6a40", "l": "#ffffff"}, "use": "prism", "text": "Pour it on one Blip: every colour on it becomes yours to change, any time, for free."},
+    "nexusStar": {"name": "Nexus Star", "art": STAR_ART, "pal": {"e": "#3ae88a", "a": "#ffb02a", "r": "#ff5a3a", "c": "#4a90ff", "k": "#8a90b8", "w": "#ffffff"}, "text": "The five Cores, joined into one. It points somewhere..."},
+}
+FOUNDER_NAMES = ["Firstlight", "Hourglint", "Spanglow", "Duskmirror", "Stonemantle", "Tidemantle", "Rimeveil"]
+_FSTONE = [["#8a6a00", "#ffd23a", "#b88a10", "#fff4b0", "#ffffff"], ["#0a1a3a", "#4aa0ff", "#2a68c0", "#a8d4ff", "#ffe0a0"], ["#1a0e3a", "#8a6aff", "#5a3ac0", "#c8b8ff", "#ffffff"],
+           ["#2a0610", "#d03a4a", "#8a1c2c", "#ff8a98", "#ffd23a"], ["#2a2018", "#b09a88", "#7a6a5c", "#e0d0c0", "#ffffff"], ["#04162e", "#2a90ff", "#1a5aa8", "#8ac8ff", "#d8fff8"],
+           ["#102838", "#b8f0ff", "#7ab8d8", "#f0ffff", "#ffffff"]]
+for _i, (_n, _c) in enumerate(zip(FOUNDER_NAMES, _FSTONE)):
+    ITEMS[f"founderStone{_i}"] = {"name": f"{_n} Stone", "art": CORE_ORB, "pal": dict(zip("obBlg", _c)),
+                                  "text": "A stone cut for one of the Founders' statues. It fits a socket in the Manor's gallery."}
+
+
+def item_cells(item):
+    """(row, col, color) for an item sprite, with an automatic dark outline (not for the round Cores)."""
+    rows, pal, out = item["art"], item["pal"], []
+    filled = lambda r, k: 0 <= r < len(rows) and 0 <= k < len(rows[r]) and rows[r][k] != "."
+    if rows is not CORE_ORB:
+        for r, row in enumerate(rows):
+            for k, ch in enumerate(row):
+                if ch != ".":
+                    for dr, dk in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                        if not filled(r + dr, k + dk):
+                            out.append((r + dr, k + dk, "#14101e"))
+    for r, row in enumerate(rows):
+        for k, ch in enumerate(row):
+            if ch != ".":
+                out.append((r, k, pal.get(ch, "#ff00ff")))
+    return out
+
+
+class BagWindow:
+    """🎒 Your potions, Cores and stones."""
+
+    def __init__(self, app):
+        self.app, self.sel = app, None
+        self.win = tk.Toplevel(app.root)
+        self.win.title("Blipville: Bag")
+        self.win.configure(bg="#1d1a2e")
+        self.win.resizable(False, False)
+        self.win.attributes("-topmost", True)
+        tk.Label(self.win, text="🎒 Your bag", font=("Segoe UI", 15, "bold"), fg="#ffd23a", bg="#1d1a2e").pack(padx=12, pady=(10, 4))
+        self.grid = tk.Frame(self.win, bg="#1d1a2e")
+        self.grid.pack(padx=12, pady=4)
+        self.detail = tk.Frame(self.win, bg="#2a2640", width=360, height=130)
+        self.detail.pack(padx=12, pady=6, fill="x")
+        self.detail.pack_propagate(False)
+        tk.Button(self.win, text="Close", command=self.win.destroy).pack(pady=(0, 10))
+        self.draw()
+
+    @staticmethod
+    def paint(c, id, x, y, s):
+        for r, k, color in item_cells(ITEMS[id]):
+            c.create_rectangle(x + k * s, y + r * s, x + (k + 1) * s, y + (r + 1) * s, fill=color, outline="")
+
+    def draw(self):
+        inv = self.app.inventory()
+        rank = lambda i: (0 if ITEMS[i].get("use") else 1 if ITEMS[i]["name"].endswith("Core") else 2 if ITEMS[i]["name"].endswith("Stone") else 3, ITEMS[i]["name"])
+        ids = sorted([k for k, n in inv.items() if k in ITEMS and n > 0], key=rank)
+        for w in self.grid.winfo_children():
+            w.destroy()
+        cells = max(12, -(-len(ids) // 4) * 4)
+        for n in range(cells):
+            f = tk.Frame(self.grid, bg="#2a2640", width=70, height=70, highlightthickness=2, highlightbackground="#ffd23a" if n < len(ids) and ids[n] == self.sel else "#3a3458")
+            f.grid(row=n // 4, column=n % 4, padx=3, pady=3)
+            f.pack_propagate(False)
+            if n < len(ids):
+                i = ids[n]
+                cv = tk.Canvas(f, width=60, height=60, bg="#2a2640", highlightthickness=0)
+                cv.pack()
+                self.paint(cv, i, 6, 6, 4)
+                if inv[i] > 1:
+                    cv.create_text(54, 52, text=f"×{inv[i]}", fill="#ffffff", font=("Segoe UI", 9, "bold"), anchor="se")
+                cv.bind("<Button-1>", lambda e, i=i: self.pick(i))
+        for w in self.detail.winfo_children():
+            w.destroy()
+        if self.sel not in ids:
+            self.sel = ids[0] if ids else None
+        if not self.sel:
+            tk.Label(self.detail, text="Nothing here yet. Potions, Cores and stones you find show up in your bag.", fg="#c8c4e0", bg="#2a2640",
+                     wraplength=330, font=("Segoe UI", 10)).pack(expand=True)
+            return
+        i = self.sel
+        cv = tk.Canvas(self.detail, width=80, height=80, bg="#2a2640", highlightthickness=0)
+        cv.pack(side="left", padx=8)
+        self.paint(cv, i, 4, 4, 6)
+        box = tk.Frame(self.detail, bg="#2a2640")
+        box.pack(side="left", fill="both", expand=True, padx=4)
+        tk.Label(box, text=ITEMS[i]["name"] + (f" ×{inv[i]}" if inv[i] > 1 else ""), font=("Segoe UI", 11, "bold"), fg="#ffffff", bg="#2a2640", anchor="w").pack(fill="x")
+        tk.Label(box, text=ITEMS[i]["text"], font=("Segoe UI", 9), fg="#c8c4e0", bg="#2a2640", wraplength=230, justify="left", anchor="w").pack(fill="x")
+        use = ITEMS[i].get("use")
+        if use:
+            tk.Button(box, text="Use", command=lambda: self.app.use_item(i, self)).pack(anchor="w", pady=4)
+
+    def pick(self, i):
+        self.sel = i
+        self.draw()
+# <<< INVENTORY
+
+
 ADVENT = {"month": 12, "last": 24, "until": 31, "hat": "Santa Hat", "big": (6, 12, 18), "big_bonus": 100}
 
 
@@ -8845,7 +8956,7 @@ SAVE_CODE_KEYS = {"hearts": "hearts", "hatched": "hatched", "hats_owned": "hatsO
                   "ghosts": "ghosts", "trophies": "trophies", "stats": "stats", "awakened": "awakened", "awaken_level": "awakenLevel",
                   "rivals_beaten": "rivalsBeaten", "slot2": "slot2", "skins": "skins", "event_points": "eventPoints", "event_kinds": "eventKinds",
                   "gods": "gods", "bad_dreams": "badDreams", "merch": "merch", "merch_kinds": "merchKinds", "redeemed": "redeemed",
-                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests", "transfer": "transfer", "grudge": "grudge", "advent": "advent"}
+                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests", "transfer": "transfer", "grudge": "grudge", "advent": "advent", "inventory": "inventory"}
 
 
 def make_save_code(save, town):
@@ -8875,7 +8986,7 @@ def read_save_code(text):
                 continue
             if k in ("hearts", "nights_won"):
                 v = max(0, int(v))
-            elif k in ("stats", "awaken_level", "event_points", "grudge"):
+            elif k in ("stats", "awaken_level", "event_points", "grudge", "inventory"):
                 v = {str(a): int(b) for a, b in dict(v).items()}
             elif k == "advent":
                 v = sorted({int(x) for x in v if str(x).isdigit() and 1 <= int(x) <= 24})
@@ -12979,6 +13090,35 @@ class App:
         write_save(self.save)
         self.sound.play("fanfare")
         messagebox.showinfo("🥊 Rival code", f"{tag} joins your town!", parent=parent)
+
+    # ----- 🎒 the Bag
+    def inventory(self):
+        inv = self.save.get("inventory")
+        if not isinstance(inv, dict):
+            inv = self.save["inventory"] = {}
+        return inv
+
+    def has_item(self, id, n=1):
+        return self.inventory().get(id, 0) >= n
+
+    def give_item(self, id, n=1):
+        self.inventory()[id] = self.inventory().get(id, 0) + n
+        write_save(self.save)
+
+    def take_item(self, id, n=1):
+        if not self.has_item(id, n):
+            return False
+        inv = self.inventory()
+        inv[id] -= n
+        if inv[id] <= 0:
+            del inv[id]
+        write_save(self.save)
+        return True
+
+    def use_item(self, id, bag=None):
+        """Potions are used on a Blip. (Those Blip changes arrive with the features that use them.)"""
+        from tkinter import messagebox
+        messagebox.showinfo("Bag", f"{ITEMS[id]['name']} can't be used in the app yet. Keep it safe: it comes with your save code.", parent=bag.win if bag else None)
 
     # ----- 🎄 Advent calendar (same doors and rewards as the website, saved in the same save code)
     def advent_today(self):

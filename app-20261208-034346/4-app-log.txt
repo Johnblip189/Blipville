@@ -1,0 +1,18 @@
+[2026-12-08 03:43:13] v1.10.0 2026-12-08T03:42:45Z | started on win32, Python 3.12.10
+[2026-12-08 03:43:16] v1.10.0 2026-12-08T03:42:45Z | trophy: Month One
+[2026-12-08 03:43:16] v1.10.0 2026-12-08T03:42:45Z | slow frame: 590 ms with 2 pets, 0 sightings
+[2026-12-08 03:43:23] v1.10.0 2026-12-08T03:42:45Z | selftest: pet Blip state=idle click_at=814,694 layered=True frames_shown=224 failed=False
+[2026-12-08 03:43:23] v1.10.0 2026-12-08T03:42:45Z | selftest: pet Nugget state=idle click_at=732,694 layered=True frames_shown=223 failed=False
+[2026-12-08 03:43:25] v1.10.0 2026-12-08T03:42:45Z | selftest: pressed Blip at 110,154
+[2026-12-08 03:43:25] v1.10.0 2026-12-08T03:42:45Z | selftest: menu for Blip
+[2026-12-08 03:43:26] v1.10.0 2026-12-08T03:42:45Z | error in a click or timer:
+Traceback (most recent call last):
+  File "tkinter\__init__.py", line 1968, in __call__
+  File "blip.pyw", line 6577, in on_menu
+    w = WORLD_BY_NAME[WORLD_OF[members[0]]]
+                      ~~~~~~~~^^^^^^^^^^^^
+KeyError: 'Nexus Griffin'
+[2026-12-08 03:43:27] v1.10.0 2026-12-08T03:42:45Z | trophy: First Friend
+[2026-12-08 03:43:31] v1.10.0 2026-12-08T03:42:45Z | selftest: windows=2 perchable=['Untitled - Notepad', 'C:\\ProgramData\\GitHub\\HostedCo']
+[2026-12-08 03:43:31] v1.10.0 2026-12-08T03:42:45Z | selftest: 2 pets, LAYERED=True, version=v1.10.0
+[2026-12-08 03:43:34] v1.10.0 2026-12-08T03:42:45Z | selftest: perched=False state=fall at=182,540

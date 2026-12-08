@@ -3692,7 +3692,7 @@ MOD_KINDS = ["Guardian"]
 # Blips that belong to one moderator code only (the code's SHA-256 → its Blips). Nobody else gets them, creators included.
 MOD_CODE_KINDS = {"f7442ad71cf1853b4834396505ec91f5cbba914d1e9c7f208351b22fd8f7f05a": ["Diamond Ladybug"], "0bb9bdbccfd89b52a0e0eec873ff96f4c8d391b45d2ceb8217ef2c98389c87c4": ["Lead Javelin"]}
 # >>> OWNER MIRRORSHADE (written by tools/nexus_apply.py)
-OWNER_KIND, OWNER_MULT = "Owner's Mirrorshade", 10
+OWNER_KIND = "Owner's Mirrorshade"
 OWNER_HASH = "e930a774821192921427e2a437fd31b9fc3db8989cd3f24fe5f7c24d85f8d007"   # redeem code (only the hash is kept)
 CREATOR["Owner's Mirrorshade"] = {'eyes': 6, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'body': ['o......vv......o', 'oo...yyyyyy...oo', 'oao.yyyyyyyy.oao', 'oaAooooooooooAao', 'wbbbbbbbbbbbbbbw', 'wvbbbbbbbbbbbbvw', 'wbbbbbbbbbbbbbbw', 'wvbbllllllllbbvw', 'owbllllNNllllbwo', '.owllllllllllwo.', '..oBLLLLLLLLBo..', '...oooooooooo...'], 'colors': [{'o': '#0a0208', 'b': '#1c1022', 'l': '#33182a', 'N': '#05020a', 'n': '#05020a', 'a': '#ffd23a', 'w': '#c8901a', 'v': '#fff0a0', 'y': '#ffd23a', 'e': '#fff0a0', 'A': '#8a6a10', 'B': '#0a0510', 'L': '#4a2038', 'name': 'Owner'}, {'o': '#0a0208', 'b': '#1c1022', 'l': '#33182a', 'N': '#05020a', 'n': '#05020a', 'a': '#8a2030', 'w': '#7a1020', 'v': '#ff4a4a', 'y': '#d0283a', 'e': '#ff2a2a', 'A': '#5a1020', 'B': '#0a0510', 'L': '#4a2038', 'name': 'Mirror'}], 'lines': ['…', '*one red eye blinks, slowly*', "the owner's reflection. don't stare.", 'i see what the Blipmaker sees', 'mirror, mirror. who owns the town?']}
 # <<< OWNER MIRRORSHADE
@@ -10066,9 +10066,6 @@ class Fighter:
         self.max_hp = self.hp = st["hp"]
         self.snacked = False                              # 🍪 one Snack per Blip per battle
         self.atk_mult = 1.0
-        if self.base == OWNER_KIND and self.color == 0:    # 👑 the gold Owner skin hits and endures 10x
-            self.atk_mult = OWNER_MULT
-            self.max_hp = self.hp = st["hp"] * OWNER_MULT
         self.pecks = 0                                    # 🐦 Dodoom's Peck of Doom stacks up within one battle
 
     @property
@@ -10345,10 +10342,9 @@ class Arena:
                 p = self.team[i]
                 base = AWAKEN_BASE.get(p.kind, p.kind)
                 st = ARENA_STATS[base]
-                om = OWNER_MULT if base == OWNER_KIND and p.palette % len(kind_colors(base)) == 0 else 1     # 👑 the gold Owner skin
                 draw_sprite(c, base, p.palette % len(kind_colors(base)), x + 30, y=104, scale=5)
                 c.create_text(x + 70, 174, text=f"{type_label(st)} {base}", fill="#ffffff", font=("Segoe UI", 9, "bold"), width=132)
-                c.create_text(x + 70, 188, text=f"❤ {st['hp'] * om}  ⚔ {st['atk'] * om}  💨 {st['spd']}" + ("  ✨" if self.team_entry(p)[2] else "") + ("  👑 10x" if om > 1 else ""),
+                c.create_text(x + 70, 188, text=f"❤ {st['hp']}  ⚔ {st['atk']}  💨 {st['spd']}" + ("  ✨" if self.team_entry(p)[2] else ""),
                               fill="#c8c0e0", font=("Segoe UI", 8))
             else:
                 c.create_text(x + 70, 146, text="empty", fill="#6a6290", font=("Segoe UI", 10, "bold"))
@@ -10431,8 +10427,6 @@ class Arena:
         self.battle.bg = arena_bg_for(name)
         self.battle.grudge = self.app.save.setdefault("grudge", {})        # 🐦 Dodoom's Grudge is kept in the save
         self.log.append(f"⚔️ {name} wants to battle! Pick a move.")
-        if any(f.kind == OWNER_KIND and f.color == 0 for f in self.battle.sides[0]):
-            self.log.append("👑 Owner skin: 10x attack and HP!")
         self.queue = []
         self.battle.fx, self.fx_t0, self.end_t = {"kind": "enter"}, time.time(), None
         self.app.sound.play("whoosh")
@@ -13123,8 +13117,6 @@ class App:
     def add_hearts(self, n, pet=None):
         if pet is not None and n > 0 and anubis_perk(pet):
             n *= 4
-        if pet is not None and n > 0 and AWAKEN_BASE.get(pet.kind, pet.kind) == OWNER_KIND and pet.palette % len(kind_colors(pet.kind)) == 0:
-            n *= OWNER_MULT                                  # 👑 the gold Owner skin pays x10
         self.save["hearts"] = self.hearts() + n
         write_save(self.save)
         if pet is not None:
@@ -13587,7 +13579,7 @@ class App:
                 pet.say("…", 4)
                 pet.burst("heart", 10)
             self.sound.play("fanfare")
-            messagebox.showinfo("👑 Owner's code", "Owner's Mirrorshade is yours. The gold skin hits, endures and earns hearts 10x.", parent=parent)
+            messagebox.showinfo("👑 Owner's code", "Owner's Mirrorshade is yours.", parent=parent)
             return
         if digest in MOD_HASHES:
             self.save["mod"] = True

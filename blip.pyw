@@ -3691,6 +3691,10 @@ MOD_KINDS = ["Guardian"]
 # Blips that belong to one moderator code only (the code's SHA-256 → its Blips). Nobody else gets them, creators included.
 MOD_CODE_KINDS = {"f7442ad71cf1853b4834396505ec91f5cbba914d1e9c7f208351b22fd8f7f05a": ["Diamond Ladybug"], "0bb9bdbccfd89b52a0e0eec873ff96f4c8d391b45d2ceb8217ef2c98389c87c4": ["Lead Javelin"]}
 CREATOR_KINDS = list(CREATOR)
+# 🏺 Anubis codes and 🥊 rival codes (same as the website: only hashes are kept)
+ANUBIS_HASHES = ["25083715e0e3d9aa1f195ff4e84ca852274905fc11384fabee679d44c2044b9d", "aa5dffe2bd6b03cf200b24a7012078aedd0069a1a4473797b090a8527682d7ea", "81d63773ef59403a470718f2be856e7e0ceeaec07b82f0007c1d54f6b684f33d"]
+RIVAL_CODES = {"ff1c6169190dda01abb759379fb70c81b007083542dfdc3f86861b900fdb8b3c": ("Fox", "Rae's Fox"), "5cc059d75501ecba15a5d32f1deb4e714ea79bdd80d190405fcedf21da7deb0c": ("Phoenix", "Rex's Phoenix"), "bf3c2595c25dc17001bd9a3a4f95f49dd52bd14cadc64b9abff704d5df47126b": ("Dragon", "Coco's Dragon"), "e21c88f07c8a2cdbb97d05a051482fa730edc81bc0da4d068fcc799126c45948": ("Ghost Captain", "Nyx's Captain"), "f80527df85bdbdd4e990884f50b48a198aef93567c79ccb79fbdd0c50a471ea7": ("Tidal Titan", "Kai's Titan"), "d366434aa75a0135bb1ecca0d156285fe3b28f62f906a199b608cf081af917ce": ("Puppet Box", "Master's Box")}
+
 MOD_HASHES = ["6e6e301874df69891f4ba7711c723a7799ac9379dfad867095bbd7cfdf8d44f0", "f7442ad71cf1853b4834396505ec91f5cbba914d1e9c7f208351b22fd8f7f05a", "0bb9bdbccfd89b52a0e0eec873ff96f4c8d391b45d2ceb8217ef2c98389c87c4"]   # SHA-256 of each moderator code
 CREATOR_HASH = "93fa66c3b5183cf0d553717e662d951be88789482b1fb136208624c8ab7c6d56"   # SHA-256 of the creator code (the code itself is never in here)
 CREATOR_TIER = {"Blipmaker": 2.0, "Byte": 1.3, "Diamond Ladybug": 1.3, "Lead Javelin": 1.3}
@@ -5119,6 +5123,19 @@ def event_on():
     return (EVENT["start"] <= today or EARLY_EVENT) and today <= EVENT["until"] and not event_paused()
 
 
+def anubis_perk(pet):
+    """🏺 Anubis in the Duat Gold skin (from a secret code) earns x4 hearts."""
+    if pet is None or AWAKEN_BASE.get(pet.kind, pet.kind) != "Anubis":
+        return False
+    cols = kind_colors(pet.kind)
+    return cols[pet.palette % len(cols)].get("name") == "Duat Gold"
+
+
+def awaken_locked(save, base):
+    """🏺 Judge Anubis is code-only for now."""
+    return base == "Anubis" and not save.get("creator") and "Anubis:Duat Gold" not in save.get("skins", [])
+
+
 def skin_locked(save, kind, idx):
     """Event skins (and special unlockable colors, like the Shadow crew) stay locked until you earn them."""
     cols = kind_colors(kind)
@@ -5989,6 +6006,7 @@ class Blip:
         self.menu.add_cascade(label="🔄 Updates", menu=upd)
         self.menu.add_command(label=f"{EVENT['icon']} {EVENT['name']}…", command=lambda: EventWindow(app))
         self.event_entry = self.menu.index("end")
+        self.menu.add_command(label="🎄 Advent calendar…", command=lambda: AdventWindow(app))
         self.menu.add_command(label="💾 Save code (move your town)…", command=lambda: SaveCodeWindow(app))
         talk = tk.Menu(self.menu, tearoff=0)
         talk.add_command(label="💬 Join the Blipville Discord…", command=lambda: self.open_link(DISCORD_URL, "come say hi on discord!"))
@@ -6314,6 +6332,9 @@ class Blip:
         if base not in AWAKEN_CHAIN:
             return
         chain, stage = AWAKEN_CHAIN[base], awaken_stage(self.kind)
+        if awaken_locked(app.save, base) and not back and stage < len(chain):
+            self.say("a secret code wakes this one…", 3)
+            return
         if back or stage >= len(chain):                 # back to normal
             self.kind = base
             self.palette %= len(kind_colors(base))
@@ -6583,10 +6604,12 @@ class Blip:
         if base in AWAKEN_CHAIN:
             chain, stage = AWAKEN_CHAIN[base], awaken_stage(self.kind)
             again = ["", "again ", "a third time "][min(stage, 2)]
-            label = ("💤 Back to normal form" if stage >= len(chain) else
+            locked = awaken_locked(self.app.save, base) and stage < len(chain)
+            label = ("🔒 Awakening (a secret code unlocks it)" if locked else
+                     "💤 Back to normal form" if stage >= len(chain) else
                      f"✨ Awaken {again}into {chain[stage]}!" if self.app.awaken_level(base) > stage else
                      f"✨ Awaken {again}… (Awakening Crystal, {STAGE_COSTS[stage]} 💖)")
-            self.menu.entryconfigure(self.awaken_entry, label=label, state="normal")
+            self.menu.entryconfigure(self.awaken_entry, label=label, state="disabled" if locked else "normal")
             self.menu.entryconfigure(self.awaken_back_entry, state="normal" if 0 < stage < len(chain) else "disabled")
         else:
             self.menu.entryconfigure(self.awaken_entry, label="✨ Awaken (this Blip has no Awakened form)", state="disabled")
@@ -7312,6 +7335,7 @@ SAVE_LISTS = ("awakened", "bad_dreams", "merch", "merch_kinds", "redeemed", "cry
               "rivals_beaten", "skins", "trophies", "unlocked", "worlds", "gizmos")
 SAVE_COUNTS = ("hearts", "nights_won")
 SAVE_FLAGS = ("auto_update", "climb", "cursor_play", "sound", "voices", "weather", "slot2")
+SAVE_INT_LISTS = ("advent",)
 SAVE_DICTS = ("awaken_level", "event_points", "stats", "quests", "gizmo_quests", "grudge")
 SAVE_NOTES = []                     # what happened while loading, shown to the player once
 SAVE_STATE = {"failed": 0.0, "warned": 0.0, "backed_up": 0.0}
@@ -7369,6 +7393,13 @@ def sanitize_save(data):
             if clean != d[k]:
                 fixed.append(k)
             d[k] = list(dict.fromkeys(clean))           # no duplicates either
+    for k in SAVE_INT_LISTS:
+        if k in d:
+            v = d[k] if isinstance(d[k], list) else []
+            clean = sorted({x for x in v if isinstance(x, int) and not isinstance(x, bool) and 1 <= x <= 24})
+            if clean != d[k]:
+                fixed.append(k)
+            d[k] = clean
     for k in SAVE_FLAGS:
         if k in d and not isinstance(d[k], bool):
             d[k] = bool(d[k]) if isinstance(d[k], (int, float)) else None; fixed.append(k)
@@ -8210,6 +8241,176 @@ class Sighting:
                                            "*rubs eyes* huh?", "it got away!"]), 3)
 
 
+ADVENT = {"month": 12, "last": 24, "until": 31, "hat": "Santa Hat", "big": (6, 12, 18), "big_bonus": 100}
+
+
+def advent_hearts(d):
+    return 300 if d == 24 else 10 + d * 5
+
+
+class AdventWindow:
+    """🎄 24 doors, one a day from Dec 1 to Dec 24. Every door you missed is still yours for free."""
+
+    def __init__(self, app):
+        self.app = app
+        self.win = tk.Toplevel(app.root)
+        self.win.title("Blipville: Advent calendar")
+        self.win.configure(bg="#14301f")
+        self.win.resizable(False, False)
+        self.win.attributes("-topmost", True)
+        tk.Label(self.win, text="🎄 Advent Calendar", font=("Segoe UI", 16, "bold"), fg="#ffd23a", bg="#14301f").pack(padx=14, pady=(12, 2))
+        self.intro = tk.Label(self.win, text="", font=("Segoe UI", 10), fg="#e8f4e8", bg="#14301f", wraplength=360, justify="center")
+        self.intro.pack(padx=14)
+        self.grid = tk.Frame(self.win, bg="#14301f")
+        self.grid.pack(padx=14, pady=10)
+        self.msg = tk.Label(self.win, text="", font=("Segoe UI", 10, "bold"), fg="#ffd23a", bg="#14301f")
+        self.msg.pack(pady=(0, 4))
+        tk.Button(self.win, text="Close", command=self.win.destroy).pack(pady=(0, 12))
+        self.draw()
+
+    def draw(self):
+        app = self.app
+        for w in self.grid.winfo_children():
+            w.destroy()
+        today, got = app.advent_today(), app.save.get("advent", [])
+        missed = [d for d in range(1, today) if d not in got]
+        self.intro.config(text="The doors open on Dec 1." if today < 1 else
+                          f"You missed {len(missed)} door{'s' if len(missed) != 1 else ''}, so they're all free. Click any glowing door!" if missed else
+                          "One new door every day until Dec 24. Come back tomorrow!")
+        for d in range(1, ADVENT["last"] + 1):
+            opened, ready = d in got, d <= today
+            star = "★" if (d in ADVENT["big"] or d == ADVENT["last"]) else ""
+            txt = f"✓\n+{advent_hearts(d)}" if opened else f"{d}{star}"
+            bg = "#3a2a4a" if opened else "#c8342a" if ready else "#2a4a3a"
+            b = tk.Button(self.grid, text=txt, width=5, height=2, bg=bg, fg="#ffd23a" if opened else "#ffffff", font=("Segoe UI", 11, "bold"),
+                          relief="raised", bd=2, activebackground="#e04a3a", command=lambda d=d: self.click(d))
+            b.grid(row=(d - 1) // 6, column=(d - 1) % 6, padx=3, pady=3)
+
+    def click(self, d):
+        app = self.app
+        if d > app.advent_today():
+            self.msg.config(text=f"Door {d} opens on Dec {d}.")
+            return
+        r = app.advent_open(d)
+        if r:
+            self.msg.config(text=r)
+        self.draw()
+
+
+class WildDodoom:
+    """🐦 A wild Dodoom wanders along the bottom of your screen (rare). It picks one of your Blips and BONKS it:
+    knocks it over, or steals 1 💖. Click it and it waddles away, staring at you the whole time."""
+
+    def __init__(self, app, target):
+        self.app, self.target = app, target
+        self.kind, self.mode, self.stare, self.last = "Dodoom", "in", False, time.monotonic()
+        self.color = random.randrange(len(kind_colors("Dodoom")))
+        self.root = root = tk.Toplevel(app.root)
+        root.withdraw()
+        root.overrideredirect(True)
+        root.attributes("-topmost", True)
+        bg = KEY
+        if sys.platform == "win32" and not LAYERED:
+            root.attributes("-transparentcolor", KEY)
+        elif sys.platform == "darwin":
+            try:
+                root.attributes("-transparent", True)
+                bg = "systemTransparent"
+            except tk.TclError:
+                pass
+        root.config(bg=bg)
+        self.cw, self.ch = ART_W * SCALE, ART_H * SCALE
+        self.canvas = make_canvas(root, self.cw, self.ch, bg)
+        self.canvas.pack()
+        self.canvas.bind("<ButtonPress-1>", self.on_click)
+        self.left, _top, self.right, self.bottom = work_area(root)
+        from_left = random.random() < 0.5
+        self.x = self.left - self.cw if from_left else self.right
+        self.dir = 1 if from_left else -1
+        self.born = time.monotonic()
+        show_window(root, self.canvas, self.cw, self.ch, self.x, self.bottom - self.ch)
+        target.say("...is that a bird?", 3)
+
+    def art(self, now):
+        v = VARIANTS["Dodoom"]
+        pal = {**kind_colors("Dodoom")[self.color], **v.get("extra", {})}
+        g = [[px_color(pal, ch) if ch != "." else None for ch in row] + [None] * (ART_W - len(row)) for row in v["body"]]
+        g.append([None] * ART_W)
+        return g[:ART_H] if len(g) > ART_H else g
+
+    def draw(self, now):
+        c = self.canvas
+        c.delete("all")
+        bob = abs(math.sin((now - self.born) * (5 if self.stare else 8))) * 4
+        for y, row in enumerate(self.art(now)):
+            x = 0
+            while x < ART_W:
+                color = row[x]
+                if color is None:
+                    x += 1
+                    continue
+                x2 = x
+                while x2 + 1 < ART_W and row[x2 + 1] == color:
+                    x2 += 1
+                c.create_rectangle(x * SCALE, y * SCALE - bob, (x2 + 1) * SCALE, (y + 1) * SCALE - bob, fill=color, outline="")
+                x = x2 + 1
+        if isinstance(c, PixelCanvas):
+            c.flush()
+
+    def step(self, now):
+        dt = min(0.1, now - self.last)
+        self.last = now
+        t = self.target
+        if self.mode == "in":
+            if t not in self.app.pets or t.state == "held":
+                self.mode = "out"
+            else:
+                cx = t.wx + W / 2 - self.cw / 2
+                self.dir = 1 if cx > self.x else -1
+                self.x += self.dir * 150 * dt
+                if abs(cx - self.x) < 40:                                   # BONK
+                    self.mode, self.bonk_at = "bonked", now
+                    if self.app.hearts() > 0 and random.random() < 0.5:
+                        self.app.save["hearts"] = self.app.hearts() - 1
+                        write_save(self.app.save)
+                        t.say("my heart!!", 2.5)
+                        t.show_reward("-1 💖")
+                    else:
+                        t.vx, t.vy = self.dir * 16, -22
+                        t.set_state("fall")
+                        t.say("bonk!", 2)
+                    self.app.sound.play("thud") if "thud" in getattr(self.app.sound, "names", ["thud"]) else self.app.sound.play("boing")
+        elif self.mode == "bonked":
+            if now - self.bonk_at > 1.1:
+                self.mode, self.dir = "out", -self.dir
+        else:
+            self.x += self.dir * (80 if self.stare else 170) * dt
+        if self.x < self.left - self.cw - 20 or self.x > self.right + 20:
+            self.leave()
+            return
+        self.root.geometry(f"+{int(self.x)}+{int(self.bottom - self.ch)}")
+        self.draw(now)
+
+    def on_click(self, e):
+        if self.mode != "bonked" and not self.stare:
+            self.stare, self.mode = True, "out"
+            self.dir = -1 if self.x + self.cw / 2 < (self.left + self.right) / 2 else 1
+            self.app.sound.play("boing")
+            witness = next((p for p in self.app.pets if p.state not in ("sleep", "held")), None)
+            if witness:
+                witness.say("it's still staring at me...", 3)
+
+    def leave(self):
+        if self in self.app.sightings:
+            self.app.sightings.remove(self)
+        try:
+            if isinstance(self.canvas, PixelCanvas):
+                self.canvas.destroy()
+            self.root.destroy()
+        except tk.TclError:
+            pass
+
+
 # ----------------------------------------------------------------------------- self-updating (Windows .exe)
 # The app checks GitHub now and then. If there's a newer Blipville.exe it asks first, then downloads it,
 # saves the town, swaps the file and starts again. Running from source (blip.pyw), it just links to the download.
@@ -8640,7 +8841,7 @@ SAVE_CODE_KEYS = {"hearts": "hearts", "hatched": "hatched", "hats_owned": "hatsO
                   "ghosts": "ghosts", "trophies": "trophies", "stats": "stats", "awakened": "awakened", "awaken_level": "awakenLevel",
                   "rivals_beaten": "rivalsBeaten", "slot2": "slot2", "skins": "skins", "event_points": "eventPoints", "event_kinds": "eventKinds",
                   "gods": "gods", "bad_dreams": "badDreams", "merch": "merch", "merch_kinds": "merchKinds", "redeemed": "redeemed",
-                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests", "transfer": "transfer", "grudge": "grudge"}
+                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests", "transfer": "transfer", "grudge": "grudge", "advent": "advent"}
 
 
 def make_save_code(save, town):
@@ -8672,6 +8873,8 @@ def read_save_code(text):
                 v = max(0, int(v))
             elif k in ("stats", "awaken_level", "event_points", "grudge"):
                 v = {str(a): int(b) for a, b in dict(v).items()}
+            elif k == "advent":
+                v = sorted({int(x) for x in v if str(x).isdigit() and 1 <= int(x) <= 24})
             elif k == "world":
                 v = str(v) if v else None
             elif k == "slot2":
@@ -11995,6 +12198,7 @@ class App:
         self.plays = []                            # games of catch / tag going on right now
         self.sightings = []                        # a cryptid sneaking past right now
         self.next_sighting = time.monotonic() + random.uniform(6, 14) * 60
+        self.next_dodoom = time.monotonic() + (6 if os.environ.get("BLIP_TEST_DODOOM") else random.uniform(8, 20) * 60)   # 🐦 a wild Dodoom
         self.next_kaiju = time.monotonic() + random.uniform(30, 60) * 60     # kaiju are much rarer
         self.next_legend = time.monotonic() + random.uniform(1, 3) * 60      # world legends, while visiting a world
         self.next_ghost = time.monotonic() + random.uniform(2, 5) * 60       # ghosts, at night or with a Spirit Candle
@@ -12212,6 +12416,12 @@ class App:
             s.step(now)
         if self.sightings:
             return
+        if now >= self.next_dodoom:
+            self.next_dodoom = now + random.uniform(10, 25) * 60
+            ground = [p for p in self.pets if p.state in ("idle", "walk") and p.perch is None]
+            if ground and (os.environ.get("BLIP_TEST_DODOOM") or random.random() < 0.4):
+                self.sightings.append(WildDodoom(self, random.choice(ground)))
+                return
         world = self.world()
         if world and now >= self.next_legend:
             self.next_legend = now + random.uniform(3, 7) * 60
@@ -12463,6 +12673,8 @@ class App:
             return                                            # one at a time, so each one gets its moment
 
     def add_hearts(self, n, pet=None):
+        if pet is not None and n > 0 and anubis_perk(pet):
+            n *= 4
         self.save["hearts"] = self.hearts() + n
         write_save(self.save)
         if pet is not None:
@@ -12713,6 +12925,88 @@ class App:
         self.save_town()
         self.root.destroy()
 
+    def redeem_anubis(self, parent):
+        """🏺 Anubis in his Duat Gold skin: his hearts count x4, and Judge Anubis can awaken."""
+        from tkinter import messagebox
+        skins = self.save.setdefault("skins", [])
+        if "Anubis:Duat Gold" not in skins:
+            skins.append("Anubis:Duat Gold")
+        gods = self.save.setdefault("gods", [])
+        if "Anubis" not in gods:
+            gods.append("Anubis")
+        cols = kind_colors("Anubis")
+        idx = next((i for i, c in enumerate(cols) if c.get("name") == "Duat Gold"), 0)
+        pet = next((p for p in self.pets if AWAKEN_BASE.get(p.kind, p.kind) == "Anubis"), None)
+        fresh = pet is None
+        if fresh:
+            pet = self.add_pet("Anubis", "Anubis", greet=False)
+        if pet:
+            pet.palette = idx % len(kind_colors(pet.kind))
+            pet._drawn = None
+            pet.say("*the scales tip* …you may pass.", 5)
+            pet.burst("heart", 10)
+        write_save(self.save)
+        self.sound.play("fanfare")
+        messagebox.showinfo("🏺 Anubis", ("Anubis joins your town in his Duat Gold skin." if fresh else "Your Anubis wears Duat Gold now.")
+                            + "\n\nHis hearts count x4, and he can awaken into Judge Anubis!", parent=parent)
+
+    def redeem_rival(self, digest, parent):
+        """🥊 An Arena rival's ace Blip, unchanged, with the owner's tag as its name."""
+        from tkinter import messagebox
+        kind, tag = RIVAL_CODES[digest]
+        if any(p.name == tag for p in self.pets):
+            messagebox.showinfo("🥊 Rival code", f"{tag} is already with you.", parent=parent)
+            return
+        if len(self.pets) >= self.MAX_PETS:
+            messagebox.showinfo("🥊 Rival code", "Your town is full. Make room first!", parent=parent)
+            return
+        if kind in SECRET_KINDS and kind not in self.save.setdefault("merch_kinds", []):
+            self.save["merch_kinds"].append(kind)
+        pet = self.add_pet(kind, tag, greet=False)
+        if pet:
+            pet.say("*wears a little owner's tag*", 4)
+            pet.burst("heart", 8)
+        write_save(self.save)
+        self.sound.play("fanfare")
+        messagebox.showinfo("🥊 Rival code", f"{tag} joins your town!", parent=parent)
+
+    # ----- 🎄 Advent calendar (same doors and rewards as the website, saved in the same save code)
+    def advent_today(self):
+        t = time.localtime()
+        return min(t.tm_mday, ADVENT["last"]) if t.tm_mon == ADVENT["month"] else -1
+
+    def advent_open_window(self):
+        t = time.localtime()
+        return t.tm_mon == ADVENT["month"] and t.tm_mday <= ADVENT["until"]
+
+    def advent_ready(self):
+        got = self.save.get("advent", [])
+        return sum(1 for d in range(1, self.advent_today() + 1) if d not in got)
+
+    def advent_open(self, d):
+        got = self.save.setdefault("advent", [])
+        if d > self.advent_today() or d in got:
+            return None
+        got.append(d)
+        pet = next((p for p in self.pets if p.state not in ("sleep", "held")), None) or (self.pets[0] if self.pets else None)
+        hearts = advent_hearts(d)
+        bits = [f"+{hearts} 💖"]
+        if d in ADVENT["big"]:
+            hearts += ADVENT["big_bonus"]               # the website gives a Prism Potion here; the app has no potions, so hearts
+            bits = [f"+{hearts} 💖 (a big door!)"]
+        if d == ADVENT["last"]:
+            owned = self.save.setdefault("hats_owned", [])
+            if ADVENT["hat"] not in owned:
+                owned.append(ADVENT["hat"])
+            bits.append(f"a {ADVENT['hat']}")
+        self.add_hearts(hearts, pet)
+        if pet:
+            pet.say("merry blipmas! 🎄" if d == ADVENT["last"] else "ooh, a present!", 4)
+            pet.burst("heart", 8)
+        self.sound.play("fanfare")
+        write_save(self.save)
+        return f"Door {d}: " + " and ".join(bits) + "!"
+
     # ----- desktop-only fun: climbing windows, playing with the mouse pointer
     # ----- ⭐ creator perks (the secret creator code)
     def enter_secret_code(self, parent):
@@ -12726,6 +13020,12 @@ class App:
             self.redeem_merch(code, parent)
             return
         digest = hashlib.sha256(code.encode()).hexdigest()
+        if digest in ANUBIS_HASHES:
+            self.redeem_anubis(parent)
+            return
+        if digest in RIVAL_CODES:
+            self.redeem_rival(digest, parent)
+            return
         if digest in MOD_HASHES:
             self.save["mod"] = True
             self.save["mod_code"] = digest

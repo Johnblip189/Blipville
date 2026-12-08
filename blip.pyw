@@ -4138,6 +4138,14 @@ NEXUS_KINDS = list(NEXUS_ID)
 NEW_ANIMALS.update({'Nexus Griffin': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*wings click open*', 'Nexus online… mostly', "i'm the first Core. i'm kind of a big deal", '*polishes talons*'], 'body': ['ww..oooooooo..ww', 'wkw.obbbbbbo.wkw', 'wwwobbbbbbbbowww', 'kwwobbbbbbbbowwk', 'kwwobllbbllbowwk', '.kwovvvvvvvvowk.', '.kwovvvvvvvvowk.', '..wobbbnnbbbow..', '..womnnnnnnmow..', '...obmggggmbo...', '...obkkllkkbo...', '.aaooooooooooaa.'], 'colors': [{'name': 'Core', 'o': '#04040a', 'b': '#3a3e52', 'l': '#6a7090', 'k': '#20222e', 'v': '#10121c', 'w': '#4a5278', 'n': '#ffd23a', 'm': '#8a90a8', 'g': '#ffd23a', 'a': '#ffd23a', 'e': '#ffd23a'}]}, 'Nexus Manta': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*glides silently*', 'tide levels: nominal', 'wing span: excellent', 'bzzzt… hello'], 'body': ['..oo........oo..', '.okbo.oooo.obko.', 'owwbbbboobbbbwwo', 'owwbbbkkkkbbbwwo', 'wwwbbbbllbbbbwww', 'wwbvvvvvvvvvvbww', 'wwbvvvvvvvvvvbww', '.wobbkkkkkkbbow.', '..owbbggggbbwo..', '...owbbggbbwo...', '....owbkkbwo....', '.....ooggoo.....'], 'colors': [{'name': 'Core', 'o': '#06101e', 'b': '#2a62c8', 'l': '#7ab0ff', 'k': '#14306a', 'v': '#0a1630', 'w': '#1c4a9a', 'g': '#38f0ff', 'm': '#8aa0c0', 'e': '#38f0ff'}]}, 'Nexus Scorpion': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*clamps open and shut*', 'sandstorm protocol: standby', "my tail is a cannon. don't worry about it", 'armor integrity 100%'], 'body': ['......oggo......', 'oo....obbo....oo', 'okko..okko..okko', 'okbko.okko.okbko', '.okbboobboobbko.', '..obvvvvvvvvbo..', '..obvvvvvvvvbo..', '..obmbllllbmbo..', '...obbgllgbbo...', '...obbkkkkbbo...', '....obbkkbbo....', '.....oooooo.....'], 'colors': [{'name': 'Core', 'o': '#2a1604', 'b': '#c8801a', 'l': '#ffd88a', 'k': '#7a4a0a', 'v': '#1a0e02', 'g': '#ff6a1a', 'm': '#9a9aa8', 'e': '#ff6a1a'}]}, 'Nexus Cobra': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*hood flares, vents glow*', 'running warm. as usual', 'ssss-ystems nominal', "don't poke the Core"], 'body': ['.....oooooo.....', '....obbbbbbo....', '...obkbbbbkbo...', '.oobkbbllbbkboo.', 'obbbbbbllbbbbbbo', 'obvvvvvvvvvvvvbo', 'obvvvvvvvvvvvvbo', '.obbkgkkkkgkbbo.', '..obbmggggmbbo..', '...obbggggbbo...', '....obmkkmbo....', '..oooooooooooo..'], 'colors': [{'name': 'Core', 'o': '#2a0606', 'b': '#c8342a', 'l': '#ff8a6a', 'k': '#6a1410', 'v': '#1a0404', 'g': '#ffb02a', 'm': '#9aa0a8', 'e': '#ffe23a'}]}, 'Nexus Dragon': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*sniffs, steam from the nostrils*', "i'm a very serious dragon", 'canopy scan: all clear', '*vents crackle*'], 'body': ['.oo..........oo.', '.oko........oko.', '..okooobboooko..', '..obbbbbbbbbbo..', '.owbbbbllbbbbwo.', 'wwobvvvvvvvvboww', 'wwobvvvvvvvvboww', '.wobbnnkknnbbow.', '..obbllllllbbo..', '...obbggggbbo...', '....obbggbbo....', '.....oooooo.....'], 'colors': [{'name': 'Core', 'o': '#04140a', 'b': '#1f8a50', 'l': '#7affc0', 'k': '#0e4a2a', 'v': '#06180e', 'w': '#0e5a34', 'n': '#0a2a18', 'g': '#5affd8', 'm': '#8ab8a0', 'e': '#5affd8'}]}})
 TAB_GROUPS.append(('Nexus ⚡', list(NEXUS_ID)))
 # <<< NEXUS
+# >>> STARBORN (written by tools/starborn_apply.py: a new tier, night-sky Blips for those who keep coming back)
+STARBORN = {'Lumifawn': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False, 'body': ['s..s........s..s', '.o.o........o.o.', '.oooo......oooo.', '..oooooooooooo..', 'pobbbbbbbbbbbbop', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbbllllllbbbbo', '.obbbbllllbbbbo.', '.oBbbbbbbbbbbBo.', '.obbsbbbbbbsbbo.', '..oo.oooooo.oo..'], 'colors': [{'name': 'Midnight', 'o': '#120a36', 'b': '#4a3a9a', 'B': '#2e2470', 'l': '#8a7ae8', 's': '#ffe27a', 'p': '#ff9ac8', 'e': '#fff2a8'}, {'name': 'Dawn', 'o': '#3a1a4a', 'b': '#ffb8d8', 'B': '#d888b8', 'l': '#fff0f8', 's': '#ffd23a', 'p': '#ff7aa8', 'e': '#3a1a4a'}], 'lines': ['*stars drift off my back*', 'i count constellations to fall asleep', 'the sky is a very long story', "make a wish. i'll hold it"]}}
+STARBORN_KINDS = list(STARBORN)
+STARBORN_DAYS = 10          # visit on this many different days and the Starborn come out
+NEW_ANIMALS.update(STARBORN)
+TAB_GROUPS.append(('Starborn ✨', list(STARBORN)))
+SECRET_KINDS |= set(STARBORN)
+# <<< STARBORN
 PROWL_KINDS = list(PROWL)
 
 
@@ -9728,6 +9736,9 @@ _NEW_TYPES.setdefault('stone', set()).add('Nexus Scorpion')
 _NEW_TYPES.setdefault('spark', set()).add('Nexus Cobra')
 _NEW_TYPES.setdefault('sprout', set()).add('Nexus Dragon')
 # <<< NEXUS TYPE
+# >>> STARBORN TYPE (written by tools/starborn_apply.py)
+_NEW_TYPES.setdefault('light', set()).add('Lumifawn')
+# <<< STARBORN TYPE
 # >>> PROTOBLIP TYPE (written by tools/protoblip_apply.py)
 _NEW_TYPES.setdefault('cosmic', set()).add('Protoblip')
 # <<< PROTOBLIP TYPE
@@ -9898,6 +9909,10 @@ for _nk, _nt in {'Nexus Griffin': 'cosmic', 'Nexus Manta': 'splash', 'Nexus Scor
         ARENA_STATS[_nk]["moves"] = [{"name": "Core Strike", "type": _nt, "power": 1.3, "acc": 1.0}, {"name": "Nexus Dash", "type": _nt, "power": 0.8, "acc": 1.0, "fast": True},
                                     {"name": "Core Burst", "type": _nt, "power": 1.9, "acc": 0.75}, {"name": "Snack", "type": "", "power": 0, "acc": 1.0, "heal": SNACK_HEAL}]
 # <<< NEXUS STATS
+# >>> STARBORN STATS (written by tools/starborn_apply.py)
+if 'Lumifawn' in ARENA_STATS:
+    ARENA_STATS['Lumifawn'].update({'type': 'light', 'hp': 128, 'atk': 22, 'spd': 15})
+# <<< STARBORN STATS
 # Arena backgrounds: little scenes 120 x 40 "units" (y down), drawn behind the battle. Shapes: ["rect", color, x, y, w, h],
 # ["poly", color, [x, y, x, y, ...]], ["circ", color, cx, cy, r], ["pix", sprite, x, y, unit] (a sprite from ARENA_PIX).
 ARENA_PIX = {
@@ -13204,6 +13219,7 @@ class App:
         if self.save.get("last_day") != today:
             self.save["last_day"] = today
             self.bump("days")
+            self.starborn_check()
             free_event_blips(self.save)
             self.add_hearts(10, self.pets[0] if self.pets else None)
             if self.pets:
@@ -13449,6 +13465,20 @@ class App:
 
     def founder_open(self):
         return time.strftime("%Y-%m-%d") >= FOUNDER_DROP
+
+    def starborn_check(self):
+        """✨ Visit on enough different days and the Starborn come out."""
+        mk = self.save.setdefault("merch_kinds", [])
+        new = [k for k in STARBORN_KINDS if k not in mk] if self.stat("days") >= STARBORN_DAYS else []
+        for k in new:
+            mk.append(k)
+        if new:
+            write_save(self.save)
+            pet = None if len(self.pets) >= self.MAX_PETS else self.add_pet(new[0], new[0], greet=False)
+            if pet:
+                self.sound.play("fanfare")
+                pet.say("✨ the Starborn are out tonight!", 4)
+                pet.burst("heart", 10)
 
     def founder_check(self):
         """Earn any Founder stones whose trial you've finished (checked whenever you enter the Manor)."""

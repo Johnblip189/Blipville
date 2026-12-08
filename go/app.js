@@ -4607,6 +4607,13 @@
       setTimeout(() => { reward(pets[0], 10); say(pets[0], "daily treat! +10 💖", 4); }, 1600);
     }
   }
+  {                                                                                    // ✨ visit on 10 different days and the Starborn come out
+    const ks = D.groups.starborn || [], need = ks.filter((k) => !(save.merchKinds || []).includes(k));
+    if (need.length && stat("days") >= 10) {
+      save.merchKinds = save.merchKinds || []; need.forEach((k) => save.merchKinds.push(k));
+      setTimeout(() => { const g = pets.length < maxPets() ? addPet(need[0], { name: need[0], quiet: true }) : null; sfx("fanfare"); toast("✨ The Starborn are out tonight!", 3); if (g) { say(g, "✨ the Starborn are out tonight!", 4); burst(g, "heart", 10); } persist(true); }, 2200);
+    }
+  }
   updateHearts(false);
   persist();
   document.addEventListener("visibilitychange", () => { if (document.hidden) persist(true); });

@@ -486,7 +486,6 @@
   const anubisPerk = (p) => p && (AWAKEN_BASE[p.kind] || p.kind) === "Anubis" && (KINDS[p.kind].colors[p.color % KINDS[p.kind].colors.length] || {}).name === "Duat Gold";      // 🏺 the code skin pays x4
   function reward(p, n) {
     if (anubisPerk(p)) n *= 4;
-    if (p && p.kind === "Owner's Mirrorshade" && p.color % KINDS[p.kind].colors.length === 0) n *= 10;      // 👑 the gold Owner skin pays x10
     save.hearts += n; persist(); updateHearts(true);
     if (p) p.particles.push({ kind: "plus", text: `+${n} 💖`, x: 30 * S / 4, y: 13 * S + 4, vx: 0, vy: -26, life: 1.6, born: now() });
   }
@@ -2304,8 +2303,7 @@
   function fighter([kind, color, canAw, sin, od, sin2]) {
     const base = AWAKEN_BASE[kind] || kind, st = AR.stats[base];
     const lvl = Math.min(+canAw || 0, (AWAKEN_CHAIN[base] || []).length);
-    const own = base === "Owner's Mirrorshade" && +color === 0 ? 10 : 1;                 // 👑 the gold Owner skin hits and endures 10x
-    return { base, kind: base, color: +color, lvl, stage: 0, canAw: lvl > 0, hp: st.hp * own, max: st.hp * own, aw: false, snacked: false, atkMult: own, sin: sin || null, sin2: sin2 || null, od: od | 0, sinOn: false, spare: 0 };
+    return { base, kind: base, color: +color, lvl, stage: 0, canAw: lvl > 0, hp: st.hp, max: st.hp, aw: false, snacked: false, atkMult: 1, sin: sin || null, sin2: sin2 || null, od: od | 0, sinOn: false, spare: 0 };
   }
   const fst = (f) => f.so || AR.stats[f.kind];
   const DOD = D.dodoom || { def: 0.15, under: 0.12, under_cap: 0.4, stack: 0.25, stack_max: 8, grudge: 0.02, grudge_cap: 0.5 };
@@ -2334,7 +2332,7 @@
   }
   function newBattle(mine, theirs, foe, reward) {
     return { sides: [mine.map(fighter), theirs.map(fighter)], idx: [0, 0], awLeft: [1, 1], summoned: [false, false], turn: 0, winner: null, last: null, foe, reward,
-             bg: arenaBgFor(foe), queue: [], log: [`⚔️ ${foe} wants to battle! Pick a move.`, ...(mine.some((e) => e[0] === "Owner's Mirrorshade" && +e[1] === 0) ? ["👑 Owner skin: 10x attack and HP!"] : [])], st: { ranged: 0, slams: 0, counters: 0, lunges: 0 }, takenSum: 0, maxSum0: mine.reduce((s, e) => s + AR.stats[AWAKEN_BASE[e[0]] || e[0]].hp, 0), trial: null, stage: null, drone: false, loan: null };
+             bg: arenaBgFor(foe), queue: [], log: [`⚔️ ${foe} wants to battle! Pick a move.`], st: { ranged: 0, slams: 0, counters: 0, lunges: 0 }, takenSum: 0, maxSum0: mine.reduce((s, e) => s + AR.stats[AWAKEN_BASE[e[0]] || e[0]].hp, 0), trial: null, stage: null, drone: false, loan: null };
   }
   const active = (b, s) => b.sides[s][b.idx[s]] || null;
   // one Awaken per battle, but a Blip that can awaken more than once may keep going (the Lurker!)
@@ -2462,8 +2460,7 @@
       const b = doc().createElement("button"); b.className = arenaTeam.includes(p) ? "on" : "";
       b.appendChild(thumb(e[0], e[1], false, 3));
       const nm = doc().createElement("span"); nm.className = "typed"; nm.append(...typesOf(st).map(pxImg), ` ${e[0]}`); b.appendChild(nm);
-      const sm = doc().createElement("small"); const om = e[0] === "Owner's Mirrorshade" && +e[1] === 0 ? 10 : 1;           // 👑 the gold Owner skin
-      sm.textContent = `❤${st.hp * om} ⚔${st.atk * om} 💨${st.spd}${e[2] ? " ✨" : ""}${om > 1 ? " 👑10x" : ""}`; b.appendChild(sm);
+      const sm = doc().createElement("small"); sm.textContent = `❤${st.hp} ⚔${st.atk} 💨${st.spd}${e[2] ? " ✨" : ""}`; b.appendChild(sm);
       b.onclick = () => { if (arenaTeam.includes(p)) arenaTeam = arenaTeam.filter((q) => q !== p); else { arenaTeam.push(p); if (arenaTeam.length > 3) arenaTeam.shift(); } openArena(); };
       box.appendChild(b);
     }
@@ -3768,7 +3765,7 @@
     } else if (h === "e930a774821192921427e2a437fd31b9fc3db8989cd3f24fe5f7c24d85f8d007") {                                                                                  // 👑 Owner's Mirrorshade
       save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes("Owner's Mirrorshade")) save.merchKinds.push("Owner's Mirrorshade");
       const own = pets.some((p) => p.kind === "Owner's Mirrorshade"), g = own ? null : addPet("Owner's Mirrorshade", { name: "Mirrorshade", quiet: true });
-      sfx("fanfare"); $("secretMsg").textContent = g ? "👑 Owner's Mirrorshade is yours. The gold skin hits, endures and earns hearts 10x." : own ? "👑 Owner's Mirrorshade is already with you." : "Your town is full. Make room first!";
+      sfx("fanfare"); $("secretMsg").textContent = g ? "👑 Owner's Mirrorshade is yours." : own ? "👑 Owner's Mirrorshade is already with you." : "Your town is full. Make room first!";
       if (g) { say(g, "…", 4); burst(g, "heart", 10); } persist(true);
     } else if (RIVAL_CODES[h]) {                                                                                             // 🥊 each Arena rival's ace Blip, tagged with its owner
       const [kind, tag] = RIVAL_CODES[h]; const own = pets.some((p) => p.name === tag);

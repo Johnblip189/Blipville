@@ -3690,6 +3690,9 @@ CREATOR["Lead Javelin"] = {"eyes": 5, "move": "walk", "speed": 1.0, "mouth": Fal
 MOD_KINDS = ["Guardian"]
 # Blips that belong to one moderator code only (the code's SHA-256 → its Blips). Nobody else gets them, creators included.
 MOD_CODE_KINDS = {"f7442ad71cf1853b4834396505ec91f5cbba914d1e9c7f208351b22fd8f7f05a": ["Diamond Ladybug"], "0bb9bdbccfd89b52a0e0eec873ff96f4c8d391b45d2ceb8217ef2c98389c87c4": ["Lead Javelin"]}
+# >>> OWNER MIRRORSHADE (written by tools/nexus_apply.py)
+CREATOR["Owner's Mirrorshade"] = {'eyes': 8, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'body': ['o......vv......o', 'oo...yyyyyy...oo', 'oao.yyyyyyyy.oao', 'oaAooooooooooAao', 'wbbbbbbbbbbbbbbw', 'wvbbbbbbbbbbbbvw', 'wbbbbbbbbbbbbbbw', 'wvbbllllllllbbvw', 'owbllllNNllllbwo', '.owllllllllllwo.', '..oBLLLLLLLLBo..', '...oooooooooo...'], 'colors': [{'o': '#0a0208', 'b': '#1c1022', 'l': '#33182a', 'N': '#05020a', 'n': '#05020a', 'a': '#ffd23a', 'w': '#c8901a', 'v': '#fff0a0', 'y': '#ffd23a', 'e': '#fff0a0', 'A': '#8a6a10', 'B': '#0a0510', 'L': '#4a2038', 'name': 'Owner'}, {'o': '#0a0208', 'b': '#1c1022', 'l': '#33182a', 'N': '#05020a', 'n': '#05020a', 'a': '#8a2030', 'w': '#7a1020', 'v': '#ff4a4a', 'y': '#d0283a', 'e': '#ff2a2a', 'A': '#5a1020', 'B': '#0a0510', 'L': '#4a2038', 'name': 'Mirror'}], 'lines': ['…', '*one red eye blinks, slowly*', "the owner's reflection. don't stare.", 'i see what the Blipmaker sees', 'mirror, mirror. who owns the town?']}
+# <<< OWNER MIRRORSHADE
 CREATOR_KINDS = list(CREATOR)
 # 🏺 Anubis codes and 🥊 rival codes (same as the website: only hashes are kept)
 ANUBIS_HASHES = ["25083715e0e3d9aa1f195ff4e84ca852274905fc11384fabee679d44c2044b9d", "aa5dffe2bd6b03cf200b24a7012078aedd0069a1a4473797b090a8527682d7ea", "81d63773ef59403a470718f2be856e7e0ceeaec07b82f0007c1d54f6b684f33d"]
@@ -3697,7 +3700,7 @@ RIVAL_CODES = {"ff1c6169190dda01abb759379fb70c81b007083542dfdc3f86861b900fdb8b3c
 
 MOD_HASHES = ["6e6e301874df69891f4ba7711c723a7799ac9379dfad867095bbd7cfdf8d44f0", "f7442ad71cf1853b4834396505ec91f5cbba914d1e9c7f208351b22fd8f7f05a", "0bb9bdbccfd89b52a0e0eec873ff96f4c8d391b45d2ceb8217ef2c98389c87c4"]   # SHA-256 of each moderator code
 CREATOR_HASH = "93fa66c3b5183cf0d553717e662d951be88789482b1fb136208624c8ab7c6d56"   # SHA-256 of the creator code (the code itself is never in here)
-CREATOR_TIER = {"Blipmaker": 2.0, "Byte": 1.3, "Diamond Ladybug": 1.3, "Lead Javelin": 1.3}
+CREATOR_TIER = {"Owner's Mirrorshade": 1.6, "Blipmaker": 2.0, "Byte": 1.3, "Diamond Ladybug": 1.3, "Lead Javelin": 1.3}
 CREATOR_BOSS = ["The Blipmaker (boss)", [["Blipmaker", 0, 0], ["Lurker", 0, 3], ["Phantom Knight", 0, 3]]]
 CREATOR_BOSS_REWARD = 50
 # 🤖 Silvertear-03 (she/her): a mecha kaiju (silver plates over a charcoal frame, a brow horn, swept-back fins, a dark visor with wide
@@ -4125,6 +4128,13 @@ TAB_GROUPS[0][1].append('Dodoom')       # Dino World
 LEGENDS.update({'Starforge Ram': {'eyes': 5, 'move': 'walk', 'feet': True, 'mouth': False, 'speed': 0.7, 'lines': ["*CLANG* (that's my hello)", 'i was forged inside a falling star', 'my horns ring like a bell', "careful. i'm still a little hot.", 'ramming speed is the only speed'], 'body': ['hh............hh', 'hHh.oooooooo.hHh', 'hHhobbbbbbbbohHh', '.hhobbbbbbbbohh.', '..obbbbbbbbbbo..', '..obbbbbbbbbbo..', '..obbbbbbbbbbo..', '..obllllllllbo..', '.obbllllllllbbo.', '.obbggggggggbbo.', '.obbggggggggbbo.', '.oooooHHHHooooo.'], 'colors': [{'name': 'Starforge', 'l': '#b4bed4', 'o': '#10121c', 'b': '#8a94aa', 'h': '#c8d0e0', 'H': '#5a6278', 'r': '#e8f0ff', 'g': '#ff9a2a', 'p': '#ff9a8a', 'e': '#10121c'}, {'name': 'Nebula Steel', 'l': '#aa9ad8', 'o': '#0e0a1e', 'b': '#7a6aa8', 'h': '#b8a8e8', 'H': '#4a3a78', 'r': '#f0e8ff', 'g': '#4adaff', 'p': '#ff9ac8', 'e': '#0e0a1e'}]}, 'Bog Matriarch': {'eyes': 5, 'move': 'walk', 'feet': True, 'mouth': True, 'speed': 0.6, 'lines': ['*glorp*', 'the swamp is my kingdom. mind the puddles', "i brew a very strong tea. no, you can't have any", 'my warts are a crown, thank you', 'bubble bubble… hello, dear'], 'body': ['.....s.ss.s.....', '..oooossssoooo..', '.obbbbbbbbbbbbo.', 'obbwbbbbbbbbwbbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbbwbbbbwbbbbo', 'obttttttttttttbo', 'obbllllllllllbbo', '.obbllllllllllbbo.', '..oooooooooooo..'], 'colors': [{'name': 'Bog', 'l': '#c0e090', 'o': '#102a14', 'b': '#6aa83a', 's': '#c8e84a', 'w': '#e8f8a0', 't': '#a050c8', 'p': '#e8a090', 'e': '#102a14'}, {'name': 'Blight', 'l': '#d0b0e8', 'o': '#1a0a2a', 'b': '#8a5ab0', 's': '#e0ff6a', 'w': '#f0e0ff', 't': '#6aff4a', 'p': '#ffa0c0', 'e': '#1a0a2a'}]}, 'Glasswing Seraph': {'eyes': 5, 'move': 'flutter', 'feet': False, 'mouth': False, 'speed': 0.9, 'lines': ['*a soft chime, like a spoon on a glass*', "i'm made of spun sugar and sunrise", "hold still. i'm collecting the light", "even the shadows taste sweet when i'm near", '*shines gently on your cookie*'], 'body': ['....yyyyyyyy....', '....y......y....', 'hh..oobbbboo..hh', 'hhhoobbbbbboohhh', 'hhhobbbbbbbbohhh', '.hhobbbbbbbbohh.', '..obbbbbbbbbbo..', '..obpbbbbbbpbo..', '..obllllllllbo..', '.obbllllllllbbo.', '.obbbbbbbbbbbbo.', '.oooooo..oooooo.'], 'colors': [{'name': 'Sunrise', 'o': '#8a4a2a', 'b': '#fff0b0', 'h': '#ffffff', 'y': '#ffd84a', 'l': '#ffe08a', 'p': '#ffb0a0', 'e': '#6a3a1a'}, {'name': 'Moonglass', 'o': '#3a4a8a', 'b': '#e0ecff', 'h': '#ffffff', 'y': '#a8d8ff', 'l': '#c0d8ff', 'p': '#ffb0e0', 'e': '#2a3a6a'}]}, 'Dunescale Drake': {'eyes': 5, 'move': 'walk', 'feet': True, 'mouth': True, 'speed': 0.9, 'lines': ['*sand pours off my back*', "i sleep under the dunes. it's very cozy", 'the wind wrote my name in the sand', "don't worry. i only bury the rude ones", '*shakes, and the room fills with grit*'], 'body': ['....s..ss..s....', '..s.ssossoss.s..', '..sosbbbbbbsos..', '.sobbbbbbbbbbos.', 'sobbbbbbbbbbbbos', 'sobbbbbbbbbbbbos', 'sobbbbbbbbbbbbos', 'sobpbbbbbbbbpbos', 'bobbllllllllbbob', 'bbobbbllllbbbobb', '..obbbbbbbbbbo..', '...oooooooooo...'], 'colors': [{'name': 'Dune', 'o': '#3a2a10', 'b': '#e8c070', 's': '#c89a48', 'l': '#f6dca0', 'p': '#e8907a', 'e': '#2a1a08'}, {'name': 'Red Mesa', 'o': '#3a1408', 'b': '#d8784a', 's': '#a8502a', 'l': '#f0b890', 'p': '#ffa08a', 'e': '#2a0e06'}, {'name': 'Moon Sand', 'o': '#242a3a', 'b': '#c8d0e0', 's': '#8a96b0', 'l': '#eef2ff', 'p': '#f0a0c0', 'e': '#1a2030'}]}})
 LEGEND_WORLD.update({'Starforge Ram': 'Space World', 'Bog Matriarch': 'Plant World', 'Glasswing Seraph': 'Sweets World', 'Dunescale Drake': 'Dino World'})
 # <<< ELEMENTALS
+# >>> NEXUS (written by tools/nexus_apply.py: the five Nexus Blips; each wakes when you take its Core)
+NEXUS_ID = {'Nexus Griffin': 'obsidian', 'Nexus Manta': 'cobalt', 'Nexus Scorpion': 'amber', 'Nexus Cobra': 'crimson', 'Nexus Dragon': 'emerald'}
+NEXUS_NAME = {v: k for k, v in NEXUS_ID.items()}
+NEXUS_KINDS = list(NEXUS_ID)
+NEW_ANIMALS.update({'Nexus Griffin': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*wings click open*', 'Nexus online… mostly', "i'm the first Core. i'm kind of a big deal", '*polishes talons*'], 'body': ['ww..oooooooo..ww', 'wkw.obbbbbbo.wkw', 'wwwobbbbbbbbowww', 'kwwobbbbbbbbowwk', 'kwwobllbbllbowwk', '.kwovvvvvvvvowk.', '.kwovvvvvvvvowk.', '..wobbbnnbbbow..', '..womnnnnnnmow..', '...obmggggmbo...', '...obkkllkkbo...', '.aaooooooooooaa.'], 'colors': [{'name': 'Core', 'o': '#04040a', 'b': '#3a3e52', 'l': '#6a7090', 'k': '#20222e', 'v': '#10121c', 'w': '#4a5278', 'n': '#ffd23a', 'm': '#8a90a8', 'g': '#ffd23a', 'a': '#ffd23a', 'e': '#ffd23a'}]}, 'Nexus Manta': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*glides silently*', 'tide levels: nominal', 'wing span: excellent', 'bzzzt… hello'], 'body': ['..oo........oo..', '.okbo.oooo.obko.', 'owwbbbboobbbbwwo', 'owwbbbkkkkbbbwwo', 'wwwbbbbllbbbbwww', 'wwbvvvvvvvvvvbww', 'wwbvvvvvvvvvvbww', '.wobbkkkkkkbbow.', '..owbbggggbbwo..', '...owbbggbbwo...', '....owbkkbwo....', '.....ooggoo.....'], 'colors': [{'name': 'Core', 'o': '#06101e', 'b': '#2a62c8', 'l': '#7ab0ff', 'k': '#14306a', 'v': '#0a1630', 'w': '#1c4a9a', 'g': '#38f0ff', 'm': '#8aa0c0', 'e': '#38f0ff'}]}, 'Nexus Scorpion': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*clamps open and shut*', 'sandstorm protocol: standby', "my tail is a cannon. don't worry about it", 'armor integrity 100%'], 'body': ['......oggo......', 'oo....obbo....oo', 'okko..okko..okko', 'okbko.okko.okbko', '.okbboobboobbko.', '..obvvvvvvvvbo..', '..obvvvvvvvvbo..', '..obmbllllbmbo..', '...obbgllgbbo...', '...obbkkkkbbo...', '....obbkkbbo....', '.....oooooo.....'], 'colors': [{'name': 'Core', 'o': '#2a1604', 'b': '#c8801a', 'l': '#ffd88a', 'k': '#7a4a0a', 'v': '#1a0e02', 'g': '#ff6a1a', 'm': '#9a9aa8', 'e': '#ff6a1a'}]}, 'Nexus Cobra': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*hood flares, vents glow*', 'running warm. as usual', 'ssss-ystems nominal', "don't poke the Core"], 'body': ['.....oooooo.....', '....obbbbbbo....', '...obkbbbbkbo...', '.oobkbbllbbkboo.', 'obbbbbbllbbbbbbo', 'obvvvvvvvvvvvvbo', 'obvvvvvvvvvvvvbo', '.obbkgkkkkgkbbo.', '..obbmggggmbbo..', '...obbggggbbo...', '....obmkkmbo....', '..oooooooooooo..'], 'colors': [{'name': 'Core', 'o': '#2a0606', 'b': '#c8342a', 'l': '#ff8a6a', 'k': '#6a1410', 'v': '#1a0404', 'g': '#ffb02a', 'm': '#9aa0a8', 'e': '#ffe23a'}]}, 'Nexus Dragon': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*sniffs, steam from the nostrils*', "i'm a very serious dragon", 'canopy scan: all clear', '*vents crackle*'], 'body': ['.oo..........oo.', '.oko........oko.', '..okooobboooko..', '..obbbbbbbbbbo..', '.owbbbbllbbbbwo.', 'wwobvvvvvvvvboww', 'wwobvvvvvvvvboww', '.wobbnnkknnbbow.', '..obbllllllbbo..', '...obbggggbbo...', '....obbggbbo....', '.....oooooo.....'], 'colors': [{'name': 'Core', 'o': '#04140a', 'b': '#1f8a50', 'l': '#7affc0', 'k': '#0e4a2a', 'v': '#06180e', 'w': '#0e5a34', 'n': '#0a2a18', 'g': '#5affd8', 'm': '#8ab8a0', 'e': '#5affd8'}]}})
+TAB_GROUPS.append(('Nexus ⚡', list(NEXUS_ID)))
+# <<< NEXUS
 PROWL_KINDS = list(PROWL)
 
 
@@ -6011,6 +6021,7 @@ class Blip:
         self.menu.add_command(label=f"{EVENT['icon']} {EVENT['name']}…", command=lambda: EventWindow(app))
         self.event_entry = self.menu.index("end")
         self.menu.add_command(label="🏚️ The Manor…", command=lambda: ManorWindow(app))
+        self.menu.add_command(label="⚡ The Nexus…", command=lambda: NexusWindow(app))
         self.menu.add_command(label="🎒 Bag…", command=lambda: BagWindow(app))
         self.menu.add_command(label="🎄 Advent calendar…", command=lambda: AdventWindow(app))
         self.menu.add_command(label="💾 Save code (move your town)…", command=lambda: SaveCodeWindow(app))
@@ -7338,7 +7349,7 @@ def load_custom_blips():
 # save is kept as save.bak.json, a broken save is copied aside before anything replaces it, and a failed write is
 # reported to the player instead of silently forgotten.
 SAVE_LISTS = ("awakened", "bad_dreams", "merch", "merch_kinds", "redeemed", "cryptids", "event_kinds", "ghosts", "gifts", "gods", "hatched", "hats_owned", "kaiju", "legends", "peeked",
-              "rivals_beaten", "skins", "trophies", "unlocked", "worlds", "gizmos")
+              "rivals_beaten", "skins", "trophies", "unlocked", "worlds", "gizmos", "apex_cores")
 SAVE_COUNTS = ("hearts", "nights_won")
 SAVE_FLAGS = ("auto_update", "climb", "cursor_play", "sound", "voices", "weather", "slot2")
 SAVE_INT_LISTS = ("advent",)
@@ -8478,6 +8489,63 @@ class ManorWindow:
         self.win.after(60, self.tick)
 # <<< MANOR
 
+# >>> NEXUS WINDOW (written by tools/nexus_apply.py)
+class NexusWindow:
+    """⚡ The five Cores. Click one: it goes in your Bag and its Nexus Blip wakes up. (The trials come later.)"""
+    ORDER = ["obsidian", "crimson", "cobalt", "amber", "emerald"]
+
+    def __init__(self, app):
+        self.app = app
+        self.win = tk.Toplevel(app.root)
+        self.win.title("Blipville: Nexus")
+        self.win.configure(bg="#1d1a2e")
+        self.win.resizable(False, False)
+        self.win.attributes("-topmost", True)
+        tk.Label(self.win, text="⚡ The Nexus", font=("Segoe UI", 15, "bold"), fg="#ffd23a", bg="#1d1a2e").pack(padx=12, pady=(10, 2))
+        tk.Label(self.win, text="Five Cores sleep here. Click one to take it and wake its Blip.", fg="#c8c4e0", bg="#1d1a2e", font=("Segoe UI", 9)).pack()
+        self.row = tk.Frame(self.win, bg="#1d1a2e")
+        self.row.pack(padx=12, pady=8)
+        self.msg = tk.Label(self.win, text="", fg="#ffffff", bg="#1d1a2e", font=("Segoe UI", 10), wraplength=380)
+        self.msg.pack(pady=(0, 4))
+        tk.Button(self.win, text="Close", command=self.win.destroy).pack(pady=(0, 10))
+        self.draw()
+
+    def draw(self):
+        for w in self.row.winfo_children():
+            w.destroy()
+        have = self.app.save.get("apex_cores", [])
+        for cid in self.ORDER:
+            f = tk.Frame(self.row, bg="#2a2640", highlightthickness=2, highlightbackground="#ffd23a" if cid in have else "#3a3458")
+            f.pack(side="left", padx=4)
+            cv = tk.Canvas(f, width=64, height=64, bg="#2a2640", highlightthickness=0)
+            cv.pack(padx=4, pady=(4, 0))
+            BagWindow.paint(cv, cid + "Core", 4, 4, 4)
+            if cid not in have:
+                cv.create_rectangle(0, 0, 64, 64, fill="#1d1a2e", stipple="gray50", outline="")
+            tk.Label(f, text=NEXUS_NAME[cid][6:] if cid in have else "???", fg="#ffffff" if cid in have else "#8a86a8", bg="#2a2640", font=("Segoe UI", 9, "bold")).pack(pady=(0, 4))
+            for w in (f, cv):
+                w.bind("<Button-1>", lambda e, c=cid: self.take(c))
+
+    def take(self, cid):
+        app = self.app
+        have = app.save.setdefault("apex_cores", [])
+        kind = NEXUS_NAME[cid]
+        if cid not in have:
+            have.append(cid)
+            app.give_item(cid + "Core")
+            app.sound.play("fanfare")
+            self.msg.config(text=f"The {cid.title()} Core is yours. {kind} wakes up!")
+        else:
+            self.msg.config(text=f"{kind} is already awake.")
+        write_save(app.save)
+        if not any(p.kind == kind for p in app.pets):
+            pet = app.add_pet(kind, kind, greet=False)
+            if pet:
+                pet.say("⚡ Nexus online!", 4)
+                pet.burst("heart", 10)
+        self.draw()
+# <<< NEXUS WINDOW
+
 
 # >>> INVENTORY (the Bag: same items and save key as the website)
 CORE_ORB = ["....oooo....", "..oobbbboo..", ".obbllbbbbo.", ".oblllbbbbo.", "obbllbggbbBo", "obbbbgggbbBo", "obbbbgggbbBo", "obbbbbggbBBo", ".obbbbbbbBo.", ".oBbbbbbBBo.", "..ooBBBBoo..", "....oooo...."]
@@ -9189,7 +9257,7 @@ SAVE_CODE_KEYS = {"hearts": "hearts", "hatched": "hatched", "hats_owned": "hatsO
                   "ghosts": "ghosts", "trophies": "trophies", "stats": "stats", "awakened": "awakened", "awaken_level": "awakenLevel",
                   "rivals_beaten": "rivalsBeaten", "slot2": "slot2", "skins": "skins", "event_points": "eventPoints", "event_kinds": "eventKinds",
                   "gods": "gods", "bad_dreams": "badDreams", "merch": "merch", "merch_kinds": "merchKinds", "redeemed": "redeemed",
-                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests", "transfer": "transfer", "grudge": "grudge", "advent": "advent", "inventory": "inventory", "founder_placed": "founderPlaced", "founder_got": "founderGot", "water_day": "waterDay"}
+                  "gizmos": "gizmos", "gizmo_quests": "gizmoQuests", "transfer": "transfer", "grudge": "grudge", "advent": "advent", "inventory": "inventory", "founder_placed": "founderPlaced", "founder_got": "founderGot", "water_day": "waterDay", "apex_cores": "apexNexusCores"}
 
 
 def make_save_code(save, town):
@@ -9650,6 +9718,13 @@ _NEW_TYPES.setdefault('toxic', set()).add('Bog Matriarch')
 _NEW_TYPES.setdefault('light', set()).add('Glasswing Seraph')
 _NEW_TYPES.setdefault('sand', set()).add('Dunescale Drake')
 # <<< ELEMENTALS TYPE
+# >>> NEXUS TYPE (written by tools/nexus_apply.py)
+_NEW_TYPES.setdefault('cosmic', set()).add('Nexus Griffin')
+_NEW_TYPES.setdefault('splash', set()).add('Nexus Manta')
+_NEW_TYPES.setdefault('stone', set()).add('Nexus Scorpion')
+_NEW_TYPES.setdefault('spark', set()).add('Nexus Cobra')
+_NEW_TYPES.setdefault('sprout', set()).add('Nexus Dragon')
+# <<< NEXUS TYPE
 # >>> PROTOBLIP TYPE (written by tools/protoblip_apply.py)
 _NEW_TYPES.setdefault('cosmic', set()).add('Protoblip')
 # <<< PROTOBLIP TYPE
@@ -9813,7 +9888,13 @@ for _dk, _hp, _atk, _spd, _hits in (("Dodoom", 112, 13, 5, 1), ("Dodoom Supreme"
         _s.update({"type": "stone", "hp": _hp, "atk": _atk, "spd": _spd, "def": DODOOM_PASSIVE["def"], "dodoom": True, "move": "Peck of Doom"})
         _s["moves"][0] = {"name": "Peck of Doom", "type": "stone", "power": 0.75, "acc": 1.0, "stack": DODOOM_PASSIVE["stack"], "hits": _hits}
 # <<< DODOOM STATS
-
+# >>> NEXUS STATS (written by tools/nexus_apply.py)
+for _nk, _nt in {'Nexus Griffin': 'cosmic', 'Nexus Manta': 'splash', 'Nexus Scorpion': 'stone', 'Nexus Cobra': 'spark', 'Nexus Dragon': 'sprout'}.items():
+    if _nk in ARENA_STATS:
+        ARENA_STATS[_nk].update({"type": _nt, "hp": 140, "atk": 24, "spd": 12, "move": "Core Strike"})
+        ARENA_STATS[_nk]["moves"] = [{"name": "Core Strike", "type": _nt, "power": 1.3, "acc": 1.0}, {"name": "Nexus Dash", "type": _nt, "power": 0.8, "acc": 1.0, "fast": True},
+                                    {"name": "Core Burst", "type": _nt, "power": 1.9, "acc": 0.75}, {"name": "Snack", "type": "", "power": 0, "acc": 1.0, "heal": SNACK_HEAL}]
+# <<< NEXUS STATS
 # Arena backgrounds: little scenes 120 x 40 "units" (y down), drawn behind the battle. Shapes: ["rect", color, x, y, w, h],
 # ["poly", color, [x, y, x, y, ...]], ["circ", color, cx, cy, r], ["pix", sprite, x, y, unit] (a sprite from ARENA_PIX).
 ARENA_PIX = {
@@ -12962,6 +13043,8 @@ class App:
                             parent=parent)
 
     def is_unlocked(self, kind):
+        if kind in NEXUS_ID:                              # ⚡ wakes when its Core is taken
+            return NEXUS_ID[kind] in self.save.get("apex_cores", [])
         if kind in self.save.get("merch_kinds", []):     # 🎟️ came with a merch code
             return True
         if kind in SECRET_KINDS:                         # 🕳️ a hidden Blip: only once it's been found
@@ -13521,7 +13604,7 @@ class App:
     def dev_add_creators(self):
         have = {p.kind for p in self.pets}
         for kind, name, line in (("Blipmaker", "Blipmaker", "the creator has arrived! 👑"), ("Byte", "Byte", "*beep* ready to ship!"),
-                                 ("Guardian", "Guardian", "🛡️ on duty!")):
+                                 ("Guardian", "Guardian", "🛡️ on duty!"), ("Owner's Mirrorshade", "Mirrorshade", "…")):
             if kind not in have:
                 pet = self.add_pet(kind, name, greet=False)
                 if pet:

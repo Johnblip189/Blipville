@@ -13123,6 +13123,8 @@ class App:
     def add_hearts(self, n, pet=None):
         if pet is not None and n > 0 and anubis_perk(pet):
             n *= 4
+        if pet is not None and n > 0 and AWAKEN_BASE.get(pet.kind, pet.kind) == OWNER_KIND and pet.palette % len(kind_colors(pet.kind)) == 0:
+            n *= OWNER_MULT                                  # 👑 the gold Owner skin pays x10
         self.save["hearts"] = self.hearts() + n
         write_save(self.save)
         if pet is not None:
@@ -13585,7 +13587,7 @@ class App:
                 pet.say("…", 4)
                 pet.burst("heart", 10)
             self.sound.play("fanfare")
-            messagebox.showinfo("👑 Owner's code", "Owner's Mirrorshade is yours. The gold skin hits and endures 10x.", parent=parent)
+            messagebox.showinfo("👑 Owner's code", "Owner's Mirrorshade is yours. The gold skin hits, endures and earns hearts 10x.", parent=parent)
             return
         if digest in MOD_HASHES:
             self.save["mod"] = True

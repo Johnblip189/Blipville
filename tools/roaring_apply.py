@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A personal creator-only Blip: the Roaring Knight (a Blip with an axe). Its move Slash EX always goes first and one-shots. Idempotent."""
+"""A personal creator-only Blip: the Knight of Destruction (a Blip with an axe). Its move Slash EX always goes first and one-shots. Idempotent."""
 import sys
 p = "blip.pyw"
 BODY = ["......rr....aaa.", ".....roor..aaaaa", "....obbbbo.aaaaa", "...obllbbbo.aaa.", "...obeebeebo.h..", "...obbbbbbbo.h..", "..oobbbbbbboo.h.", "..obBbbbbbBbo.h.",
@@ -35,19 +35,19 @@ for n in ("ROARING", "ROARING STATS"):
     strip(f"# >>> {n} ")
 mk = "CREATOR_KINDS = list(CREATOR)"
 assert mk in s
-s = s.replace(mk, "# >>> ROARING (written by tools/roaring_apply.py: a personal creator-only Blip)\nCREATOR['Roaring Knight'] = " + repr(ENT) + "\n# <<< ROARING\n" + mk, 1)
+s = s.replace(mk, "# >>> ROARING (written by tools/roaring_apply.py: a personal creator-only Blip)\nCREATOR['Knight of Destruction'] = " + repr(ENT) + "\n# <<< ROARING\n" + mk, 1)
 tail = "# <<< WARPED STATS\n"
 assert tail in s
 s = s.replace(tail, tail + """# >>> ROARING STATS (written by tools/roaring_apply.py)
 # Slash EX: always goes first and one-shots whatever it hits (it can still miss a Phantom's ghost-dodge). It outspeeds everything.
-if 'Roaring Knight' in ARENA_STATS:
-    ARENA_STATS['Roaring Knight'].update({'type': 'phantom', 'hp': 160, 'atk': 36, 'spd': 99, 'move': 'Slash EX'})
-    ARENA_STATS['Roaring Knight']['moves'] = [{'name': 'Slash EX', 'type': 'phantom', 'power': 9, 'acc': 1.0, 'fast': True, 'ohko': True}, {'name': 'Axe Swing', 'type': 'phantom', 'power': 1.3, 'acc': 1.0},
+if 'Knight of Destruction' in ARENA_STATS:
+    ARENA_STATS['Knight of Destruction'].update({'type': 'phantom', 'hp': 160, 'atk': 36, 'spd': 99, 'move': 'Slash EX'})
+    ARENA_STATS['Knight of Destruction']['moves'] = [{'name': 'Slash EX', 'type': 'phantom', 'power': 9, 'acc': 1.0, 'fast': True, 'ohko': True}, {'name': 'Axe Swing', 'type': 'phantom', 'power': 1.3, 'acc': 1.0},
                                               {'name': 'Roar', 'type': 'phantom', 'power': 0.8, 'acc': 1.0, 'fast': True}, {'name': 'Snack', 'type': '', 'power': 0, 'acc': 1.0, 'heal': SNACK_HEAL}]
 # <<< ROARING STATS
 """, 1)
 s = s.replace("        dfn.hp = max(0, dfn.hp - dmg)\n        self.last = (side, dmg, mult)", "        if m.get(\"ohko\"):\n            dmg = max(dmg, dfn.hp)                            # ⚔️ Slash EX one-shots\n            note += \" · ONE SHOT!\"\n        dfn.hp = max(0, dfn.hp - dmg)\n        self.last = (side, dmg, mult)", 1) if 'm.get("ohko")' not in s else s
-s = s.replace('("Guardian", "Guardian", "🛡️ on duty!")):', '("Guardian", "Guardian", "🛡️ on duty!"), ("Roaring Knight", "Roaring Knight", "*the axe hums*")):', 1) if '"Roaring Knight", "Roaring Knight"' not in s else s
-s = s.replace('CREATOR_TIER = {', "CREATOR_TIER = {\"Roaring Knight\": 1.3, ", 1) if '"Roaring Knight": 1.3' not in s else s
+s = s.replace('("Guardian", "Guardian", "🛡️ on duty!")):', '("Guardian", "Guardian", "🛡️ on duty!"), ("Knight of Destruction", "Knight of Destruction", "*the axe hums*")):', 1) if '"Knight of Destruction", "Knight of Destruction"' not in s else s
+s = s.replace('CREATOR_TIER = {', "CREATOR_TIER = {\"Knight of Destruction\": 1.3, ", 1) if '"Knight of Destruction": 1.3' not in s else s
 open(p, "w", encoding="utf-8").write(s)
 print("ok")

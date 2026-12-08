@@ -781,7 +781,7 @@
       for (const row of g) for (let x = 0; x < 16; x++) if (row[x]) row[x] = "#5c528c";
       return g;
     }
-    if (k.noeyes) { /* the eyes are part of the drawing (Mimic, Warped Core, Roaring Knight…) */ }
+    if (k.noeyes) { /* the eyes are part of the drawing (Mimic, Warped Core, Knight of Destruction…) */ }
     else if (face === "sleep" || (opt.blink && face === "normal")) { for (const x of [4, 5, 10, 11]) px(x, 6, e); }
     else if (face === "happy") { for (const ex of [4, 9]) { px(ex, 6, e); px(ex + 1, 5, e); px(ex + 2, 6, e); } }
     else if (face === "munch") { for (const ex of [4, 10]) { px(ex, 6, e); px(ex + 1, 6, e); } }
@@ -1327,6 +1327,7 @@
     const g = grid(full ? "Mimic" : p.kind, full ? 0 : p.color, opt);
     return full ? g : addGrin(g);
   }
+  const AFTERIMAGE = new Set(["Knight of Destruction"]);                      // 👁️ Blips that leave afterimages
   function drawPet(p, t) {
     const l = lift(p, t);
     const slip = t < (p.mimicUntil || 0);      // 🕳️ the disguise: a Blip wearing the Mimic's smile (it flickers into the Mimic now and then)
@@ -1336,7 +1337,15 @@
     const face = t < p.faceUntil ? p.face : "normal";
     if (KINDS[p.kind].ghost && !KINDS[p.kind].colors[p.color % KINDS[p.kind].colors.length].solid) ctx.globalAlpha = 0.8;   // ghosts stay a little see-through (unless the color is solid)
     const K = KINDS[p.kind], soul = K.soul ? new Set([...K.soul].map((ch) => K.colors[p.color % K.colors.length][ch]).filter(Boolean)) : null;
-    drawGrid(ctx, slipGrid(slip, p, { t, live: true, fade: p.fadeFrom != null ? [p.fadeFrom, p.fadeT0] : null, blush: t < (p.blushUntil || 0), state: p.state, face, blink: t < p.blinkUntil, look, lift: l / (S / 4), squash: t < p.squashUntil }), left, top, S,
+    const gridNow = () => slipGrid(slip, p, { t, live: true, fade: p.fadeFrom != null ? [p.fadeFrom, p.fadeT0] : null, blush: t < (p.blushUntil || 0), state: p.state, face, blink: t < p.blinkUntil, look, lift: l / (S / 4), squash: t < p.squashUntil });
+    const trail = p.trail = p.trail || [];
+    if (AFTERIMAGE.has(p.kind)) {                                                  // 👁️ afterimages: faint copies lag behind where he just was
+      if (!trail.length || t - trail[trail.length - 1].t > 0.06) { trail.push({ x: p.x, y: p.y, t }); if (trail.length > 12) trail.shift(); }
+      const g0 = gridNow(), dir = p.vx < 0 ? 1 : -1; ctx.save();
+      for (let i = 1; i <= 3; i++) { const q = trail[Math.max(0, trail.length - 1 - i * 3)] || { x: p.x, y: p.y }; const off = (q.x - p.x) + dir * i * 7 + Math.sin(t * 2.4 - i) * 3; ctx.globalAlpha = 0.2 * (4 - i) / 3; drawGrid(ctx, g0, left + Math.round(off), top - Math.round((q.y - p.y) * 0), S); }
+      ctx.restore();
+    } else trail.length = 0;
+    drawGrid(ctx, gridNow(), left, top, S,
              soul, soul ? ghostAlpha(t, p.x * 0.01) * 0.75 : 1);
     ctx.globalAlpha = 1;
     const shiftH = (p.state === "sleep" || t < p.squashUntil) ? 1 : 0;
@@ -2946,6 +2955,7 @@
     if (f.form) drawNexusForm(tc, f.form, 28, 12, 4, T); else drawGrid(tc, grid(f.kind, f.color, { t: T, face: o.face, od: f.sinOn ? f.od : 0, sin: f.sin, sin2: f.sin2 }), 20, 20, 7);
     if (o.flash > 0) { tc.globalCompositeOperation = "source-atop"; tc.fillStyle = `rgba(255,255,255,${o.flash})`; tc.fillRect(0, 0, 160, 130); tc.globalCompositeOperation = "source-over"; }
     c.save(); c.globalAlpha = o.alpha; c.translate(x0 + 12 + 56 + o.ox, 52 + 45 + o.oy); c.rotate(o.rot); c.scale(o.sx, o.sy);
+    if (AFTERIMAGE.has(f.base)) { const dir = x0 < 100 ? -1 : 1; for (let i = 3; i >= 1; i--) { c.globalAlpha = o.alpha * 0.2 * (4 - i) / 3; c.drawImage(tmp, -76 + dir * i * 13 + Math.sin(T * 2.4 - i) * 3, -65 + Math.sin(T * 1.7 + i) * 2); } c.globalAlpha = o.alpha; }   // 👁️ afterimages trail behind him
     c.drawImage(tmp, -76, -65); c.restore();
   }
   function fxBurst(c, type, cx, cy, s, big) {                      // s: seconds since impact (0 to 0.6)
@@ -3895,7 +3905,7 @@
     persist(true); checkTrophies();
   }
   function devAddCreators() {
-    for (const [k, line] of [["Blipmaker", "the creator has arrived! 👑"], ["Byte", "*beep* ready to ship!"], ["Guardian", "🛡️ on duty!"], ["Roaring Knight", "*the axe hums*"]]) {
+    for (const [k, line] of [["Blipmaker", "the creator has arrived! 👑"], ["Byte", "*beep* ready to ship!"], ["Guardian", "🛡️ on duty!"], ["Knight of Destruction", "*the axe hums*"]]) {
       if (!pets.some((p) => p.kind === k)) { const p = addPet(k, { name: k, quiet: true }); if (p) { say(p, line, 4); burst(p, "heart", 8); } }
     }
   }

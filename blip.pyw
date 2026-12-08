@@ -11435,6 +11435,8 @@ class Collection:
         return self.app.save.setdefault("peeked", [])
 
     def how(self, k):
+        if k in FOUNDER_NAMES:
+            return "a secret... somewhere dark" if k == "Firstlight" else "earn its stone, then find its hidden statue in the Manor 🏚️"
         return f"survive Night {UNLOCKS[k]}" if k in UNLOCKS else "spot it in the wild" if k in CRYPTIDS else "catch it in the city" if k in KAIJU else "a limited-time gift" if k in GIFTS else "earn it in Prowl Week" if k in PROWL else f"find it in {LEGEND_WORLD[k]}" if k in LEGENDS else "meet it at night" if k in GHOSTS else "hatch from an egg"
 
     def draw(self):

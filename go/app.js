@@ -4786,6 +4786,13 @@
     const LORE = ["I was the first one they built. Before the stage had a name.", "Lamb sang the lullaby every night. Her ear came off the day they moved the stage.", "Duck never learned to quack. They said it was cute. Then they said it was broken.",
       "Wolf kept the beat. They called his howl a malfunction.", "Moth only ever wanted one light. They gave her the vent.", "When the new crew arrived, we were boxed up in the back. Nobody turned us off.",
       "They don't crawl to hurt you. They crawl toward the light. Toward the stage.", "I stand behind you because that is where the stage is. Turn around. Look."];
+    const LORE_NEW = {     // 🤖 the newer models: the Night Shift crew that replaced the old one
+      1: ["Robo Bear", "Built to take over the stage. He was told to smile, so he smiles at everything, even the dark. He chases because he can't tell an audience from a doorway."],
+      2: ["Robo Bunny", "Her job is the quiet one: the east hall. She hates the scraping in the vent and runs toward any light that's on."],
+      3: ["Robo Hen", "Hen counts. Every night she counts the doors, and every night there is one more than before."],
+      4: ["Robo Fox", "Built last, and the fastest. He found the boxes in the back room and has been trying to open them ever since."],
+    };
+    const LORE_RULE = "All four of the newer models share one order from the day they were switched on: “Nobody may be on the stage after midnight.” Nobody told them who was already there.";
     const DEEP_UNLOCK = { 5: "Robo Lamb", 6: "Robo Duck", 7: "Robo Wolf", 8: "Robo Moth" };
     const FAST = { "Robo Fox": 0.7 }, LAST = Math.max(...Object.keys(NIGHTS).map(Number));   // 🦊 the fox moves sooner than the others
     const FLASH_COST = 3, DRAIN = 0.18, CAM_DRAIN = 0.3;
@@ -4979,9 +4986,16 @@
     }
     function drawLore() {
       c.fillStyle = "#16100a"; c.fillRect(0, 0, CW, CH);
-      text("🐻 THE OLD CREW", CW / 2, 26, 18, "#ffd23a");
-      const n = Math.min(LORE.length, save.deepLore | 0); let y = 56;
-      for (let i = 0; i < LORE.length; i++) { if (i < n) { wrap(LORE[i], CW / 2, y, CW - 40, 10.5, "#f4e8b8", 13); y += 30; } else { text("· · ·", CW / 2, y, 12, "#5a4a2a"); y += 22; } }
+      let y;
+      if ((g.page | 0) === 0) {
+        text("🤖 THE NEWER MODELS", CW / 2, 24, 17, "#8ad8ff"); y = 50;
+        for (const n of [1, 2, 3, 4]) { if (save.nightsWon >= n) { const [k, t] = LORE_NEW[n]; text(k, CW / 2, y, 11, "#8ad8ff"); wrap(t, CW / 2, y + 14, CW - 36, 9.5, "#d8ecf6", 12); y += 52; } else { text("· · ·", CW / 2, y + 8, 12, "#3a4a5a"); y += 28; } }
+        if (save.nightsWon >= 4) wrap(LORE_RULE, CW / 2, y + 2, CW - 36, 9, "#9ab8c8", 11.5);
+      } else {
+        text("🐻 THE OLD CREW", CW / 2, 24, 17, "#ffd23a");
+        const n = Math.min(LORE.length, save.deepLore | 0); y = 54;
+        for (let i = 0; i < LORE.length; i++) { if (i < n) { wrap(LORE[i], CW / 2, y, CW - 40, 10, "#f4e8b8", 13); y += 30; } else { text("· · ·", CW / 2, y, 12, "#5a4a2a"); y += 22; } }
+      }
     }
     function drawCaught() {
       c.fillStyle = "#14081a"; c.fillRect(0, 0, CW, CH);
@@ -4994,7 +5008,8 @@
       text("6 AM 🌅", CW / 2, 34, 26, "#ffd23a");
       text(`You survived Night ${g.night}!`, CW / 2, 66, 15, "#e8e4ff");
       sprite(g.newUnlock || "Blip", CW / 2 - 40, 88, 5, "happy");
-      if (g.night === 9) { wrap("“Thank you for turning around. They were never lost. They were looking for the stage.” 🐻", CW / 2, 150, CW - 50, 10, "#f4e8b8", 13); }
+      if (window.__BLIP_DEV && LORE_NEW[g.night]) { c.fillStyle = "rgba(20,12,30,.9)"; c.fillRect(14, 196, CW - 28, 62); wrap(LORE_NEW[g.night][1], CW / 2, 210, CW - 44, 9.5, "#d8ecf6", 12); }
+      if (g.night === 9) { c.fillStyle = "rgba(20,12,30,.9)"; c.fillRect(14, 206, CW - 28, 50); wrap("“Thank you for turning around. They were never lost. They were looking for the stage.” 🐻", CW / 2, 225, CW - 50, 10, "#f4e8b8", 13); }
       wrap(g.newUnlock ? `UNLOCKED: ${g.newUnlock}! Bring it to town from here or the 📖 Zoo.` : g.night === LAST ? "You beat every night. The whole crew is yours! 🏆" : "Blip is proud of you.",
            CW / 2, 175, CW - 40, 13, "#ffffff", 18);
     }
@@ -5021,9 +5036,10 @@
           b.disabled = n > save.nightsWon + 1 || (n >= 5 && !ownCrew) || (n === 9 && !ownAll);              // the new crew only after the old crew; the Goldbear only after everyone
           (n >= 5 ? r2n : r).appendChild(b);
         }
-        if (window.__BLIP_DEV && (save.deepLore | 0) > 0) { const rl = row(); rl.appendChild(btn("📖 The old crew's story", () => { g = { state: "lore" }; buttons(); })); }
+        if (window.__BLIP_DEV && (save.nightsWon > 0 || (save.deepLore | 0) > 0)) { const rl = row(); rl.appendChild(btn("📖 Robo lore", () => { g = { state: "lore", page: 0 }; buttons(); })); }
       } else if (g.state === "lore") {
-        row().appendChild(btn("◀ Back", menu, "primary"));
+        const rl = row(); rl.appendChild(btn("◀ Back", menu, "primary"));
+        rl.appendChild(btn(g.page ? "🤖 Newer models" : "🐻 The old crew", () => { g.page = g.page ? 0 : 1; buttons(); }));
       } else if (g.state === "play") {
         const r = row();
         r.appendChild(btn("◀ FLASH", () => flash("L"), "flash"));

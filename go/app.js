@@ -1300,12 +1300,13 @@
   // 💡 the robos' 🍬 Classic color can light its eyes up at night (a toggle on the pet sheet)
   const ROBO_KINDS = new Set(D.roboScenes || ["Robo Bear", "Robo Bunny", "Robo Hen", "Robo Fox"]);
   const roboClassic = (p) => ROBO_KINDS.has(p.kind) && ((KINDS[p.kind].colors[p.color % KINDS[p.kind].colors.length] || {}).name === "Classic");
-  function drawRoboLight(p, t, left, top, shift) {
-    if (!p.eyeLight || !roboClassic(p) || !isNight() || p.state === "sleep") return;
-    const K = KINDS[p.kind], pal = K.colors[p.color % K.colors.length], col = [1, 3, 5].map((i) => parseInt(pal.e.slice(i, i + 2), 16)).join(","), cy = top + (K.eyes + 1 + shift) * S, pulse = 0.8 + 0.2 * Math.sin(t * 3 + p.x * 0.01);
+  function drawRoboLight(p, t, left, top, shift, look, face, blink) {
+    if (!p.eyeLight || !roboClassic(p) || !isNight() || p.state === "sleep" || blink || face === "happy" || face === "munch" || face === "sleep") return;
+    const [lx, ly] = face === "surprised" ? [0, 0] : (look || [0, 0]);   // the light follows where the eyes look
+    const K = KINDS[p.kind], pal = K.colors[p.color % K.colors.length], col = [1, 3, 5].map((i) => parseInt(pal.e.slice(i, i + 2), 16)).join(","), cy = top + (K.eyes + 1 + shift + ly) * S, pulse = 0.8 + 0.2 * Math.sin(t * 3 + p.x * 0.01);
     ctx.save(); ctx.globalCompositeOperation = "lighter";
     const rgb = col.split(",").map(Number), lit = rgb.map((v) => Math.min(255, Math.round(v + (255 - v) * 0.35))).join(",");
-    for (const ex of [5, 11]) { const cx = left + (ex + (K.dx || 0)) * S, ey = cy - S * 0.5;
+    for (const ex of [5, 11]) { const cx = left + (ex + lx + (K.dx || 0)) * S, ey = cy - S * 0.5;
       const r = 3.6 * S, uy = cy + S * 1.6, gr = ctx.createRadialGradient(cx, uy, 0, cx, uy, r);               // the light sits underneath the eye and washes up and out over the face
       gr.addColorStop(0, `rgba(${col},${0.5 * pulse})`); gr.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gr; ctx.fillRect(cx - r, uy - r, r * 2, r * 2);
       ctx.fillStyle = `rgba(${lit},${0.85 * pulse})`; ctx.fillRect(Math.round(cx - S), Math.round(ey - S * 0.5), S * 2, S * 2); }                // the eye itself still looks like the eye, just lit
@@ -1363,7 +1364,7 @@
              soul, soul ? ghostAlpha(t, p.x * 0.01) * 0.75 : 1);
     ctx.globalAlpha = 1;
     const shiftH = (p.state === "sleep" || t < p.squashUntil) ? 1 : 0;
-    drawEyeGlow(p, t, left, top, shiftH); drawRoboLight(p, t, left, top, shiftH);
+    drawEyeGlow(p, t, left, top, shiftH); drawRoboLight(p, t, left, top, shiftH, look, face, t < p.blinkUntil);
     const hatTop = Math.min(0, ...worn(p).map(([n, tint]) => drawHat(ctx, p.kind, n, left, top, S, shiftH, tint)));
     // particles
     p.particles = p.particles.filter((q) => t - q.born < q.life);

@@ -6009,6 +6009,9 @@ class Blip:
         self.color_menu = tk.Menu(self.menu, tearoff=0)
         self.menu.add_cascade(label="Change color", menu=self.color_menu)
         self.menu.add_command(label="Rename…", command=self.rename)
+        self.eye_light = False                      # 💡 a robot's Classic color can light its eyes up at night
+        self.eye_entry = self.menu.index("end")
+        self.menu.add_command(label="💡 Eyes light up at night: off", command=self.toggle_eye_light)
         self.menu.add_separator()
         self.menu.add_command(label="Add a friend", command=lambda: app.add_pet(x=self.wx))
         self.menu.add_command(label="Play Night Shift 🌙…", command=app.open_night_shift)
@@ -6649,6 +6652,8 @@ class Blip:
             else:
                 self.gift_menu.add_command(label="🔒 ???  (a limited-time gift)", state="disabled")
         self.menu.entryconfigure(self.hearts_entry, label=f"💖 {self.app.hearts()} hearts")
+        self.menu.entryconfigure(self.eye_entry, label=f"💡 Eyes light up at night: {'on' if self.eye_light else 'off'}",
+                                 state="normal" if self.robo_classic() else "disabled")
         lv = bond_level(self.bond)
         self.menu.entryconfigure(self.bond_entry, label=f"💞 {self.name} is your {BOND_TITLES[lv - 1]}"
                                  + (f"  ({int(self.bond)}/{BOND_LEVELS[lv]} to {BOND_TITLES[lv]})" if lv < 5 else "  (max!)"))
@@ -6909,6 +6914,38 @@ class Blip:
             self.decide(now)
 
     # ------------------------------------------------------------------ drawing
+    def robo_classic(self):
+        """The Night Shift robots in their 🍬 Classic color are the ones whose eyes can light up."""
+        cols = kind_colors(self.kind)
+        return self.kind in ROBOTS and cols[self.palette % len(cols)].get("name") == "Classic"
+
+    def toggle_eye_light(self):
+        self.eye_light = not self.eye_light
+        self.say("my eyes are glowing 💡" if self.eye_light else "lights out.", 2.5)
+        self.app.save_town()
+
+    def draw_eye_light(self, c, now, x0, y0):
+        """💡 at night the eyes stay eyes (just brighter) with a soft light underneath them. It follows where they look."""
+        face = self.face if now < self.face_until else "normal"
+        if (not (self.eye_light and self.robo_classic() and is_night()) or self.state == "sleep" or now < self.blink_until
+                or face not in ("normal", "surprised") or VARIANTS[self.kind].get("noeyes") or VARIANTS[self.kind].get("xeyes")):
+            return
+        cols = kind_colors(self.kind)
+        e = cols[self.palette % len(cols)]["e"]
+        lit = _mix(e, "#ffffff", 0.35)
+        lx, ly = (0, 0) if face == "surprised" else self.eye_offset()
+        shift = 1 if now < self.squash_until else 0
+        dy, dx = VARIANTS[self.kind]["eyes"] - 5, VARIANTS[self.kind].get("dx", 0)
+        pulse = 0.8 + 0.2 * math.sin(now * 3)
+        for ex in (4, 10):
+            cx = x0 + (ex + 1 + lx + dx) * SCALE                  # the centre of the 2x2 eye
+            cy = y0 + (6 + ly + dy + shift) * SCALE
+            for i, a in ((3, 0.10), (2, 0.14), (1, 0.2)):         # the light sits underneath the eye and washes up over the face
+                half, uy = i * SCALE, cy + 1.5 * SCALE
+                kw = {"alpha": a * pulse} if isinstance(c, PixelCanvas) else {"stipple": "gray25" if i > 1 else "gray50"}
+                c.create_rectangle(cx - half, uy - half, cx + half, uy + half, fill=e, outline="", tags=("pet",), **kw)
+            c.create_rectangle(cx - SCALE, cy - SCALE, cx + SCALE, cy + SCALE, fill=lit, outline="", tags=("pet",))
+
     def eye_offset(self):
         mx, my = self.root.winfo_pointerxy()
         cx, cy = self.wx + W / 2, self.wy + H - ART_H * SCALE + (VARIANTS[self.kind]["eyes"] + 1) * SCALE
@@ -7094,6 +7131,7 @@ class Blip:
                                    fill=color, outline="", tags=("pet",), **(soul_alpha if color in soul else ghost))
                 x = x2 + 1
 
+        self.draw_eye_light(c, now, ox, oy)
         # hat / glasses / scarf
         hat_top = 0
         shift = 1 if (self.state == "sleep" or now < self.squash_until) else 0
@@ -12773,7 +12811,7 @@ class App:
     def town_snapshot(self):
         return [{"kind": p.kind, "color": p.palette, "name": p.name, "hat": getattr(p, "hat", None), "hat2": p.hat2,
                  "tints": {n: t for n, t in p.tints.items() if t},
-                 "hunger": round(p.hunger), "energy": round(p.energy), "bond": round(p.bond)} for p in self.pets]
+                 "hunger": round(p.hunger), "energy": round(p.energy), "bond": round(p.bond), "eye_light": bool(p.eye_light)} for p in self.pets]
 
     def save_town(self):
         town = self.town_snapshot()
@@ -12801,6 +12839,7 @@ class App:
             pet.hunger = min(100.0, float(t.get("hunger", 10)) + hours_away * 8)    # they got peckish while you were away
             pet.energy = float(t.get("energy", 100))
             pet.bond = float(t.get("bond", 0))
+            pet.eye_light = bool(t.get("eye_light"))
             pet.say(random.choice(["i'm back!", "missed you!", "*stretches* hi again!", "good to see you!"]), 3)
             back += 1
         return back

@@ -4777,11 +4777,8 @@
     };
     if (window.__BLIP_DEV) {                                  // 🌙 the deep nights: the OLD animatronics (slower, but much more aggressive), a vent to close, and the Goldbear behind you
       const L = DEEP_KINDS;
-      NIGHTS[5] = { robots: [L[0]], interval: 6.2, chance: 0.95, grace: 1.15, deep: true, vent: [L[0]], ventEvery: [9, 14], ventGrace: 4.2 };
-      NIGHTS[6] = { robots: L.slice(0, 2), interval: 6.0, chance: 0.95, grace: 1.1, deep: true, vent: L.slice(0, 2), ventEvery: [8, 13], ventGrace: 4.0 };
-      NIGHTS[7] = { robots: L.slice(0, 3), interval: 5.8, chance: 0.96, grace: 1.05, deep: true, vent: L.slice(0, 3), ventEvery: [7, 12], ventGrace: 3.6 };
-      NIGHTS[8] = { robots: L, interval: 5.6, chance: 0.97, grace: 1.0, deep: true, vent: L, ventEvery: [6, 11], ventGrace: 3.3 };
-      NIGHTS[9] = { robots: L, interval: 5.2, chance: 0.98, grace: 0.95, deep: true, vent: L, ventEvery: [6, 10], ventGrace: 3.1, gold: true, goldEvery: [12, 19], goldGrace: 3.0 };
+      NIGHTS[5] = { robots: L, interval: 5.8, chance: 0.95, grace: 1.1, deep: true, vent: L, ventEvery: [20, 30], ventGrace: 4.6 };   // 🌀 all four old ones; the vent is a rare event, not spam
+      NIGHTS[6] = { robots: L, interval: 5.4, chance: 0.97, grace: 1.0, deep: true, vent: L, ventEvery: [22, 32], ventGrace: 4.4, gold: true, goldEvery: [12, 19], goldGrace: 3.0 };
     }
     const LORE = ["I was the first one they built. Before the stage had a name.", "Lamb sang the lullaby every night. Her ear came off the day they moved the stage.", "Duck never learned to quack. They said it was cute. Then they said it was broken.",
       "Wolf kept the beat. They called his howl a malfunction.", "Moth only ever wanted one light. They gave her the vent.", "When the new crew arrived, we were boxed up in the back. Nobody turned us off.",
@@ -4798,15 +4795,12 @@
       2: [[0.06, "Robo Bunny", "The east hall is mine. It's the quiet job."], [0.36, "Robo Bunny", "Something scrapes in the vent. I run toward any light that's on."], [0.72, "Robo Bunny", "Is it wrong to want to be seen?"]],
       3: [[0.06, "Robo Hen", "One door. Two doors. Three. ...four."], [0.4, "Robo Hen", "Every night I count the doors. Every night there is one more than before."], [0.76, "Robo Hen", "Don't count the vent."]],
       4: [[0.06, "Robo Fox", "I was built last, so I was built fast."], [0.4, "Robo Fox", "There are boxes in the back room. Old ones. I've been trying to open them."], [0.76, "Robo Fox", "They hum when I get close."]],
-      5: [[0.05, GB, "I was the first one they built. Before the stage had a name."], [0.28, GB, "Lamb sang the lullaby every night. Her ear came off the day they moved the stage."], [0.52, GB, "When the new crew arrived, we were boxed up in the back. Nobody turned us off."], [0.76, GB, "Tonight we come out. We are slower now. But we are angrier."]],
-      6: [[0.06, GB, "Duck never learned to quack. They said it was cute. Then they said it was broken."], [0.4, GB, "Wolf kept the beat. They called his howl a malfunction."], [0.75, GB, "We were not broken. We were replaced."]],
-      7: [[0.06, GB, "Moth only ever wanted one light. They gave her the vent."], [0.4, GB, "She doesn't crawl to hurt you. She crawls toward the light."], [0.75, GB, "Toward the stage."]],
-      8: [[0.06, GB, "The new crew only follow the rule. Nobody on the stage after midnight."], [0.4, GB, "Nobody told them we were already there."], [0.75, GB, "One more night. Hold on."]],
-      9: [[0.05, GB, "I stand behind you because that is where the stage is."], [0.3, GB, "Turn around. Look at me."], [0.55, GB, "Keep turning. They are not lost. They are only looking."], [0.85, GB, "Almost morning."]],
+      5: [[0.04, GB, "I was the first one they built. Before the stage had a name."], [0.16, GB, "Lamb sang the lullaby every night. Her ear came off the day they moved the stage."], [0.28, GB, "Duck never learned to quack. They said it was cute. Then they said it was broken."], [0.4, GB, "Wolf kept the beat. They called his howl a malfunction."], [0.52, GB, "Moth only ever wanted one light. They gave her the vent."], [0.64, GB, "When the new crew arrived, we were boxed up in the back. Nobody turned us off."], [0.78, GB, "We were not broken. We were replaced. Tonight we come out."], [0.9, GB, "Hold the doors. Win, and they are yours."]],
+      6: [[0.05, GB, "I stand behind you because that is where the stage is."], [0.28, GB, "The new crew only follow the rule. Nobody on the stage after midnight. Nobody told them we were already there."], [0.55, GB, "Turn around. Look at me. They are not lost. They are only looking."], [0.85, GB, "Almost morning."]],
     };
     const CUT = [[3, "Wind-Up Hare", "…tick… tick… tick. I have been wound up for a very long time, old friend."], [8, GB, "You kept the beat when I could not."], [12, "Wind-Up Hare", "Shall we give them the show?"], [28, GB, "Thank you for turning around. They were never lost. They were looking for the stage."], [33.5, "", "THE END 🎭"]], CUT_END = 39;
     const LORE_RULE = "All four of the newer models share one order from the day they were switched on: “Nobody may be on the stage after midnight.” Nobody told them who was already there.";
-    const DEEP_UNLOCK = { 5: "Robo Lamb", 6: "Robo Duck", 7: "Robo Wolf", 8: "Robo Moth" };
+    const DEEP_UNLOCK = { 5: DEEP_KINDS };   // 🌀 Night 5 is how you get ALL the old ones
     const FAST = { "Robo Fox": 0.7 }, LAST = Math.max(...Object.keys(NIGHTS).map(Number));   // 🦊 the fox moves sooner than the others
     const FLASH_COST = 3, DRAIN = 0.18, CAM_DRAIN = 0.3;
     const CAM_HOT = 8, CAM_COOL = 0.8;            // a camera overheats after 8 s on one room; cools 0.8 s per second off
@@ -4868,9 +4862,9 @@
     }
     function won() {
       const first = g.night > save.nightsWon;
-      const unlock = DEEP_UNLOCK[g.night] || (g.night === LAST && g.cfg.gold ? DEEP_BOSS : null) || CREW.find((k) => D.unlocks[k] === g.night);
-      g.newUnlock = unlock && !isUnlocked(unlock) ? unlock : null;
-      if (g.newUnlock && (DEEP_UNLOCK[g.night] || g.newUnlock === DEEP_BOSS)) { save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(g.newUnlock)) save.merchKinds.push(g.newUnlock); }
+      const list = DEEP_UNLOCK[g.night] || [(g.night === LAST && g.cfg.gold ? DEEP_BOSS : null) || CREW.find((k) => D.unlocks[k] === g.night)];
+      g.newUnlocks = list.filter((k) => k && !isUnlocked(k)); g.newUnlock = g.newUnlocks[0] || null;
+      if (g.newUnlock && (DEEP_UNLOCK[g.night] || g.newUnlock === DEEP_BOSS)) { save.merchKinds = save.merchKinds || []; for (const k of g.newUnlocks) if (!save.merchKinds.includes(k)) save.merchKinds.push(k); }
       save.nightsWon = Math.max(save.nightsWon, g.night);
       g.state = "won"; reward(null, first ? 25 : 10); persist(true); sfx("fanfare"); vibrate([30, 40, 30]);
       if (window.__BLIP_DEV && g.night === LAST && g.cfg.gold) { const keep = g; g = { state: "cutscene", ct: 0, back: keep }; }
@@ -5058,8 +5052,8 @@
       text(`You survived Night ${g.night}!`, CW / 2, 66, 15, "#e8e4ff");
       sprite(g.newUnlock || "Blip", CW / 2 - 40, 88, 5, "happy");
       if (window.__BLIP_DEV && LORE_NEW[g.night]) { c.fillStyle = "rgba(20,12,30,.9)"; c.fillRect(14, 196, CW - 28, 62); wrap(LORE_NEW[g.night][1], CW / 2, 210, CW - 44, 9.5, "#d8ecf6", 12); }
-      if (g.night === 9) { c.fillStyle = "rgba(20,12,30,.9)"; c.fillRect(14, 206, CW - 28, 50); wrap("“Thank you for turning around. They were never lost. They were looking for the stage.” 🐻", CW / 2, 225, CW - 50, 10, "#f4e8b8", 13); }
-      wrap(g.newUnlock ? `UNLOCKED: ${g.newUnlock}! Bring it to town from here or the 📖 Zoo.` : g.night === LAST ? "You beat every night. The whole crew is yours! 🏆" : "Blip is proud of you.",
+      if (g.night === LAST && g.cfg.gold) { c.fillStyle = "rgba(20,12,30,.9)"; c.fillRect(14, 206, CW - 28, 50); wrap("“Thank you for turning around. They were never lost. They were looking for the stage.” 🐻", CW / 2, 225, CW - 50, 10, "#f4e8b8", 13); }
+      wrap(g.newUnlock ? (g.newUnlocks.length > 1 ? `UNLOCKED: ${g.newUnlocks.map((k) => k.replace("Robo ", "")).join(", ")}! Bring them to town from here or the 📖 Zoo.` : `UNLOCKED: ${g.newUnlock}! Bring it to town from here or the 📖 Zoo.`) : g.night === LAST ? "You beat every night. The whole crew is yours! 🏆" : "Blip is proud of you.",
            CW / 2, 175, CW - 40, 13, "#ffffff", 18);
     }
     function frame(ts) {
@@ -5083,7 +5077,7 @@
           if (n === 5) { const note = document.createElement("div"); note.className = "nsRow"; box.appendChild(note); r2n = note; }
           const b = btn(`Night ${n}${n <= save.nightsWon ? " ✓" : ""}`, () => start(n), n === Math.min(save.nightsWon + 1, LAST) ? "primary" : "");
           const ownCrew = CREW.every((k) => isUnlocked(k)), ownAll = ownCrew && DEEP_KINDS.every((k) => isUnlocked(k));
-          b.disabled = n > save.nightsWon + 1 || (n >= 5 && !ownCrew) || (n === 9 && !ownAll);              // the new crew only after the old crew; the Goldbear only after everyone
+          b.disabled = n > save.nightsWon + 1 || (n >= 5 && !ownCrew) || (n === 6 && !ownAll);              // the new crew only after the old crew; the Goldbear only after everyone
           (n >= 5 ? r2n : r).appendChild(b);
         }
         if (window.__BLIP_DEV && (save.nightsWon > 0 || (save.deepLore | 0) > 0)) { const rl = row(); rl.appendChild(btn("📖 Robo lore", () => { g = { state: "lore", page: 0 }; buttons(); })); }
@@ -5109,9 +5103,9 @@
       } else {
         const r = row();
         if (g.newUnlock) {
-          const k = g.newUnlock;
-          r.appendChild(btn("Bring it to town 🐾", () => {
-            closeSheets(); const p = addPet(k, { color: MIDNIGHT, quiet: true }); if (p) say_(p, "*whirr* ...i'm free! hi!!", 4);
+          const ks = g.newUnlocks;
+          r.appendChild(btn(ks.length > 1 ? "Bring them to town 🐾" : "Bring it to town 🐾", () => {
+            closeSheets(); for (const k of ks) { const p = addPet(k, { color: MIDNIGHT, quiet: true }); if (p) say_(p, "*whirr* ...i'm free! hi!!", 4); }
           }, "primary"));
         } else if (g.night < LAST) r.appendChild(btn(`Night ${g.night + 1} ▶`, () => start(g.night + 1), "primary"));
         r.appendChild(btn("Menu", menu));

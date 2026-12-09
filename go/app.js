@@ -2332,7 +2332,7 @@
 
   // ------------------------------------------------------------------ the Arena ⚔️ (same rules and battle codes as the desktop app)
   const AR = D.arena || { stats: {}, types: {}, beats: {}, rivals: [] };
-  if (window.__BLIP_DEV && AR.stats.Vengecko) {       // 🦎 Vengecko's big buff: much tougher, a new Implode move, and the Second Chance passive (dev only for now)
+  if (arcadeOK() && AR.stats.Vengecko) {       // 🦎 Vengecko's big buff: much tougher, a new Implode move, and the Second Chance passive (creators, mods and testers for now)
     const v = AR.stats.Vengecko; v.hp = 150; v.atk = 27; v.spd = 13; v.passive = "secondChance";
     if (!v.moves.some((m) => m.name === "Implode")) v.moves.splice(3, 0, { name: "Implode", type: "volt", power: 2.1, acc: 0.85, recoil: 0.3 });
   }

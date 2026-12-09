@@ -4792,6 +4792,19 @@
       3: ["Robo Hen", "Hen counts. Every night she counts the doors, and every night there is one more than before."],
       4: ["Robo Fox", "Built last, and the fastest. He found the boxes in the back room and has been trying to open them ever since."],
     };
+    const GB = "Robo Goldbear";   // 🎙️ the lore is SPOKEN through the night: [fraction of the night, speaker, line]
+    const SPEECH = {
+      1: [[0.06, "Robo Bear", "Welcome to the stage. I was built to take it over."], [0.32, "Robo Bear", "I was told to smile. So I smile at everything. Even the dark."], [0.58, "All four", "Our order since the day we were switched on: nobody may be on the stage after midnight."], [0.82, "Robo Bear", "Is that an audience in the doorway? ...or just a door?"]],
+      2: [[0.06, "Robo Bunny", "The east hall is mine. It's the quiet job."], [0.36, "Robo Bunny", "Something scrapes in the vent. I run toward any light that's on."], [0.72, "Robo Bunny", "Is it wrong to want to be seen?"]],
+      3: [[0.06, "Robo Hen", "One door. Two doors. Three. ...four."], [0.4, "Robo Hen", "Every night I count the doors. Every night there is one more than before."], [0.76, "Robo Hen", "Don't count the vent."]],
+      4: [[0.06, "Robo Fox", "I was built last, so I was built fast."], [0.4, "Robo Fox", "There are boxes in the back room. Old ones. I've been trying to open them."], [0.76, "Robo Fox", "They hum when I get close."]],
+      5: [[0.05, GB, "I was the first one they built. Before the stage had a name."], [0.28, GB, "Lamb sang the lullaby every night. Her ear came off the day they moved the stage."], [0.52, GB, "When the new crew arrived, we were boxed up in the back. Nobody turned us off."], [0.76, GB, "Tonight we come out. We are slower now. But we are angrier."]],
+      6: [[0.06, GB, "Duck never learned to quack. They said it was cute. Then they said it was broken."], [0.4, GB, "Wolf kept the beat. They called his howl a malfunction."], [0.75, GB, "We were not broken. We were replaced."]],
+      7: [[0.06, GB, "Moth only ever wanted one light. They gave her the vent."], [0.4, GB, "She doesn't crawl to hurt you. She crawls toward the light."], [0.75, GB, "Toward the stage."]],
+      8: [[0.06, GB, "The new crew only follow the rule. Nobody on the stage after midnight."], [0.4, GB, "Nobody told them we were already there."], [0.75, GB, "One more night. Hold on."]],
+      9: [[0.05, GB, "I stand behind you because that is where the stage is."], [0.3, GB, "Turn around. Look at me."], [0.55, GB, "Keep turning. They are not lost. They are only looking."], [0.85, GB, "Almost morning."]],
+    };
+    const CUT = [[3, "Wind-Up Hare", "…tick… tick… tick. I have been wound up for a very long time, old friend."], [8, GB, "You kept the beat when I could not."], [12, "Wind-Up Hare", "Shall we give them the show?"], [28, GB, "Thank you for turning around. They were never lost. They were looking for the stage."], [33.5, "", "THE END 🎭"]], CUT_END = 39;
     const LORE_RULE = "All four of the newer models share one order from the day they were switched on: “Nobody may be on the stage after midnight.” Nobody told them who was already there.";
     const DEEP_UNLOCK = { 5: "Robo Lamb", 6: "Robo Duck", 7: "Robo Wolf", 8: "Robo Moth" };
     const FAST = { "Robo Fox": 0.7 }, LAST = Math.max(...Object.keys(NIGHTS).map(Number));   // 🦊 the fox moves sooner than the others
@@ -4821,7 +4834,7 @@
       const cfg = NIGHTS[n];
       g = { state: "play", night: n, cfg, t: 0, battery: 100, cam: null, heat: Object.fromEntries(ROOMS.map((r) => [r, 0])), hot: new Set(), flashUntil: -1, flashSide: null, flashed: null, msg: "", msgUntil: 0,
             robots: cfg.robots.map((k, i) => ({ kind: k, room: "Stage", next: rnd(4, 9) + i * 2.5, doorSince: null })),
-            vent: cfg.vent ? { crawl: null, next: rnd(...cfg.ventEvery), shutUntil: 0 } : null, gold: cfg.gold ? { since: null, next: rnd(...cfg.goldEvery) } : null, turnUntil: 0 };
+            vent: cfg.vent ? { crawl: null, next: rnd(...cfg.ventEvery), shutUntil: 0 } : null, gold: cfg.gold ? { since: null, next: rnd(...cfg.goldEvery) } : null, turnUntil: 0, script: window.__BLIP_DEV ? (SPEECH[n] || []) : [], si: 0, line: null, lineUntil: 0 };
       say(cfg.deep ? `Night ${n}. Unlimited power… but watch the vent. 🌀` : `Night ${n}, good luck! 🔦`, 3); buttons();
     }
     function flash(side) {
@@ -4859,10 +4872,41 @@
       g.newUnlock = unlock && !isUnlocked(unlock) ? unlock : null;
       if (g.newUnlock && (DEEP_UNLOCK[g.night] || g.newUnlock === DEEP_BOSS)) { save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(g.newUnlock)) save.merchKinds.push(g.newUnlock); }
       save.nightsWon = Math.max(save.nightsWon, g.night);
-      g.state = "won"; reward(null, first ? 25 : 10); persist(true); sfx("fanfare"); vibrate([30, 40, 30]); buttons();
+      g.state = "won"; reward(null, first ? 25 : 10); persist(true); sfx("fanfare"); vibrate([30, 40, 30]);
+      if (window.__BLIP_DEV && g.night === LAST && g.cfg.gold) { const keep = g; g = { state: "cutscene", ct: 0, back: keep }; }
+      buttons();
     }
+    function endCut() { if (g.back) { g = g.back; g.state = "won"; } else g = { state: "menu" }; buttons(); }
+    function drawCut() {
+      const t = g.ct, open = Math.min(1, t / 2.5), close = Math.min(1, Math.max(0, (t - 35.5) / 2.5)), perf = t > 14 && t < 28;
+      const spr = (kind, col, x, y, sc) => drawGrid(c, grid(kind, col, { t: 0, face: perf ? "happy" : "normal" }), x, y, sc);
+      c.fillStyle = "#0a0712"; c.fillRect(0, 0, CW, CH);
+      c.fillStyle = "#2a1020"; c.fillRect(0, 24, CW, 168);
+      for (let i = 0; i < 7; i++) { c.fillStyle = i % 2 ? "#341428" : "#2a1020"; c.fillRect(i * 52, 24, 26, 168); }
+      if (t > 2) for (const [sx, col] of [[90, "rgba(255,230,150,"], [270, "rgba(255,200,120,"]]) {     // two spotlights, sweeping while they perform
+        const sw = perf ? Math.sin(t * 1.6 + sx) * 30 : 0; c.fillStyle = col + (perf ? ".22)" : ".14)");
+        c.beginPath(); c.moveTo(sx, 24); c.lineTo(sx - 50 + sw, 200); c.lineTo(sx + 50 + sw, 200); c.fill();
+      }
+      c.fillStyle = "#3a2a14"; c.fillRect(0, 192, CW, 20); c.fillStyle = "#2a1c0c"; c.fillRect(0, 212, CW, 10);
+      if (t > 16) { c.save(); c.globalAlpha = Math.min(0.7, (t - 16) / 3 * 0.7);
+        DEEP_KINDS.forEach((k, i) => spr(k, MIDNIGHT, 14 + i * 88, 118 + Math.sin(t * 4 + i) * 2 * (perf ? 1 : 0), 4)); c.restore(); }
+      const bob = perf ? Math.sin(t * 6) * 4 : 0, hx = -100 + (60 + 100) * Math.min(1, Math.max(0, (t - 0.5) / 2.5)), gx = 360 - (360 - 204) * Math.min(1, Math.max(0, (t - 1) / 3));
+      spr("Wind-Up Hare", 5, hx, 120 + bob, 6); spr(DEEP_BOSS, MIDNIGHT, gx, 120 - bob, 6);
+      if (t < 14) { c.save(); c.translate(hx - 4, 156); c.rotate(t * 3); c.fillStyle = "#ffd23a"; c.fillRect(-9, -2, 18, 4); c.fillRect(-2, -9, 4, 18); c.restore(); }
+      if (perf) for (let i = 0; i < 9; i++) { c.globalAlpha = 0.85; text(i % 2 ? "♪" : "♫", 30 + (i * 41) % 300, 190 - ((t * 34 + i * 23) % 130), 16, i % 3 ? "#ffd23a" : "#ff9fc8"); c.globalAlpha = 1; }
+      if (t > 14) { c.save(); c.globalAlpha = 0.85; ["Robo Bear", "Robo Bunny", "Robo Hen", "Robo Fox"].forEach((k, i) => spr(k, MIDNIGHT, 28 + i * 80, 236 + Math.sin(t * 4 + i * 2) * 3, 3)); c.restore(); }
+      const cw = Math.max(1 - open, close) * CW / 2 + 4; c.fillStyle = "#7a1424"; c.fillRect(0, 0, cw, 224); c.fillRect(CW - cw, 0, cw, 224); c.fillRect(0, 0, CW, 24);
+      const L = CUT.filter((l) => t >= l[0]).pop();
+      if (L && (t - L[0] < 5.5 || L === CUT[CUT.length - 1])) {
+        c.fillStyle = "rgba(8,6,14,.88)"; c.fillRect(8, 30, CW - 16, 48);
+        if (L[1]) text(L[1], CW / 2, 41, 10, L[1] === GB ? "#ffd23a" : "#9ad8ff", "center", 800);
+        wrap(L[2], CW / 2, L[1] ? 58 : 54, CW - 36, L[1] ? 10 : 18, "#f4e8d0", 13);
+      }
+    }
+    function _unused() {}
     function update(dt) {
       g.t += dt;
+      while (g.si < g.script.length && g.t >= g.script[g.si][0] * 6 * HOUR) { g.line = g.script[g.si++]; g.lineUntil = g.t + 7; sfx("pop"); }
       if (!g.cfg.deep) g.battery = Math.max(0, g.battery - (DRAIN + (g.cam ? CAM_DRAIN : 0)) * dt);
       if (g.battery <= 0 && g.cam) { g.cam = null; say("the battery died… 🔋 lights out!", 4); buttons(); }
       for (const room of ROOMS) {                               // cameras heat up while watched and cool down while off
@@ -4979,6 +5023,11 @@
       const b = g.cfg.deep ? 100 : g.battery; c.strokeStyle = "#3a3360"; c.lineWidth = 2; c.strokeRect(CW - 104, 7, 60, 14);
       c.fillStyle = b > 50 ? "#5ad87a" : b > 20 ? "#ffd23a" : "#ff4a5a"; c.fillRect(CW - 102, 9, 56 * b / 100, 10);
       text(g.cfg.deep ? "∞" : `${Math.floor(b)}%`, CW - 8, 14, 11, "#e8e4ff", "right");
+      if (g.line && g.t < g.lineUntil) {
+        c.fillStyle = "rgba(8,6,14,.86)"; c.fillRect(8, 32, CW - 16, 44);
+        text(g.line[1] + ":", CW / 2, 42, 9.5, g.line[1] === GB ? "#ffd23a" : "#9ad8ff", "center", 800);
+        wrap(g.line[2], CW / 2, 58, CW - 36, 10, "#f4e8d0", 12);
+      }
       if (g.t < g.msgUntil) {
         c.fillStyle = "rgba(8,7,14,.9)"; c.fillRect(8, CH - 30, CW - 16, 24);
         text(g.msg, CW / 2, CH - 18, 11.5, "#e8e4ff", "center", 700);
@@ -5017,8 +5066,9 @@
       if ($("nsSheet").hidden) { raf = null; return; }
       const t = ts / 1000, dt = Math.min(0.25, t - (last || t)) * speed; last = t;
       if (g.state === "play") update(dt);
+      if (g.state === "cutscene") { g.ct += dt; if (g.ct >= CUT_END) endCut(); }
       c.setTransform(cv.width / CW, 0, 0, cv.height / CH, 0, 0); c.imageSmoothingEnabled = false;
-      ({ menu: drawMenu, play: drawPlay, caught: drawCaught, won: drawWon, lore: drawLore })[g.state]();
+      ({ menu: drawMenu, play: drawPlay, caught: drawCaught, won: drawWon, lore: drawLore, cutscene: drawCut })[g.state]();
       raf = requestAnimationFrame(frame);
     }
 
@@ -5037,8 +5087,11 @@
           (n >= 5 ? r2n : r).appendChild(b);
         }
         if (window.__BLIP_DEV && (save.nightsWon > 0 || (save.deepLore | 0) > 0)) { const rl = row(); rl.appendChild(btn("📖 Robo lore", () => { g = { state: "lore", page: 0 }; buttons(); })); }
+      } else if (g.state === "cutscene") {
+        const rl = row(); rl.appendChild(btn("Skip ⏭", endCut));
       } else if (g.state === "lore") {
         const rl = row(); rl.appendChild(btn("◀ Back", menu, "primary"));
+        if (save.nightsWon >= LAST) rl.appendChild(btn("🎭 Finale", () => { g = { state: "cutscene", ct: 0, back: null }; buttons(); }));
         rl.appendChild(btn(g.page ? "🤖 Newer models" : "🐻 The old crew", () => { g.page = g.page ? 0 : 1; buttons(); }));
       } else if (g.state === "play") {
         const r = row();

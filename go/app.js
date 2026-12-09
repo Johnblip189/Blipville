@@ -1647,13 +1647,13 @@
   }
   function grantFounderStones() { if (PARKED.has("Firstlight")) return; FOUNDERS.forEach((n, i) => { if (!founderPlaced()[i] && !hasItem("founderStone" + i)) giveItem("founderStone" + i); }); }
   if (window.BlipManor) window.BlipManor.init({ clock: () => warpedFromClock(), musicBoxReady: () => {
-      if (pets.some((p) => p.kind === "Puppet Master" || p.kind === "Bad Dream Puppet Master") || (save.merchKinds || []).includes("Puppet Master")) return "The box is quiet now. Its puppeteer already stepped out.";
+      if ((save.ghosts || []).includes("Puppet Box") || pets.some((p) => p.kind === "Puppet Box")) return "The box is quiet now. Its puppet has already stepped out.";
       const bad = ["Robo Bear", "Robo Bunny", "Robo Hen", "Robo Fox"].filter((k) => !pets.some((p) => p.kind === k && ((KINDS[k].colors[p.color] || {}).name === "Classic")));
       return bad.length ? "Its tune only wakes for the Night Shift crew in their Classic colors. Missing in town: " + bad.map((k) => k.replace("Robo ", "")).join(", ") + "." : "";
     }, musicBoxWin: () => {
-      if (pets.some((p) => p.kind === "Puppet Master")) return; save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes("Puppet Master")) save.merchKinds.push("Puppet Master");
-      const p = addPet("Puppet Master", { quiet: true }); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]);
-      if (p) { burst(p, "heart", 12); setFace(p, "happy", 4); say(p, "the show must go on. 🎭", 5); } toast("🎭 The music box opened… the Puppet Master steps out of the strings.", 7, true); persist(true); }, noGallery: PARKED.has("Firstlight"), check: founderCheck, hint: founderHint, stoneHave: (i) => hasItem("founderStone" + i) && !founderPlaced()[i], placed: (i) => !!founderPlaced()[i], place: (i) => { if (!hasItem("founderStone" + i)) return false; takeItem("founderStone" + i); founderPlaced()[i] = true; persist(true); return true; }, summon: founderSummon, grantStones: () => { if (window.__BLIP_DEV) grantFounderStones(); }, setOpen: (v) => { skyCutOpen = v; }, muted: () => false,
+      save.ghosts = save.ghosts || []; if (!save.ghosts.includes("Puppet Box")) save.ghosts.push("Puppet Box");
+      const p = pets.some((q) => q.kind === "Puppet Box") ? null : addPet("Puppet Box", { quiet: true }); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]);
+      if (p) { burst(p, "heart", 12); setFace(p, "happy", 4); say(p, pick(KINDS["Puppet Box"].lines), 5); } toast("🎭 The music box opened… a Puppet Box hops out.", 7, true); persist(true); }, noGallery: PARKED.has("Firstlight"), check: founderCheck, hint: founderHint, stoneHave: (i) => hasItem("founderStone" + i) && !founderPlaced()[i], placed: (i) => !!founderPlaced()[i], place: (i) => { if (!hasItem("founderStone" + i)) return false; takeItem("founderStone" + i); founderPlaced()[i] = true; persist(true); return true; }, summon: founderSummon, grantStones: () => { if (window.__BLIP_DEV) grantFounderStones(); }, setOpen: (v) => { skyCutOpen = v; }, muted: () => false,
     canTake: () => save.waterDay !== dayStamp() || !!window.__BLIP_DEV,
     take: () => { if (save.waterDay === dayStamp() && !window.__BLIP_DEV) return false; save.waterDay = dayStamp(); giveItem("waterOfSins"); toast("🧪 Got a vial of Water of Sins!", 3); return true; } });
   function firstlightJoin(announce) {

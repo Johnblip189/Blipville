@@ -1647,15 +1647,13 @@
   }
   function grantFounderStones() { if (PARKED.has("Firstlight")) return; FOUNDERS.forEach((n, i) => { if (!founderPlaced()[i] && !hasItem("founderStone" + i)) giveItem("founderStone" + i); }); }
   if (window.BlipManor) window.BlipManor.init({ clock: () => warpedFromClock(), musicBoxReady: () => {
-      if (found404()) return "The box is quiet now. Its tune has been played.";
-      if (!pets.some((p) => p.kind === "Puppet Master" || p.kind === "Bad Dream Puppet Master")) return "The box has no one to play for. A Puppet Master has to be in town…";
+      if (pets.some((p) => p.kind === "Puppet Master" || p.kind === "Bad Dream Puppet Master") || (save.merchKinds || []).includes("Puppet Master")) return "The box is quiet now. Its puppeteer already stepped out.";
       const bad = ["Robo Bear", "Robo Bunny", "Robo Hen", "Robo Fox"].filter((k) => !pets.some((p) => p.kind === k && ((KINDS[k].colors[p.color] || {}).name === "Classic")));
       return bad.length ? "Its tune only wakes for the Night Shift crew in their Classic colors. Missing in town: " + bad.map((k) => k.replace("Robo ", "")).join(", ") + "." : "";
     }, musicBoxWin: () => {
-      if (found404()) return; save.merchKinds = save.merchKinds || []; save.merchKinds.push("Error 404");
-      const pm = pets.find((p) => p.kind === "Puppet Master" || p.kind === "Bad Dream Puppet Master"), p = addPet("Error 404", { quiet: true }); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]);
-      if (pm) say(pm, "*the strings go slack* …that one was never mine to keep. 🎭", 5);
-      if (p) { burst(p, "heart", 12); setFace(p, "happy", 4); } toast("finally after being frozen in the lines of code im free", 7, true); persist(true); }, noGallery: PARKED.has("Firstlight"), check: founderCheck, hint: founderHint, stoneHave: (i) => hasItem("founderStone" + i) && !founderPlaced()[i], placed: (i) => !!founderPlaced()[i], place: (i) => { if (!hasItem("founderStone" + i)) return false; takeItem("founderStone" + i); founderPlaced()[i] = true; persist(true); return true; }, summon: founderSummon, grantStones: () => { if (window.__BLIP_DEV) grantFounderStones(); }, setOpen: (v) => { skyCutOpen = v; }, muted: () => false,
+      if (pets.some((p) => p.kind === "Puppet Master")) return; save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes("Puppet Master")) save.merchKinds.push("Puppet Master");
+      const p = addPet("Puppet Master", { quiet: true }); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]);
+      if (p) { burst(p, "heart", 12); setFace(p, "happy", 4); say(p, "the show must go on. 🎭", 5); } toast("🎭 The music box opened… the Puppet Master steps out of the strings.", 7, true); persist(true); }, noGallery: PARKED.has("Firstlight"), check: founderCheck, hint: founderHint, stoneHave: (i) => hasItem("founderStone" + i) && !founderPlaced()[i], placed: (i) => !!founderPlaced()[i], place: (i) => { if (!hasItem("founderStone" + i)) return false; takeItem("founderStone" + i); founderPlaced()[i] = true; persist(true); return true; }, summon: founderSummon, grantStones: () => { if (window.__BLIP_DEV) grantFounderStones(); }, setOpen: (v) => { skyCutOpen = v; }, muted: () => false,
     canTake: () => save.waterDay !== dayStamp() || !!window.__BLIP_DEV,
     take: () => { if (save.waterDay === dayStamp() && !window.__BLIP_DEV) return false; save.waterDay = dayStamp(); giveItem("waterOfSins"); toast("🧪 Got a vial of Water of Sins!", 3); return true; } });
   function firstlightJoin(announce) {
@@ -4592,7 +4590,7 @@
   }
   const boardRefresh = () => { const on = boardOn(); $("boardBtn").hidden = !on; if (on) boardCheck(); };
   $("boardBtn").onclick = openBoard; boardRefresh(); setInterval(boardRefresh, 3000);
-  // 🕳️ (retired: the corner tap no longer finds him) a hidden Blip: tap the bottom-right corner of the screen. Every time it's a black screen with some text and his eyes, and the
+  // 🕳️ a hidden Blip: tap the bottom-right corner of the screen. Every time it's a black screen with some text and his eyes, and the
   // background slowly turns into an ice-covered cavern. The 3rd time he's found. (Nothing random: every tap counts.)
   const FIND404 = { kind: "Error 404", taps: 3, lines: ["page not found.", "it's getting cold in here...", "found."], ice: [0, 0.34, 0.67, 1] };
   function drawIce(g, w, h, level, t) {                        // pixel-art ice cavern; `level` 0 = black ... 1 = fully iced over
@@ -4648,7 +4646,7 @@
     const W = view.innerWidth, H = view.innerHeight;
     if (ev.clientX < W - 44 || ev.clientY < H - 44 || ev.target.closest && ev.target.closest(".sheet")) return;
     if ([...doc().querySelectorAll(".sheet")].some((s) => !s.hidden)) return;
-    // (no longer a way to find him: the Puppet Master and the Manor's music box give Error 404 now)
+    show404();
   });
   // 🎂 Cake Day: on one day, gift boxes pop up in town. No chance involved (our motto: no gambling): every box gives hearts, and some
   // boxes are a guaranteed prize (box number -> the figure whose "Cursed Figure" color you get). The numbers come from blip.pyw.

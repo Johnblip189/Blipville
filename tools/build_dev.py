@@ -14,7 +14,6 @@ from cryptography.hazmat.primitives import hashes
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GO = os.path.join(ROOT, "go")
-ARC = os.path.join(ROOT, "arcade", "arcade.js")      # optional dev-only module (kept out of git, like vr/)
 ITER = 250_000
 
 def rd(n): return open(os.path.join(GO, n), encoding="utf-8").read()
@@ -50,7 +49,7 @@ window.__devShift=days;window.__BLIP_DEV=true;if(off){window.Date=class extends 
 <button onclick="blipvilleGo.moon.open()" style="position:fixed;right:6px;top:22px;z-index:99999;border:0;border-radius:10px;padding:6px 10px;background:#ffd23a;font:800 14px system-ui">🌙</button>
 <script>document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('devd');if(e)e.textContent=window.__devShift})</script>"""
     h = h.replace("<head>", '<head><base href="../">', 1)
-    h = re.sub(r'<script src="([^"?]+)[^"]*"></script>', lambda m: (shim if m.group(1) == "data.js" else "") + (("<script>" + open(ARC, encoding="utf-8").read().replace("</script", "<\\/script").replace("localStorage", "__ls") + "</script>") if m.group(1) == "app.js" and os.path.exists(ARC) else "") + "<script>" + js(m.group(1)) + "</script>" + ('<script>try{__ls.setItem("blipville-creator",BLIP_DATA.creator.hash)}catch(e){}</script>' if m.group(1) == "data.js" else ""), h)
+    h = re.sub(r'<script src="([^"?]+)[^"]*"></script>', lambda m: (shim if m.group(1) == "data.js" else "") + "<script>" + js(m.group(1)) + "</script>" + ('<script>try{__ls.setItem("blipville-creator",BLIP_DATA.creator.hash)}catch(e){}</script>' if m.group(1) == "data.js" else ""), h)
     return h
 
 LOCK = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

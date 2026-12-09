@@ -4775,14 +4775,17 @@
       3: { robots: ["Robo Bear", "Robo Bunny", "Robo Hen"], interval: 3.9, chance: 0.75, grace: 1.9 },
       4: { robots: ["Robo Bear", "Robo Bunny", "Robo Hen", "Robo Fox"], interval: 3.7, chance: 0.78, grace: 1.7 },
     };
-    if (window.__BLIP_DEV) {                                  // 🌙 the deep nights: unlimited power, a vent to close, and the Goldbear behind you
-      const O = ["Robo Bear", "Robo Bunny", "Robo Hen", "Robo Fox"];
-      NIGHTS[5] = { robots: O, interval: 3.5, chance: 0.8, grace: 1.7, deep: true, vent: ["Robo Lamb"], ventEvery: [9, 14], ventGrace: 4.2 };
-      NIGHTS[6] = { robots: O, interval: 3.4, chance: 0.8, grace: 1.65, deep: true, vent: ["Robo Lamb", "Robo Duck"], ventEvery: [8, 13], ventGrace: 4.0 };
-      NIGHTS[7] = { robots: O, interval: 3.3, chance: 0.82, grace: 1.6, deep: true, vent: ["Robo Lamb", "Robo Duck", "Robo Wolf"], ventEvery: [7, 12], ventGrace: 3.6 };
-      NIGHTS[8] = { robots: O, interval: 3.2, chance: 0.84, grace: 1.55, deep: true, vent: DEEP_KINDS, ventEvery: [6, 11], ventGrace: 3.3 };
-      NIGHTS[9] = { robots: O, interval: 3.1, chance: 0.86, grace: 1.5, deep: true, vent: DEEP_KINDS, ventEvery: [6, 10], ventGrace: 3.1, gold: true, goldEvery: [12, 19], goldGrace: 3.0 };
+    if (window.__BLIP_DEV) {                                  // 🌙 the deep nights: the OLD animatronics (slower, but much more aggressive), a vent to close, and the Goldbear behind you
+      const L = DEEP_KINDS;
+      NIGHTS[5] = { robots: [L[0]], interval: 6.2, chance: 0.95, grace: 1.15, deep: true, vent: [L[0]], ventEvery: [9, 14], ventGrace: 4.2 };
+      NIGHTS[6] = { robots: L.slice(0, 2), interval: 6.0, chance: 0.95, grace: 1.1, deep: true, vent: L.slice(0, 2), ventEvery: [8, 13], ventGrace: 4.0 };
+      NIGHTS[7] = { robots: L.slice(0, 3), interval: 5.8, chance: 0.96, grace: 1.05, deep: true, vent: L.slice(0, 3), ventEvery: [7, 12], ventGrace: 3.6 };
+      NIGHTS[8] = { robots: L, interval: 5.6, chance: 0.97, grace: 1.0, deep: true, vent: L, ventEvery: [6, 11], ventGrace: 3.3 };
+      NIGHTS[9] = { robots: L, interval: 5.2, chance: 0.98, grace: 0.95, deep: true, vent: L, ventEvery: [6, 10], ventGrace: 3.1, gold: true, goldEvery: [12, 19], goldGrace: 3.0 };
     }
+    const LORE = ["I was the first one they built. Before the stage had a name.", "Lamb sang the lullaby every night. Her ear came off the day they moved the stage.", "Duck never learned to quack. They said it was cute. Then they said it was broken.",
+      "Wolf kept the beat. They called his howl a malfunction.", "Moth only ever wanted one light. They gave her the vent.", "When the new crew arrived, we were boxed up in the back. Nobody turned us off.",
+      "They don't crawl to hurt you. They crawl toward the light. Toward the stage.", "I stand behind you because that is where the stage is. Turn around. Look."];
     const DEEP_UNLOCK = { 5: "Robo Lamb", 6: "Robo Duck", 7: "Robo Wolf", 8: "Robo Moth" };
     const FAST = { "Robo Fox": 0.7 }, LAST = Math.max(...Object.keys(NIGHTS).map(Number));   // 🦊 the fox moves sooner than the others
     const FLASH_COST = 3, DRAIN = 0.18, CAM_DRAIN = 0.3;
@@ -4871,7 +4874,7 @@
       }
       if (g.gold) {                                             // 🐻 the Goldbear appears behind you. Turn around!
         const o = g.gold;
-        if (o.since === null && g.t >= o.next) { o.since = g.t; say("…it's behind you. 🐻", 3); sfx("whoosh"); vibrate([40, 30, 40]); }
+        if (o.since === null && g.t >= o.next) { o.since = g.t; const n = Math.min(LORE.length - 1, save.deepLore | 0); g.lore = LORE[n]; save.deepLore = Math.max(save.deepLore | 0, n + 1); persist(true); say("🐻 " + LORE[n], 5); sfx("whoosh"); vibrate([40, 30, 40]); }
         else if (o.since !== null && g.t - o.since > g.cfg.goldGrace) { g.state = "caught"; g.caughtBy = DEEP_BOSS; sfx("boing"); vibrate(200); buttons(); return; }
       }
       for (const r of g.robots) {
@@ -4927,6 +4930,7 @@
         const k = (g.t - g.gold.since) / g.cfg.goldGrace; c.save(); c.globalAlpha = 0.55 + 0.4 * Math.min(1, k);
         sprite(DEEP_BOSS, CW / 2 - 60, 60 + Math.sin(g.t * 3) * 2, 7.5); c.restore();
         text("BEHIND YOU", CW / 2, 150, 16, "#ffd23a");
+        if (g.lore) wrap(g.lore, CW / 2, 172, CW - 60, 9.5, "#f4e8b8", 12);
       }
       for (const side of ["L", "R"]) {
         const [x0, x1] = DOORS[side], flashing = g.t < g.flashUntil && g.flashSide === side;
@@ -4973,6 +4977,12 @@
         text(g.msg, CW / 2, CH - 18, 11.5, "#e8e4ff", "center", 700);
       }
     }
+    function drawLore() {
+      c.fillStyle = "#16100a"; c.fillRect(0, 0, CW, CH);
+      text("🐻 THE OLD CREW", CW / 2, 26, 18, "#ffd23a");
+      const n = Math.min(LORE.length, save.deepLore | 0); let y = 56;
+      for (let i = 0; i < LORE.length; i++) { if (i < n) { wrap(LORE[i], CW / 2, y, CW - 40, 10.5, "#f4e8b8", 13); y += 30; } else { text("· · ·", CW / 2, y, 12, "#5a4a2a"); y += 22; } }
+    }
     function drawCaught() {
       c.fillStyle = "#14081a"; c.fillRect(0, 0, CW, CH);
       sprite(g.caughtBy, CW / 2 - 56, 30, 7);
@@ -4984,6 +4994,7 @@
       text("6 AM 🌅", CW / 2, 34, 26, "#ffd23a");
       text(`You survived Night ${g.night}!`, CW / 2, 66, 15, "#e8e4ff");
       sprite(g.newUnlock || "Blip", CW / 2 - 40, 88, 5, "happy");
+      if (g.night === 9) { wrap("“Thank you for turning around. They were never lost. They were looking for the stage.” 🐻", CW / 2, 150, CW - 50, 10, "#f4e8b8", 13); }
       wrap(g.newUnlock ? `UNLOCKED: ${g.newUnlock}! Bring it to town from here or the 📖 Zoo.` : g.night === LAST ? "You beat every night. The whole crew is yours! 🏆" : "Blip is proud of you.",
            CW / 2, 175, CW - 40, 13, "#ffffff", 18);
     }
@@ -4992,7 +5003,7 @@
       const t = ts / 1000, dt = Math.min(0.25, t - (last || t)) * speed; last = t;
       if (g.state === "play") update(dt);
       c.setTransform(cv.width / CW, 0, 0, cv.height / CH, 0, 0); c.imageSmoothingEnabled = false;
-      ({ menu: drawMenu, play: drawPlay, caught: drawCaught, won: drawWon })[g.state]();
+      ({ menu: drawMenu, play: drawPlay, caught: drawCaught, won: drawWon, lore: drawLore })[g.state]();
       raf = requestAnimationFrame(frame);
     }
 
@@ -5010,6 +5021,9 @@
           b.disabled = n > save.nightsWon + 1 || (n >= 5 && !ownCrew) || (n === 9 && !ownAll);              // the new crew only after the old crew; the Goldbear only after everyone
           (n >= 5 ? r2n : r).appendChild(b);
         }
+        if (window.__BLIP_DEV && (save.deepLore | 0) > 0) { const rl = row(); rl.appendChild(btn("📖 The old crew's story", () => { g = { state: "lore" }; buttons(); })); }
+      } else if (g.state === "lore") {
+        row().appendChild(btn("◀ Back", menu, "primary"));
       } else if (g.state === "play") {
         const r = row();
         r.appendChild(btn("◀ FLASH", () => flash("L"), "flash"));

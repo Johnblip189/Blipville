@@ -30,6 +30,18 @@
     }
     D.groups.nexus = Object.values(NEXUS_NAME);
   }
+  // >>> DEEPNIGHTS
+  // 🌙 five withered animatronics for Night Shift nights 5 to 9 (art by tools/deepnights_art.json). Real kinds, but only the dev page's minigame hands them out.
+  const DEEP_ART = {"Robo Lamb":{"eyes":5,"body":["..oooo.ooo.oo...",".ollllolsllolo..","oaaolllllllllo..","oaaobllllllsbo..",".oobbsbbbbbboo..","obbssssbbbbbbbbo","obbbbbbbbbbbbbbo","obsbbllllllbbpbo","obbblllnnlllbbbo","osssskkskkkkssoo",".obbbllsllllbbo.","..obr.bbb.brbo.."],"pal":{"o":"#2a2420","b":"#aa9b81","l":"#c5baa3","a":"#7d6d55","r":"#9e8f75","s":"#5a4d3c","k":"#c9c1af","n":"#3a2c24","p":"#b58471","e":"#ffb62a"}},"Robo Duck":{"eyes":5,"body":[".....oo..ooo....","....obbsbbbo....","...obbbbbbbso...","..obbbsbbbbbbo..",".obbbbbbbbbbbbo.","obbssssbbbbbbbbo","obbbbbbbbbbbbbbo","obpbboooooobbpbo","obbboaaasaaobbbo","osssoaasaaaossso",".obbboooooobbbo.","..oob.bbbb.boo.."],"pal":{"o":"#3a2a06","b":"#ba992c","l":"#cab671","a":"#b56d20","r":"#9e8847","s":"#665624","k":"#d1c49d","n":"#3a2a06","p":"#c0844e","e":"#3a2aff"}},"Robo Wolf":{"eyes":5,"body":["o.o.............","oao.oooooo.o....","oaaoobbbbbo.....",".obbbsbbbbbbbbo.","obbbbbbbbbbsbbbo","obbbbbbbbssssbbo","obbbbbbbbssssbbo","obsbbllllllbbpbo","obbblllnnlllbbbo","osssskkkk..sssso",".obbbl.ssslsbbo.","..oob.bbbbbbo..."],"pal":{"o":"#0a0c12","b":"#66676a","l":"#94969b","a":"#434447","r":"#afb0b2","s":"#373636","k":"#c6c4c1","n":"#0a0c12","p":"#71565a","e":"#ff3030"}},"Robo Moth":{"eyes":5,"body":["a..a............",".a.a..oooo..a...","..oo.oaaaao.o...","oo.obbsbbbbbo.o.","oaaobbbbbbbbo.ao","oaaobsssbbbbo..o","o.aobbbbbbbboa.o","obsbbllllllbbpbo",".obblllnnllllbo.",".ossskk.kkksss..","..obbllllllbbo..","...oob.bbbboo..."],"pal":{"o":"#1a1026","b":"#88729d","l":"#bdb0bf","a":"#664a7c","r":"#ab99b9","s":"#4e3e5a","k":"#d1ccc5","n":"#1a1026","p":"#c0849d","e":"#5af0ff"}},"Robo Goldbear":{"eyes":5,"body":[".ooo............","oaaao.......oao.","oaaboooooooobaao",".obrbbssbbbbrbo.","obbbsssbbsssbbbo","obbssssbbssssbbo","obbssssbbssssbbo","obsbbllllllbbpbo","obbblllnnlllbbbo","ossskkkskkkkssso",".obbbllsslllbbo.","..obr.bbbb.rbo.."],"pal":{"o":"#2a1c04","b":"#c89a20","l":"#e6cf7a","a":"#7a5a14","r":"#b8a888","s":"#3a2a0c","k":"#f0e8c8","n":"#2a1c04","p":"#a07a2a","e":"#fff8d0"}}}, DEEP_LINES = {"Robo Lamb": ["*baa… clank*", "my wool is mostly rust now", "do you have a spare ear?", "*creaks softly*"], "Robo Duck": ["*qua… ack*", "my bill got stuck. again", "quack?? (static)", "*splashes in a puddle of oil*"], "Robo Wolf": ["*wires hum*", "i howl at the exit sign", "the jaw hangs. the bite doesn't", "*pads along the vent*"], "Robo Moth": ["*flutters, shedding dust*", "i like the one lightbulb", "my wings are mostly memory", "*bzzzt*"], "Robo Goldbear": ["…", "*the lights flicker*", "i was the first one built. i remember the dust.", "behind you."]};
+  const DEEP_KINDS = ["Robo Lamb", "Robo Duck", "Robo Wolf", "Robo Moth"], DEEP_BOSS = "Robo Goldbear", CREW = D.groups.nightShift.slice();
+  {
+    const tpl = D.kinds["Robo Bear"] || Object.values(D.kinds)[0];
+    for (const [name, a] of Object.entries(DEEP_ART)) {
+      const mk = (nm, f) => ({ name: nm, ...Object.fromEntries(Object.entries(a.pal).map(([k, v]) => [k, f && !["e", "o", "n"].includes(k) ? v : v])) });
+      D.kinds[name] = { body: a.body, alt: null, eyes: a.eyes, mouth: false, feet: tpl.feet, dx: 0, move: "walk", speed: 0.9, shifty: false, extra: {}, ghost: false, soul: "", lines: DEEP_LINES[name], colors: ["Withered", "Faded", "Pale", "Midnight"].map((n) => mk(n)), default: 0, voice: tpl.voice };
+    }
+  }
+  // <<< DEEPNIGHTS
   const isNexusKind = (k) => !!NEXUS_ID[k];                       // only the five Nexus Blips can use the Cores
   const RARE = new Set(D.groups.rare);
   const NIGHT = new Set(D.groups.nightShift);
@@ -312,7 +324,7 @@
   function persist(now = false) {
     if (frozen) return;
     const write = () => {
-      save.pets = pets.map((p) => ({ kind: p.kind, color: p.color, name: p.name, hat: p.hat || null, hat2: p.hat2 || null, fx: p.fx || null, gen: p.gen, trait: p.trait, pc: p.pc || null, prism: !!p.prism, pal: p.pal || null, tints: p.tints || {}, hunger: Math.round(p.hunger), energy: Math.round(p.energy), bond: Math.round(p.bond || 0), sin: p.sin || null, sin2: p.sin2 || null, od: p.od | 0 }));
+      save.pets = pets.map((p) => ({ kind: p.kind, color: p.color, name: p.name, hat: p.hat || null, hat2: p.hat2 || null, fx: p.fx || null, gen: p.gen, trait: p.trait, pc: p.pc || null, prism: !!p.prism, eyeLight: p.eyeLight | 0, pal: p.pal || null, tints: p.tints || {}, hunger: Math.round(p.hunger), energy: Math.round(p.energy), bond: Math.round(p.bond || 0), sin: p.sin || null, sin2: p.sin2 || null, od: p.od | 0 }));
       save.lastSeen = Date.now();
       try {
         const prev = localStorage.getItem(SAVE_KEY);
@@ -411,6 +423,7 @@
   const modCode = () => { try { return localStorage.getItem("blipville-mod"); } catch (e) { return null; } };
   const codeOwners = (k) => Object.keys(D.modCodeKinds || {}).filter((h) => D.modCodeKinds[h].includes(k));   // 💎 one moderator code's own Blips
   const SECRET = new Set(D.secretKinds || []);
+  for (const k of Object.keys(DEEP_ART)) SECRET.add(k);                          // the deep crew only comes from winning their nights
   const isUnlocked = (k) => PARKED.has(k) ? false : SECRET.has(k) ? (save.merchKinds || []).includes(k) : NEXUS_ID[k] ? (save.apexNexusCores || []).includes(NEXUS_ID[k]) : (save.merchKinds || []).includes(k) || (save.eventKinds || []).includes(k) ? true : (D.groups.eventKinds || []).includes(k) ? false : DREAMS.has(k) ? save.badDreams.includes(k) : EGYPT.has(k) ? save.gods.includes(k) : codeOwners(k).length ? codeOwners(k).includes(modCode()) : MODK.has(k) ? isCreator() || isMod() : CREATOR.has(k) ? isCreator() : AWAKEN_BASE[k] ? awLevel(AWAKEN_BASE[k]) >= awStage(k) && isUnlocked(AWAKEN_BASE[k]) : GHOST.has(k) ? save.ghosts.includes(k) : LEG.has(k) ? save.legends.includes(k) : WORLD_OF[k] ? save.worlds.includes(WORLD_OF[k]) : GIZMOS.has(k) ? (save.gizmos || []).includes(k) : SHOPKEEPER.has(k) ? (save.gizmos || []).length > 0 : GIFTS.has(k) ? save.gifts.includes(k) : KAIJU.has(k) ? save.kaiju.includes(k) : CRYPT.has(k) ? save.cryptids.includes(k) : (RARE.has(k) ? save.hatched.includes(k) : NIGHT.has(k) ? D.unlocks[k] <= save.nightsWon || (save.robosFound || []).includes(k) : true);
 
   // ------------------------------------------------------------------ canvas & layout
@@ -1297,6 +1310,24 @@
     if (t >= EYEGLOW.until) return 0;
     const u = (EYEGLOW.until - t) / 7; return Math.max(0, Math.min(1, (1 - u) * 5, u * 5));
   }
+  // 💡 the robos' 🍬 Classic color can light its eyes up at night (a toggle on the pet sheet)
+  const ROBO_KINDS = new Set(D.roboScenes || ["Robo Bear", "Robo Bunny", "Robo Hen", "Robo Fox"]);
+  const roboClassic = (p) => ROBO_KINDS.has(p.kind) && ((KINDS[p.kind].colors[p.color % KINDS[p.kind].colors.length] || {}).name === "Classic");
+  function drawRoboLight(p, t, left, top, shift, look, face, blink) {
+    if (!p.eyeLight || !roboClassic(p) || !isNight() || p.state === "sleep" || blink || face === "happy" || face === "munch" || face === "sleep") return;
+    const [lx, ly] = face === "surprised" ? [0, 0] : (look || [0, 0]);   // the light follows where the eyes look
+    const K = KINDS[p.kind], pal = K.colors[p.color % K.colors.length], col = [1, 3, 5].map((i) => parseInt(pal.e.slice(i, i + 2), 16)).join(","), cy = top + (K.eyes + 1 + shift + ly) * S, pulse = 0.8 + 0.2 * Math.sin(t * 3 + p.x * 0.01);
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    const rgb = col.split(",").map(Number), lit = rgb.map((v) => Math.min(255, Math.round(v + (255 - v) * 0.35))).join(",");
+    for (const ex of [5, 11]) { const cx = left + (ex + lx + (K.dx || 0)) * S, ey = cy - S * 0.5;
+      if (p.eyeLight === 2) {                                                                                            // ✨ bright: the eyes themselves blaze
+        const r = 3.4 * S, gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(${col},${0.8 * pulse})`); gr.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gr; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        ctx.fillStyle = `rgba(255,255,255,${0.75 * pulse})`; ctx.fillRect(Math.round(cx - S), Math.round(cy - S), S * 2, S * 2); continue; }
+      const r = 3.6 * S, uy = cy + S * 1.6, gr = ctx.createRadialGradient(cx, uy, 0, cx, uy, r);               // 💡 underneath: the light sits under the eye and washes up and out over the face
+      gr.addColorStop(0, `rgba(${col},${0.5 * pulse})`); gr.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gr; ctx.fillRect(cx - r, uy - r, r * 2, r * 2);
+      ctx.fillStyle = `rgba(${lit},${0.85 * pulse})`; ctx.fillRect(Math.round(cx - S), Math.round(ey - S * 0.5), S * 2, S * 2); }
+    ctx.restore();
+  }
   function drawEyeGlow(p, t, left, top, shift) {
     const e = eyeGlow(t); if (!e || p.state === "sleep") return;
     const K = KINDS[p.kind], x = K.xeyes ? [5.5, 10.5] : [5, 11], cy = top + ((K.eyes + (K.xeyes ? 0.5 : 1)) + shift) * S;
@@ -1349,7 +1380,7 @@
              soul, soul ? ghostAlpha(t, p.x * 0.01) * 0.75 : 1);
     ctx.globalAlpha = 1;
     const shiftH = (p.state === "sleep" || t < p.squashUntil) ? 1 : 0;
-    drawEyeGlow(p, t, left, top, shiftH);
+    drawEyeGlow(p, t, left, top, shiftH); drawRoboLight(p, t, left, top, shiftH, look, face, t < p.blinkUntil);
     const hatTop = Math.min(0, ...worn(p).map(([n, tint]) => drawHat(ctx, p.kind, n, left, top, S, shiftH, tint)));
     // particles
     p.particles = p.particles.filter((q) => t - q.born < q.life);
@@ -1646,7 +1677,14 @@
     return "Trial: " + t.text(t.n ? t.n() : 0);
   }
   function grantFounderStones() { if (PARKED.has("Firstlight")) return; FOUNDERS.forEach((n, i) => { if (!founderPlaced()[i] && !hasItem("founderStone" + i)) giveItem("founderStone" + i); }); }
-  if (window.BlipManor) window.BlipManor.init({ clock: () => warpedFromClock(), noGallery: PARKED.has("Firstlight"), check: founderCheck, hint: founderHint, stoneHave: (i) => hasItem("founderStone" + i) && !founderPlaced()[i], placed: (i) => !!founderPlaced()[i], place: (i) => { if (!hasItem("founderStone" + i)) return false; takeItem("founderStone" + i); founderPlaced()[i] = true; persist(true); return true; }, summon: founderSummon, grantStones: () => { if (window.__BLIP_DEV) grantFounderStones(); }, setOpen: (v) => { skyCutOpen = v; }, muted: () => false,
+  if (window.BlipManor) window.BlipManor.init({ clock: () => warpedFromClock(), musicBoxReady: () => {
+      if ((save.ghosts || []).includes("Puppet Box") || pets.some((p) => p.kind === "Puppet Box")) return "The box is quiet now. Its puppet has already stepped out.";
+      const bad = ["Robo Bear", "Robo Bunny", "Robo Hen", "Robo Fox"].filter((k) => !pets.some((p) => p.kind === k && ((KINDS[k].colors[p.color] || {}).name === "Classic")));
+      return bad.length ? "Its tune only wakes for the Night Shift crew in their Classic colors. Missing in town: " + bad.map((k) => k.replace("Robo ", "")).join(", ") + "." : "";
+    }, musicBoxWin: () => {
+      save.ghosts = save.ghosts || []; if (!save.ghosts.includes("Puppet Box")) save.ghosts.push("Puppet Box");
+      const p = pets.some((q) => q.kind === "Puppet Box") ? null : addPet("Puppet Box", { quiet: true }); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]);
+      if (p) { burst(p, "heart", 12); setFace(p, "happy", 4); say(p, pick(KINDS["Puppet Box"].lines), 5); } toast("🎭 The music box opened… a Puppet Box hops out.", 7, true); persist(true); }, noGallery: PARKED.has("Firstlight"), check: founderCheck, hint: founderHint, stoneHave: (i) => hasItem("founderStone" + i) && !founderPlaced()[i], placed: (i) => !!founderPlaced()[i], place: (i) => { if (!hasItem("founderStone" + i)) return false; takeItem("founderStone" + i); founderPlaced()[i] = true; persist(true); return true; }, summon: founderSummon, grantStones: () => { if (window.__BLIP_DEV) grantFounderStones(); }, setOpen: (v) => { skyCutOpen = v; }, muted: () => false,
     canTake: () => save.waterDay !== dayStamp() || !!window.__BLIP_DEV,
     take: () => { if (save.waterDay === dayStamp() && !window.__BLIP_DEV) return false; save.waterDay = dayStamp(); giveItem("waterOfSins"); toast("🧪 Got a vial of Water of Sins!", 3); return true; } });
   function firstlightJoin(announce) {
@@ -2205,6 +2243,8 @@
       });
       tintBox.appendChild(row);
     }
+    const el = $("eyeLightBtn"); el.hidden = !roboClassic(p); el.textContent = `💡 Eyes light up at night: ${["off", "light underneath", "bright glow"][p.eyeLight | 0]}`;
+    el.onclick = () => { p.eyeLight = ((p.eyeLight | 0) + 1) % 3; sfx("pop"); say(p, ["lights out.", "my eyes are glowing 💡", "BRIGHT EYES ✨"][p.eyeLight], 2.5); persist(true); openPetSheet(p); };
     const s2 = $("slot2Btn");
     s2.hidden = !!save.slot2; s2.textContent = `🔓 Unlock a 2nd accessory slot · ${D.slot2Cost || 50} 💖 (wear a hat + glasses or a scarf)`;
     s2.onclick = () => {
@@ -3827,6 +3867,7 @@
   }
   // ⭐ secret codes (creator code; early access codes work here too) and the creator's dev sheet
   const RIVAL_CODES = {"ff1c6169190dda01abb759379fb70c81b007083542dfdc3f86861b900fdb8b3c": ["Fox", "Rae's Fox"], "5cc059d75501ecba15a5d32f1deb4e714ea79bdd80d190405fcedf21da7deb0c": ["Phoenix", "Rex's Phoenix"], "bf3c2595c25dc17001bd9a3a4f95f49dd52bd14cadc64b9abff704d5df47126b": ["Dragon", "Coco's Dragon"], "e21c88f07c8a2cdbb97d05a051482fa730edc81bc0da4d068fcc799126c45948": ["Ghost Captain", "Nyx's Captain"], "f80527df85bdbdd4e990884f50b48a198aef93567c79ccb79fbdd0c50a471ea7": ["Tidal Titan", "Kai's Titan"], "d366434aa75a0135bb1ecca0d156285fe3b28f62f906a199b608cf081af917ce": ["Puppet Box", "Master's Box"]};
+  const MIDNIGHT_I = 3, OLD_ROBO_CODE = "a4829adf71f8ce4f86375ce9ba108c74697013de704e46ae26dfc16b097c31c6";
   const ANUBIS_HASHES = ["25083715e0e3d9aa1f195ff4e84ca852274905fc11384fabee679d44c2044b9d", "aa5dffe2bd6b03cf200b24a7012078aedd0069a1a4473797b090a8527682d7ea", "81d63773ef59403a470718f2be856e7e0ceeaec07b82f0007c1d54f6b684f33d"];
   $("secretGo").onclick = async () => {
     const code = normCode($("secretCode").value);
@@ -3872,6 +3913,10 @@
       const g = own ? null : addPet(kind, { name: tag, quiet: true });
       sfx("fanfare"); $("secretMsg").textContent = g ? `🥊 ${tag} joins your town!` : own ? `🥊 ${tag} is already with you.` : "Your town is full. Make room first!";
       if (g) { say(g, "*wears a little owner's tag*", 4); setFace(g, "happy", 2); burst(g, "heart", 8); } persist(true);
+    } else if (window.__BLIP_DEV && h === OLD_ROBO_CODE) {                                                                      // 🐻 one code: all five old animatronics (only the hash lives here)
+      const mk = save.merchKinds = save.merchKinds || [], all = [...DEEP_KINDS, DEEP_BOSS], fresh = [];
+      for (const k of all) { if (!mk.includes(k)) mk.push(k); if (!pets.some((p) => p.kind === k)) { const g = addPet(k, { color: MIDNIGHT_I, quiet: true }); if (g) { fresh.push(g); say(g, "*whirr* ...i'm free.", 4); burst(g, "heart", 8); } } }
+      sfx("fanfare"); $("secretMsg").textContent = fresh.length ? `🐻 The old crew is back: ${fresh.length} of 5 joined your town.${fresh.length < all.length && pets.length >= maxPets() ? " Make room and enter the code again for the rest." : ""}` : "🐻 The old crew is already with you."; persist(true);
     } else if (merchPrefix(code)) await redeemMerch(code);
     else $("secretMsg").textContent = "Hmm, that code doesn't do anything.";
   };
@@ -4448,7 +4493,7 @@
     for (const s of save.pets) {
       if (!KINDS[s.kind] || !(isUnlocked(s.kind) || WORLD_OF[s.kind])) continue;   // world Blips you had stay yours
       const p = makePet(s.kind, s.color, s.name);
-      p.hunger = Math.min(100, (s.hunger ?? 10) + away * 8); p.energy = s.energy ?? 100; p.hat = s.hat || null; p.hat2 = save.slot2 ? (s.hat2 || null) : null; p.tints = s.tints || {}; p.fx = s.fx || null; p.gen = GENDERS[s.gen] ? s.gen : rollGender(); p.trait = TRAITS[s.trait] ? s.trait : pick(TRAIT_IDS); p.pc = Array.isArray(s.pc) && s.pc.length === 2 && s.pc.every((c) => /^#[0-9a-f]{6}$/i.test(c)) ? s.pc : null; p.prism = !!s.prism; p.pal = s.pal && typeof s.pal === "object" ? Object.fromEntries(Object.entries(s.pal).filter(([k, v]) => k.length === 1 && /^#[0-9a-f]{6}$/i.test(v))) : null; p.bond = +s.bond || 0; p.sin = SIN_OK.includes(s.sin) ? s.sin : null; p.sin2 = p.sin && SIN_OK.includes(s.sin2) && s.sin2 !== p.sin ? s.sin2 : null; p.od = Math.max(0, Math.min(3, s.od | 0));
+      p.hunger = Math.min(100, (s.hunger ?? 10) + away * 8); p.energy = s.energy ?? 100; p.hat = s.hat || null; p.hat2 = save.slot2 ? (s.hat2 || null) : null; p.tints = s.tints || {}; p.fx = s.fx || null; p.gen = GENDERS[s.gen] ? s.gen : rollGender(); p.trait = TRAITS[s.trait] ? s.trait : pick(TRAIT_IDS); p.pc = Array.isArray(s.pc) && s.pc.length === 2 && s.pc.every((c) => /^#[0-9a-f]{6}$/i.test(c)) ? s.pc : null; p.prism = !!s.prism; p.eyeLight = s.eyeLight === true ? 1 : (s.eyeLight | 0); p.pal = s.pal && typeof s.pal === "object" ? Object.fromEntries(Object.entries(s.pal).filter(([k, v]) => k.length === 1 && /^#[0-9a-f]{6}$/i.test(v))) : null; p.bond = +s.bond || 0; p.sin = SIN_OK.includes(s.sin) ? s.sin : null; p.sin2 = p.sin && SIN_OK.includes(s.sin2) && s.sin2 !== p.sin ? s.sin2 : null; p.od = Math.max(0, Math.min(3, s.od | 0));
       pets.push(p);
     }
   }
@@ -4735,7 +4780,34 @@
       3: { robots: ["Robo Bear", "Robo Bunny", "Robo Hen"], interval: 3.9, chance: 0.75, grace: 1.9 },
       4: { robots: ["Robo Bear", "Robo Bunny", "Robo Hen", "Robo Fox"], interval: 3.7, chance: 0.78, grace: 1.7 },
     };
-    const FAST = { "Robo Fox": 0.7 }, LAST = 4;   // 🦊 the fox moves sooner than the others
+    if (window.__BLIP_DEV) {                                  // 🌙 the deep nights: the OLD animatronics (slower, but much more aggressive), a vent to close, and the Goldbear behind you
+      const L = DEEP_KINDS;
+      for (const n of [1, 2, 3, 4]) NIGHTS[n].doorCd = 3;     // ⏱️ a door has a cooldown: nobody else steps up for a few seconds after the last one
+    }
+    const LORE = ["I was the first one they built. Before the stage had a name.", "Lamb sang the lullaby every night. Her ear came off the day they moved the stage.", "Duck never learned to quack. They said it was cute. Then they said it was broken.",
+      "Wolf kept the beat. They called his howl a malfunction.", "Moth only ever wanted one light. They gave her the vent.", "When the new crew arrived, we were boxed up in the back. Nobody turned us off.",
+      "They don't crawl to hurt you. They crawl toward the light. Toward the stage.", "I stand behind you because that is where the stage is. Turn around. Look."];
+    const LORE_NEW = {     // 🤖 the newer models: the Night Shift crew that replaced the old one
+      1: ["Robo Bear", "Built to take over the stage. He was told to smile, so he smiles at everything, even the dark. He chases because he can't tell an audience from a doorway."],
+      2: ["Robo Bunny", "Her job is the quiet one: the east hall. She hates the scraping in the vent and runs toward any light that's on."],
+      3: ["Robo Hen", "Hen counts. Every night she counts the doors, and every night there is one more than before."],
+      4: ["Robo Fox", "Built last, and the fastest. He found the boxes in the back room and has been trying to open them ever since."],
+    };
+    const loreCount = () => Math.max(save.deepLore | 0, DEEP_KINDS.filter((k) => (save.merchKinds || []).includes(k)).length * 1 + ((save.merchKinds || []).includes(DEEP_BOSS) ? 4 : 0));   // 🐻 the old crew's lore opens as you get them
+    const GB = "Robo Goldbear";   // 🎙️ the lore is SPOKEN through the night: [fraction of the night, speaker, line]
+    const SPEECH = {
+      1: [[0.06, "Robo Bear", "Welcome to the stage. I was built to take it over."], [0.32, "Robo Bear", "I was told to smile. So I smile at everything. Even the dark."], [0.58, "All four", "Our order since the day we were switched on: nobody may be on the stage after midnight."], [0.82, "Robo Bear", "Is that an audience in the doorway? ...or just a door?"]],
+      2: [[0.06, "Robo Bunny", "The east hall is mine. It's the quiet job."], [0.36, "Robo Bunny", "Something scrapes in the vent. I run toward any light that's on."], [0.72, "Robo Bunny", "Is it wrong to want to be seen?"]],
+      3: [[0.06, "Robo Hen", "One door. Two doors. Three. ...four."], [0.4, "Robo Hen", "Every night I count the doors. Every night there is one more than before."], [0.76, "Robo Hen", "Don't count the vent."]],
+      4: [[0.06, "Robo Fox", "I was built last, so I was built fast."], [0.4, "Robo Fox", "There are boxes in the back room. Old ones. I've been trying to open them."], [0.76, "Robo Fox", "They hum when I get close."]],
+      5: [[0.04, GB, "I was the first one they built. Before the stage had a name."], [0.16, GB, "Lamb sang the lullaby every night. Her ear came off the day they moved the stage."], [0.28, GB, "Duck never learned to quack. They said it was cute. Then they said it was broken."], [0.4, GB, "Wolf kept the beat. They called his howl a malfunction."], [0.52, GB, "Moth only ever wanted one light. They gave her the vent."], [0.64, GB, "When the new crew arrived, we were boxed up in the back. Nobody turned us off."], [0.78, GB, "We were not broken. We were replaced. Tonight we come out."], [0.9, GB, "Hold the doors. Win, and they are yours."]],
+      6: [[0.05, GB, "I stand behind you because that is where the stage is."], [0.28, GB, "The new crew only follow the rule. Nobody on the stage after midnight. Nobody told them we were already there."], [0.55, GB, "Turn around. Look at me. They are not lost. They are only looking."], [0.85, GB, "Almost morning."]],
+    };
+    const CUT = [[3, "Wind-Up Hare", "…tick… tick… tick. I have been wound up for a very long time, old friend."], [8, GB, "You kept the beat when I could not."], [12, "Wind-Up Hare", "Shall we give them the show?"], [28, GB, "Thank you for turning around. They were never lost. They were looking for the stage."], [33.5, "", "THE END 🎭"]], CUT_END = 39;
+    const LORE_RULE = "All four of the newer models share one order from the day they were switched on: “Nobody may be on the stage after midnight.” Nobody told them who was already there.";
+    const DEEP_UNLOCK = { 5: DEEP_KINDS };   // 🌀 Night 5 is how you get ALL the old ones
+    const FAST = { "Robo Fox": 0.7 }, LAST = Math.max(...Object.keys(NIGHTS).map(Number));   // 🦊 the fox moves sooner than the others
+    const REROLL = 5.7;   // 🎲 a failed roll (or a blocked door) tries again after 5.7 s
     const FLASH_COST = 3, DRAIN = 0.18, CAM_DRAIN = 0.3;
     const CAM_HOT = 8, CAM_COOL = 0.8;            // a camera overheats after 8 s on one room; cools 0.8 s per second off
     const DOORS = { L: [10, 110], R: [250, 350] };
@@ -4761,16 +4833,18 @@
     function start(n) {
       const cfg = NIGHTS[n];
       g = { state: "play", night: n, cfg, t: 0, battery: 100, cam: null, heat: Object.fromEntries(ROOMS.map((r) => [r, 0])), hot: new Set(), flashUntil: -1, flashSide: null, flashed: null, msg: "", msgUntil: 0,
-            robots: cfg.robots.map((k, i) => ({ kind: k, room: "Stage", next: rnd(4, 9) + i * 2.5, doorSince: null })) };
-      say(`Night ${n}, good luck! 🔦`, 3); buttons();
+            robots: cfg.robots.map((k, i) => ({ kind: k, room: "Stage", next: rnd(4, 9) + i * 2.5, doorSince: null })),
+            vent: cfg.vent ? { crawl: null, next: rnd(...cfg.ventEvery), shutUntil: 0 } : null, gold: cfg.gold ? { since: null, next: rnd(...cfg.goldEvery) } : null, turnUntil: 0, doorCd: { L: 0, R: 0 }, script: window.__BLIP_DEV ? (SPEECH[n] || []) : [], si: 0, line: null, lineUntil: 0 };
+      say(cfg.deep ? `Night ${n}. Unlimited power… but watch the vent. 🌀` : `Night ${n}, good luck! 🔦`, 3); buttons();
     }
     function flash(side) {
       if (g.state !== "play") return;
-      if (g.battery < FLASH_COST) { say("not enough battery to flash!"); return; }
-      g.battery -= FLASH_COST; g.cam = null; g.flashUntil = g.t + 0.4; g.flashSide = side;
+      if (g.t < g.turnUntil) { say("you're turned around!"); return; }
+      if (!g.cfg.deep && g.battery < FLASH_COST) { say("not enough battery to flash!"); return; }
+      if (!g.cfg.deep) g.battery -= FLASH_COST; g.cam = null; g.flashUntil = g.t + 0.4; g.flashSide = side;
       const hit = g.robots.filter((r) => r.room === "door_" + side);
       g.flashed = hit.length ? hit[0].kind : null;
-      for (const r of hit) { r.room = "Stage"; r.doorSince = null; r.next = g.t + g.cfg.interval * 1.3; }
+      for (const r of hit) { r.room = "Stage"; r.doorSince = null; r.next = g.t + g.cfg.interval * 1.3; g.doorCd[side] = g.t + (g.cfg.doorCd || 0); }
       say(hit.length ? `*clank clank* ${hit[0].kind} ran back to the stage!` : "nothing there… this time.");
       sfx("zap"); vibrate(12); buttons();
     }
@@ -4779,16 +4853,61 @@
       if (g.hot.has(room)) { say(`📷 the ${room} camera is still cooling down…`); return; }
       g.cam = room; buttons();
     }
+    function closeVent() {
+      if (g.state !== "play" || !g.vent) return;
+      if (g.t < g.turnUntil) { say("you're turned around!"); return; }
+      const v = g.vent;
+      if (v.crawl) { say(`*CLANG* the vent is shut. ${v.crawl.kind} slinked away.`); v.crawl = null; v.next = g.t + rnd(...g.cfg.ventEvery); v.shutUntil = g.t + 2.5; sfx("zap"); vibrate(15); }
+      else say("the vent is quiet…");
+    }
+    function turnAround() {
+      if (g.state !== "play" || !g.gold) return;
+      const o = g.gold;
+      if (o.since !== null) { o.since = null; o.next = g.t + rnd(...g.cfg.goldEvery); g.turnUntil = g.t + 1.2; say("you turned. He's gone… for now.", 2.5); sfx("pop"); }
+      else { g.turnUntil = g.t + 0.8; say("nothing behind you…"); }
+    }
     function won() {
       const first = g.night > save.nightsWon;
-      const unlock = D.groups.nightShift.find((k) => D.unlocks[k] === g.night);
-      g.newUnlock = unlock && !isUnlocked(unlock) ? unlock : null;
+      const list = DEEP_UNLOCK[g.night] || [(g.night === LAST && g.cfg.gold ? DEEP_BOSS : null) || CREW.find((k) => D.unlocks[k] === g.night)];
+      g.newUnlocks = list.filter((k) => k && !isUnlocked(k)); g.newUnlock = g.newUnlocks[0] || null;
+      if (g.newUnlock && (DEEP_UNLOCK[g.night] || g.newUnlock === DEEP_BOSS)) { save.merchKinds = save.merchKinds || []; for (const k of g.newUnlocks) if (!save.merchKinds.includes(k)) save.merchKinds.push(k); }
       save.nightsWon = Math.max(save.nightsWon, g.night);
-      g.state = "won"; reward(null, first ? 25 : 10); persist(true); sfx("fanfare"); vibrate([30, 40, 30]); buttons();
+      g.state = "won"; reward(null, first ? 25 : 10); persist(true); sfx("fanfare"); vibrate([30, 40, 30]);
+      if (window.__BLIP_DEV && g.night === LAST && g.cfg.gold) { const keep = g; g = { state: "cutscene", ct: 0, back: keep }; }
+      buttons();
     }
+    function endCut() { if (g.back) { g = g.back; g.state = "won"; } else g = { state: "menu" }; buttons(); }
+    function drawCut() {
+      const t = g.ct, open = Math.min(1, t / 2.5), close = Math.min(1, Math.max(0, (t - 35.5) / 2.5)), perf = t > 14 && t < 28;
+      const spr = (kind, col, x, y, sc) => drawGrid(c, grid(kind, col, { t: 0, face: perf ? "happy" : "normal" }), x, y, sc);
+      c.fillStyle = "#0a0712"; c.fillRect(0, 0, CW, CH);
+      c.fillStyle = "#2a1020"; c.fillRect(0, 24, CW, 168);
+      for (let i = 0; i < 7; i++) { c.fillStyle = i % 2 ? "#341428" : "#2a1020"; c.fillRect(i * 52, 24, 26, 168); }
+      if (t > 2) for (const [sx, col] of [[90, "rgba(255,230,150,"], [270, "rgba(255,200,120,"]]) {     // two spotlights, sweeping while they perform
+        const sw = perf ? Math.sin(t * 1.6 + sx) * 30 : 0; c.fillStyle = col + (perf ? ".22)" : ".14)");
+        c.beginPath(); c.moveTo(sx, 24); c.lineTo(sx - 50 + sw, 200); c.lineTo(sx + 50 + sw, 200); c.fill();
+      }
+      c.fillStyle = "#3a2a14"; c.fillRect(0, 192, CW, 20); c.fillStyle = "#2a1c0c"; c.fillRect(0, 212, CW, 10);
+      if (t > 16) { c.save(); c.globalAlpha = Math.min(0.7, (t - 16) / 3 * 0.7);
+        DEEP_KINDS.forEach((k, i) => spr(k, MIDNIGHT, 14 + i * 88, 118 + Math.sin(t * 4 + i) * 2 * (perf ? 1 : 0), 4)); c.restore(); }
+      const bob = perf ? Math.sin(t * 6) * 4 : 0, hx = -100 + (60 + 100) * Math.min(1, Math.max(0, (t - 0.5) / 2.5)), gx = 360 - (360 - 204) * Math.min(1, Math.max(0, (t - 1) / 3));
+      spr("Wind-Up Hare", 5, hx, 120 + bob, 6); spr(DEEP_BOSS, MIDNIGHT, gx, 120 - bob, 6);
+      if (t < 14) { c.save(); c.translate(hx - 4, 156); c.rotate(t * 3); c.fillStyle = "#ffd23a"; c.fillRect(-9, -2, 18, 4); c.fillRect(-2, -9, 4, 18); c.restore(); }
+      if (perf) for (let i = 0; i < 9; i++) { c.globalAlpha = 0.85; text(i % 2 ? "♪" : "♫", 30 + (i * 41) % 300, 190 - ((t * 34 + i * 23) % 130), 16, i % 3 ? "#ffd23a" : "#ff9fc8"); c.globalAlpha = 1; }
+      if (t > 14) { c.save(); c.globalAlpha = 0.85; ["Robo Bear", "Robo Bunny", "Robo Hen", "Robo Fox"].forEach((k, i) => spr(k, MIDNIGHT, 28 + i * 80, 236 + Math.sin(t * 4 + i * 2) * 3, 3)); c.restore(); }
+      const cw = Math.max(1 - open, close) * CW / 2 + 4; c.fillStyle = "#7a1424"; c.fillRect(0, 0, cw, 224); c.fillRect(CW - cw, 0, cw, 224); c.fillRect(0, 0, CW, 24);
+      const L = CUT.filter((l) => t >= l[0]).pop();
+      if (L && (t - L[0] < 5.5 || L === CUT[CUT.length - 1])) {
+        c.fillStyle = "rgba(8,6,14,.88)"; c.fillRect(8, 30, CW - 16, 48);
+        if (L[1]) text(L[1], CW / 2, 41, 10, L[1] === GB ? "#ffd23a" : "#9ad8ff", "center", 800);
+        wrap(L[2], CW / 2, L[1] ? 58 : 54, CW - 36, L[1] ? 10 : 18, "#f4e8d0", 13);
+      }
+    }
+    function _unused() {}
     function update(dt) {
       g.t += dt;
-      g.battery = Math.max(0, g.battery - (DRAIN + (g.cam ? CAM_DRAIN : 0)) * dt);
+      while (g.si < g.script.length && g.t >= g.script[g.si][0] * 6 * HOUR) { g.line = g.script[g.si++]; g.lineUntil = g.t + 7; sfx("pop"); }
+      if (!g.cfg.deep) g.battery = Math.max(0, g.battery - (DRAIN + (g.cam ? CAM_DRAIN : 0)) * dt);
       if (g.battery <= 0 && g.cam) { g.cam = null; say("the battery died… 🔋 lights out!", 4); buttons(); }
       for (const room of ROOMS) {                               // cameras heat up while watched and cool down while off
         if (room === g.cam) {
@@ -4799,6 +4918,16 @@
           if (g.heat[room] === 0 && g.hot.delete(room)) buttons();
         }
       }
+      if (g.vent) {                                             // 🌀 the vent: something crawls in. Close it in time!
+        const v = g.vent;
+        if (!v.crawl && g.t >= v.next && g.t >= v.shutUntil) { v.crawl = { kind: pick(g.cfg.vent), since: g.t }; say("*scrrrape…* something is in the vent! 🌀", 3); sfx("whoosh"); vibrate(20); }
+        else if (v.crawl && g.t - v.crawl.since > g.cfg.ventGrace) { g.state = "caught"; g.caughtBy = v.crawl.kind; sfx("boing"); vibrate(200); buttons(); return; }
+      }
+      if (g.gold) {                                             // 🐻 the Goldbear appears behind you. Turn around!
+        const o = g.gold;
+        if (o.since === null && g.t >= o.next) { o.since = g.t; const n = Math.min(LORE.length - 1, save.deepLore | 0); g.lore = LORE[n]; save.deepLore = Math.max(save.deepLore | 0, n + 1); persist(true); say("🐻 " + LORE[n], 5); sfx("whoosh"); vibrate([40, 30, 40]); }
+        else if (o.since !== null && g.t - o.since > g.cfg.goldGrace) { g.state = "caught"; g.caughtBy = DEEP_BOSS; sfx("boing"); vibrate(200); buttons(); return; }
+      }
       for (const r of g.robots) {
         if (r.room.startsWith("door")) {
           if (g.t - r.doorSince > g.cfg.grace) { g.state = "caught"; g.caughtBy = r.kind; sfx("boing"); vibrate(200); buttons(); return; }
@@ -4807,8 +4936,16 @@
         if (g.t < r.next) continue;
         r.next = g.t + g.cfg.interval * rnd(0.7, 1.3) * (FAST[r.kind] || 1);
         if (g.cam === r.room) continue;                         // being watched: frozen
-        if (Math.random() < g.cfg.chance) {
-          r.room = pick(NEXT[r.room]);
+        if (g.cfg.roll) { g.lastRoll = 1 + Math.floor(Math.random() * 10); if (g.lastRoll < g.cfg.roll) { r.next = g.t + REROLL; continue; } }   // 🎲 the new system: roll a d10, a 5 or above to move
+        else if (Math.random() >= g.cfg.chance) continue;
+        {
+          const to = pick(NEXT[r.room]);
+          if (to.startsWith("door") && g.cfg.doorCd) {
+            const side = to.slice(5);
+            if (g.t < g.doorCd[side] || g.robots.some((o) => o.room === to)) { if (g.cfg.roll) r.next = g.t + REROLL; continue; }     // that door is on cooldown / taken: wait in the hall
+            g.doorCd[side] = g.t + (g.cfg.doorCd || 0) + g.cfg.grace;
+          }
+          r.room = to;
           if (r.room.startsWith("door")) r.doorSince = g.t;
           else if (r.room.endsWith("Hall")) say("you hear clanking on the " + (r.room === "West Hall" ? "left…" : "right…"));
         }
@@ -4840,6 +4977,19 @@
         sprite("Blip", 150, 157, 3, "happy");
         c.fillStyle = "#ffd27a"; c.beginPath(); c.moveTo(206, 156); c.lineTo(226, 156); c.lineTo(232, 170); c.lineTo(200, 170); c.fill();
         c.fillStyle = "#8a7a9a"; c.fillRect(214, 170, 3, 26);
+      }
+      if (g.vent) {                                             // the vent grate above the desk
+        const cr = g.vent.crawl, shake = cr ? Math.sin(g.t * 40) * 1.5 : 0;
+        c.fillStyle = "#0a0912"; c.fillRect(218 + shake, 48, 36, 26); c.strokeStyle = cr ? "#ff4a5a" : "#3a3360"; c.lineWidth = 2; c.strokeRect(218 + shake, 48, 36, 26);
+        c.fillStyle = cr ? "#3a1a22" : "#1a1830"; for (let i = 0; i < 4; i++) c.fillRect(221 + shake, 52 + i * 6, 30, 3);
+        if (cr && Math.floor(g.t * 4) % 3 !== 0) { c.fillStyle = KINDS[cr.kind].colors[MIDNIGHT].e; c.fillRect(226 + shake, 58, 5, 5); c.fillRect(240 + shake, 58, 5, 5); }
+        text("VENT", 236, 82, 9, cr ? "#ff4a5a" : "#5a5380", "center", 700);
+      }
+      if (g.gold && g.gold.since !== null) {                    // 🐻 big, dark and golden, right behind the chair
+        const k = (g.t - g.gold.since) / g.cfg.goldGrace; c.save(); c.globalAlpha = 0.55 + 0.4 * Math.min(1, k);
+        sprite(DEEP_BOSS, CW / 2 - 60, 60 + Math.sin(g.t * 3) * 2, 7.5); c.restore();
+        text("BEHIND YOU", CW / 2, 150, 16, "#ffd23a");
+        if (g.lore) wrap(g.lore, CW / 2, 172, CW - 60, 9.5, "#f4e8b8", 12);
       }
       for (const side of ["L", "R"]) {
         const [x0, x1] = DOORS[side], flashing = g.t < g.flashUntil && g.flashSide === side;
@@ -4878,12 +5028,30 @@
       const hour = Math.floor(g.t / HOUR);
       text(`NIGHT ${g.night}`, 10, 14, 12, "#e8e4ff", "left");
       text(hour === 0 ? "12 AM" : `${hour} AM`, CW / 2, 14, 14, "#ffd23a");
-      const b = g.battery; c.strokeStyle = "#3a3360"; c.lineWidth = 2; c.strokeRect(CW - 104, 7, 60, 14);
+      const b = g.cfg.deep ? 100 : g.battery; c.strokeStyle = "#3a3360"; c.lineWidth = 2; c.strokeRect(CW - 104, 7, 60, 14);
       c.fillStyle = b > 50 ? "#5ad87a" : b > 20 ? "#ffd23a" : "#ff4a5a"; c.fillRect(CW - 102, 9, 56 * b / 100, 10);
-      text(`${Math.floor(b)}%`, CW - 8, 14, 11, "#e8e4ff", "right");
+      text(g.cfg.deep ? "∞" : `${Math.floor(b)}%`, CW - 8, 14, 11, "#e8e4ff", "right");
+      if (g.line && g.t < g.lineUntil) {
+        c.fillStyle = "rgba(8,6,14,.86)"; c.fillRect(8, 32, CW - 16, 44);
+        text(g.line[1] + ":", CW / 2, 42, 9.5, g.line[1] === GB ? "#ffd23a" : "#9ad8ff", "center", 800);
+        wrap(g.line[2], CW / 2, 58, CW - 36, 10, "#f4e8d0", 12);
+      }
       if (g.t < g.msgUntil) {
         c.fillStyle = "rgba(8,7,14,.9)"; c.fillRect(8, CH - 30, CW - 16, 24);
         text(g.msg, CW / 2, CH - 18, 11.5, "#e8e4ff", "center", 700);
+      }
+    }
+    function drawLore() {
+      c.fillStyle = "#16100a"; c.fillRect(0, 0, CW, CH);
+      let y;
+      if ((g.page | 0) === 0) {
+        text("🤖 THE NEWER MODELS", CW / 2, 24, 17, "#8ad8ff"); y = 50;
+        for (const n of [1, 2, 3, 4]) { if (save.nightsWon >= n) { const [k, t] = LORE_NEW[n]; text(k, CW / 2, y, 11, "#8ad8ff"); wrap(t, CW / 2, y + 14, CW - 36, 9.5, "#d8ecf6", 12); y += 52; } else { text("· · ·", CW / 2, y + 8, 12, "#3a4a5a"); y += 28; } }
+        if (save.nightsWon >= 4) wrap(LORE_RULE, CW / 2, y + 2, CW - 36, 9, "#9ab8c8", 11.5);
+      } else {
+        text("🐻 THE OLD CREW", CW / 2, 24, 17, "#ffd23a");
+        const n = Math.min(LORE.length, loreCount()); y = 54;
+        for (let i = 0; i < LORE.length; i++) { if (i < n) { wrap(LORE[i], CW / 2, y, CW - 40, 10, "#f4e8b8", 13); y += 30; } else { text("· · ·", CW / 2, y, 12, "#5a4a2a"); y += 22; } }
       }
     }
     function drawCaught() {
@@ -4897,34 +5065,51 @@
       text("6 AM 🌅", CW / 2, 34, 26, "#ffd23a");
       text(`You survived Night ${g.night}!`, CW / 2, 66, 15, "#e8e4ff");
       sprite(g.newUnlock || "Blip", CW / 2 - 40, 88, 5, "happy");
-      wrap(g.newUnlock ? `UNLOCKED: ${g.newUnlock}! Bring it to town from here or the 📖 Zoo.` : g.night === LAST ? "You beat every night. The whole crew is yours! 🏆" : "Blip is proud of you.",
+      if (window.__BLIP_DEV && LORE_NEW[g.night]) { c.fillStyle = "rgba(20,12,30,.9)"; c.fillRect(14, 196, CW - 28, 62); wrap(LORE_NEW[g.night][1], CW / 2, 210, CW - 44, 9.5, "#d8ecf6", 12); }
+      if (g.night === LAST && g.cfg.gold) { c.fillStyle = "rgba(20,12,30,.9)"; c.fillRect(14, 206, CW - 28, 50); wrap("“Thank you for turning around. They were never lost. They were looking for the stage.” 🐻", CW / 2, 225, CW - 50, 10, "#f4e8b8", 13); }
+      wrap(g.newUnlock ? (g.newUnlocks.length > 1 ? `UNLOCKED: ${g.newUnlocks.map((k) => k.replace("Robo ", "")).join(", ")}! Bring them to town from here or the 📖 Zoo.` : `UNLOCKED: ${g.newUnlock}! Bring it to town from here or the 📖 Zoo.`) : g.night === LAST ? "You beat every night. The whole crew is yours! 🏆" : "Blip is proud of you.",
            CW / 2, 175, CW - 40, 13, "#ffffff", 18);
     }
     function frame(ts) {
       if ($("nsSheet").hidden) { raf = null; return; }
       const t = ts / 1000, dt = Math.min(0.25, t - (last || t)) * speed; last = t;
       if (g.state === "play") update(dt);
+      if (g.state === "cutscene") { g.ct += dt; if (g.ct >= CUT_END) endCut(); }
       c.setTransform(cv.width / CW, 0, 0, cv.height / CH, 0, 0); c.imageSmoothingEnabled = false;
-      ({ menu: drawMenu, play: drawPlay, caught: drawCaught, won: drawWon })[g.state]();
+      ({ menu: drawMenu, play: drawPlay, caught: drawCaught, won: drawWon, lore: drawLore, cutscene: drawCut })[g.state]();
       raf = requestAnimationFrame(frame);
     }
 
     // ---- buttons under the screen
     function btn(label, fn, cls = "") { const b = document.createElement("button"); b.textContent = label; b.className = cls; b.onclick = fn; return b; }
     function buttons() {
-      const box = $("nsButtons"); box.innerHTML = "";
+      const box = $("nsButtons"); box.innerHTML = ""; let r2n = null;
       const row = () => { const r = document.createElement("div"); r.className = "nsRow"; box.appendChild(r); return r; };
       if (g.state === "menu") {
         const r = row();
         for (const n of Object.keys(NIGHTS).map(Number)) {
+          if (n === 5) { const note = document.createElement("div"); note.className = "nsRow"; box.appendChild(note); r2n = note; }
           const b = btn(`Night ${n}${n <= save.nightsWon ? " ✓" : ""}`, () => start(n), n === Math.min(save.nightsWon + 1, LAST) ? "primary" : "");
-          b.disabled = n > save.nightsWon + 1; r.appendChild(b);
+          const ownCrew = CREW.every((k) => isUnlocked(k)), ownAll = ownCrew && DEEP_KINDS.every((k) => isUnlocked(k));
+          b.disabled = n > save.nightsWon + 1 || (n >= 5 && !ownCrew) || (n === 6 && !ownAll);              // the new crew only after the old crew; the Goldbear only after everyone
+          (n >= 5 ? r2n : r).appendChild(b);
         }
+        if (window.__BLIP_DEV && (save.nightsWon > 0 || loreCount() > 0)) { const rl = row(); rl.appendChild(btn("📖 Robo lore", () => { g = { state: "lore", page: 0 }; buttons(); })); }
+      } else if (g.state === "cutscene") {
+        const rl = row(); rl.appendChild(btn("Skip ⏭", endCut));
+      } else if (g.state === "lore") {
+        const rl = row(); rl.appendChild(btn("◀ Back", menu, "primary"));
+        if (save.nightsWon >= LAST && (save.merchKinds || []).includes(DEEP_BOSS)) rl.appendChild(btn("🎭 Finale", () => { g = { state: "cutscene", ct: 0, back: null }; buttons(); }));
+        rl.appendChild(btn(g.page ? "🤖 Newer models" : "🐻 The old crew", () => { g.page = g.page ? 0 : 1; buttons(); }));
       } else if (g.state === "play") {
         const r = row();
         r.appendChild(btn("◀ FLASH", () => flash("L"), "flash"));
         r.appendChild(btn("🪑 Office", () => { g.cam = null; buttons(); }, g.cam ? "" : "on"));
         r.appendChild(btn("FLASH ▶", () => flash("R"), "flash"));
+        if (g.cfg.deep) {
+          const rd = row(); rd.appendChild(btn("🌀 CLOSE VENT", closeVent, "flash"));
+          if (g.cfg.gold) rd.appendChild(btn("↩ TURN AROUND", turnAround, "flash"));
+        }
         const r2 = row(); r2.classList.add("cams");
         ROOMS.forEach((room, i) => r2.appendChild(btn(`📷${i + 1}\n${room.replace(" Hall", "")}`, () => cam(room), g.cam === room ? "on" : g.hot.has(room) ? "hot" : "")));
       } else if (g.state === "caught") {
@@ -4932,9 +5117,9 @@
       } else {
         const r = row();
         if (g.newUnlock) {
-          const k = g.newUnlock;
-          r.appendChild(btn("Bring it to town 🐾", () => {
-            closeSheets(); const p = addPet(k, { color: MIDNIGHT, quiet: true }); if (p) say_(p, "*whirr* ...i'm free! hi!!", 4);
+          const ks = g.newUnlocks;
+          r.appendChild(btn(ks.length > 1 ? "Bring them to town 🐾" : "Bring it to town 🐾", () => {
+            closeSheets(); for (const k of ks) { const p = addPet(k, { color: MIDNIGHT, quiet: true }); if (p) say_(p, "*whirr* ...i'm free! hi!!", 4); }
           }, "primary"));
         } else if (g.night < LAST) r.appendChild(btn(`Night ${g.night + 1} ▶`, () => start(g.night + 1), "primary"));
         r.appendChild(btn("Menu", menu));
@@ -4951,7 +5136,7 @@
       const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * CW / r.width;
       if (x < DOORS.L[1] + 10) flash("L"); else if (x > DOORS.R[0] - 10) flash("R");
     });
-    return { open, start, flash, cam, state: () => g, setSpeed: (v) => { speed = v; } };
+    return { open, start, flash, cam, closeVent, turnAround, state: () => g, setSpeed: (v) => { speed = v; } };
   })();
   const say_ = say;
   $("nightBtn").onclick = () => NS.open();

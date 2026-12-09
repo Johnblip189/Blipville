@@ -69,8 +69,40 @@
   function say(s, sec = 3) { msg = s; msgUntil = t + sec; }
   // ---------------------------------------------------------------- scenes
   const spots = (room) => SPOT.map(([r, cx, feet], i) => r === room ? { id: "st" + i, x: cx - 15, y: feet - 40, w: 30, h: 42, tip: seen(i) ? "A statue" : "" } : null).filter(Boolean);
+  // 🎼 The music box (Puppet Master's way to Error 404): tap the box to wind it while the Night Shift crew, in their Classic colors, creep in to stop you. Tap them to fend them off.
+  const MB_TUNE = ["E5", "A5", "C6", "B5", "A5", "E5", "F5", "E5", "D#5", "E5"], NOTE = { C: 0, "C#": 1, D: 2, "D#": 3, E: 4, F: 5, "F#": 6, G: 7, "G#": 8, A: 9, "A#": 10, B: 11 };
+  const hz = (n) => 440 * Math.pow(2, (NOTE[n.slice(0, -1)] + 12 * (+n.slice(-1) + 1) - 69) / 12);
+  const MB_CREW = [{ k: "Robo Bear", c: "#8a5a3a" }, { k: "Robo Bunny", c: "#f0a0c0" }, { k: "Robo Hen", c: "#f0d050" }, { k: "Robo Fox", c: "#e87a2a" }];
+  let mb = null;      // { wind, robos[], next, lastT, note, won }
+  const MBX = 194, MBY = 126;
+  function mbSpots() { return mb && !mb.won ? mb.robos.map((r, i) => ({ id: "mr" + i, x: r.x - 9, y: r.y - 16, w: 18, h: 20, tip: "Fend it off!" })) : []; }
+  function mbTap() {
+    if (mb && !mb.won) { mb.wind = Math.min(1, mb.wind + 0.07); tone(hz(MB_TUNE[mb.note++ % MB_TUNE.length]), 0.5, "triangle", 0.07); return; }
+    const why = api && api.musicBoxReady ? api.musicBoxReady() : "The box is silent.";
+    if (why) { snd.whisper(); say(why, 6); return; }
+    mb = { wind: 0.05, robos: [], next: t + 1.2, lastT: t, note: 0, won: false }; say("Wind the box! Tap it, and fend off the crew.", 5);
+  }
+  function mbFend(i) { const r = mb && mb.robos[i]; if (!r) return; mb.robos.splice(i, 1); tone(220, 0.15, "square", 0.05, 200); }
+  function mbStep() {
+    if (!mb || mb.won) return; const dt = Math.min(0.1, t - mb.lastT); mb.lastT = t;
+    if (mb.wind < 1) mb.wind = Math.max(0, mb.wind - 0.028 * dt);
+    if (t >= mb.next) { const side = Math.random() < 0.5 ? -1 : 1, c = MB_CREW[Math.floor(Math.random() * 4)]; mb.robos.push({ x: side < 0 ? -8 : LW + 8, y: 138 + Math.random() * 18, c: c.c, k: c.k, v: 17 + Math.random() * 10 + mb.wind * 14 }); mb.next = t + Math.max(0.9, 2.6 - mb.wind * 1.4); }
+    for (let i = mb.robos.length - 1; i >= 0; i--) { const r = mb.robos[i], d = MBX - r.x; r.x += Math.sign(d) * r.v * dt; r.y += (MBY + 10 - r.y) * dt * 0.8;
+      if (Math.abs(d) < 12) { mb.robos.splice(i, 1); mb.wind = Math.max(0, mb.wind - 0.22); tone(90, 0.3, "sawtooth", 0.07, -40); say("It nibbled the key! The tune slips…", 2); } }
+    if (mb.wind >= 1) { mb.won = true; mb.robos = []; say("The tune plays through… and something answers.", 6); tone(660, 1.2, "triangle", 0.08); setTimeout(() => { if (api && api.musicBoxWin) api.musicBoxWin(); }, 1800); setTimeout(() => { mb = null; }, 4000); }
+  }
+  function mbDraw() {
+    // side table + box
+    R(g, 172, 132, 44, 4, "#3a2414"); R(g, 175, 136, 4, 14, "#2a180c"); R(g, 209, 136, 4, 14, "#2a180c");
+    R(g, 180, 120, 28, 12, "#7a4a2a"); R(g, 180, 118, 28, 4, "#9a6a3a"); R(g, 183, 122, 22, 1, "#c89a40");
+    const k = mb ? Math.sin(t * 6) * 3 * mb.wind : 0; R(g, 210, 123, 5, 2, "#c89a40"); R(g, 213 + k * 0.3, 119, 2, 8, "#c89a40");
+    if (hover === "mbox") { g.globalAlpha = 0.2; R(g, 176, 114, 36, 26, "#fff"); g.globalAlpha = 1; }
+    if (!mb) return; mbStep();
+    for (const r of mb.robos) { const bob = Math.abs(Math.sin(t * 8 + r.x)) * 1.5; R(g, r.x - 6, r.y - 12 - bob, 12, 12, r.c); R(g, r.x - 7, r.y - 15 - bob, 3, 4, r.c); R(g, r.x + 4, r.y - 15 - bob, 3, 4, r.c); R(g, r.x - 3, r.y - 9 - bob, 2, 2, "#ff2a3a"); R(g, r.x + 1, r.y - 9 - bob, 2, 2, "#ff2a3a"); R(g, r.x - 6, r.y - bob, 4, 2, "#222"); R(g, r.x + 2, r.y - bob, 4, 2, "#222"); }
+    R(g, 100, 6, 120, 8, "#120a1c"); R(g, 101, 7, 118 * mb.wind, 6, mb.won ? "#ffe08a" : "#e8b820"); g.fillStyle = "#f0e8ff"; g.font = "7px system-ui"; g.fillText("♪ wind the music box", 102, 22);
+  }
   const HOT = {
-    get hall() { return [{ id: "door", x: 38, y: 70, w: 44, h: 80, tip: "A little cellar door…" }, { id: "exit", x: 232, y: 66, w: 50, h: 84, tip: "Back outside" }, { id: "paint", x: 128, y: 34, w: 64, h: 50, tip: "A portrait" }, { id: "clock", x: 284, y: 40, w: 30, h: 70, tip: "A tall clock" }, ...spots("hall")]; },
+    get hall() { return [{ id: "door", x: 38, y: 70, w: 44, h: 80, tip: "A little cellar door…" }, { id: "exit", x: 232, y: 66, w: 50, h: 84, tip: "Back outside" }, { id: "paint", x: 128, y: 34, w: 64, h: 50, tip: "A portrait" }, { id: "clock", x: 284, y: 40, w: 30, h: 70, tip: "A tall clock" }, { id: "mbox", x: 176, y: 114, w: 36, h: 26, tip: "A music box" }, ...spots("hall"), ...mbSpots()]; },
     get tunnel() { return [{ id: "back", x: 0, y: 40, w: 36, h: 110, tip: "Back up" }, { id: "fwd", x: 284, y: 40, w: 36, h: 110, tip: "Further down" },
       ...SINS.map((s, i) => ({ id: "sin" + i, x: 46 + i * 33, y: 56, w: 24, h: 30, tip: "A plaque" })), ...spots("tunnel")]; },
     get fountain() { return [{ id: "back", x: 0, y: 40, w: 36, h: 110, tip: "Back" }, { id: "water", x: 100, y: 78, w: 120, h: 70, tip: "The water" }, ...spots("fountain")]; },
@@ -141,6 +173,7 @@
         g.strokeStyle = "#c89a40"; g.lineWidth = 2; g.beginPath(); g.moveTo(138 + sw, 14); g.quadraticCurveTo(160, 22, 182 + sw, 14); g.stroke(); R(g, 158 + sw / 2, 8, 4, 8, "#c89a40");
         for (const cx of [140, 160, 180]) { R(g, cx + sw - 1, 9, 2, 4, "#e8e0d0"); glow(cx + sw, 8, 14, "255,190,90", 0.4 * k); R(g, cx + sw - 1, 6, 2, 3, "#ffe08a"); }
         candle(100, 100, k); candle(218, 100, k * 0.9 + 0.1 * Math.sin(t * 11));
+        mbDraw();
         glow(110, 104, 60, "255,170,70", 0.1 * k); motes(26); statues("hall"); vign(0.62);
       },
       tunnel() {
@@ -206,6 +239,7 @@
     if (h.startsWith("st")) return tapStatue(+h.slice(2));
     if (scene === "hall") {
       if (h === "exit") go("__close"); else if (h === "door") { snd.creak(); go("tunnel"); }
+      else if (h === "mbox") mbTap(); else if (h.startsWith("mr")) mbFend(+h.slice(2));
       else if (h === "paint") { snd.whisper(); say("The portrait’s eyes follow you. Then it blinks.", 3); }
       else if (h === "clock") { snd.click(); if (api.clock && api.clock()) { say("Thirteen strokes. The hall goes dark…", 3); setTimeout(close, 1100); } else say("The clock ticks. Somewhere, something ticks back.", 3); }
     } else if (scene === "tunnel") {
@@ -250,6 +284,6 @@
     api.setOpen(true); snd.creak(); raf = requestAnimationFrame(frame);
     const got = (api.check && api.check()) || []; if (got.length) say("🪨 You earned the " + got.join(" and ") + " Stone! Find its statue and place it.", 7);
   }
-  function close() { open = false; beam = null; cancelAnimationFrame(raf); const w = $("manorW"); if (w) w.hidden = true; api.setOpen(false); }
-  window.BlipManor = { init: (a) => { api = a; }, open: openManor, close, isOpen: () => open, SINS: SINS.map((s) => s.id), debug: { go: (s) => { scene = s; }, scene: () => scene, tap } };
+  function close() { open = false; beam = null; mb = null; cancelAnimationFrame(raf); const w = $("manorW"); if (w) w.hidden = true; api.setOpen(false); }
+  window.BlipManor = { init: (a) => { api = a; }, open: openManor, close, isOpen: () => open, SINS: SINS.map((s) => s.id), debug: { mb: () => mb, go: (s) => { scene = s; }, scene: () => scene, tap } };
 })();

@@ -6652,7 +6652,7 @@ class Blip:
             else:
                 self.gift_menu.add_command(label="🔒 ???  (a limited-time gift)", state="disabled")
         self.menu.entryconfigure(self.hearts_entry, label=f"💖 {self.app.hearts()} hearts")
-        self.menu.entryconfigure(self.eye_entry, label=f"💡 Eyes light up at night: {'on' if self.eye_light else 'off'}",
+        self.menu.entryconfigure(self.eye_entry, label=f"💡 Eyes light up at night: {['off', 'light underneath', 'bright glow'][int(self.eye_light)]}",
                                  state="normal" if self.robo_classic() else "disabled")
         lv = bond_level(self.bond)
         self.menu.entryconfigure(self.bond_entry, label=f"💞 {self.name} is your {BOND_TITLES[lv - 1]}"
@@ -6920,8 +6920,8 @@ class Blip:
         return self.kind in ROBOTS and cols[self.palette % len(cols)].get("name") == "Classic"
 
     def toggle_eye_light(self):
-        self.eye_light = not self.eye_light
-        self.say("my eyes are glowing 💡" if self.eye_light else "lights out.", 2.5)
+        self.eye_light = (int(self.eye_light) + 1) % 3                # 0 off, 1 light underneath, 2 bright glow
+        self.say(["lights out.", "my eyes are glowing 💡", "BRIGHT EYES ✨"][self.eye_light], 2.5)
         self.app.save_town()
 
     def draw_eye_light(self, c, now, x0, y0):
@@ -6940,6 +6940,12 @@ class Blip:
         for ex in (4, 10):
             cx = x0 + (ex + 1 + lx + dx) * SCALE                  # the centre of the 2x2 eye
             cy = y0 + (6 + ly + dy + shift) * SCALE
+            if self.eye_light == 2:                               # ✨ bright: the eyes themselves blaze
+                for i, a in ((3, 0.10), (2, 0.18), (1, 0.3)):
+                    kw = {"alpha": a * pulse} if isinstance(c, PixelCanvas) else {"stipple": "gray25" if i > 1 else "gray50"}
+                    c.create_rectangle(cx - i * SCALE, cy - i * SCALE, cx + i * SCALE, cy + i * SCALE, fill=e, outline="", tags=("pet",), **kw)
+                c.create_rectangle(cx - SCALE, cy - SCALE, cx + SCALE, cy + SCALE, fill="#ffffff", outline="", tags=("pet",))
+                continue
             for i, a in ((3, 0.10), (2, 0.14), (1, 0.2)):         # the light sits underneath the eye and washes up over the face
                 half, uy = i * SCALE, cy + 1.5 * SCALE
                 kw = {"alpha": a * pulse} if isinstance(c, PixelCanvas) else {"stipple": "gray25" if i > 1 else "gray50"}
@@ -12811,7 +12817,7 @@ class App:
     def town_snapshot(self):
         return [{"kind": p.kind, "color": p.palette, "name": p.name, "hat": getattr(p, "hat", None), "hat2": p.hat2,
                  "tints": {n: t for n, t in p.tints.items() if t},
-                 "hunger": round(p.hunger), "energy": round(p.energy), "bond": round(p.bond), "eye_light": bool(p.eye_light)} for p in self.pets]
+                 "hunger": round(p.hunger), "energy": round(p.energy), "bond": round(p.bond), "eye_light": int(p.eye_light)} for p in self.pets]
 
     def save_town(self):
         town = self.town_snapshot()
@@ -12839,7 +12845,7 @@ class App:
             pet.hunger = min(100.0, float(t.get("hunger", 10)) + hours_away * 8)    # they got peckish while you were away
             pet.energy = float(t.get("energy", 100))
             pet.bond = float(t.get("bond", 0))
-            pet.eye_light = bool(t.get("eye_light"))
+            pet.eye_light = 1 if t.get("eye_light") is True else (int(t.get("eye_light") or 0) % 3)
             pet.say(random.choice(["i'm back!", "missed you!", "*stretches* hi again!", "good to see you!"]), 3)
             back += 1
         return back

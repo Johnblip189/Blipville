@@ -1644,6 +1644,15 @@
     sprite: (c, k, cx, cy, sc) => drawGrid(c, grid(k, 0, { state: "idle", t: 0 }), Math.round(cx - 8 * sc), Math.round(cy - 6.5 * sc), sc),
     has: (k) => isUnlocked(k), found: (k) => { save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(k)) save.merchKinds.push(k); const p = addPet(k, { quiet: true }); sfx("fanfare"); vibrate([20, 30, 20, 30, 40]); persist(true); toast(`⏳ ${k} joined your town!`, 4); if (p) say(p, pick(KINDS[k].lines), 4); },
     egg: () => { if (save.timeEgg) return false; save.timeEgg = true; save.hearts += 10; persist(true); updateHearts(true); return true; } });
+  const arcadeOK = () => { try { return !!window.__BLIP_DEV || isCreator() || isMod() || !!localStorage.getItem("blipville-early-code"); } catch (e) { return false; } };   // 🕹️ creators, mods and testers only
+  const arcadeInit = () => { if (window.BlipArcade && arcadeOK()) window.BlipArcade.init({ data: D, MIRROR: "Owner's Mirrorshade", muted: () => false, setOpen: (v) => { skyCutOpen = v; }, closeSheets, persist, toast: (t) => toast(t, 4),
+    ok: (k) => !!KINDS[k] && !PARKED.has(k), owned: (k) => !window.__BLIP_DEV && isUnlocked(k), today: () => localDay(), hearts: () => save.hearts, state: () => (save.arcade = save.arcade || {}),
+    hasSkin: (k, n) => !window.__BLIP_DEV && (save.skins || []).includes(`${k}:${n}`), colorOf: (k, n) => KINDS[k] ? KINDS[k].colors.findIndex((c) => c.name === n) : -1,
+    spend: (n) => { if (save.hearts < n) return false; save.hearts -= n; updateHearts(true); persist(true); return true; },
+    draw: (c, kind, color, x, y, sc) => drawGrid(c, grid(kind, color, { t: 0, state: "idle" }), x - 8 * sc, y - 6 * sc, sc),
+    awardKind: (k) => { save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(k)) save.merchKinds.push(k); if (!pets.some((p) => p.kind === k)) { const g = addPet(k, { quiet: true }); if (g) say(g, pick(KINDS[k].lines), 4); } persist(true); },
+    awardSkin: (k, n, withKind) => { save.skins = save.skins || []; const key = `${k}:${n}`; if (!save.skins.includes(key)) save.skins.push(key); if (withKind) { save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(k)) save.merchKinds.push(k); if (!pets.some((p) => p.kind === k)) addPet(k, { quiet: true }); } persist(true); } }); };
+  arcadeInit();
   if ($("devTime")) $("devTime").onclick = () => { closeSheets(); if (window.BlipTime) window.BlipTime.open(); };
   const dayStamp = () => new Date().toISOString().slice(0, 10);
   const founderPlaced = () => (save.founderPlaced = save.founderPlaced || {});
@@ -2323,6 +2332,10 @@
 
   // ------------------------------------------------------------------ the Arena ⚔️ (same rules and battle codes as the desktop app)
   const AR = D.arena || { stats: {}, types: {}, beats: {}, rivals: [] };
+  if (window.__BLIP_DEV && AR.stats.Vengecko) {       // 🦎 Vengecko's big buff: much tougher, a new Implode move, and the Second Chance passive (dev only for now)
+    const v = AR.stats.Vengecko; v.hp = 150; v.atk = 27; v.spd = 13; v.passive = "secondChance";
+    if (!v.moves.some((m) => m.name === "Implode")) v.moves.splice(3, 0, { name: "Implode", type: "volt", power: 2.1, acc: 0.85, recoil: 0.3 });
+  }
   const PXI = {};                                         // pixel icons for drawing on canvases
   const pxIcon = (n) => { if (!PXI[n]) { PXI[n] = new Image(); PXI[n].src = `icons/px/${n}.png`; } return PXI[n]; };
   const pxImg = (n) => { const i = doc().createElement("img"); i.className = "px"; i.src = `icons/px/${n}.png`; i.alt = ""; return i; };
@@ -2479,8 +2492,11 @@
     let back = 0;
     if (dfn.braced) { back = Math.round(dmg * 0.8); dmg = Math.max(1, Math.round(dmg * 0.4)); dfn.braced = false; if (1 - side === 0) b.st.counters++; att.hp = Math.max(1, att.hp - back); }   // 🛡️ Shield Counter: take less, give some back
     if (m.ohko) { dmg = Math.max(dmg, dfn.hp); dodNote += " · ONE SHOT!"; }                // ⚔️ Slash EX one-shots
+    let passNote = "";
+    if (fst(dfn).passive === "secondChance" && !dfn.chanceUsed && dfn.hp - dmg <= 0 && dfn.hp > 1) { dmg = dfn.hp - 1; dfn.chanceUsed = true; passNote = ` · 🦎 Second Chance! ${dfn.kind} hangs on with 1 HP`; }   // 🔁 passive: survive the first would-be KO each fight
     dfn.hp = Math.max(0, dfn.hp - dmg); b.last = [side, dmg, mult];
-    let sinNote = "";
+    if (m.recoil) { const rb = Math.max(1, Math.round(dmg * m.recoil)); att.hp = Math.max(1, att.hp - rb); passNote += ` · it hurt itself for ${rb}`; }
+    let sinNote = passNote;
     if (att.sinOn) {                                                                         // 😈 it can hurt itself, and some sins steal
       if (sinS("greed")) { const st = Math.max(1, Math.round(dmg * 0.25 * sinS("greed"))); att.hp = Math.min(att.max, att.hp + st); sinNote += ` · stole ${st} HP!`; }
       if (Math.random() < [0, 0.12, 0.2, 0.28][ph] + 0.15 * sinS("wrath")) { const hurt = Math.max(1, Math.round(dmg * 0.35)); att.hp = Math.max(1, att.hp - hurt); sinNote += ` · it hurt ITSELF for ${hurt}!`; }
@@ -3919,6 +3935,7 @@
       sfx("fanfare"); $("secretMsg").textContent = fresh.length ? `🐻 The old crew is back: ${fresh.length} of 5 joined your town.${fresh.length < all.length && pets.length >= maxPets() ? " Make room and enter the code again for the rest." : ""}` : "🐻 The old crew is already with you."; persist(true);
     } else if (merchPrefix(code)) await redeemMerch(code);
     else $("secretMsg").textContent = "Hmm, that code doesn't do anything.";
+    arcadeInit();
   };
   // 🎟️ merch codes (same rules as blip.pyw): only a slow fingerprint of each code is known, never the code itself
   const MERCH = D.merch || { items: {}, hashes: [] };

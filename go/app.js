@@ -3867,7 +3867,7 @@
   }
   // ⭐ secret codes (creator code; early access codes work here too) and the creator's dev sheet
   const RIVAL_CODES = {"ff1c6169190dda01abb759379fb70c81b007083542dfdc3f86861b900fdb8b3c": ["Fox", "Rae's Fox"], "5cc059d75501ecba15a5d32f1deb4e714ea79bdd80d190405fcedf21da7deb0c": ["Phoenix", "Rex's Phoenix"], "bf3c2595c25dc17001bd9a3a4f95f49dd52bd14cadc64b9abff704d5df47126b": ["Dragon", "Coco's Dragon"], "e21c88f07c8a2cdbb97d05a051482fa730edc81bc0da4d068fcc799126c45948": ["Ghost Captain", "Nyx's Captain"], "f80527df85bdbdd4e990884f50b48a198aef93567c79ccb79fbdd0c50a471ea7": ["Tidal Titan", "Kai's Titan"], "d366434aa75a0135bb1ecca0d156285fe3b28f62f906a199b608cf081af917ce": ["Puppet Box", "Master's Box"]};
-  const MIDNIGHT_I = 3, OLD_ROBO_CODES = {"a9528c25796e99d7ca1428cef61603470831029996fab4406369365f390a91e8": "Robo Lamb", "6969b0f7352ce6055e987245cf456cdc8b857ed7bca622ffcb884fab38bf6511": "Robo Duck", "a2cdccaa0cbb75e51c018680e36847478675415a117e133ca16b2e0794cdcd1c": "Robo Wolf", "793c9fef2de1cd7a8ba80e15b8ec5549a9e4b7c6bfc54fc25340b6f52771df5a": "Robo Moth", "68ad87dc8d87189b918b34ff497fbfb909fc4acd926c8310e350f94067bd00e0": "Robo Goldbear"};
+  const MIDNIGHT_I = 3, OLD_ROBO_CODE = "a4829adf71f8ce4f86375ce9ba108c74697013de704e46ae26dfc16b097c31c6";
   const ANUBIS_HASHES = ["25083715e0e3d9aa1f195ff4e84ca852274905fc11384fabee679d44c2044b9d", "aa5dffe2bd6b03cf200b24a7012078aedd0069a1a4473797b090a8527682d7ea", "81d63773ef59403a470718f2be856e7e0ceeaec07b82f0007c1d54f6b684f33d"];
   $("secretGo").onclick = async () => {
     const code = normCode($("secretCode").value);
@@ -3913,13 +3913,10 @@
       const g = own ? null : addPet(kind, { name: tag, quiet: true });
       sfx("fanfare"); $("secretMsg").textContent = g ? `🥊 ${tag} joins your town!` : own ? `🥊 ${tag} is already with you.` : "Your town is full. Make room first!";
       if (g) { say(g, "*wears a little owner's tag*", 4); setFace(g, "happy", 2); burst(g, "heart", 8); } persist(true);
-    } else if (window.__BLIP_DEV && OLD_ROBO_CODES[h]) {                                                                      // 🐻 the old animatronics are code exclusives (only the hashes live here)
-      const kind = OLD_ROBO_CODES[h], mk = save.merchKinds = save.merchKinds || [];
-      if (kind === DEEP_BOSS && !DEEP_KINDS.every((k) => mk.includes(k))) { $("secretMsg").textContent = "🐻 He only answers once the rest of the old crew is with you."; return; }
-      const own = pets.some((p) => p.kind === kind); if (!mk.includes(kind)) mk.push(kind);
-      const g = own ? null : addPet(kind, { color: MIDNIGHT_I, quiet: true });
-      sfx("fanfare"); $("secretMsg").textContent = g ? `🐻 ${kind} is yours.` : own ? `🐻 ${kind} is already with you.` : "Your town is full. Make room first!";
-      if (g) { say(g, "*whirr* ...i'm free.", 4); burst(g, "heart", 8); } persist(true);
+    } else if (window.__BLIP_DEV && h === OLD_ROBO_CODE) {                                                                      // 🐻 one code: all five old animatronics (only the hash lives here)
+      const mk = save.merchKinds = save.merchKinds || [], all = [...DEEP_KINDS, DEEP_BOSS], fresh = [];
+      for (const k of all) { if (!mk.includes(k)) mk.push(k); if (!pets.some((p) => p.kind === k)) { const g = addPet(k, { color: MIDNIGHT_I, quiet: true }); if (g) { fresh.push(g); say(g, "*whirr* ...i'm free.", 4); burst(g, "heart", 8); } } }
+      sfx("fanfare"); $("secretMsg").textContent = fresh.length ? `🐻 The old crew is back: ${fresh.length} of 5 joined your town.${fresh.length < all.length && pets.length >= maxPets() ? " Make room and enter the code again for the rest." : ""}` : "🐻 The old crew is already with you."; persist(true);
     } else if (merchPrefix(code)) await redeemMerch(code);
     else $("secretMsg").textContent = "Hmm, that code doesn't do anything.";
   };

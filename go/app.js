@@ -1304,9 +1304,11 @@
     if (!p.eyeLight || !roboClassic(p) || !isNight() || p.state === "sleep") return;
     const K = KINDS[p.kind], pal = K.colors[p.color % K.colors.length], col = [1, 3, 5].map((i) => parseInt(pal.e.slice(i, i + 2), 16)).join(","), cy = top + (K.eyes + 1 + shift) * S, pulse = 0.8 + 0.2 * Math.sin(t * 3 + p.x * 0.01);
     ctx.save(); ctx.globalCompositeOperation = "lighter";
-    for (const ex of [5, 11]) { const cx = left + (ex + (K.dx || 0)) * S, r = 3.4 * S, gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-      gr.addColorStop(0, `rgba(${col},${0.8 * pulse})`); gr.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gr; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-      ctx.fillStyle = `rgba(255,255,255,${0.75 * pulse})`; ctx.fillRect(Math.round(cx - S), Math.round(cy - S), S * 2, S * 2); }
+    const rgb = col.split(",").map(Number), lit = rgb.map((v) => Math.min(255, Math.round(v + (255 - v) * 0.35))).join(",");
+    for (const ex of [5, 11]) { const cx = left + (ex + (K.dx || 0)) * S, ey = cy - S * 0.5;
+      const r = 3.6 * S, uy = cy + S * 1.6, gr = ctx.createRadialGradient(cx, uy, 0, cx, uy, r);               // the light sits underneath the eye and washes up and out over the face
+      gr.addColorStop(0, `rgba(${col},${0.5 * pulse})`); gr.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gr; ctx.fillRect(cx - r, uy - r, r * 2, r * 2);
+      ctx.fillStyle = `rgba(${lit},${0.85 * pulse})`; ctx.fillRect(Math.round(cx - S), Math.round(ey - S * 0.5), S * 2, S * 2); }                // the eye itself still looks like the eye, just lit
     ctx.restore();
   }
   function drawEyeGlow(p, t, left, top, shift) {

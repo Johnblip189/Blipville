@@ -4803,6 +4803,7 @@
     const LORE_RULE = "All four of the newer models share one order from the day they were switched on: “Nobody may be on the stage after midnight.” Nobody told them who was already there.";
     const DEEP_UNLOCK = { 5: DEEP_KINDS };   // 🌀 Night 5 is how you get ALL the old ones
     const FAST = { "Robo Fox": 0.7 }, LAST = Math.max(...Object.keys(NIGHTS).map(Number));   // 🦊 the fox moves sooner than the others
+    const REROLL = 5.7;   // 🎲 a failed roll (or a blocked door) tries again after 5.7 s
     const FLASH_COST = 3, DRAIN = 0.18, CAM_DRAIN = 0.3;
     const CAM_HOT = 8, CAM_COOL = 0.8;            // a camera overheats after 8 s on one room; cools 0.8 s per second off
     const DOORS = { L: [10, 110], R: [250, 350] };
@@ -4931,13 +4932,13 @@
         if (g.t < r.next) continue;
         r.next = g.t + g.cfg.interval * rnd(0.7, 1.3) * (FAST[r.kind] || 1);
         if (g.cam === r.room) continue;                         // being watched: frozen
-        if (g.cfg.roll) { g.lastRoll = 1 + Math.floor(Math.random() * 10); if (g.lastRoll < g.cfg.roll) continue; }   // 🎲 the new system: roll a d10, a 5 or above to move
+        if (g.cfg.roll) { g.lastRoll = 1 + Math.floor(Math.random() * 10); if (g.lastRoll < g.cfg.roll) { r.next = g.t + REROLL; continue; } }   // 🎲 the new system: roll a d10, a 5 or above to move
         else if (Math.random() >= g.cfg.chance) continue;
         {
           const to = pick(NEXT[r.room]);
           if (to.startsWith("door") && g.cfg.doorCd) {
             const side = to.slice(5);
-            if (g.t < g.doorCd[side] || g.robots.some((o) => o.room === to)) continue;     // that door is on cooldown / taken: wait in the hall
+            if (g.t < g.doorCd[side] || g.robots.some((o) => o.room === to)) { if (g.cfg.roll) r.next = g.t + REROLL; continue; }     // that door is on cooldown / taken: wait in the hall
             g.doorCd[side] = g.t + (g.cfg.doorCd || 0) + g.cfg.grace;
           }
           r.room = to;

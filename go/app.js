@@ -312,7 +312,7 @@
   function persist(now = false) {
     if (frozen) return;
     const write = () => {
-      save.pets = pets.map((p) => ({ kind: p.kind, color: p.color, name: p.name, hat: p.hat || null, hat2: p.hat2 || null, fx: p.fx || null, gen: p.gen, trait: p.trait, pc: p.pc || null, prism: !!p.prism, pal: p.pal || null, tints: p.tints || {}, hunger: Math.round(p.hunger), energy: Math.round(p.energy), bond: Math.round(p.bond || 0), sin: p.sin || null, sin2: p.sin2 || null, od: p.od | 0 }));
+      save.pets = pets.map((p) => ({ kind: p.kind, color: p.color, name: p.name, hat: p.hat || null, hat2: p.hat2 || null, fx: p.fx || null, gen: p.gen, trait: p.trait, pc: p.pc || null, prism: !!p.prism, eyeLight: !!p.eyeLight, pal: p.pal || null, tints: p.tints || {}, hunger: Math.round(p.hunger), energy: Math.round(p.energy), bond: Math.round(p.bond || 0), sin: p.sin || null, sin2: p.sin2 || null, od: p.od | 0 }));
       save.lastSeen = Date.now();
       try {
         const prev = localStorage.getItem(SAVE_KEY);
@@ -1297,6 +1297,18 @@
     if (t >= EYEGLOW.until) return 0;
     const u = (EYEGLOW.until - t) / 7; return Math.max(0, Math.min(1, (1 - u) * 5, u * 5));
   }
+  // 💡 the robos' 🍬 Classic color can light its eyes up at night (a toggle on the pet sheet)
+  const ROBO_KINDS = new Set(D.roboScenes || ["Robo Bear", "Robo Bunny", "Robo Hen", "Robo Fox"]);
+  const roboClassic = (p) => ROBO_KINDS.has(p.kind) && ((KINDS[p.kind].colors[p.color % KINDS[p.kind].colors.length] || {}).name === "Classic");
+  function drawRoboLight(p, t, left, top, shift) {
+    if (!p.eyeLight || !roboClassic(p) || !isNight() || p.state === "sleep") return;
+    const K = KINDS[p.kind], pal = K.colors[p.color % K.colors.length], col = [1, 3, 5].map((i) => parseInt(pal.e.slice(i, i + 2), 16)).join(","), cy = top + (K.eyes + 1 + shift) * S, pulse = 0.8 + 0.2 * Math.sin(t * 3 + p.x * 0.01);
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (const ex of [5, 11]) { const cx = left + (ex + (K.dx || 0)) * S, r = 3.4 * S, gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      gr.addColorStop(0, `rgba(${col},${0.8 * pulse})`); gr.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gr; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      ctx.fillStyle = `rgba(255,255,255,${0.75 * pulse})`; ctx.fillRect(Math.round(cx - S), Math.round(cy - S), S * 2, S * 2); }
+    ctx.restore();
+  }
   function drawEyeGlow(p, t, left, top, shift) {
     const e = eyeGlow(t); if (!e || p.state === "sleep") return;
     const K = KINDS[p.kind], x = K.xeyes ? [5.5, 10.5] : [5, 11], cy = top + ((K.eyes + (K.xeyes ? 0.5 : 1)) + shift) * S;
@@ -1349,7 +1361,7 @@
              soul, soul ? ghostAlpha(t, p.x * 0.01) * 0.75 : 1);
     ctx.globalAlpha = 1;
     const shiftH = (p.state === "sleep" || t < p.squashUntil) ? 1 : 0;
-    drawEyeGlow(p, t, left, top, shiftH);
+    drawEyeGlow(p, t, left, top, shiftH); drawRoboLight(p, t, left, top, shiftH);
     const hatTop = Math.min(0, ...worn(p).map(([n, tint]) => drawHat(ctx, p.kind, n, left, top, S, shiftH, tint)));
     // particles
     p.particles = p.particles.filter((q) => t - q.born < q.life);
@@ -2212,6 +2224,8 @@
       });
       tintBox.appendChild(row);
     }
+    const el = $("eyeLightBtn"); el.hidden = !roboClassic(p); el.textContent = `💡 Eyes light up at night: ${p.eyeLight ? "on" : "off"}`;
+    el.onclick = () => { p.eyeLight = !p.eyeLight; sfx("pop"); say(p, p.eyeLight ? "my eyes are glowing 💡" : "lights out.", 2.5); persist(true); openPetSheet(p); };
     const s2 = $("slot2Btn");
     s2.hidden = !!save.slot2; s2.textContent = `🔓 Unlock a 2nd accessory slot · ${D.slot2Cost || 50} 💖 (wear a hat + glasses or a scarf)`;
     s2.onclick = () => {
@@ -4455,7 +4469,7 @@
     for (const s of save.pets) {
       if (!KINDS[s.kind] || !(isUnlocked(s.kind) || WORLD_OF[s.kind])) continue;   // world Blips you had stay yours
       const p = makePet(s.kind, s.color, s.name);
-      p.hunger = Math.min(100, (s.hunger ?? 10) + away * 8); p.energy = s.energy ?? 100; p.hat = s.hat || null; p.hat2 = save.slot2 ? (s.hat2 || null) : null; p.tints = s.tints || {}; p.fx = s.fx || null; p.gen = GENDERS[s.gen] ? s.gen : rollGender(); p.trait = TRAITS[s.trait] ? s.trait : pick(TRAIT_IDS); p.pc = Array.isArray(s.pc) && s.pc.length === 2 && s.pc.every((c) => /^#[0-9a-f]{6}$/i.test(c)) ? s.pc : null; p.prism = !!s.prism; p.pal = s.pal && typeof s.pal === "object" ? Object.fromEntries(Object.entries(s.pal).filter(([k, v]) => k.length === 1 && /^#[0-9a-f]{6}$/i.test(v))) : null; p.bond = +s.bond || 0; p.sin = SIN_OK.includes(s.sin) ? s.sin : null; p.sin2 = p.sin && SIN_OK.includes(s.sin2) && s.sin2 !== p.sin ? s.sin2 : null; p.od = Math.max(0, Math.min(3, s.od | 0));
+      p.hunger = Math.min(100, (s.hunger ?? 10) + away * 8); p.energy = s.energy ?? 100; p.hat = s.hat || null; p.hat2 = save.slot2 ? (s.hat2 || null) : null; p.tints = s.tints || {}; p.fx = s.fx || null; p.gen = GENDERS[s.gen] ? s.gen : rollGender(); p.trait = TRAITS[s.trait] ? s.trait : pick(TRAIT_IDS); p.pc = Array.isArray(s.pc) && s.pc.length === 2 && s.pc.every((c) => /^#[0-9a-f]{6}$/i.test(c)) ? s.pc : null; p.prism = !!s.prism; p.eyeLight = !!s.eyeLight; p.pal = s.pal && typeof s.pal === "object" ? Object.fromEntries(Object.entries(s.pal).filter(([k, v]) => k.length === 1 && /^#[0-9a-f]{6}$/i.test(v))) : null; p.bond = +s.bond || 0; p.sin = SIN_OK.includes(s.sin) ? s.sin : null; p.sin2 = p.sin && SIN_OK.includes(s.sin2) && s.sin2 !== p.sin ? s.sin2 : null; p.od = Math.max(0, Math.min(3, s.od | 0));
       pets.push(p);
     }
   }

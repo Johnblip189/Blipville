@@ -4777,8 +4777,9 @@
     };
     if (window.__BLIP_DEV) {                                  // 🌙 the deep nights: the OLD animatronics (slower, but much more aggressive), a vent to close, and the Goldbear behind you
       const L = DEEP_KINDS;
-      NIGHTS[5] = { robots: L, interval: 5.8, chance: 0.95, grace: 1.1, deep: true, vent: L, ventEvery: [20, 30], ventGrace: 4.6 };   // 🌀 all four old ones; the vent is a rare event, not spam
-      NIGHTS[6] = { robots: L, interval: 5.4, chance: 0.97, grace: 1.0, deep: true, vent: L, ventEvery: [22, 32], ventGrace: 4.4, gold: true, goldEvery: [12, 19], goldGrace: 3.0 };
+      for (const n of [1, 2, 3, 4]) NIGHTS[n].doorCd = 3;     // ⏱️ a door has a cooldown: nobody else steps up for a few seconds after the last one
+      NIGHTS[5] = { roll: 5, doorCd: 5, robots: L, interval: 5.8, chance: 0.95, grace: 1.1, deep: true, vent: L, ventEvery: [20, 30], ventGrace: 4.6 };   // 🌀 all four old ones; the vent is a rare event, not spam
+      NIGHTS[6] = { roll: 5, doorCd: 5, robots: L, interval: 5.4, chance: 0.97, grace: 1.0, deep: true, vent: L, ventEvery: [22, 32], ventGrace: 4.4, gold: true, goldEvery: [12, 19], goldGrace: 3.0 };
     }
     const LORE = ["I was the first one they built. Before the stage had a name.", "Lamb sang the lullaby every night. Her ear came off the day they moved the stage.", "Duck never learned to quack. They said it was cute. Then they said it was broken.",
       "Wolf kept the beat. They called his howl a malfunction.", "Moth only ever wanted one light. They gave her the vent.", "When the new crew arrived, we were boxed up in the back. Nobody turned us off.",
@@ -4828,7 +4829,7 @@
       const cfg = NIGHTS[n];
       g = { state: "play", night: n, cfg, t: 0, battery: 100, cam: null, heat: Object.fromEntries(ROOMS.map((r) => [r, 0])), hot: new Set(), flashUntil: -1, flashSide: null, flashed: null, msg: "", msgUntil: 0,
             robots: cfg.robots.map((k, i) => ({ kind: k, room: "Stage", next: rnd(4, 9) + i * 2.5, doorSince: null })),
-            vent: cfg.vent ? { crawl: null, next: rnd(...cfg.ventEvery), shutUntil: 0 } : null, gold: cfg.gold ? { since: null, next: rnd(...cfg.goldEvery) } : null, turnUntil: 0, script: window.__BLIP_DEV ? (SPEECH[n] || []) : [], si: 0, line: null, lineUntil: 0 };
+            vent: cfg.vent ? { crawl: null, next: rnd(...cfg.ventEvery), shutUntil: 0 } : null, gold: cfg.gold ? { since: null, next: rnd(...cfg.goldEvery) } : null, turnUntil: 0, doorCd: { L: 0, R: 0 }, script: window.__BLIP_DEV ? (SPEECH[n] || []) : [], si: 0, line: null, lineUntil: 0 };
       say(cfg.deep ? `Night ${n}. Unlimited power… but watch the vent. 🌀` : `Night ${n}, good luck! 🔦`, 3); buttons();
     }
     function flash(side) {
@@ -4838,7 +4839,7 @@
       if (!g.cfg.deep) g.battery -= FLASH_COST; g.cam = null; g.flashUntil = g.t + 0.4; g.flashSide = side;
       const hit = g.robots.filter((r) => r.room === "door_" + side);
       g.flashed = hit.length ? hit[0].kind : null;
-      for (const r of hit) { r.room = "Stage"; r.doorSince = null; r.next = g.t + g.cfg.interval * 1.3; }
+      for (const r of hit) { r.room = "Stage"; r.doorSince = null; r.next = g.t + g.cfg.interval * 1.3; g.doorCd[side] = g.t + (g.cfg.doorCd || 0); }
       say(hit.length ? `*clank clank* ${hit[0].kind} ran back to the stage!` : "nothing there… this time.");
       sfx("zap"); vibrate(12); buttons();
     }
@@ -4930,8 +4931,16 @@
         if (g.t < r.next) continue;
         r.next = g.t + g.cfg.interval * rnd(0.7, 1.3) * (FAST[r.kind] || 1);
         if (g.cam === r.room) continue;                         // being watched: frozen
-        if (Math.random() < g.cfg.chance) {
-          r.room = pick(NEXT[r.room]);
+        if (g.cfg.roll) { g.lastRoll = 1 + Math.floor(Math.random() * 10); if (g.lastRoll < g.cfg.roll) continue; }   // 🎲 the new system: roll a d10, a 5 or above to move
+        else if (Math.random() >= g.cfg.chance) continue;
+        {
+          const to = pick(NEXT[r.room]);
+          if (to.startsWith("door") && g.cfg.doorCd) {
+            const side = to.slice(5);
+            if (g.t < g.doorCd[side] || g.robots.some((o) => o.room === to)) continue;     // that door is on cooldown / taken: wait in the hall
+            g.doorCd[side] = g.t + (g.cfg.doorCd || 0) + g.cfg.grace;
+          }
+          r.room = to;
           if (r.room.startsWith("door")) r.doorSince = g.t;
           else if (r.room.endsWith("Hall")) say("you hear clanking on the " + (r.room === "West Hall" ? "left…" : "right…"));
         }

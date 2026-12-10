@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blipville Wiki</title>
+<meta name="description" content="Every Blip in Blipville: sprites, colors, types, stats, moves and what they say.">
+<style>
+:root{--bg:#14102a;--card:#201a3e;--card2:#2a2350;--ink:#f1ecff;--mut:#a89fd0;--acc:#ffd23a;--line:#3a3166;--good:#5ee08a;--bad:#ff7a8a}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f0ff;--card:#fff;--card2:#ece6ff;--ink:#241a4a;--mut:#6a5f98;--acc:#b8860b;--line:#d8d0f4;--good:#1f9a4a;--bad:#c4304a}}
+:root[data-theme="light"]{--bg:#f4f0ff;--card:#fff;--card2:#ece6ff;--ink:#241a4a;--mut:#6a5f98;--acc:#b8860b;--line:#d8d0f4;--good:#1f9a4a;--bad:#c4304a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:20px 16px 8px;max-width:1100px;margin:0 auto}
+h1{margin:0;font-size:1.6rem}
+header p{margin:4px 0 0;color:var(--mut)}
+main{max-width:1100px;margin:0 auto;padding:8px 16px 48px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;display:grid;gap:8px}
+input[type=search],select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.row{display:flex;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 11px;border-radius:99px;font:inherit;font-size:.85rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);color:#1a1230;border-color:var(--acc);font-weight:600}
+.count{color:var(--mut);font-size:.85rem;margin:2px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px 9px;text-align:center;cursor:pointer;color:inherit;font:inherit}
+.card:hover,.card:focus-visible{border-color:var(--acc);outline:none}
+.card canvas{width:96px;height:72px;image-rendering:pixelated}
+.card b{display:block;font-size:.9rem;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card small{color:var(--mut);font-size:.75rem}
+.tp{display:inline-block;padding:1px 7px;border-radius:99px;background:var(--card2);font-size:.75rem;margin:2px 2px 0 0;white-space:nowrap}
+.locked canvas{opacity:.9}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);width:min(560px,calc(100vw - 24px));padding:0;max-height:90vh}
+dialog::backdrop{background:rgba(5,3,15,.7)}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}
+.dh h2{margin:0;font-size:1.25rem}
+.x{border:0;background:var(--card2);color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+.db{padding:8px 16px 18px;overflow:auto;max-height:calc(90vh - 60px)}
+.big{display:flex;justify-content:center;background:var(--card2);border-radius:14px;padding:10px;margin:6px 0 10px}
+.big canvas{width:256px;height:192px;image-rendering:pixelated;max-width:100%}
+.sw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.sw button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:99px;padding:3px 10px 3px 4px;font:inherit;font-size:.8rem;cursor:pointer}
+.sw button[aria-pressed=true]{border-color:var(--acc);outline:1px solid var(--acc)}
+.sw i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:block}
+.stat{display:grid;grid-template-columns:44px 1fr 38px;gap:8px;align-items:center;margin:4px 0;font-size:.85rem}
+.stat div{height:9px;background:var(--card2);border-radius:5px;overflow:hidden}
+.stat div i{display:block;height:100%;background:var(--acc)}
+h3{margin:14px 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:500}
+.q{margin:3px 0;color:var(--mut);font-style:italic}
+.eff span{display:inline-block;margin:2px 3px 2px 0}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.tag{color:var(--mut);font-size:.8rem}
+.theme{position:absolute;top:14px;right:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📖 Blipville Wiki</h1>
+  <p>Every Blip you can find: pick one to see its colors, type, stats, moves and what it says.</p>
+</header>
+<main>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search Blips…" aria-label="Search Blips" autocomplete="off">
+    <div class="row">
+      <select id="sort" aria-label="Sort"><option value="name">Sort: A–Z</option><option value="hp">Sort: HP</option><option value="atk">Sort: Attack</option><option value="spd">Sort: Speed</option></select>
+    </div>
+    <div class="chips" id="cats" aria-label="Category"></div>
+    <div class="chips" id="types" aria-label="Type"></div>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button class="x" id="dx" aria-label="Close">✕</button></div><div class="db" id="db"></div></dialog>
+<script src="../data.js"></script>
+<script>
+(function(){
+"use strict";
+const D = window.BLIP_DATA, K = D.kinds, AR = D.arena || {stats:{},types:{},beats:{}};
+const $ = (id) => document.getElementById(id);
+const secret = new Set(D.secretKinds || []), retired = new Set(D.retiredKinds || []);
+// categories (same buckets the game uses; the "tabs" are the Worlds)
+const CATS = [["critters","Critters"],["animals","Animals"],["rare","Rare"],["nightShift","Night Shift"],["cryptids","Cryptids"],["kaiju","Kaiju"],["ghosts","Ghosts"],["legends","Legends"],["gizmos","Gizmos"]];
+const catOf = {};
+for (const [g, label] of CATS) for (const k of D.groups[g] || []) if (!catOf[k]) catOf[k] = label;
+for (const t of D.groups.tabs || []) for (const k of t[1] || []) if (!catOf[k]) catOf[k] = t[0].replace(/\s*[^\w\s&'-]+\s*$/u, "").trim() || "World";
+for (const k of D.groups.starborn || []) if (!catOf[k]) catOf[k] = "Starborn";
+for (const k of D.groups.eventKinds || []) if (!catOf[k]) catOf[k] = "Events";
+for (const k of ["Firstlight","Hourglint","Spanglow","Duskmirror","Stonemantle","Tidemantle","Rimeveil","Mirrorshade"]) catOf[k] = "Founders";
+for (const k of ["Deckhand","Cannonball","Parrotail","Inkbeard","Prismate"]) catOf[k] = "Pirate";
+catOf.Vengecko = "Creator";
+const all = Object.keys(K).filter((k) => !retired.has(k) && catOf[k] && !/^Robo (Lamb|Duck|Wolf|Moth|Goldbear)$/.test(k));
+const TY = AR.types || {};
+const hex = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
+function pxColor(pal, ch){ if (pal[ch]) return pal[ch]; const lo = ch.toLowerCase(); if (ch === "*") return pal.b || pal.o; return ch !== lo && pal[lo] ? pal[lo] : pal.o; }
+function draw(cv, kind, ci, silh){
+  const k = K[kind], cols = k.colors, pal = Object.assign({}, cols[ci % cols.length], k.extra || {});
+  const x = cv.getContext("2d"); cv.width = 16; cv.height = 13; x.clearRect(0,0,16,13);
+  const put = (px, py, c) => { if (px < 0 || px > 15 || py < 0 || py > 12) return; x.fillStyle = silh ? "#5c528c" : c; x.fillRect(px, py, 1, 1); };
+  (pal.art || k.body).forEach((row, y) => [...row].forEach((ch, px) => { if (ch !== ".") put(px, y, pxColor(pal, ch)); }));
+  if (k.feet) [...k.feet.stand].forEach((ch, px) => { const X = px + (k.dx || 0); if (ch !== ".") put(X, 12, pal.f || pal.o); });
+  if (silh || k.noeyes) return;
+  const e = pal.e || "#000", dy = (k.eyes || 5) - 5, dx = k.dx || 0, p2 = (px, py, c) => put(px + dx, py + dy, c);
+  const lum = 0.299*parseInt(e.slice(1,3),16)+0.587*parseInt(e.slice(3,5),16)+0.114*parseInt(e.slice(5,7),16), shine = lum > 150 ? pal.o : "#ffffff";
+  if (k.xeyes) { for (const ex of [4, 9]) for (const [a, b] of [[0,0],[2,0],[1,1],[0,2],[2,2]]) p2(ex + a, 4 + b, e); }
+  else for (const ex of [4, 10]) { for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) p2(ex + a, 5 + b, e); p2(ex, 5, shine); }
+  if (k.mouth) { p2(7, 9, e); p2(8, 9, e); }
+}
+const statOf = (k) => AR.stats[k] || null;
+const typesOf = (st) => st ? [st.type].concat(st.type2 ? [st.type2] : []) : [];
+const tchip = (t) => TY[t] ? `<span class="tp">${TY[t][0]} ${TY[t][1]}</span>` : "";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const f = { q: "", cat: "All", type: "All", sort: "name" };
+function chips(el, list, key){
+  el.innerHTML = ""; for (const v of ["All"].concat(list)) { const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.textContent = v; b.setAttribute("aria-pressed", String(f[key] === v)); b.onclick = () => { f[key] = v; chips(el, list, key); render(); }; el.appendChild(b); }
+}
+const catList = []; for (const k of all) if (!catList.includes(catOf[k])) catList.push(catOf[k]);
+chips($("cats"), catList, "cat");
+chips($("types"), Object.keys(TY).map((t) => TY[t][1]), "type");
+$("q").oninput = (e) => { f.q = e.target.value.trim().toLowerCase(); render(); };
+$("sort").onchange = (e) => { f.sort = e.target.value; render(); };
+function render(){
+  let list = all.filter((k) => (!f.q || k.toLowerCase().includes(f.q)) && (f.cat === "All" || catOf[k] === f.cat) && (f.type === "All" || typesOf(statOf(k)).some((t) => TY[t] && TY[t][1] === f.type)));
+  const key = f.sort; list.sort((a, b) => key === "name" ? a.localeCompare(b) : ((statOf(b) || {})[key] || 0) - ((statOf(a) || {})[key] || 0) || a.localeCompare(b));
+  $("count").textContent = list.length + " Blip" + (list.length === 1 ? "" : "s");
+  const g = $("grid"); g.innerHTML = "";
+  for (const k of list) {
+    const s = statOf(k), lock = secret.has(k), b = document.createElement("button"); b.type = "button"; b.className = "card" + (lock ? " locked" : "");
+    const cv = document.createElement("canvas"); draw(cv, k, K[k].default || 0, lock);
+    b.appendChild(cv);
+    const n = document.createElement("b"); n.textContent = lock ? "???" : k; b.appendChild(n);
+    const sm = document.createElement("small"); sm.innerHTML = lock ? "a secret Blip" : (s ? typesOf(s).map(tchip).join("") : esc(catOf[k])); b.appendChild(sm);
+    b.onclick = () => open(k); g.appendChild(b);
+  }
+}
+function open(kind){
+  const k = K[kind], s = statOf(kind), lock = secret.has(kind), cols = k.colors, show = cols.map((c, i) => i).filter((i) => !cols[i].hidden);
+  $("dt").textContent = lock ? "???" : kind;
+  let cur = k.default || 0;
+  let h = `<div class="big"><canvas id="bigc"></canvas></div>`;
+  if (lock) { h += `<p class="tag">${esc(catOf[kind])} · A secret Blip. Find it in the game to see its page!</p>`; $("db").innerHTML = h; draw($("bigc"), kind, cur, true); $("dlg").showModal(); return; }
+  h += `<p class="tag">${esc(catOf[kind])}${s ? " · " + typesOf(s).map(tchip).join("") : ""}</p>`;
+  h += `<h3>Colors</h3><div class="sw" id="sw"></div>`;
+  if (s) {
+    h += `<h3>Arena stats</h3>`;
+    for (const [lab, key, max] of [["HP","hp",160],["ATK","atk",30],["SPD","spd",16]]) h += `<div class="stat"><span>${lab}</span><div><i style="width:${Math.min(100, s[key] / max * 100)}%"></i></div><b>${s[key]}</b></div>`;
+    h += `<h3>Moves</h3><table><tr><th>Move</th><th>Type</th><th>Power</th><th>Acc</th></tr>` + s.moves.map((m) => `<tr><td>${esc(m.name)}${m.fast ? " ⚡" : ""}</td><td>${m.type ? tchip(m.type) : "—"}</td><td>${m.heal ? "heals " + Math.round(m.heal * 100) + "%" : m.power}</td><td>${m.heal ? "—" : Math.round(m.acc * 100) + "%"}</td></tr>`).join("") + `</table>`;
+    const mine = typesOf(s), beats = AR.beats || {}, strong = new Set(), weak = new Set();
+    for (const t of mine) { for (const d of beats[t] || []) strong.add(d); for (const a of Object.keys(beats)) if ((beats[a] || []).includes(t)) weak.add(a); }
+    const lst = (set, cls) => [...set].map((t) => `<span class="${cls}">${tchip(t)}</span>`).join("") || `<span class="tag">none</span>`;
+    h += `<h3>Matchups</h3><div class="eff"><div class="good">Strong against</div>${lst(strong, "good")}<div class="bad" style="margin-top:6px">Takes extra from</div>${lst(weak, "bad")}</div>`;
+  }
+  if (k.lines && k.lines.length) h += `<h3>Says</h3>` + k.lines.map((l) => `<div class="q">“${esc(l)}”</div>`).join("");
+  $("db").innerHTML = h;
+  const sw = $("sw"), paint = () => { draw($("bigc"), kind, cur); [...sw.children].forEach((b, i) => b.setAttribute("aria-pressed", String(show[i] === cur))); };
+  for (const i of show) { const c = cols[i], b = document.createElement("button"); b.type = "button"; b.innerHTML = `<i style="background:${hex(c.b) ? c.b : "#888"};border-color:${hex(c.o) ? c.o : "#333"}"></i>${esc(c.name || "Color " + (i + 1))}${c.event ? " ⭐" : ""}`; b.onclick = () => { cur = i; paint(); }; sw.appendChild(b); }
+  if (show.some((i) => cols[i].event)) { const t = document.createElement("p"); t.className = "tag"; t.textContent = "⭐ = an event color"; $("db").insertBefore(t, sw.nextSibling); }
+  paint(); $("dlg").showModal();
+}
+$("dx").onclick = () => $("dlg").close();
+$("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
+render();
+})();
+</script>
+</body>
+</html>

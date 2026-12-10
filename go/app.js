@@ -4307,6 +4307,7 @@
 
   $("shareBtn").onclick = share;
   $("helpBtn").onclick = () => openSheet("helpSheet");
+  $("wikiBtn").onclick = () => { window.open("wiki/", "_blank", "noopener"); };   // 📖 the Blip wiki
   $("soundBtn").onclick = () => setSound(!save.sound);
   setSound(!!save.sound, true);
   $("helpEggCost").textContent = EGG_COST;

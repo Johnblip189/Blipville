@@ -2,6 +2,8 @@
 
 ![Blipville: pixel pets that live on your taskbar](docs/banner.png)
 
+> 📖 **[Blip Wiki](https://johnblip189.github.io/Blipville/go/wiki/)**: every Blip with its colors, stats and moves.
+
 > 💬 **[Join the Blipville Discord!](https://discord.gg/Q3zmYakNZT)** Chat, share your town, report bugs and suggest Blips.
 
 > 🌗 **Blipville 1.7: Halfway There!** New Awakenings, animated Arena battles, a Manor to explore and more. Thank you to everyone who played the betas. Spot a bug or have an idea? [Tell me!](https://github.com/Johnblip189/blipville/issues/new/choose)

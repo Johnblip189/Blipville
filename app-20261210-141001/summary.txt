@@ -1,0 +1,2 @@
+version v1.10.2-test, commit 05923bdb51d95e12254c5e31e9e66b9aedafcdf5, ref refs/heads/release-1.0, publish false
+result: success

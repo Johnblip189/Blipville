@@ -1,0 +1,2 @@
+version v1.10.2, commit 7907b8f95014bba7af69ae93c96cc4a10190d302, ref refs/heads/main, publish true
+result: success

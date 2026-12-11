@@ -232,6 +232,8 @@ Want a Blip of *you*, your Roblox avatar, or your real pet? Make a file called *
 
 Each letter in `body` is a color from `colors` (`.` is see-through, `o` is the outline, `e` is the eye color). Your Blips show up under **Change kind → My Blips ⭐**. The file stays on your computer and isn't part of this repo.
 
+🤖 **No time to draw?** Ask an AI to design it: the browser game's Blip Maker has a **Build with AI** button, and [this guide](docs/custom-blips-ai.md) has the template for any AI chat.
+
 ## Adding your own animal
 
 Every pet is 16 × 12 pixel art written as text, right inside `blip.pyw`. For example, the cat:

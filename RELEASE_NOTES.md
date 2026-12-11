@@ -1,5 +1,7 @@
 ## 🌍 Blipville 1.9: The Remaster
 
+> **1.10.3:** 🎨 The Blip Maker is back, with a new 🤖 Build with AI button: copy a ready-made prompt, let an AI design your Blip, and paste its answer in. 🤖
+>
 > **1.10.2:** 🎨 The cryptids got a fresh coat of shading. Plus a Blip Wiki: tap 📖 in the top bar. 📖
 >
 > **1.10.1:** ⚔️ The Arena is open! Plus a few more surprises: the stars are out, and something's wrong with the Manor clock. 🕰️

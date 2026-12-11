@@ -224,7 +224,7 @@
         <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:8px 0">
           <canvas id="mkCv" width="16" height="12" style="width:256px;height:192px;image-rendering:pixelated;background:#2a2248;border-radius:8px;touch-action:none;cursor:crosshair"></canvas>
           <div id="mkSw" style="display:grid;grid-template-columns:repeat(2,auto);gap:4px;align-content:start"></div></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:6px"><button class="peekAll" id="mkMir">↔ Mirror</button><button class="peekAll" id="mkTpl">🐾 Start from a Blip</button><button class="peekAll" id="mkClr">🧽 Clear</button></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:6px"><button class="peekAll" id="mkMir">↔ Mirror</button><button class="peekAll" id="mkTpl">🐾 Start from a Blip</button><button class="peekAll" id="mkClr">🧽 Clear</button><button class="peekAll" id="mkAi">🤖 Build with AI</button></div>
         <div style="text-align:center"><canvas id="mkPrev" width="64" height="52" style="image-rendering:pixelated"></canvas></div>
         <details open style="margin-top:6px"><summary style="font-size:14px">⚙️ Moves (build with blocks · max ${MK_DMG_CAP} damage)</summary><div id="mkMoves"></div><button class="peekAll" id="mkAddMove">➕ Add a move</button></details>
         <select id="mkTier" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:0;margin-top:6px">${MK_TIERS.map((t) => `<option value="${t[0]}">${t[1]} ${t[0]} tier · ${t[2]} 💖</option>`).join("")}</select>
@@ -292,6 +292,53 @@
       }
       sh.querySelector("#mkAddMove").onclick = () => { mv.push({ name: "New Move", type: "splash", dmg: 10, acc: 90, fast: false, heal: 0 }); renderMoves(); };
       renderMoves();
+      // 🤖 Build with AI: copy a ready-made prompt for any AI chat, then paste its answer back to fill the maker in
+      const aiPrompt = () => `I'm making a custom pixel Blip for the game Blipville. Please invent an ORIGINAL character (no copyrighted or trademarked characters, no real people, keep it friendly) and reply with ONE JSON code block and nothing else.
+
+Format:
+{
+  "name": "2-12 letters, numbers or spaces",
+  "tier": "one of: ${MK_TIERS.map((t) => t[0]).join(", ")}",
+  "rows": [ exactly 12 strings, each exactly 16 characters ],
+  "pal": { "o": "#rrggbb", "b": "#rrggbb", "B": "#rrggbb", "l": "#rrggbb", "p": "#rrggbb", "k": "#rrggbb", "w": "#rrggbb", "r": "#rrggbb", "*": "#rrggbb" },
+  "moves": [ up to 4 of { "name": "2-14 letters/numbers/spaces", "type": "one of: ${Object.keys(D.arena.types).join(", ")}", "dmg": 1-25, "acc": 50-100, "fast": false, "heal": 0 } ]
+}
+
+Rules for "rows" (a 16 wide by 12 tall pixel picture, drawn as text):
+- "." = see-through   "o" = dark outline   "b" = main body colour   "B" = darker shade of the body (use it along the bottom and right edges)
+- "l" = light colour (belly, muzzle, highlights)   "p" = cheeks   "k" = very dark detail   "w" = white   "r" = red
+- "*" = the eye colour. Put a 2x2 block of "*" for each eye at rows 5-6 (counting from 0): columns 4-5 and columns 10-11. The game also draws the eyes on top.
+- Make it roughly symmetrical, surround the body with "o", leave the eye area plain, and fill at least 20 pixels.
+- "pal" gives the hex colour for every letter you used.
+
+Rules for "moves": at most 4, at least one attack. Attacks have dmg 1-25 (fast moves max 15). A heal move has "heal" 10-35 and "dmg" 0. Give the moves names that fit the character.
+
+My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud with a tiny umbrella)";
+      sh.querySelector("#mkAi").onclick = () => {
+        let box = sh.querySelector("#mkAiBox");
+        if (box) { box.hidden = !box.hidden; return; }
+        box = document.createElement("div"); box.id = "mkAiBox"; box.style.cssText = "border:2px solid #ffffff22;border-radius:8px;padding:8px;margin:6px 0;font-size:13px";
+        box.innerHTML = `<div class="muted small" style="margin-bottom:6px">1) Copy the prompt, 2) paste it into any AI chat and add your idea at the end, 3) paste the AI's answer here. It fills the maker in so you can tweak it before making it. Anything the AI breaks (like damage over ${MK_DMG_CAP}) is fixed for you.</div>
+          <button class="peekAll" id="mkAiCopy">📋 Copy the AI prompt</button>
+          <textarea id="mkAiIn" rows="5" placeholder="Paste the AI's JSON answer here" style="width:100%;box-sizing:border-box;margin-top:6px;padding:6px;border-radius:8px;border:0;font-family:monospace;font-size:12px"></textarea>
+          <button class="peekAll lure" id="mkAiGo">⬇️ Fill in the maker</button>`;
+        sh.querySelector("#mkClr").parentNode.after(box);
+        box.querySelector("#mkAiCopy").onclick = async () => { try { await navigator.clipboard.writeText(aiPrompt()); toast("Prompt copied! Paste it into an AI chat. 🤖", 3); } catch (e) { box.querySelector("#mkAiIn").value = aiPrompt(); toast("Couldn't copy. The prompt is in the box: select it and copy.", 4); } };
+        box.querySelector("#mkAiGo").onclick = () => {
+          let txt = box.querySelector("#mkAiIn").value.trim().replace(/^```(?:json)?/i, "").replace(/```\s*$/, "").trim(), c;
+          const i = txt.indexOf("{"), j = txt.lastIndexOf("}"); if (i >= 0 && j > i) txt = txt.slice(i, j + 1);
+          try { c = JSON.parse(txt); } catch (e) { toast("That doesn't look like the AI's JSON answer. Paste the whole code block.", 4); return; }
+          if (!c || !Array.isArray(c.rows) || c.rows.length !== 12) { toast("The picture needs exactly 12 rows.", 4); return; }
+          const rows = c.rows.map((r) => String(r)); if (!rows.every((r) => /^[.obBlpkwr*]{16}$/.test(r))) { toast("Every row must be exactly 16 characters using only . o b B l p k w r *", 5); return; }
+          rows.forEach((r, y) => [...r].forEach((ch, x) => { grid_[y][x] = ch; }));
+          for (const [k] of MK_SLOTS) if (k !== ".") { const v = c.pal && c.pal[k]; if (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)) col[k] = v; }
+          [...swEl.children].forEach((r) => { const inp = r.querySelector("input"); if (inp && col[r.dataset.k]) inp.value = col[r.dataset.k]; });
+          if (typeof c.name === "string") sh.querySelector("#mkName").value = c.name.replace(/[^A-Za-z0-9 ]/g, "").slice(0, 12);
+          if (MK_TIERS.some((t) => t[0] === c.tier)) { tierSel.value = c.tier; priceTxt(); }
+          mv = mkCleanMoves(c.moves); renderMoves(); draw();
+          toast("Filled in! Check it over, tick the box and make it. ✨", 3.5);
+        };
+      };
       sh.querySelector("#mkBack").onclick = () => openZoo();
       sh.querySelector("#mkMake").onclick = () => {
         const name = sh.querySelector("#mkName").value.trim().replace(/[:|]/g, "");
@@ -3243,7 +3290,7 @@
     const dropAt = (k) => (SKYG[k] && SKYG[k].at) || ((QB.quests || []).some((q) => q.kind === k) ? QB.at : "");
     const skyLocked = (k) => { const at = dropAt(k); return !!at && Date.now() < Date.parse(at) && !isUnlocked(k); };        // not dropped yet: a shadow only, and it can't be peeked
     for (const [title, kinds] of groups) {
-      if (PARK_ON && (title.startsWith("Custom") || kinds.every((k) => PARKED.has(k)))) continue;       // 🅿️ nothing left in this tab
+      if (PARK_ON && !title.startsWith("Custom") && kinds.every((k) => PARKED.has(k))) continue;       // 🅿️ nothing left in this tab
       const sec = document.createElement("div"); sec.className = "zooSec"; sec.dataset.t = title; grid_.appendChild(sec);
       const h = document.createElement("div"); h.className = "zooGroup"; h.innerHTML = '<span class="zArrow">▼</span><span class="zTitle"></span><span class="zCount"></span>'; h.querySelector(".zTitle").textContent = title; sec.appendChild(h);
       h.onclick = () => { if (zooCollapsed.has(title)) zooCollapsed.delete(title); else zooCollapsed.add(title); sec.classList.toggle("collapsed", zooCollapsed.has(title)); };

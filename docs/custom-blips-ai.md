@@ -48,6 +48,16 @@ A custom Blip is one JSON object:
 - **moves:** up to 4, with at least one attack. Attacks do 1-25 damage (fast moves 1-15), accuracy is 50-100. A heal move has `heal` 10-35 and `dmg` 0.
   - **type:** `spark`, `splash`, `sprout`, `volt`, `stone`, `gust`, `frost`, `sweet`, `phantom`, `cosmic`, `metal`, `toxic`, `light` or `sand`.
 
+### Tips for a good-looking Blip
+
+AIs tend to draw a plain round blob unless you tell them otherwise. The in-game prompt already asks for these, and you can add them to your own prompt too:
+
+1. Give it a clear **silhouette**: ears, horns, a crest, wings, a tail or tentacles sticking out past the round body.
+2. **Shade** it: `B` along the bottom and right edges, `l` for a lighter belly or muzzle, plus 2-3 small details (stripes, spots, a gem, a scarf).
+3. Choose colours that suit the idea, with an outline darker than the body (not plain black).
+4. Keep the eye area plain so the eyes read clearly.
+5. Show the AI a good example. A fox with the right shading is built into the in-game prompt.
+
 ### Guidelines
 
 Keep it friendly and make it your own: no copyrighted or trademarked characters, no real people, and nothing hateful, sexual or gory. Every Blip is looked at by a person before anyone else can see it.

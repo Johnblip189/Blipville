@@ -308,8 +308,17 @@ Rules for "rows" (a 16 wide by 12 tall pixel picture, drawn as text):
 - "." = see-through   "o" = dark outline   "b" = main body colour   "B" = darker shade of the body (use it along the bottom and right edges)
 - "l" = light colour (belly, muzzle, highlights)   "p" = cheeks   "k" = very dark detail   "w" = white   "r" = red
 - "*" = the eye colour. Put a 2x2 block of "*" for each eye at rows 5-6 (counting from 0): columns 4-5 and columns 10-11. The game also draws the eyes on top.
-- Make it roughly symmetrical, surround the body with "o", leave the eye area plain, and fill at least 20 pixels.
-- "pal" gives the hex colour for every letter you used.
+- Fill at least 20 pixels, and make sure "pal" gives a hex colour for every letter you used.
+
+How to make it GOOD (not a plain round blob):
+1. Pick one clear animal or creature and give it a recognisable SILHOUETTE: ears, horns, a crest, spikes, wings, a tail or tentacles that stick out past the round body (rows 0-3 and the left and right edges are where these go). Do not just draw a smooth circle with a face.
+2. Shade it: use "B" along the bottom and the right edge of every colour area, and "l" for a lighter belly, muzzle or chest. Add 2-3 small details that tell the character apart (stripes, spots, a scar, a belt, a leaf, a gem) using "k", "w", "r" or "p".
+3. Use colours that suit the idea and look good together. Pick a darker outline colour than the body, never a plain black.
+4. Keep the eye area (rows 5-6, around the eyes) plain body colour so the eyes read clearly.
+5. Think of the picture as a small sticker: bold shapes, clear outline, nothing noisy.
+
+Here is a well-drawn example to match in quality (a fox). Notice the pointed ears, the shaded edges, the light muzzle and the dark nose:
+${JSON.stringify({ rows: ["o..............o", "oo............oo", "oro..........oro", "orBooooooooooBro", "obbbbbbbbbbbbbBo", "obbb**bbbb**bbBo", "obbb**bbbb**bbBo", "oBllbbbbbbbbllBo", ".oBlllllkkllBBo.", "..oBlllllllBBo..", "...oBBBBBBBBo...", "....oooooooo...."], pal: {"o": "#3a1606", "b": "#f07a2a", "B": "#c8561a", "l": "#fff4ea", "p": "#ff9a8a", "k": "#1a0a04", "r": "#8a3a1a", "w": "#ffffff", "*": "#1a0a04"} })}
 
 Rules for "moves": at most 4, at least one attack. Attacks have dmg 1-25 (fast moves max 15). A heal move has "heal" 10-35 and "dmg" 0. Give the moves names that fit the character.
 

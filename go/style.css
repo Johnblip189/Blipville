@@ -593,3 +593,10 @@ html.park #arenaBtn, html.park #meBtn, html.park #monthBtn, html.park #eventBtn,
 #advGrid button small { display: block; font: 700 10px var(--font); }
 @keyframes advPulse { 50% { box-shadow: 0 0 0 4px rgba(255,210,58,.45); } }
 #adventBtn.ping { animation: advPulse 1.4s ease-in-out infinite; }
+
+/* ✨ weekend 2x encounters timer */
+#wkBar { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 5; padding: 3px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap; pointer-events: none;
+  background: rgba(20, 16, 40, .72); color: #cfc6ee; border: 1px solid rgba(255, 255, 255, .12); }
+#wkBar.on { color: #ffe9a6; border-color: #f7d842; box-shadow: 0 0 12px rgba(247, 216, 66, .35); }
+#wkBar .wkT { font-variant-numeric: tabular-nums; }
+body.mini #wkBar { top: 40px; font-size: 11px; }

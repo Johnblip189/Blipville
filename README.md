@@ -214,7 +214,7 @@ Your progress is saved, and each robo you unlock drops straight onto your deskto
 
 ## Your own custom Blips ⭐
 
-Want a Blip of *you*, your Roblox avatar, or your real pet? Make a file called **`my_blips.json`** next to `Blipville.exe` (or `blip.pyw`):
+Want a Blip of *you*, your Roblox avatar, or your real pet? On the desktop app, right-click a pet → **🤖 Build a Blip with AI…** ([guide](docs/custom-blips-ai.md)), or make a file called **`my_blips.json`** next to `Blipville.exe` (or `blip.pyw`):
 
 ```json
 {

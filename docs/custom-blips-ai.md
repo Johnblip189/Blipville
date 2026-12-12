@@ -64,4 +64,6 @@ Keep it friendly and make it your own: no copyrighted or trademarked characters,
 
 ## On the desktop app
 
-The desktop app uses a `my_blips.json` file instead. See **Your own custom Blips** in the [README](../README.md#your-own-custom-blips-). An AI can write that file too: tell it to follow the `my_blips.json` format from the README (a `"blips"` list with `name`, `eyes`, `lines`, a 12 × 16 `body`, and `colors`).
+Right-click a pet → **🤖 Build a Blip with AI…**. Copy the prompt, paste it into any AI chat with your idea, then paste the answer back and press **Add my Blip**. It joins your town and is saved to your `my_blips.json`. (This needs the desktop app version that has the menu item.)
+
+You can also edit the `my_blips.json` file yourself. See **Your own custom Blips** in the [README](../README.md#your-own-custom-blips-). An AI can write that file too: tell it to follow the `my_blips.json` format from the README (a `"blips"` list with `name`, `eyes`, `lines`, a 12 × 16 `body`, and `colors`).

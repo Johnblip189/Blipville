@@ -2508,6 +2508,8 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       if (sinS("sloth") === 1) { att.spare = att.spare ? 0 : 1; if (att.spare) return sk(`💤 ${att.kind} can't be bothered… it's saving up for a BIG one.`); }
       else if (!att.spare && Math.random() < 0.25) { att.spare = 1; return sk(`💤 ${att.kind} dozes off for a second…`); }
     }
+    let purrNote = "";
+    if (fst(att).passive === "regrowth" && att.hp < att.max) { const g = Math.max(1, Math.round(att.max * 0.06)); att.hp = Math.min(att.max, att.hp + g); purrNote = ` · 🦎 ${att.kind} regrows (+${g} HP)`; }   // 🦎 Regrowth: heals 6% max HP at the start of each of its turns
     if (sinS("gluttony") && att.hp < att.max) { const g = Math.max(1, Math.round(att.max * 0.06 * sinS("gluttony"))); att.hp = Math.min(att.max, att.hp + g); }
     if (sinS("envy") && Math.random() < sinS("envy") && b.lastM && b.lastM[1 - side] && !m.heal && !m.summon && !m.counter) m = b.lastM[1 - side];
     if (!m.heal && !m.summon && !m.counter) (b.lastM = b.lastM || [null, null])[side] = m;
@@ -2550,6 +2552,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     if (dfn.braced) { back = Math.round(dmg * 0.8); dmg = Math.max(1, Math.round(dmg * 0.4)); dfn.braced = false; if (1 - side === 0) b.st.counters++; att.hp = Math.max(1, att.hp - back); }   // 🛡️ Shield Counter: take less, give some back
     if (m.ohko) { dmg = Math.max(dmg, dfn.hp); dodNote += " · ONE SHOT!"; }                // ⚔️ Slash EX one-shots
     let passNote = "";
+    if (fst(dfn).passive === "aegis" && !dfn.aegisUsed && dmg > 1 && !m.ohko) { dfn.aegisUsed = true; dmg = Math.max(1, Math.round(dmg * 0.5)); passNote += ` · 🛡️ Aegis! ${dfn.kind} takes only ${dmg}`; }   // 🛡️ Aegis: the first hit it takes each fight is halved
     if (fst(dfn).passive === "secondChance" && !dfn.chanceUsed && dfn.hp - dmg <= 0 && dfn.hp > 1) { dmg = dfn.hp - 1; dfn.chanceUsed = true; passNote = ` · 🦎 Second Chance! ${dfn.kind} hangs on with 1 HP`; }   // 🔁 passive: survive the first would-be KO each fight
     dfn.hp = Math.max(0, dfn.hp - dmg); b.last = [side, dmg, mult];
     if (m.recoil) { const rb = Math.max(1, Math.round(dmg * m.recoil)); att.hp = Math.max(1, att.hp - rb); passNote += ` · it hurt itself for ${rb}`; }
@@ -2560,7 +2563,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     }
     battleFx(b, { kind: "hit", side, type: m.type, dmg, mult, crit, ranged: !!m.ranged, out: dfn.hp === 0, dfn, hpFrom: dfn.hp + dmg });
     if (side === 0) { if (m.ranged) b.st.ranged++; if (m.slam) b.st.slams++; if (m.core === "cobalt") b.st.lunges++; } else b.takenSum += dmg;
-    let line = `${att.kind} used ${m.name}! ${dmg} damage` + effectText(mult) + (crit ? " · critical!" : "") + (back ? ` · countered for ${back}!` : "") + ((m.hits || 1) > 1 ? ` · hit ${m.hits} times!` : "") + dodNote + sinNote;
+    let line = `${att.kind} used ${m.name}! ${dmg} damage` + effectText(mult) + (crit ? " · critical!" : "") + (back ? ` · countered for ${back}!` : "") + ((m.hits || 1) > 1 ? ` · hit ${m.hits} times!` : "") + dodNote + sinNote + purrNote;
     if (dfn.hp === 0) {
       b.idx[1 - side]++; line += ` · ${dfn.kind} is out!`;
       if (side === 0 && fst(att).dodoom) { const G = (save.grudge = save.grudge || {}); G[dfn.base] = (G[dfn.base] | 0) + 1; line += ` · 😠 ${att.kind} will remember ${dfn.base}! (grudge +${Math.round(Math.min(DOD.grudge_cap, DOD.grudge * G[dfn.base]) * 100)}%)`; persist(); }

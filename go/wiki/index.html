@@ -146,6 +146,8 @@ function open(kind){
   if (s) {
     h += `<h3>Arena stats</h3>`;
     for (const [lab, key, max] of [["HP","hp",160],["ATK","atk",30],["SPD","spd",16]]) h += `<div class="stat"><span>${lab}</span><div><i style="width:${Math.min(100, s[key] / max * 100)}%"></i></div><b>${s[key]}</b></div>`;
+    const PASS = { secondChance: ["🦎 Second Chance", "Survives the first would-be KO each fight with 1 HP."], aegis: ["🛡️ Aegis", "The first hit it takes each fight is halved."], regrowth: ["🦎 Regrowth", "Heals 6% of its max HP at the start of each of its turns."] };
+    if (s.passive && PASS[s.passive]) h += `<h3>Passive</h3><p class="tag"><b>${PASS[s.passive][0]}</b>: ${esc(PASS[s.passive][1])}</p>`;
     h += `<h3>Moves</h3><table><tr><th>Move</th><th>Type</th><th>Power</th><th>Acc</th></tr>` + s.moves.map((m) => `<tr><td>${esc(m.name)}${m.fast ? " ⚡" : ""}</td><td>${m.type ? tchip(m.type) : "—"}</td><td>${m.heal ? "heals " + Math.round(m.heal * 100) + "%" : m.power}</td><td>${m.heal ? "—" : Math.round(m.acc * 100) + "%"}</td></tr>`).join("") + `</table>`;
     const mine = typesOf(s), beats = AR.beats || {}, strong = new Set(), weak = new Set();
     for (const t of mine) { for (const d of beats[t] || []) strong.add(d); for (const a of Object.keys(beats)) if ((beats[a] || []).includes(t)) weak.add(a); }

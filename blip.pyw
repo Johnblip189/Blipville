@@ -5228,6 +5228,7 @@ def default_color(kind):
     return PALETTE_INDEX[v["palette"]] if "palette" in v and (not v.get("colors") or v.get("shared_palettes")) else 0
 SUGGEST_URL = "https://github.com/Johnblip189/blipville/issues/new?template=new-animal.yml"
 SUPPORT_URL = "https://github.com/Johnblip189/blipville#support-blipville"
+WIKI_URL = "https://johnblip189.github.io/Blipville/go/wiki/"
 NOTICE_ID = "1.7"
 NOTICE_TITLE = "Blipville 1.7: Halfway There! 🌗"
 NOTICE_TEXT = ("Welcome to the Halfway There update! 🌗\n\n"
@@ -6070,9 +6071,11 @@ class Blip:
         self.menu.add_command(label="⚡ The Nexus…", command=lambda: NexusWindow(app))
         self.menu.add_command(label="🎒 Bag…", command=lambda: BagWindow(app))
         self.menu.add_command(label="🎄 Advent calendar…", command=lambda: AdventWindow(app))
+        self.menu.add_command(label="🤖 Build a Blip with AI…", command=lambda: AIBlipWindow(app))
         self.menu.add_command(label="💾 Save code (move your town)…", command=lambda: SaveCodeWindow(app))
         talk = tk.Menu(self.menu, tearoff=0)
         talk.add_command(label="💬 Join the Blipville Discord…", command=lambda: self.open_link(DISCORD_URL, "come say hi on discord!"))
+        talk.add_command(label="📖 Blip Wiki…", command=lambda: self.open_link(WIKI_URL, "every Blip, all in one book!"))
         talk.add_command(label="🐾 Suggest an animal…", command=self.suggest)
         talk.add_command(label="💡 Suggest an idea…", command=lambda: self.open_link(IDEA_URL, "ooh, what's your idea?"))
         talk.add_command(label="🆘 Get help / report a problem…", command=lambda: self.open_link(HELP_URL, "let's get you some help!"))
@@ -7389,6 +7392,29 @@ def _hex_color(c):
     return isinstance(c, str) and re.fullmatch(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})", c) is not None
 
 
+def custom_blip_problem(b):
+    """Why a custom Blip can't be used (a plain sentence), or None if it is fine. Shared by my_blips.json and the AI helper."""
+    if not isinstance(b, dict):
+        return "not a Blip (should be { ... })"
+    name, body, colors = b.get("name"), b.get("body"), b.get("colors")
+    eyes = b.get("eyes", 5)
+    if not isinstance(name, str) or not name.strip():
+        return "needs a name"
+    if name.strip()[:20] in VARIANTS and name.strip()[:20] not in CUSTOM_KINDS:
+        return f"the name {name!r} is already a Blipville Blip"
+    if not isinstance(body, list) or len(body) != 12 or any(not isinstance(r, str) or len(r) != 16 for r in body):
+        return "the body must be 12 rows of 16 characters"
+    if not isinstance(colors, dict) or "o" not in colors:
+        return "needs colors, including \"o\" (the outline)"
+    if any(not isinstance(k, str) or len(k) != 1 or not _hex_color(v) for k, v in colors.items() if k != "name"):
+        return "every color must be one letter mapped to a color like \"#ff8800\""
+    if any(ch != "." and ch not in colors for r in body for ch in r):
+        return "the body uses a letter that has no color"
+    if isinstance(eyes, bool) or not isinstance(eyes, int) or not 0 <= eyes <= 10:
+        return "eyes must be a row number from 0 to 10"
+    return None
+
+
 def load_custom_blips():
     """Read my_blips.json (next to the app, or in the save folder) and register each Blip as a kind.
     Everything is checked first: a bad file or a bad Blip is skipped (with a note in blipville.log) and the rest still
@@ -7407,26 +7433,9 @@ def load_custom_blips():
             log(f"my_blips.json: {path} needs a \"blips\": [ ... ] list; skipped")
             continue
         for i, b in enumerate(blips):
-            why = None
-            if not isinstance(b, dict):
-                why = "not a Blip (should be { ... })"
-            else:
-                name, body, colors = b.get("name"), b.get("body"), b.get("colors")
-                eyes = b.get("eyes", 5)
-                if not isinstance(name, str) or not name.strip():
-                    why = "needs a name"
-                elif name.strip()[:20] in VARIANTS and name.strip()[:20] not in CUSTOM_KINDS:
-                    why = f"the name {name!r} is already a Blipville Blip"
-                elif not isinstance(body, list) or len(body) != 12 or any(not isinstance(r, str) or len(r) != 16 for r in body):
-                    why = "the body must be 12 rows of 16 characters"
-                elif not isinstance(colors, dict) or "o" not in colors:
-                    why = "needs colors, including \"o\" (the outline)"
-                elif any(not isinstance(k, str) or len(k) != 1 or not _hex_color(v) for k, v in colors.items() if k != "name"):
-                    why = "every color must be one letter mapped to a color like \"#ff8800\""
-                elif any(ch != "." and ch not in colors for r in body for ch in r):
-                    why = "the body uses a letter that has no color"
-                elif isinstance(eyes, bool) or not isinstance(eyes, int) or not 0 <= eyes <= 10:
-                    why = "eyes must be a row number from 0 to 10"
+            why = custom_blip_problem(b)
+            if not why:
+                name, body, colors, eyes = b["name"], b["body"], b["colors"], b.get("eyes", 5)
             if why:
                 log(f"my_blips.json: Blip #{i + 1} skipped: {why}")
                 continue
@@ -9601,6 +9610,116 @@ class SaveCodeWindow:
             return
         self.app.load_save_data(new)
         self.win.destroy()
+
+
+def ai_blip_prompt():
+    fox = {"rows": ["o..............o", "oo............oo", "oro..........oro", "orBooooooooooBro", "obbbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo",
+                    "oBllbbbbbbbbllBo", ".oBlllllkkllBBo.", "..oBlllllllBBo..", "...oBBBBBBBBo...", "....oooooooo..."],
+           "pal": {"o": "#3a1606", "b": "#f07a2a", "B": "#c8561a", "l": "#fff4ea", "p": "#ff9a8a", "k": "#1a0a04", "r": "#8a3a1a", "w": "#ffffff"}}
+    fox["rows"][11] = "....oooooooo...."
+    return ("I'm making a custom pixel Blip for the game Blipville. Please invent an ORIGINAL character (no copyrighted or trademarked characters, "
+            "no real people, keep it friendly) and reply with ONE JSON code block and nothing else.\n\n"
+            'Format:\n{\n  "name": "2-12 letters, numbers or spaces",\n  "rows": [ exactly 12 strings, each exactly 16 characters ],\n'
+            '  "pal": { "o": "#rrggbb", "b": "#rrggbb", "B": "#rrggbb", "l": "#rrggbb", "p": "#rrggbb", "k": "#rrggbb", "w": "#rrggbb", "r": "#rrggbb" },\n'
+            '  "lines": [ up to 4 short things it says ]\n}\n\n'
+            'Rules for "rows" (a 16 wide by 12 tall pixel picture, drawn as text):\n'
+            '- "." = see-through   "o" = dark outline   "b" = main body colour   "B" = darker shade of the body (use it along the bottom and right edges)\n'
+            '- "l" = light colour (belly, muzzle, highlights)   "p" = cheeks   "k" = very dark detail   "w" = white   "r" = red\n'
+            '- The game draws the eyes itself, on rows 5-6 at columns 4-5 and 10-11. Keep that area plain body colour.\n'
+            '- Fill at least 20 pixels, and make sure "pal" gives a hex colour for every letter you used.\n\n'
+            "How to make it GOOD (not a plain round blob):\n"
+            "1. Pick one clear animal or creature with a recognisable SILHOUETTE: ears, horns, a crest, spikes, wings, a tail or tentacles that stick out past the round body.\n"
+            '2. Shade it: "B" along the bottom and right edge of every colour area, "l" for a lighter belly or muzzle, plus 2-3 small details (stripes, spots, a gem).\n'
+            "3. Pick colours that look good together, and an outline darker than the body, never plain black.\n"
+            "4. Think of it as a small sticker: bold shapes, clear outline, nothing noisy.\n\n"
+            "Here is a well-drawn example to match in quality (a fox):\n" + json.dumps(fox) + "\n\n"
+            "My idea for the Blip: (describe your Blip here, e.g. a sleepy storm cloud with a tiny umbrella)")
+
+
+def ai_blip_from_text(text):
+    """Turn an AI's answer (JSON, maybe inside a code fence) into a Blip dict for my_blips.json, or raise ValueError with a plain reason."""
+    t = text.strip()
+    if "```" in t:
+        parts = t.split("```")
+        t = next((p[4:] if p.startswith("json") else p for p in parts[1::2] if "{" in p), t)
+    a, z = t.find("{"), t.rfind("}")
+    if a < 0 or z <= a:
+        raise ValueError("I couldn't find the Blip in that. Paste the AI's whole answer, including the { ... } part.")
+    try:
+        d = json.loads(t[a:z + 1])
+    except ValueError:
+        raise ValueError("That isn't valid JSON. Ask the AI to reply with one JSON code block only.") from None
+    if not isinstance(d, dict):
+        raise ValueError("The answer should be one { ... } object.")
+    body = d.get("body", d.get("rows"))
+    cols = dict(d.get("colors", d.get("pal")) or {})
+    if isinstance(body, list):
+        body = [r.replace("*", "b") if isinstance(r, str) else r for r in body]      # the website's eye marker: the desktop draws eyes itself
+    cols.pop("*", None)
+    blip = {"name": str(d.get("name", "")).strip()[:12], "body": body, "colors": cols, "eyes": 5, "move": "walk",
+            "lines": d.get("lines") if isinstance(d.get("lines"), list) else []}
+    why = custom_blip_problem(blip)
+    if not why and len(blip["name"]) < 2:
+        why = "the name needs at least 2 letters"
+    if why:
+        raise ValueError("Not quite: " + why + ".")
+    return blip
+
+
+class AIBlipWindow:
+    """🤖 Design a Blip with any AI chat: copy a ready-made prompt, paste the AI's answer back, and the Blip joins your town."""
+    BG, CARD, TEXT, GOLD = "#1d1a2e", "#2b2547", "#e8e4ff", "#ffd23a"
+
+    def __init__(self, app):
+        self.app = app
+        w = self.win = tk.Toplevel(app.root)
+        w.title("Build a Blip with AI")
+        w.configure(bg=self.BG, padx=16, pady=14)
+        w.resizable(False, False)
+        w.attributes("-topmost", True)
+        lab = dict(bg=self.BG, fg=self.TEXT, font=("Segoe UI", 10), justify="left", wraplength=470, anchor="w")
+        btn = dict(relief="flat", bd=0, font=("Segoe UI", 10, "bold"), padx=14, pady=6, cursor="hand2", fg="#ffffff")
+        tk.Label(w, text="🤖 Build a Blip with AI", bg=self.BG, fg=self.GOLD, font=("Segoe UI", 14, "bold"), anchor="w").pack(fill="x")
+        tk.Label(w, text="1) Copy the prompt and paste it into any AI chat, then add your idea at the end.\n"
+                         "2) Paste the AI's answer below and press Add my Blip. It joins your town and is kept in your 'My Blips' list.", **lab).pack(fill="x", pady=(2, 8))
+        tk.Button(w, text="📋 Copy the AI prompt", command=self.copy, bg="#5a4ae0", activebackground="#7a6aff", **btn).pack(anchor="w")
+        self.box = tk.Text(w, height=9, width=60, wrap="char", bg=self.CARD, fg=self.TEXT, relief="flat", font=("Consolas", 9), insertbackground=self.TEXT)
+        self.box.pack(fill="x", pady=(10, 0))
+        tk.Button(w, text="➕ Add my Blip", command=self.add, bg="#e8457a", activebackground="#ff6a9a", **btn).pack(anchor="w", pady=(6, 0))
+        self.msg = tk.Label(w, text="", **lab)
+        self.msg.pack(fill="x", pady=(8, 0))
+
+    def copy(self):
+        self.win.clipboard_clear()
+        self.win.clipboard_append(ai_blip_prompt())
+        self.msg.configure(text="✅ Copied! Paste it into an AI chat and add your idea at the end.", fg="#9ad8a8")
+
+    def add(self):
+        try:
+            blip = ai_blip_from_text(self.box.get("1.0", "end"))
+        except ValueError as e:
+            self.msg.configure(text=str(e), fg="#ff9fc0")
+            return
+        path = os.path.join(os.path.dirname(save_path()), "my_blips.json")
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            data = {"blips": []}
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as f:
+                    data = json.load(f)
+                if not isinstance(data, dict) or not isinstance(data.get("blips"), list):
+                    raise ValueError("your my_blips.json isn't in the expected format")
+            data["blips"] = [b for b in data["blips"] if not (isinstance(b, dict) and b.get("name") == blip["name"])][:23] + [blip]
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=1)
+        except (OSError, ValueError) as e:
+            self.msg.configure(text=f"Couldn't save it: {e}", fg="#ff9fc0")
+            return
+        load_custom_blips()
+        pet = self.app.add_pet(blip["name"].strip()[:20])
+        self.msg.configure(text=f"✅ {blip['name']} joined your town!" if pet else f"✅ {blip['name']} is saved. Your town is full, so it will show up when there's room.", fg="#9ad8a8")
+        self.app.sound.play("coin")
+        self.box.delete("1.0", "end")
 
 
 class Maintenance:

@@ -174,7 +174,7 @@
       if (c.pal && /^#[0-9a-f]{6}$/i.test(c.pal["*"] || "")) pal.e = c.pal["*"];
       pal.name = "Original";
       const eyeRow = c.rows.findIndex((r) => r.includes("*"));                       // the game draws the eyes itself: put them where the eyes were painted
-      D.kinds[c.name] = { body: c.rows, alt: null, eyes: eyeRow >= 1 ? Math.min(10, eyeRow) : 5, mouth: true, feet: tpl.feet, dx: 0, move: "walk", speed: 1.0, shifty: false, extra: {}, ghost: false, soul: "",
+      D.kinds[c.name] = { body: c.rows.map((r) => r.replace(/\*/g, "b")), alt: null, eyes: eyeRow >= 1 ? Math.min(10, eyeRow) : 5, mouth: true, feet: tpl.feet, dx: 0, move: "walk", speed: 1.0, shifty: false, extra: {}, ghost: false, soul: "",
         lines: ["i'm one of a kind!", "somebody drew me. 💖", "*wiggles*", "hello! i'm " + c.name + "!", "made with love (and 500 hearts)"], colors: [pal], default: 0, voice: tpl.voice };
       const mv = mkCleanMoves(c.moves), base = D.arena.stats.Blip;
       (D.arena.stats = D.arena.stats || {})[c.name] = { ...base, type: mv.find((m) => !m.heal).type, move: mv.find((m) => !m.heal).name,

@@ -1,0 +1,100 @@
+# Send an announcement to every Blipville player (website and Windows app).
+# On GitHub: Actions → "Announcement" → Run workflow → fill in the title and text → Run.
+# It adds the message to status.json. Players see it within a couple of minutes: a toast and a 📣 button with the list.
+# Only people who can run workflows on this repo (you and the mods you give write access) can send one.
+# To take one down, run it again with "remove_id" set to its id (the id is shown in the run's log).
+name: Announcement
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Short headline"
+        type: string
+        default: ""
+      text:
+        description: "The message"
+        type: string
+        default: ""
+      kind:
+        description: "What kind of message"
+        type: choice
+        options: [news, event, update]
+        default: news
+      link:
+        description: "Optional button link (https only)"
+        type: string
+        default: ""
+      link_text:
+        description: "Text on that button"
+        type: string
+        default: ""
+      until_hours:
+        description: "Hide it after this many hours (0 = keep it until removed)"
+        type: string
+        default: "0"
+      remove_id:
+        description: "To take one down, type its id here (and leave the rest empty)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update status.json
+        env:
+          TITLE: ${{ inputs.title }}
+          TEXT: ${{ inputs.text }}
+          KIND: ${{ inputs.kind }}
+          LINK: ${{ inputs.link }}
+          LINK_TEXT: ${{ inputs.link_text }}
+          UNTIL: ${{ inputs.until_hours }}
+          REMOVE: ${{ inputs.remove_id }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, datetime
+          with open("status.json", encoding="utf-8") as f:
+              data = json.load(f)
+          items = [a for a in data.get("announcements", []) if isinstance(a, dict)]
+          rm = os.environ.get("REMOVE", "").strip()
+          if rm:
+              items = [a for a in items if a.get("id") != rm]
+              print("Removed", rm)
+          else:
+              title, text = os.environ["TITLE"].strip(), os.environ["TEXT"].strip()
+              if not (title or text):
+                  raise SystemExit("Type a title or a message.")
+              a = {"id": "a" + str(int(time.time())), "type": os.environ["KIND"], "title": title, "text": text,
+                   "from": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+              link = os.environ.get("LINK", "").strip()
+              if link:
+                  if not link.startswith("https://"):
+                      raise SystemExit("The link must start with https://")
+                  a["link"], a["link_text"] = link, os.environ.get("LINK_TEXT", "").strip() or "More info"
+              try:
+                  hrs = float(os.environ.get("UNTIL") or 0)
+              except ValueError:
+                  hrs = 0
+              if hrs > 0:
+                  a["until"] = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=hrs)).strftime("%Y-%m-%dT%H:%M:%SZ")
+              items.append(a)
+              print("Sent", a["id"])
+          data["announcements"] = items[-20:]
+          with open("status.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          print(json.dumps(data["announcements"], indent=2, ensure_ascii=False))
+          PY
+      - name: Save it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status.json
+          git diff --cached --quiet && echo "Nothing changed." && exit 0
+          git commit -m "Announcement"
+          git push

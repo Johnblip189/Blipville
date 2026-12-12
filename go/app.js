@@ -5270,12 +5270,48 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     } else $("earlyMsg").textContent = "That code doesn't work. Check it for typos!";
   };
   if (IN_EARLY) earlyOk().then((ok) => { if (!ok) earlyGate(); });
+  // 📣 Announcements: the team adds them to status.json ("Announcement" button on GitHub) and every player sees them
+  // within a couple of minutes: a toast, then the 📣 button keeps the list. Which ones you've read is remembered here.
+  const NEWS_READ = "blipville-news-read";
+  let newsItems = [], newsToasted = false;
+  const newsReadSet = () => { try { return new Set(JSON.parse(localStorage.getItem(NEWS_READ) || "[]")); } catch (e) { return new Set(); } };
+  function newsLive(a) {
+    if (!a || !a.id || !(a.title || a.text)) return false;
+    const t = Date.now(), f = a.from ? Date.parse(a.from) : 0, u = a.until ? Date.parse(a.until) : Infinity;
+    return !(t < f) && !(t > u);
+  }
+  function news(list) {
+    newsItems = (Array.isArray(list) ? list : []).filter(newsLive).slice(-20).reverse();      // newest first
+    const btn = $("newsBtn"); btn.hidden = !newsItems.length;
+    const seen = newsReadSet(), unread = newsItems.filter((a) => !seen.has(a.id));
+    btn.classList.toggle("dot", unread.length > 0);
+    if (unread.length && !newsToasted && $("newsSheet").hidden) { newsToasted = true; const m = "📣 " + (unread[0].title || unread[0].text); setTimeout(() => toast(m, 6), 4000); }
+    if (!$("newsSheet").hidden) newsDraw();
+  }
+  function newsDraw() {
+    const box = $("newsList"); box.textContent = "";
+    for (const a of newsItems) {
+      const d = document.createElement("div"); d.className = "newsItem " + (["event", "update", "news"].includes(a.type) ? a.type : "news");
+      const h = document.createElement("b"); h.textContent = ({ event: "🎉 ", update: "🆕 ", news: "📰 " }[a.type] || "📰 ") + (a.title || "");
+      const p = document.createElement("div"); p.textContent = a.text || "";
+      d.append(h, p);
+      if (a.link && /^https:\/\//.test(a.link)) { const l = document.createElement("a"); l.href = a.link; l.target = "_blank"; l.rel = "noopener"; l.textContent = a.link_text || "More info"; d.append(l); }
+      box.append(d);
+    }
+    if (!newsItems.length) box.textContent = "Nothing new right now.";
+  }
+  $("newsBtn").onclick = () => {
+    newsDraw(); openSheet("newsSheet");
+    try { localStorage.setItem(NEWS_READ, JSON.stringify([...new Set([...newsReadSet(), ...newsItems.map((a) => a.id)])].slice(-200))); } catch (e) { /* private mode */ }
+    $("newsBtn").classList.remove("dot");
+  };
   async function checkStatus() {
     for (const url of STATUS_URLS) {
       try {
         const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) continue;
         const st = await res.json();
+        try { news(st.announcements); } catch (e) { /* announcements never stop the game */ }
         let closed = typeof st.maintenance === "object" ? !!(st.maintenance && st.maintenance.web) : !!st.maintenance;
         if (IN_EARLY) {                              // early access ignores maintenance, but needs a code
           if (!(await earlyOk())) { earlyGate(); return st; }

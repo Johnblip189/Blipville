@@ -6072,6 +6072,7 @@ class Blip:
         self.menu.add_command(label="🎒 Bag…", command=lambda: BagWindow(app))
         self.menu.add_command(label="🎄 Advent calendar…", command=lambda: AdventWindow(app))
         self.menu.add_command(label="🤖 Build a Blip with AI…", command=lambda: AIBlipWindow(app))
+        self.menu.add_command(label="📣 Announcements…", command=lambda: NewsWindow(app))
         self.menu.add_command(label="💾 Save code (move your town)…", command=lambda: SaveCodeWindow(app))
         talk = tk.Menu(self.menu, tearoff=0)
         talk.add_command(label="💬 Join the Blipville Discord…", command=lambda: self.open_link(DISCORD_URL, "come say hi on discord!"))
@@ -9237,11 +9238,44 @@ STATUS_URL = "https://raw.githubusercontent.com/Johnblip189/blipville/main/statu
 STATUS_EVERY = 5 * 60
 
 
-def fetch_status(app_key):
-    """(closed, message, link, link_text) for this app from status.json. Raises if it can't be read."""
-    raw = json.loads(http_get(f"{STATUS_URL}?t={int(time.time() // 60)}", timeout=10).decode("utf-8"))
+def fetch_status_raw():
+    """status.json as a dict. Raises if it can't be read."""
+    return json.loads(http_get(f"{STATUS_URL}?t={int(time.time() // 60)}", timeout=10).decode("utf-8"))
+
+
+def status_for(raw, app_key):
+    """(closed, message, link, link_text) for this app from a status.json dict."""
     return (bool((raw.get("maintenance") or {}).get(app_key)), str(raw.get("message") or ""),
             str(raw.get("link") or ""), str(raw.get("link_text") or ""))
+
+
+def fetch_status(app_key):
+    """(closed, message, link, link_text) for this app from status.json. Raises if it can't be read."""
+    return status_for(fetch_status_raw(), app_key)
+
+
+def news_live(items, when=None):
+    """📣 The announcements that are showing right now, newest first. Sent from GitHub ("Announcement" button), same list as the website."""
+    import datetime as _dt
+    when = when or _dt.datetime.now(_dt.timezone.utc)
+
+    def stamp(v):
+        try:
+            return _dt.datetime.fromisoformat(str(v).replace("Z", "+00:00")).astimezone(_dt.timezone.utc)
+        except (ValueError, TypeError):
+            return None
+    out = []
+    for a in (items if isinstance(items, list) else [])[-20:]:
+        if not isinstance(a, dict) or not a.get("id") or not (a.get("title") or a.get("text")):
+            continue
+        f, u = stamp(a.get("from")), stamp(a.get("until"))
+        if (f and when < f) or (u and when > u):
+            continue
+        link = str(a.get("link") or "")
+        out.append({"id": str(a["id"]), "type": a.get("type") if a.get("type") in ("event", "update", "news") else "news",
+                    "title": str(a.get("title") or ""), "text": str(a.get("text") or ""),
+                    "link": link if link.startswith("https://") else "", "link_text": str(a.get("link_text") or "More info")})
+    return out[::-1]
 
 
 def maintenance_skipped():
@@ -9722,6 +9756,36 @@ class AIBlipWindow:
         self.box.delete("1.0", "end")
 
 
+class NewsWindow:
+    """📣 Announcements from the Blipville team (events, news, updates)."""
+    BG, CARD, TEXT, GOLD = "#1d1a2e", "#2b2547", "#e8e4ff", "#ffd23a"
+    ICON = {"event": "🎉", "update": "🆕", "news": "📰"}
+
+    def __init__(self, app):
+        self.app = app
+        w = self.win = tk.Toplevel(app.root)
+        w.title("Announcements")
+        w.configure(bg=self.BG, padx=16, pady=14)
+        w.resizable(False, False)
+        w.attributes("-topmost", True)
+        tk.Label(w, text="📣 Announcements", bg=self.BG, fg=self.GOLD, font=("Segoe UI", 14, "bold"), anchor="w").pack(fill="x")
+        items = app.news
+        if not items:
+            tk.Label(w, text="Nothing new right now.", bg=self.BG, fg=self.TEXT, font=("Segoe UI", 10)).pack(anchor="w", pady=8)
+        for a in items:
+            card = tk.Frame(w, bg=self.CARD, padx=10, pady=8)
+            card.pack(fill="x", pady=4)
+            tk.Label(card, text=f"{self.ICON[a['type']]} {a['title']}", bg=self.CARD, fg=self.GOLD if a["type"] == "event" else self.TEXT,
+                     font=("Segoe UI", 11, "bold"), wraplength=440, justify="left", anchor="w").pack(fill="x")
+            if a["text"]:
+                tk.Label(card, text=a["text"], bg=self.CARD, fg=self.TEXT, font=("Segoe UI", 10), wraplength=440, justify="left", anchor="w").pack(fill="x")
+            if a["link"]:
+                tk.Button(card, text=a["link_text"], relief="flat", bd=0, bg="#5a4ae0", fg="#ffffff", cursor="hand2", padx=10,
+                          command=lambda u=a["link"]: app.open_link(u, "here you go!")).pack(anchor="w", pady=(4, 0))
+        tk.Button(w, text="Close", command=w.destroy, relief="flat", bd=0, bg="#3a3358", fg="#ffffff", padx=14, pady=5).pack(anchor="e", pady=(8, 0))
+        app.news_mark_read()
+
+
 class Maintenance:
     BG, FG, DIM = "#2a1a3a", "#ffffff", "#c9b8e8"
 
@@ -9738,12 +9802,17 @@ class Maintenance:
             import threading
 
             def work():
+                news = None
                 try:
-                    result = fetch_status("classic")
+                    raw = fetch_status_raw()
+                    result = status_for(raw, "classic")
+                    news = news_live(raw.get("announcements"))
                 except Exception as e:  # noqa: BLE001
                     log(f"maintenance check failed: {_why(e)}")
                     result = None
                 self.app.updater.inbox.put(lambda: self.got(result))
+                if news is not None:
+                    self.app.updater.inbox.put(lambda: self.app.news_got(news))
             threading.Thread(target=work, daemon=True).start()
         if again:
             self.app.root.after((60 if self.closed else STATUS_EVERY) * 1000, self.check)
@@ -12887,6 +12956,7 @@ class App:
         self.sound = Sound(self)
         self.updater = Updater(self)
         self.maintenance = Maintenance(self)
+        self.news, self.news_told = [], False
         self.root.report_callback_exception = lambda *exc: log("error in a click or timer:\n" + "".join(__import__("traceback").format_exception(*exc)))
         log(f"started on {sys.platform}, Python {sys.version.split()[0]}")
         if SAVE_NOTES:
@@ -13224,6 +13294,21 @@ class App:
     def gift_text(given):
         return "\n\n".join(f"🎁 {d['why']} Here's {d['kind']}, a limited-edition Blip, only given out until {d['until_text']}."
                             for d in given) + "\n\nFind them any time under Change kind → Gifts 🎁."
+
+    def news_got(self, items):
+        """📣 New announcements: one of your pets reads the newest unread one out loud (once per run); the list is in the menu."""
+        self.news = items
+        unread = [a for a in items if a["id"] not in set(self.save.get("news_read", []))]
+        if unread and not self.news_told and self.pets and not self.maintenance.closed:
+            self.news_told = True
+            a = unread[0]
+            random.choice(self.pets).say("📣 " + (a["title"] or a["text"]) + "  (menu → Announcements)", 8)
+
+    def news_mark_read(self):
+        read = list(dict.fromkeys(list(self.save.get("news_read", [])) + [a["id"] for a in self.news]))[-200:]
+        if read != self.save.get("news_read"):
+            self.save["news_read"] = read
+            write_save(self.save)
 
     def show_notice(self):
         """A one-time message for a new phase of Blipville."""

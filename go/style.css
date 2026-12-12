@@ -600,3 +600,11 @@ html.park #arenaBtn, html.park #meBtn, html.park #monthBtn, html.park #eventBtn,
 #wkBar.on { color: #ffe9a6; border-color: #f7d842; box-shadow: 0 0 12px rgba(247, 216, 66, .35); }
 #wkBar .wkT { font-variant-numeric: tabular-nums; }
 body.mini #wkBar { top: 40px; font-size: 11px; }
+
+/* 📣 announcements */
+#newsBtn.dot { position: relative; }
+#newsBtn.dot::after { content: ""; position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: #ff5a7a; box-shadow: 0 0 6px #ff5a7a; }
+#newsList { display: grid; gap: 8px; margin: 10px 0; }
+.newsItem { padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .06); border-left: 3px solid #8f84c8; font-size: 14px; }
+.newsItem.event { border-left-color: #f7d842; } .newsItem.update { border-left-color: #6ad6a0; }
+.newsItem a { display: inline-block; margin-top: 4px; color: #9fd0ff; }

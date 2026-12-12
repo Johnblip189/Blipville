@@ -6,7 +6,7 @@
 
 > 💬 **[Join the Blipville Discord!](https://discord.gg/Q3zmYakNZT)** Chat, share your town, report bugs and suggest Blips.
 
-> 🌗 **Blipville 1.7: Halfway There!** New Awakenings, animated Arena battles, a Manor to explore and more. Thank you to everyone who played the betas. Spot a bug or have an idea? [Tell me!](https://github.com/Johnblip189/blipville/issues/new/choose)
+> 🦎 **Blipville 1.10: Meet Zillara!** A new kaiju, kaiju passives, 2x Encounter weekends and in-game announcements. Spot a bug or have an idea? [Tell me!](https://github.com/Johnblip189/blipville/issues/new/choose)
 
 Tiny pixel pets that live on top of your taskbar. They wander around, nap, chase your mouse, eat cookies, say hi to each other — and you can pick them up and throw them.
 

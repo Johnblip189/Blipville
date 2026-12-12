@@ -12,11 +12,19 @@ Tiny pixel pets that live on top of your taskbar. They wander around, nap, chase
 
 ![Blipville demo](docs/demo.gif)
 
-**387 kinds of pets · 1,000+ colors · hats, hearts, eggs, cryptids, kaiju, ghosts, trophies & a minigame** — one Python file, nothing to install.
+**449 kinds of pets · 1,000+ colors · hats, hearts, eggs, cryptids, kaiju, ghosts, trophies, an Arena & more** — one Python file, nothing to install.
 
-## ✨ New in 1.0
+## ✨ New in 1.10
 
-**[⬇️ Download Blipville.exe (1.0)](https://github.com/Johnblip189/Blipville/releases/latest/download/Blipville.exe)**
+**[⬇️ Download Blipville.exe (1.10.5)](https://github.com/Johnblip189/Blipville/releases/latest/download/Blipville.exe)**
+
+- 🦎 **Zillara**, a new kaiju: the real creature Silvertear-03 was built to look like. Kaiju are getting passives (Zillara regrows, Silvertear-03 shrugs off the first hit).
+- 📣 **Announcements:** news and events from the team show up in the game. Right-click a pet → 📣 Announcements.
+- 🎉 **2x Encounter weekends** on the website: from Friday to Sunday, visitors show up twice as often, with a live timer.
+- 📖 **Blip Wiki** link and 🤖 **Build a Blip with AI** on desktop.
+- 🔧 Fixed the pet menu not opening.
+
+## ✨ Blipville 1.0
 
 - 🚫 **No more black flashes.** Blipville used to hide a "magic pink" background that Windows had to repaint whenever
   you clicked a pet or opened a menu, and sometimes it showed black for a moment. 1.0 runs on the **Redux engine**: it

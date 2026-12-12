@@ -593,3 +593,18 @@ html.park #arenaBtn, html.park #meBtn, html.park #monthBtn, html.park #eventBtn,
 #advGrid button small { display: block; font: 700 10px var(--font); }
 @keyframes advPulse { 50% { box-shadow: 0 0 0 4px rgba(255,210,58,.45); } }
 #adventBtn.ping { animation: advPulse 1.4s ease-in-out infinite; }
+
+/* ✨ weekend 2x encounters timer */
+#wkBar { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 5; padding: 3px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap; pointer-events: none;
+  background: rgba(20, 16, 40, .72); color: #cfc6ee; border: 1px solid rgba(255, 255, 255, .12); }
+#wkBar.on { color: #ffe9a6; border-color: #f7d842; box-shadow: 0 0 12px rgba(247, 216, 66, .35); }
+#wkBar .wkT { font-variant-numeric: tabular-nums; }
+body.mini #wkBar { top: 40px; font-size: 11px; }
+
+/* 📣 announcements */
+#newsBtn.dot { position: relative; }
+#newsBtn.dot::after { content: ""; position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: #ff5a7a; box-shadow: 0 0 6px #ff5a7a; }
+#newsList { display: grid; gap: 8px; margin: 10px 0; }
+.newsItem { padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .06); border-left: 3px solid #8f84c8; font-size: 14px; }
+.newsItem.event { border-left-color: #f7d842; } .newsItem.update { border-left-color: #6ad6a0; }
+.newsItem a { display: inline-block; margin-top: 4px; color: #9fd0ff; }

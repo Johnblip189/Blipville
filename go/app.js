@@ -1493,7 +1493,24 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   // ------------------------------------------------------------------ cryptid sightings
   // Every few minutes a cryptid shows up in town, each its own way (Mothman lands on a lamp post, Nessie
   // pops out of the water…). Tap it before it gets away to befriend it! Scenes come from blip.pyw.
-  const ENCOUNTER_RATE = 2;                                                       // ✨ wandering visitors show up this many times as often
+  // ✨ Weekend 2x: from Friday 00:00 until Monday 00:00 (your local time) wandering visitors show up twice as often.
+  function weekendWindow(d = new Date()) {                                         // → { on, start, end } as Date objects
+    const day = d.getDay(), sod = new Date(d.getFullYear(), d.getMonth(), d.getDate());   // 0 Sun … 6 Sat
+    const on = day === 5 || day === 6 || day === 0;
+    const back = day === 0 ? 2 : day === 6 ? 1 : day === 5 ? 0 : 0;                 // days since Friday
+    if (on) { const s = new Date(sod); s.setDate(s.getDate() - back); const e = new Date(s); e.setDate(e.getDate() + 3); return { on, start: s, end: e }; }
+    const s = new Date(sod); s.setDate(s.getDate() + ((5 - day + 7) % 7)); const e = new Date(s); e.setDate(e.getDate() + 3);
+    return { on, start: s, end: e };
+  }
+  const encounterRate = () => (weekendWindow().on ? 2 : 1);
+  function wkTick() {
+    const el = $("wkBar"); if (!el) return;
+    const w = weekendWindow(), ms = Math.max(0, (w.on ? w.end : w.start) - new Date()), s = Math.floor(ms / 1000);
+    const d = Math.floor(s / 86400), hh = String(Math.floor(s / 3600) % 24).padStart(2, "0"), mm = String(Math.floor(s / 60) % 60).padStart(2, "0"), ss = String(s % 60).padStart(2, "0");
+    el.classList.toggle("on", w.on);
+    el.innerHTML = (w.on ? "✨ <b>2x Encounters</b> · ends in " : "🌙 2x Encounters weekend · starts in ") + `<b class="wkT">${d ? d + "d " : ""}${hh}:${mm}:${ss}</b>`;
+    el.title = w.on ? "Weekend event: wandering visitors show up twice as often until Monday" : "Every Friday to Sunday, wandering visitors show up twice as often";
+  }
   let sighting = null, nextSighting = now() + rnd(2, 5) * 60;
   let nextKaiju = now() + rnd(15, 30) * 60;
   let nextLegend = now() + rnd(1, 2) * 60;
@@ -1546,7 +1563,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
         if (leftL.length && $("nsSheet").hidden) { startSighting(pick(leftL)); return; }
       }
       if (t >= nextKaiju) {
-        nextKaiju = t + rnd(30, 60) * 60 / ENCOUNTER_RATE;
+        nextKaiju = t + rnd(30, 60) * 60 / encounterRate();
         const leftK = (D.groups.kaiju || []).filter((k) => !isUnlocked(k));
         if (leftK.length && $("nsSheet").hidden) { startSighting(pick(leftK)); return; }
       }
@@ -1561,7 +1578,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
         if (leftG.length && $("nsSheet").hidden) { startSighting(pick(leftG)); return; }
       }
       if (t < nextSighting) return;
-      const wait = rnd(4, 9) * 60 / ENCOUNTER_RATE; nextSighting = t + (isNight() ? wait / 2 : wait);
+      const wait = rnd(4, 9) * 60 / encounterRate(); nextSighting = t + (isNight() ? wait / 2 : wait);
       const left = D.groups.cryptids.filter((k) => !isUnlocked(k));
       if (left.length && $("nsSheet").hidden) startSighting(pick(left));
       return;
@@ -2032,7 +2049,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   function dodoStep(t) {
     if (!dodo) {
       if (t < nextDodo || cave || !pets.length) return;
-      const forced = nextDodo < 0; nextDodo = t + rnd(10, 25) * 60 / ENCOUNTER_RATE;
+      const forced = nextDodo < 0; nextDodo = t + rnd(10, 25) * 60 / encounterRate();
       if ((!forced && Math.random() > 0.4) || sighting || !$("nsSheet").hidden || [...doc().querySelectorAll(".sheet")].some((q) => !q.hidden)) return;
       const left = Math.random() < 0.5, tgt = pick(pets.filter((p) => !["held", "sleep"].includes(p.state)));
       if (!tgt) return;
@@ -4315,6 +4332,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     m1Refresh(); persist(true);
   }
   $("monthBtn").onclick = m1Claim;
+  wkTick(); setInterval(wkTick, 1000);
   m1Refresh(); setInterval(m1Refresh, 60000);
   if (m1Open()) setTimeout(() => toast("🎂 It's been a month! Tap the cake to get a gift.", 6), 3000);
   // 🎄 Advent calendar: a door a day from Dec 1 to Dec 24. Every door you missed is still yours for free, so nobody falls behind.
@@ -5252,12 +5270,48 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     } else $("earlyMsg").textContent = "That code doesn't work. Check it for typos!";
   };
   if (IN_EARLY) earlyOk().then((ok) => { if (!ok) earlyGate(); });
+  // 📣 Announcements: the team adds them to status.json ("Announcement" button on GitHub) and every player sees them
+  // within a couple of minutes: a toast, then the 📣 button keeps the list. Which ones you've read is remembered here.
+  const NEWS_READ = "blipville-news-read";
+  let newsItems = [], newsToasted = false;
+  const newsReadSet = () => { try { return new Set(JSON.parse(localStorage.getItem(NEWS_READ) || "[]")); } catch (e) { return new Set(); } };
+  function newsLive(a) {
+    if (!a || !a.id || !(a.title || a.text)) return false;
+    const t = Date.now(), f = a.from ? Date.parse(a.from) : 0, u = a.until ? Date.parse(a.until) : Infinity;
+    return !(t < f) && !(t > u);
+  }
+  function news(list) {
+    newsItems = (Array.isArray(list) ? list : []).filter(newsLive).slice(-20).reverse();      // newest first
+    const btn = $("newsBtn"); btn.hidden = !newsItems.length;
+    const seen = newsReadSet(), unread = newsItems.filter((a) => !seen.has(a.id));
+    btn.classList.toggle("dot", unread.length > 0);
+    if (unread.length && !newsToasted && $("newsSheet").hidden) { newsToasted = true; const m = "📣 " + (unread[0].title || unread[0].text); setTimeout(() => toast(m, 6), 4000); }
+    if (!$("newsSheet").hidden) newsDraw();
+  }
+  function newsDraw() {
+    const box = $("newsList"); box.textContent = "";
+    for (const a of newsItems) {
+      const d = document.createElement("div"); d.className = "newsItem " + (["event", "update", "news"].includes(a.type) ? a.type : "news");
+      const h = document.createElement("b"); h.textContent = ({ event: "🎉 ", update: "🆕 ", news: "📰 " }[a.type] || "📰 ") + (a.title || "");
+      const p = document.createElement("div"); p.textContent = a.text || "";
+      d.append(h, p);
+      if (a.link && /^https:\/\//.test(a.link)) { const l = document.createElement("a"); l.href = a.link; l.target = "_blank"; l.rel = "noopener"; l.textContent = a.link_text || "More info"; d.append(l); }
+      box.append(d);
+    }
+    if (!newsItems.length) box.textContent = "Nothing new right now.";
+  }
+  $("newsBtn").onclick = () => {
+    newsDraw(); openSheet("newsSheet");
+    try { localStorage.setItem(NEWS_READ, JSON.stringify([...new Set([...newsReadSet(), ...newsItems.map((a) => a.id)])].slice(-200))); } catch (e) { /* private mode */ }
+    $("newsBtn").classList.remove("dot");
+  };
   async function checkStatus() {
     for (const url of STATUS_URLS) {
       try {
         const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) continue;
         const st = await res.json();
+        try { news(st.announcements); } catch (e) { /* announcements never stop the game */ }
         let closed = typeof st.maintenance === "object" ? !!(st.maintenance && st.maintenance.web) : !!st.maintenance;
         if (IN_EARLY) {                              // early access ignores maintenance, but needs a code
           if (!(await earlyOk())) { earlyGate(); return st; }

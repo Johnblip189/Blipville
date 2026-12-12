@@ -1,5 +1,7 @@
 ## 🌍 Blipville 1.9: The Remaster
 
+> **1.10.5:** 🔧 Fixed the pet menu not opening on desktop. New 📣 Announcements: news and events from the team show up right in the game (and on the website), plus a 2x Encounters weekend with a live timer on the website. 📣
+>
 > **1.10.4:** 🦎 A new kaiju, Zillara, joins the Blips: the real creature Silvertear-03 was built to look like. Kaiju are starting to get passives, and the wiki shows them. Desktop players get 📖 the Blip Wiki and 🤖 Build a Blip with AI. (Plus custom Blips' eyes now line up.) 🦎
 >
 > **1.10.3:** 🎨 The Blip Maker is back, with a new 🤖 Build with AI button: copy a ready-made prompt, let an AI design your Blip, and paste its answer in. 🤖

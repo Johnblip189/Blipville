@@ -10038,7 +10038,7 @@ _NEW_TYPES.setdefault({'Starforge Ram': 'metal', 'Bog Matriarch': 'toxic', 'Glas
 _NEW_TYPES.setdefault({'Starforge Ram': 'metal', 'Bog Matriarch': 'toxic', 'Glasswing Seraph': 'light', 'Dunescale Drake': 'sand'}['Glasswing Seraph'], set()).add('Twisted Seraph')
 _NEW_TYPES.setdefault({'Starforge Ram': 'metal', 'Bog Matriarch': 'toxic', 'Glasswing Seraph': 'light', 'Dunescale Drake': 'sand'}['Dunescale Drake'], set()).add('Twisted Drake')
 _NEW_TYPES.setdefault('phantom', set()).update({'The Warped Core', 'Gloamcore'})
-_NEW_TYPES.setdefault('phantom', set()).add('Zillara')
+_NEW_TYPES.setdefault('sand', set()).add('Zillara')
 # <<< WARPED TYPE
 # >>> PROTOBLIP TYPE (written by tools/protoblip_apply.py)
 _NEW_TYPES.setdefault('cosmic', set()).add('Protoblip')
@@ -10057,7 +10057,7 @@ DUAL_TYPES = {
  "Magmaw": ("spark", "stone"), "Tidal Titan": ("splash", "stone"), "Gigabot": ("volt", "stone"), "Skyray": ("gust", "splash"),
  "Frostback": ("frost", "stone"), "Stormcrab": ("volt", "splash"), "Volthorn": ("volt", "sprout"), "Tundrox": ("frost", "stone"),
  "Nebulon": ("cosmic", "splash"), "Bramblebeast": ("sprout", "stone"), "Sandsnapper": ("stone", "spark"), "Clockwork Rex": ("volt", "stone"),
- "Thunderwing": ("volt", "gust"), "Coralgon": ("splash", "sprout"), "Silvertear-03": ("volt", "stone"), "Boulderback": ("stone", "sprout"), "Zillara": ("phantom", "stone"),
+ "Thunderwing": ("volt", "gust"), "Coralgon": ("splash", "sprout"), "Silvertear-03": ("volt", "stone"), "Boulderback": ("stone", "sprout"), "Zillara": ("sand", "volt"),
  # legends
  "Candy Dragon": ("sweet", "spark"), "Cotton Candy Cloud": ("sweet", "gust"), "Gumdrop Golem": ("sweet", "stone"),
  "Sprinkle Unicorn": ("sweet", "cosmic"), "Star Whale": ("cosmic", "splash"), "Comet Fox": ("cosmic", "spark"), "Crystal Stego": ("stone", "frost"),

@@ -6622,6 +6622,13 @@ class Blip:
         self.kaiju_menu.add_command(label="👀 Peek at locked Blips…", command=lambda: Collection(self.app))
         for group, (sub, members) in getattr(self, "tab_menus", {}).items():
             sub.delete(0, "end")
+            if members[0] not in WORLD_OF:                  # Nexus, Starborn, Warped: not bought like a world, found in play
+                for k in members:
+                    if self.app.is_unlocked(k):
+                        sub.add_radiobutton(label=k, value=k, variable=self.kind_var, command=self.change_kind)
+                    else:
+                        sub.add_command(label="🔒 ???", state="disabled")
+                continue
             w = WORLD_BY_NAME[WORLD_OF[members[0]]]
             if members[0] in EGYPT_GODS:                   # 🏺 gods are dug up, not bought
                 sub.add_command(label="🏺 Dig for gods…", command=self.app.open_dig)

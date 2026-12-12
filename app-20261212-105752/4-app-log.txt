@@ -1,0 +1,11 @@
+[2026-12-12 10:57:20] v1.10.5 2026-12-12T10:56:51Z | started on win32, Python 3.12.10
+[2026-12-12 10:57:21] v1.10.5 2026-12-12T10:56:51Z | trophy: Month One
+[2026-12-12 10:57:29] v1.10.5 2026-12-12T10:56:51Z | selftest: pet Blip state=idle click_at=630,694 layered=True frames_shown=239 failed=False
+[2026-12-12 10:57:29] v1.10.5 2026-12-12T10:56:51Z | selftest: pet Sagittarius state=idle click_at=203,694 layered=True frames_shown=239 failed=False
+[2026-12-12 10:57:29] v1.10.5 2026-12-12T10:56:51Z | selftest: pet Sprinkles state=idle click_at=465,694 layered=True frames_shown=237 failed=False
+[2026-12-12 10:57:31] v1.10.5 2026-12-12T10:56:51Z | selftest: pressed Blip at 110,154
+[2026-12-12 10:57:31] v1.10.5 2026-12-12T10:56:51Z | selftest: menu for Blip
+[2026-12-12 10:57:33] v1.10.5 2026-12-12T10:56:51Z | trophy: First Friend
+[2026-12-12 10:57:37] v1.10.5 2026-12-12T10:56:51Z | selftest: windows=2 perchable=['Untitled - Notepad', 'C:\\ProgramData\\GitHub\\HostedCo']
+[2026-12-12 10:57:37] v1.10.5 2026-12-12T10:56:51Z | selftest: 3 pets, LAYERED=True, version=v1.10.5
+[2026-12-12 10:57:40] v1.10.5 2026-12-12T10:56:51Z | selftest: perched=False state=fall at=459,498

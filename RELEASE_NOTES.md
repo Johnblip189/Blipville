@@ -1,5 +1,7 @@
 ## 🌍 Blipville 1.9: The Remaster
 
+> **1.10.4:** 🦎 A new kaiju, Zillara, joins the Blips: the real creature Silvertear-03 was built to look like. Kaiju are starting to get passives, and the wiki shows them. Desktop players get 📖 the Blip Wiki and 🤖 Build a Blip with AI. (Plus custom Blips' eyes now line up.) 🦎
+>
 > **1.10.3:** 🎨 The Blip Maker is back, with a new 🤖 Build with AI button: copy a ready-made prompt, let an AI design your Blip, and paste its answer in. 🤖
 >
 > **1.10.2:** 🎨 The cryptids got a fresh coat of shading. Plus a Blip Wiki: tap 📖 in the top bar. 📖

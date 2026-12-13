@@ -13,12 +13,12 @@ canvas{image-rendering:pixelated}
 #panel select,#panel button{background:#2d1d52;color:var(--ink);border:1px solid #4a3480;border-radius:8px;padding:5px}
 #panel button{cursor:pointer;margin-top:6px}#panel small{display:block;color:var(--mut);margin-top:8px;line-height:1.4}
 #meter{height:8px;background:#2d1d52;border-radius:5px;overflow:hidden;margin-top:6px}#meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b86adf,#ffcf5a)}
-#lock{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px}
+#lock{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px}
 body.hidepanel #panel{display:none}
 body:not(.hidepanel) #stage{left:270px}
 </style></head><body>
 <div id="stage"><canvas id="cv" width="16" height="13"></canvas></div>
-<div id="lock">🎙️ The Blip PNGtuber needs a code.<br>Enter the tuber code in Blipville (the 🔑 secret code box), then open this page again.</div>
+<div id="lock"><div>🎙️ <b>Blip PNGtuber</b><br><span style="opacity:.75;font-size:14px">Enter the code to unlock it on this device.</span><br><input id="codeIn" type="text" autocomplete="off" placeholder="code" style="margin-top:12px;padding:8px 10px;border-radius:8px;border:1px solid #4a3480;background:#2d1d52;color:#f1e8ff;font-size:16px;text-align:center"> <button id="codeGo" style="padding:8px 14px;border-radius:8px;border:1px solid #4a3480;background:#b86adf;color:#1c1430;font-weight:700;font-size:16px;cursor:pointer">Unlock</button><div id="codeMsg" style="margin-top:8px;font-size:13px;min-height:18px"></div></div></div>
 <div id="panel">
  <h1>🎙️ Blip PNGtuber</h1>
  <label>Blip</label><select id="kind"></select>
@@ -36,6 +36,11 @@ const D=window.BLIP_DATA,K=D.kinds,$=(i)=>document.getElementById(i);
 let creator=false;try{creator=(!!D.creator&&localStorage.getItem("blipville-creator")===D.creator.hash)||localStorage.getItem("blipville-tuber-code")==="8b6d388c423d552d6ad2593b0cc369282b23ead79e8725ed9ffcfc1809c0c198"}catch(e){}
 const q=new URLSearchParams(location.search);
 if(!creator){$("lock").style.display="flex";$("panel").style.display="none";$("stage").style.display="none"}
+
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function tryCode(){const c=$("codeIn").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(!c)return;let ok=false;try{ok=(await sha(c))==="8b6d388c423d552d6ad2593b0cc369282b23ead79e8725ed9ffcfc1809c0c198"}catch(e){}
+ if(ok){try{localStorage.setItem("blipville-tuber-code","8b6d388c423d552d6ad2593b0cc369282b23ead79e8725ed9ffcfc1809c0c198")}catch(e){}location.reload()}else $("codeMsg").textContent="That's not it."}
+$("codeGo").onclick=tryCode;$("codeIn").onkeydown=(e)=>{if(e.key==="Enter")tryCode()};
 const kinds=Object.keys(K).filter((k)=>K[k].body&&!/^Nexus /.test(k)).sort();
 for(const k of kinds){const o=document.createElement("option");o.value=k;o.textContent=k;$("kind").appendChild(o)}
 $("kind").value=K[q.get("blip")]?q.get("blip"):(K["Blip"]?"Blip":kinds[0]);

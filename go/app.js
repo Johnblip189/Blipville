@@ -4256,10 +4256,10 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       blips: { f1: "Pyrodan", p1: "Vexblade", f50: "Briarjaw", p50: "Cosmora", f100: "Glacimo", p100: "Oxycrab" } },
   ];
   // the pass that is on today; between seasons, the last one that ran. (The dev page always shows the newest.)
-  const PASS = (() => { const t = todayStr(); return window.__BLIP_DEV ? PASSES[PASSES.length - 1] : (PASSES.find((p) => p.start <= t && t <= p.until) || PASSES.filter((p) => p.until < t).pop() || PASSES[0]); })();
+  const PASS = (() => { const t = todayStr(); return (window.__BLIP_DEV || isCreator()) ? PASSES[PASSES.length - 1] : (PASSES.find((p) => p.start <= t && t <= p.until) || PASSES.filter((p) => p.until < t).pop() || PASSES[0]); })();
   const PASSK = new Set(PASSES.flatMap((p) => Object.values(p.blips)));
   const passInfo = (k) => { for (const p of PASSES) { const key = Object.keys(p.blips).find((q) => p.blips[q] === k); if (key) return `${p.icon} ${p.name}, tier ${key.slice(1)} (${key[0] === "f" ? "free" : "premium"} track)`; } return ""; };
-  const passOn = () => !!window.__BLIP_DEV || (PASS.start <= todayStr() && todayStr() <= PASS.until);
+  const passOn = () => !!window.__BLIP_DEV || ((PASS.start <= todayStr() || isCreator()) && todayStr() <= PASS.until);
   const passSave = () => { if (!save.pass || save.pass.id !== PASS.id) save.pass = { id: PASS.id, xp: 0, prem: false, got: {}, styles: (save.pass && save.pass.styles) || [] }; return save.pass; };   // paints you earned carry over to the next pass
   const passTier = () => Math.min(PASS.tiers, Math.floor(passSave().xp / PASS.xpPer));
   const passHearts = (t, prem) => (t % 10 === 0 ? (prem ? 50 : 25) : (prem ? 10 : 5));

@@ -3983,6 +3983,9 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       giveCodeKinds();
       persist(true);
       if (EVENTS.some((e) => _today < e.start)) { $("secretMsg").textContent += " 🐆 Reloading for your early event…"; setTimeout(() => location.reload(), 1400); }
+    } else if (h === "8b6d388c423d552d6ad2593b0cc369282b23ead79e8725ed9ffcfc1809c0c198") {                                                                                  // 🎙️ the Blip PNGtuber code (only the hash lives here)
+      try { localStorage.setItem("blipville-tuber-code", h); } catch (e) { /* private mode */ }
+      sfx("fanfare"); $("secretMsg").innerHTML = '🎙️ Tuber mode unlocked on this device! <a href="tuber.html" target="_blank" rel="noopener">Open the Blip PNGtuber</a>';
     } else if (EARLY_HASHES.includes(h)) {
       try { localStorage.setItem(EARLY_KEY, code); } catch (e) { /* private mode */ }
       $("secretMsg").textContent = "🎟️ Early access code saved on this device!";

@@ -548,7 +548,10 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   const setState = (p, st, secs = 0) => { p.state = st; p.until = now() + secs; };
   const voice = (p, key, fallback) => { const tr = TRAITS[p.trait], tk = tr && tr[key.replace("_lines", "")]; if (tk && Math.random() < 0.5) return pick(tk); const own = (KINDS[p.kind] || {})[key]; return own && own.length ? pick(own) : fallback; };   // 🗣️ a Blip's own line
   const guardHours = () => { const h = new Date().getHours(); return h >= 19 || h < 7; };
-  const linesFor = (p) => { const b = linesFor0(p), t = TRAITS[p.trait]; return t && !plushNow(p.kind) ? b.concat(t.idle, t.idle, t.idle) : b; };
+  // 🦖 a kaiju can need another Blip first (scene.requires), and some pairs talk to each other when both are in town (scene.pair)
+  const kaijuLeft = () => (D.groups.kaiju || []).filter((k) => !isUnlocked(k) && !(((D.scenes || {})[k] || {}).requires && !isUnlocked(D.scenes[k].requires)));
+  const pairLines = (p) => { for (const s of Object.values(D.scenes || {})) { const mine = s.pair && s.pair[p.kind]; if (mine && Object.keys(s.pair).filter((o) => o !== p.kind).every((o) => pets.some((q) => q.kind === o))) return mine; } return null; };
+  const linesFor = (p) => { let b = linesFor0(p); const t = TRAITS[p.trait], pr = pairLines(p); if (pr) b = b.concat(pr, pr, pr); return t && !plushNow(p.kind) ? b.concat(t.idle, t.idle, t.idle) : b; };
   const linesFor0 = (p) => plushNow(p.kind) ? KINDS[p.kind].plush.lines : (KINDS[p.kind].night_lines && guardHours()) ? KINDS[p.kind].night_lines.concat(KINDS[p.kind].night_lines, KINDS[p.kind].lines) : KINDS[p.kind].pet_lines ? KINDS[p.kind].lines : D.lines.idle.concat(KINDS[p.kind].lines, KINDS[p.kind].lines, (D.seasonLines || {})[season()] || []);
   function burst(p, kind, n) {
     for (let i = 0; i < n; i++) p.particles.push({ kind, x: rnd(-26, 26) * S / 4, y: 13 * S + rnd(-6, 6), vx: rnd(-20, 20), vy: rnd(-70, -40), life: rnd(1, 1.6), born: now() });
@@ -1564,7 +1567,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       }
       if (t >= nextKaiju) {
         nextKaiju = t + rnd(30, 60) * 60 / encounterRate();
-        const leftK = (D.groups.kaiju || []).filter((k) => !isUnlocked(k));
+        const leftK = kaijuLeft();
         if (leftK.length && $("nsSheet").hidden) { startSighting(pick(leftK)); return; }
       }
       if (pets.some((p) => p.kind === D.roboPuppet) && t >= nextRobo) {   // 🎭 the Puppet Master lures robos into town
@@ -3316,7 +3319,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
                     ...(isCreator() || isMod() || (save.apexNexusCores || []).length ? [["Nexus ⚡ (wake the Cores)", D.groups.nexus || []]] : []),
                     ["Bad Dreams 🧸 (tap a Puppet Master 5 times… then fend them off)", [...DREAMS]]];
     let found = 0, total = 0, armed = null;     // armed = the locked Blip waiting for a second tap (spoiler check)
-    const how = (k) => (FOUNDERS.includes(k) ? (k === "Firstlight" ? "🟡 a secret… somewhere dark" : "🏚️ earn its stone, then find its hidden statue in the Manor") : SECRET.has(k) ? (PASSK.has(k) ? (() => { const key = Object.keys(PASS.blips).find((q) => PASS.blips[q] === k); return `🏴‍☠️ Pirate Pass, tier ${key.slice(1)} (${key[0] === "f" ? "free" : "premium"} track)`; })() : k === "Protoblip" ? "⏳ a shy something in the Time Hub" : k === "Strawbeel" ? "🌙 tap the moon at night... then dive" : SKYG[k] ? "🌌 a secret... try looking up" : (QB.quests || []).some((q) => q.kind === k) ? "📋 check the Quest Board" : "🕳️ a secret... keep looking") : NEXUS_ID[k] ? "⚡ wake its Core" : EGYPT.has(k) ? "🏺 dig it up in Egypt World" : GHOST.has(k) ? "👻 meet it at night" : LEG.has(k) ? `✨ find it in ${LEGEND_WORLD[k]}` : WORLD_OF[k] ? `🌍 unlock ${WORLD_OF[k]}` : GIFTS.has(k) ? "🎁 a limited-time gift" : EVENTK.has(k) ? `🎖️ earn it in ${EVENT.name} (free when it ends)` : RARE.has(k) ? "🥚 hatch from an egg" : KAIJU.has(k) ? "🦖 catch it in the city" : CRYPT.has(k) ? "👣 spot it in town" : `🌙 survive Night ${D.unlocks[k]}`);
+    const how = (k) => (FOUNDERS.includes(k) ? (k === "Firstlight" ? "🟡 a secret… somewhere dark" : "🏚️ earn its stone, then find its hidden statue in the Manor") : SECRET.has(k) ? (PASSK.has(k) ? passInfo(k) : k === "Protoblip" ? "⏳ a shy something in the Time Hub" : k === "Strawbeel" ? "🌙 tap the moon at night... then dive" : SKYG[k] ? "🌌 a secret... try looking up" : (QB.quests || []).some((q) => q.kind === k) ? "📋 check the Quest Board" : "🕳️ a secret... keep looking") : NEXUS_ID[k] ? "⚡ wake its Core" : EGYPT.has(k) ? "🏺 dig it up in Egypt World" : GHOST.has(k) ? "👻 meet it at night" : LEG.has(k) ? `✨ find it in ${LEGEND_WORLD[k]}` : WORLD_OF[k] ? `🌍 unlock ${WORLD_OF[k]}` : GIFTS.has(k) ? "🎁 a limited-time gift" : EVENTK.has(k) ? `🎖️ earn it in ${EVENT.name} (free when it ends)` : RARE.has(k) ? "🥚 hatch from an egg" : KAIJU.has(k) ? "🦖 catch it in the city" : CRYPT.has(k) ? "👣 spot it in town" : `🌙 survive Night ${D.unlocks[k]}`);
     const dropAt = (k) => (SKYG[k] && SKYG[k].at) || ((QB.quests || []).some((q) => q.kind === k) ? QB.at : "");
     const skyLocked = (k) => { const at = dropAt(k); return !!at && Date.now() < Date.parse(at) && !isUnlocked(k); };        // not dropped yet: a shadow only, and it can't be peeked
     for (const [title, kinds] of groups) {
@@ -3379,7 +3382,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       nextSighting = Math.min(nextSighting, now() + rnd(8, 20)); closeSheets();
       toast("🔦 Lure set! Watch your town: when a shadow with glowing eyes sneaks by, tap it!", 4.5);
     };
-    const beacon = $("beaconBtn"), kLeft = (D.groups.kaiju || []).filter((k) => !isUnlocked(k)).length;
+    const beacon = $("beaconBtn"), kLeft = kaijuLeft().length;
     beacon.hidden = !kLeft; beacon.textContent = `📡 Switch on a Kaiju Beacon · ${D.beaconCost} 💖`;
     beacon.onclick = () => {
       if (save.hearts < D.beaconCost) { toast(`A Kaiju Beacon costs ${D.beaconCost} 💖. You have ${save.hearts}. Kaiju also stomp by on their own… once in a long while.`, 4); return; }
@@ -4244,12 +4247,20 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   if (window.BlipShade && window.BlipShade.init(cv, { world: () => hereWorld(), onChange: (m, name, auto) => { if ($("lookBtn").hidden === false) toast(auto ? "✨ Look turned off (this device is a bit slow)" : `✨ Look: ${name}`, 2); } })) { $("lookBtn").hidden = false; $("lookBtn").onclick = () => window.BlipShade.cycle(); }
   // 🏴‍☠️ the Pirate Pass (a season pass): XP comes from hearts you earn + daily quests. Free track and a premium track (bought with hearts).
   // Every tier gives hearts; tiers 50 and 100 give a new Blip on each track. Rewards never count as XP (that would loop).
-  const PASS = { id: "pirates", name: "Pirate Pass", icon: "🏴‍☠️", start: "2026-12-05", until: "2026-12-15", untilText: "Dec 15", tiers: 100, xpPer: 20, price: 1500,
-    styles: { f5: "fire", p1: "ghost" },
-    blips: { f1: "Prismate", f50: "Deckhand", f100: "Cannonball", p50: "Parrotail", p100: "Inkbeard" } };
-  const PASSK = new Set(Object.values(PASS.blips));
+  const PASSES = [
+    { id: "pirates", name: "Pirate Pass", icon: "🏴‍☠️", start: "2026-12-05", until: "2026-12-15", untilText: "Dec 15", tiers: 100, xpPer: 20, price: 1500,
+      styles: { f5: "fire", p1: "ghost" },
+      blips: { f1: "Prismate", f50: "Deckhand", f100: "Cannonball", p50: "Parrotail", p100: "Inkbeard" } },
+    { id: "reload", name: "RELOAD Pass", icon: "🔥", start: "2026-12-18", until: "2027-01-14", untilText: "Jan 14", tiers: 100, xpPer: 20, price: 1500,
+      styles: {},
+      blips: { f1: "Pyrodan", p1: "Vexblade", f50: "Briarjaw", p50: "Cosmora", f100: "Glacimo", p100: "Oxycrab" } },
+  ];
+  // the pass that is on today; between seasons, the last one that ran. (The dev page always shows the newest.)
+  const PASS = (() => { const t = todayStr(); return window.__BLIP_DEV ? PASSES[PASSES.length - 1] : (PASSES.find((p) => p.start <= t && t <= p.until) || PASSES.filter((p) => p.until < t).pop() || PASSES[0]); })();
+  const PASSK = new Set(PASSES.flatMap((p) => Object.values(p.blips)));
+  const passInfo = (k) => { for (const p of PASSES) { const key = Object.keys(p.blips).find((q) => p.blips[q] === k); if (key) return `${p.icon} ${p.name}, tier ${key.slice(1)} (${key[0] === "f" ? "free" : "premium"} track)`; } return ""; };
   const passOn = () => !!window.__BLIP_DEV || (PASS.start <= todayStr() && todayStr() <= PASS.until);
-  const passSave = () => { if (!save.pass || save.pass.id !== PASS.id) save.pass = { id: PASS.id, xp: 0, prem: false, got: {} }; return save.pass; };
+  const passSave = () => { if (!save.pass || save.pass.id !== PASS.id) save.pass = { id: PASS.id, xp: 0, prem: false, got: {}, styles: (save.pass && save.pass.styles) || [] }; return save.pass; };   // paints you earned carry over to the next pass
   const passTier = () => Math.min(PASS.tiers, Math.floor(passSave().xp / PASS.xpPer));
   const passHearts = (t, prem) => (t % 10 === 0 ? (prem ? 50 : 25) : (prem ? 10 : 5));
   let passLast = save.hearts, passAnim = 0;
@@ -4311,7 +4322,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     tr.scrollLeft = keep || Math.max(0, (tier - 1) * 86);
   }
   if (passOn()) {
-    $("passBtn").hidden = false; $("passBtn").onclick = openPass; passSave(); passClaim(true);
+    $("passBtn").hidden = false; $("passBtn").onclick = openPass; $("passBtn").title = PASS.name; $("passBtn").setAttribute("aria-label", PASS.name); $("passName").textContent = `${PASS.icon} ${PASS.name}`; passSave(); passClaim(true);
     if ($("devPotion")) $("devPotion").onclick = () => { giveItem("prismPotion"); toast("🧪 +1 Prism Potion", 1.5); };
     if ($("devPass")) $("devPass").onclick = () => { passXp(PASS.xpPer * 10); toast("🏴‍☠️ +10 tiers", 1.5); };
   }
@@ -5332,7 +5343,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   $("maintRetry").onclick = () => { $("maintRetry").textContent = "Checking…"; checkStatus().finally(() => { $("maintRetry").textContent = "Check again"; }); };
   checkStatus(); setInterval(checkStatus, 2 * 60 * 1000);
 
-  window.blipvilleGo = { sheet: () => pets[0] && openPetSheet(pets[0]), dodo: { force: () => { nextDodo = -1; }, state: () => dodo, tap: dodoTap }, fight: { newBattle, actMove, active, fighter }, warped: { clock: warpedFromClock, start: startWarped, state: () => warped, step: (t) => warped && arenaBattle && lightStep(t, arenaBattle) },  time: { open: () => window.BlipTime && window.BlipTime.open() }, moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
+  window.blipvilleGo = { kaijuLeft, sheet: () => pets[0] && openPetSheet(pets[0]), dodo: { force: () => { nextDodo = -1; }, state: () => dodo, tap: dodoTap }, fight: { newBattle, actMove, active, fighter }, warped: { clock: warpedFromClock, start: startWarped, state: () => warped, step: (t) => warped && arenaBattle && lightStep(t, arenaBattle) },  time: { open: () => window.BlipTime && window.BlipTime.open() }, moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
                          nightShift: NS, checkStatus, sighting: () => sighting, tapSighting: () => sighting && befriend(), checkTrophies, openTrophies, ghostAlpha, openArena, battleCodeFor, readBattleCode, arena: () => arenaBattle, arenaTick, arenaPick, aiMove, musicNow: () => music.name, spawnSighting: () => { nextSighting = 0; }, startSighting: (k, ago = 0) => { startSighting(k); sighting.t0 -= ago; },
                          setSeason: (s) => { seasonOverride = s; weather = []; }, plays: () => plays,
                          startPlay: (type, a, b) => { const t = now(); a.playing = b.playing = true;

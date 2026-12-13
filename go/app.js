@@ -3071,7 +3071,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     volt: ["#ffe23a", "#fff7a0", "#ffffff"], stone: ["#7a6a5a", "#b8a898", "#4a3a2a"], gust: ["#c8f0ff", "#ffffff", "#8ad0e8"],
     frost: ["#8ad0ff", "#e8faff", "#ffffff"], sweet: ["#ff7ab8", "#ffc8e0", "#fff0a0"], phantom: ["#9868ff", "#d8b8ff", "#4a2a8a"],
     cosmic: ["#ffd23a", "#ffffff", "#7a8aff"], metal: ["#aab4c8", "#e8eef8", "#6a7488"], toxic: ["#8ad02a", "#c8f06a", "#5a2a8a"],
-    light: ["#fff2a0", "#ffffff", "#ffd23a"], sand: ["#e8c070", "#f6dca0", "#b08040"], plain: ["#ffffff", "#ffe8a0", "#ffb04a"] };
+    light: ["#fff2a0", "#ffffff", "#ffd23a"], sand: ["#e8c070", "#f6dca0", "#b08040"], dread: ["#6a2a8a", "#b86adf", "#2a0a3a"], plain: ["#ffffff", "#ffe8a0", "#ffb04a"] };
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const easeOutBack = (q) => { const k = 1.7; return 1 + (k + 1) * Math.pow(q - 1, 3) + k * Math.pow(q - 1, 2); };
   const srand = (i, j = 0) => { let x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return x - Math.floor(x); };

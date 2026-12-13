@@ -3541,6 +3541,8 @@ LEGENDS = {
 }
 LEGEND_WORLD = {'Mossling': 'Plant World', 'Bloomkin': 'Plant World', 'Gumdrop Golem': 'Sweets World', 'Cotton Candy Cloud': 'Sweets World', 'Pearlfin': 'Ocean World', 'Abyss Wisp': 'Ocean World', 'Fossilbones': 'Dino World', 'Amber Raptor': 'Dino World', 'Nebula Cat': 'Space World', 'Cosmo Pup': 'Space World'}
 
+GIFTS["Wraithgora"] = {'eyes': 4, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*clings to the ceiling, then to your hat*', 'i used to be a gecko. then i got ambitious.', 'boo. ...sorry, reflex.', '*fades into the wall, reappears slightly left*', 'thanks for waiting. i brought myself.'], 'body': ['......oooo......', '..oooobbbboooo..', '.oBbbbbbbbbbbBo.', 'ooBbbbbbbbbbbBoo', 'oBbbbbbbbbbbbbBo', 'oBbbbbbbbbbbbbBo', 'oBbbbbbbbbbbbbBo', '.oBbmlwbbwlmbBo.', '.oBbbllllllbbBo.', '..oBBbllllbBBo..', '...oBBBBBBBBo...', '....oooooooo....'], 'colors': [{'o': '#0f1218', 'B': '#1b1f26', 'b': '#2d333d', 'l': '#4b576c', 'm': '#59647a', 'w': '#e8f1ff', 'e': '#ffffff', 'name': 'Wraith'}]}
+
 # The gifts being handed out right now. Everyone who opens Blipville gets each one once, until its last day (your
 # computer's date); after that it stays locked for new players. Remove an entry to end it early.
 GIFT_DROPS = [
@@ -3556,6 +3558,8 @@ GIFT_DROPS = [
      "why": "Happy launch weekend! Thanks for playing Blipville 1.0 right away! 🎉"},
     {"kind": "Cakeling", "start": "2026-12-08", "until": "2026-12-08", "until_text": "Tuesday, December 8",
      "why": "A little gift for a special day. Thanks for being here!"},
+    {"kind": "Wraithgora", "start": "2026-12-13", "until": "2026-12-21", "until_text": "Monday, December 21",
+     "why": "Thanks for waiting while we fixed things up! 🔧"},
 ]
 GIFT_NOW = GIFT_DROPS[-1]["kind"] if GIFT_DROPS else None        # the newest one (the website version reads these)
 GIFT_UNTIL = GIFT_DROPS[-1]["until"] if GIFT_DROPS else ""
@@ -9980,6 +9984,7 @@ _NEW_TYPES = {
 _NEW_TYPES["stone"] |= {"Cougar"}
 _NEW_TYPES["gust"] |= {"Panther", "Serval"}
 _NEW_TYPES["frost"] = _NEW_TYPES.get("frost", set()) | {"Clouded Leopard"}
+_NEW_TYPES.setdefault('dread', set()).add('Wraithgora')
 # >>> MISO TYPE (written by tools/miso_apply.py)
 _NEW_TYPES.setdefault('splash', set()).add('Miso')
 # <<< MISO TYPE
@@ -10187,6 +10192,9 @@ def _arena_moves(kind, st):
     return moves
 
 
+ARENA_TYPES["dread"] = ("😱", "Dread"); ARENA_BEATS["dread"] = ['sweet', 'light', 'cosmic']
+ARENA_BEATS["splash"].append("dread"); ARENA_BEATS["frost"].append("dread")      # 😱 Dread loses to Splash and Frost
+ARENA_MOVES["dread"] = ['Dread Claw', 'Creeping Chill', 'Nightmare Rush']; BIG_MOVES["dread"] = 'Night Terror'; QUICK_MOVES["dread"] = 'Creepy Dash'
 ARENA_STATS = {k: _arena_stats(k) for k in VARIANTS}
 for _k, _st in ARENA_STATS.items():
     _st["moves"] = _arena_moves(_k, _st)
@@ -10596,7 +10604,7 @@ ARENA_FX_COL = {"spark": ("#ff6a2a", "#ffd23a", "#fff2a0"), "splash": ("#3a98ff"
                 "volt": ("#ffe23a", "#fff7a0", "#ffffff"), "stone": ("#7a6a5a", "#b8a898", "#4a3a2a"), "gust": ("#c8f0ff", "#ffffff", "#8ad0e8"),
                 "frost": ("#8ad0ff", "#e8faff", "#ffffff"), "sweet": ("#ff7ab8", "#ffc8e0", "#fff0a0"), "phantom": ("#9868ff", "#d8b8ff", "#4a2a8a"),
                 "cosmic": ("#ffd23a", "#ffffff", "#7a8aff"), "metal": ("#aab4c8", "#e8eef8", "#6a7488"), "toxic": ("#8ad02a", "#c8f06a", "#5a2a8a"),
-                "light": ("#fff2a0", "#ffffff", "#ffd23a"), "sand": ("#e8c070", "#f6dca0", "#b08040"), "plain": ("#ffffff", "#ffe8a0", "#ffb04a")}
+                "light": ("#fff2a0", "#ffffff", "#ffd23a"), "sand": ("#e8c070", "#f6dca0", "#b08040"), "dread": ("#6a2a8a", "#b86adf", "#2a0a3a"), "plain": ("#ffffff", "#ffe8a0", "#ffb04a")}
 
 
 def _fx_rand(i, j=0):

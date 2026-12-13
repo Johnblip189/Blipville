@@ -1,6 +1,6 @@
 ## 🌍 Blipville 1.9: The Remaster
 
-> **1.10.6:** 🔥 The RELOAD Pass is in the game (starts Dec 18), with six new Blips and Anguira, Zillara's new companion. Plus Zillara's new Sand/Volt typing, the new Dread type and Wraithgora. 🦎
+> **1.10.6:** 🔥 The RELOAD Pass is in the game (starts Dec 16), with six new Blips and Anguira, Zillara's new companion. Plus Zillara's new Sand/Volt typing, the new Dread type and Wraithgora. 🦎
 > **1.10.5:** 🔧 Fixed the pet menu not opening on desktop. New 📣 Announcements: news and events from the team show up right in the game (and on the website), plus a 2x Encounters weekend with a live timer on the website. 📣
 >
 > **1.10.4:** 🦎 A new kaiju, Zillara, joins the Blips: the real creature Silvertear-03 was built to look like. Kaiju are starting to get passives, and the wiki shows them. Desktop players get 📖 the Blip Wiki and 🤖 Build a Blip with AI. (Plus custom Blips' eyes now line up.) 🦎

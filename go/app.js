@@ -46,6 +46,7 @@
   const isNexusKind = (k) => !!NEXUS_ID[k];                       // only the five Nexus Blips can use the Cores
   const RARE = new Set(D.groups.rare);
   const NIGHT = new Set(D.groups.nightShift);
+  const ROBO_BUILD = !!window.__BLIP_DEV;               // 🔩 dev only for now: the Night Shift crew is BUILT at the Bliplabs bench (parts + hearts) instead of won
   const CRYPT = new Set(D.groups.cryptids);
   const KAIJU = new Set([...(D.groups.kaiju || []), ...(D.parkedKinds || [])]), HITS = D.kaijuHits || 3;
   const GIFTS = new Set(D.groups.gifts || []);
@@ -488,6 +489,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   const CHIMERIX = { rows: ["..oooo....oooo..", ".oBbbboooobbbBo.", "oBbbbbbllbbbbbBo", "oBbbBbbbbbbBbbBo", "oBbboobbbboobbBo", "oBbb**bbbb**bbBo", "oBbb**bbbb**bbBo", "oBblbooooooblbBo", ".oBowrroorrwoBo.", ".oBoorrrrrrooBo.", "..oBbworrowbBo..", "....oooooooo...."], pal: { o: "#121010", b: "#595552", B: "#383533", l: "#7d7772", r: "#6e2234", w: "#e6e2d5", e: "#ffb814", name: "Original" } };
   function registerLab() {
     if (!window.__BLIP_DEV || D.kinds.Chimerix) return;
+    if (!save.robosMig) { save.robosBuilt = save.robosBuilt || []; for (const k of D.groups.nightShift) if (D.unlocks[k] <= save.nightsWon && !save.robosBuilt.includes(k)) save.robosBuilt.push(k); save.robosMig = true; }   // 🔩 crew you already won stays yours
     const tpl = D.kinds.Blip, base = D.arena.stats.Blip;
     D.kinds.Chimerix = { body: CHIMERIX.rows.map((r) => r.replace(/\*/g, "b")), alt: null, eyes: 5, mouth: false, feet: tpl.feet, dx: 0, move: "walk", speed: 1.0, shifty: false, extra: {}, ghost: false, soul: "",
       lines: ["i have a bit of everyone in me.", "*snk snk*", "is this my arm? it's my arm now.", "hello! i'm Chimerix!", "DNA is just a suggestion."], colors: [CHIMERIX.pal], default: 0, voice: tpl.voice };
@@ -602,7 +604,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   const codeOwners = (k) => Object.keys(D.modCodeKinds || {}).filter((h) => D.modCodeKinds[h].includes(k));   // 💎 one moderator code's own Blips
   const SECRET = new Set(D.secretKinds || []);
   for (const k of Object.keys(DEEP_ART)) SECRET.add(k);                          // the deep crew only comes from winning their nights
-  const isUnlocked = (k) => PARKED.has(k) ? false : SECRET.has(k) ? (save.merchKinds || []).includes(k) : NEXUS_ID[k] ? (save.apexNexusCores || []).includes(NEXUS_ID[k]) : (save.merchKinds || []).includes(k) || (save.eventKinds || []).includes(k) ? true : (D.groups.eventKinds || []).includes(k) ? false : DREAMS.has(k) ? save.badDreams.includes(k) : EGYPT.has(k) ? save.gods.includes(k) : codeOwners(k).length ? codeOwners(k).includes(modCode()) : MODK.has(k) ? isCreator() || isMod() : CREATOR.has(k) ? isCreator() : AWAKEN_BASE[k] ? awLevel(AWAKEN_BASE[k]) >= awStage(k) && isUnlocked(AWAKEN_BASE[k]) : GHOST.has(k) ? save.ghosts.includes(k) : LEG.has(k) ? save.legends.includes(k) : WORLD_OF[k] ? save.worlds.includes(WORLD_OF[k]) : GIZMOS.has(k) ? (save.gizmos || []).includes(k) : SHOPKEEPER.has(k) ? (save.gizmos || []).length > 0 : GIFTS.has(k) ? save.gifts.includes(k) : KAIJU.has(k) ? save.kaiju.includes(k) : CRYPT.has(k) ? save.cryptids.includes(k) : (RARE.has(k) ? save.hatched.includes(k) : NIGHT.has(k) ? D.unlocks[k] <= save.nightsWon || (save.robosFound || []).includes(k) : true);
+  const isUnlocked = (k) => PARKED.has(k) ? false : SECRET.has(k) ? (save.merchKinds || []).includes(k) : NEXUS_ID[k] ? (save.apexNexusCores || []).includes(NEXUS_ID[k]) : (save.merchKinds || []).includes(k) || (save.eventKinds || []).includes(k) ? true : (D.groups.eventKinds || []).includes(k) ? false : DREAMS.has(k) ? save.badDreams.includes(k) : EGYPT.has(k) ? save.gods.includes(k) : codeOwners(k).length ? codeOwners(k).includes(modCode()) : MODK.has(k) ? isCreator() || isMod() : CREATOR.has(k) ? isCreator() : AWAKEN_BASE[k] ? awLevel(AWAKEN_BASE[k]) >= awStage(k) && isUnlocked(AWAKEN_BASE[k]) : GHOST.has(k) ? save.ghosts.includes(k) : LEG.has(k) ? save.legends.includes(k) : WORLD_OF[k] ? save.worlds.includes(WORLD_OF[k]) : GIZMOS.has(k) ? (save.gizmos || []).includes(k) : SHOPKEEPER.has(k) ? (save.gizmos || []).length > 0 : GIFTS.has(k) ? save.gifts.includes(k) : KAIJU.has(k) ? save.kaiju.includes(k) : CRYPT.has(k) ? save.cryptids.includes(k) : (RARE.has(k) ? save.hatched.includes(k) : NIGHT.has(k) ? (ROBO_BUILD ? (save.robosBuilt || []).includes(k) : D.unlocks[k] <= save.nightsWon) || (save.robosFound || []).includes(k) : true);
 
   // ------------------------------------------------------------------ canvas & layout
   const cv = $("world"), ctx = cv.getContext("2d");
@@ -3760,6 +3762,15 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       if (p.pal) d.append(mk("↺", () => { p.pal = null; persist(true); toast("↺ Back to normal colours", 2); }));
       list.appendChild(d);
     }
+    { const costs = [50, 75, 100, 125], need = 3; $("labMsg").textContent += ` · 🔩 ${save.robotParts | 0} Robo Parts`;      // 🔩 build the Night Shift crew
+      D.groups.nightShift.forEach((k, i) => {
+        const built = isUnlocked(k), prevOk = i === 0 || isUnlocked(D.groups.nightShift[i - 1]), d = document.createElement("div"); d.className = "worldRow";
+        const t = document.createElement("div"); t.style.flex = "1"; t.innerHTML = `<b>🔩 ${k}</b><small>${built ? "built ✓" : prevOk ? `${need} 🔩 parts + ${costs[i]} 💖` : "build the one before it first"}</small>`;
+        const b = document.createElement("button"); b.textContent = built ? "✓" : `Build`; b.disabled = built || !prevOk;
+        b.onclick = () => { if ((save.robotParts | 0) < need) { toast(`You need ${need} 🔩 Robo Parts (win a Night Shift night, or catch the lab bot).`, 3.5); return; } if (save.hearts < costs[i]) { toast(`Building ${k} costs ${costs[i]} 💖`, 2.5); return; }
+          save.robotParts -= need; save.hearts -= costs[i]; updateHearts(true); (save.robosBuilt = save.robosBuilt || []).push(k); const p = addPet(k, { quiet: true }); persist(true); sfx("fanfare");
+          if (p) { say(p, "*whirr* ...i'm online! hi!!", 4); burst(p, "heart", 8); } toast(`🔩 ${k} built!`, 3); openBench(); };
+        d.append(t, b); list.append(d); }); }
     if (D.kinds.Chimerix) {                                         // 🧬 Splice: Zillara + Cosmora -> Chimerix (dev cost for now)
       const zi = pets.find((q) => q.kind === "Zillara"), co = pets.find((q) => q.kind === "Cosmora"), d = document.createElement("div"); d.className = "worldRow";
       const t = document.createElement("div"); t.style.flex = "1"; t.innerHTML = `<b>🧬 Splice</b><small>Zillara + Cosmora → Chimerix. Uses up both. ${zi ? "✓" : "✗"} Zillara ${co ? "✓" : "✗"} Cosmora</small>`;
@@ -5210,7 +5221,9 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     }
     function won() {
       const first = g.night > save.nightsWon;
-      const list = DEEP_UNLOCK[g.night] || [(g.night === LAST && g.cfg.gold ? DEEP_BOSS : null) || CREW.find((k) => D.unlocks[k] === g.night)];
+      const crewNight = ROBO_BUILD && g.night <= 4 && !DEEP_UNLOCK[g.night];
+      const list = crewNight ? [] : DEEP_UNLOCK[g.night] || [(g.night === LAST && g.cfg.gold ? DEEP_BOSS : null) || CREW.find((k) => D.unlocks[k] === g.night)];
+      g.parts = 0; if (crewNight) { g.parts = first ? 3 : 1; save.robotParts = (save.robotParts | 0) + g.parts; }
       g.newUnlocks = list.filter((k) => k && !isUnlocked(k)); g.newUnlock = g.newUnlocks[0] || null;
       if (g.newUnlock && (DEEP_UNLOCK[g.night] || g.newUnlock === DEEP_BOSS)) { save.merchKinds = save.merchKinds || []; for (const k of g.newUnlocks) if (!save.merchKinds.includes(k)) save.merchKinds.push(k); }
       save.nightsWon = Math.max(save.nightsWon, g.night);
@@ -5409,7 +5422,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       sprite(g.newUnlock || "Blip", CW / 2 - 40, 88, 5, "happy");
       if (window.__BLIP_DEV && LORE_NEW[g.night]) { c.fillStyle = "rgba(20,12,30,.9)"; c.fillRect(14, 196, CW - 28, 62); wrap(LORE_NEW[g.night][1], CW / 2, 210, CW - 44, 9.5, "#d8ecf6", 12); }
       if (g.night === LAST && g.cfg.gold) { c.fillStyle = "rgba(20,12,30,.9)"; c.fillRect(14, 206, CW - 28, 50); wrap("“Thank you for turning around. They were never lost. They were looking for the stage.” 🐻", CW / 2, 225, CW - 50, 10, "#f4e8b8", 13); }
-      wrap(g.newUnlock ? (g.newUnlocks.length > 1 ? `UNLOCKED: ${g.newUnlocks.map((k) => k.replace("Robo ", "")).join(", ")}! Bring them to town from here or the 📖 Zoo.` : `UNLOCKED: ${g.newUnlock}! Bring it to town from here or the 📖 Zoo.`) : g.night === LAST ? "You beat every night. The whole crew is yours! 🏆" : "Blip is proud of you.",
+      wrap(g.parts ? `+${g.parts} 🔩 Robo Parts! Build the crew at the Bliplabs bench (🌍 Worlds).` : g.newUnlock ? (g.newUnlocks.length > 1 ? `UNLOCKED: ${g.newUnlocks.map((k) => k.replace("Robo ", "")).join(", ")}! Bring them to town from here or the 📖 Zoo.` : `UNLOCKED: ${g.newUnlock}! Bring it to town from here or the 📖 Zoo.`) : g.night === LAST ? "You beat every night. The whole crew is yours! 🏆" : "Blip is proud of you.",
            CW / 2, 175, CW - 40, 13, "#ffffff", 18);
     }
     function frame(ts) {

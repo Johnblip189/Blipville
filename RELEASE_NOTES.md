@@ -1,5 +1,6 @@
 ## 🌍 Blipville 1.9: The Remaster
 
+> **1.10.7:** 🔧 Small fixes and polish. 🛠️
 > **1.10.6:** 🔥 The RELOAD Pass is in the game (starts Dec 16), with six new Blips and Anguira, Zillara's new companion. Plus Zillara's new Sand/Volt typing, the new Dread type and Wraithgora. 🦎
 > **1.10.5:** 🔧 Fixed the pet menu not opening on desktop. New 📣 Announcements: news and events from the team show up right in the game (and on the website), plus a 2x Encounters weekend with a live timer on the website. 📣
 >

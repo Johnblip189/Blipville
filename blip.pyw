@@ -3709,7 +3709,7 @@ ANUBIS_HASHES = ["25083715e0e3d9aa1f195ff4e84ca852274905fc11384fabee679d44c2044b
 RIVAL_CODES = {"ff1c6169190dda01abb759379fb70c81b007083542dfdc3f86861b900fdb8b3c": ("Fox", "Rae's Fox"), "5cc059d75501ecba15a5d32f1deb4e714ea79bdd80d190405fcedf21da7deb0c": ("Phoenix", "Rex's Phoenix"), "bf3c2595c25dc17001bd9a3a4f95f49dd52bd14cadc64b9abff704d5df47126b": ("Dragon", "Coco's Dragon"), "e21c88f07c8a2cdbb97d05a051482fa730edc81bc0da4d068fcc799126c45948": ("Ghost Captain", "Nyx's Captain"), "f80527df85bdbdd4e990884f50b48a198aef93567c79ccb79fbdd0c50a471ea7": ("Tidal Titan", "Kai's Titan"), "d366434aa75a0135bb1ecca0d156285fe3b28f62f906a199b608cf081af917ce": ("Puppet Box", "Master's Box")}
 
 MOD_HASHES = ["6e6e301874df69891f4ba7711c723a7799ac9379dfad867095bbd7cfdf8d44f0", "f7442ad71cf1853b4834396505ec91f5cbba914d1e9c7f208351b22fd8f7f05a", "0bb9bdbccfd89b52a0e0eec873ff96f4c8d391b45d2ceb8217ef2c98389c87c4"]   # SHA-256 of each moderator code
-CREATOR_HASH = "93fa66c3b5183cf0d553717e662d951be88789482b1fb136208624c8ab7c6d56"   # SHA-256 of the creator code (the code itself is never in here)
+CREATOR_HASH = "28260679159e3d2c2fe16bdae42aea5173a13772ea595eec1812cf0acfb2fca7"   # SHA-256 of the creator code (the code itself is never in here)
 CREATOR_TIER = {"Knight of Destruction": 1.3, "Owner's Mirrorshade": 1.6, "Blipmaker": 2.0, "Byte": 1.3, "Diamond Ladybug": 1.3, "Lead Javelin": 1.3}
 CREATOR_BOSS = ["The Blipmaker (boss)", [["Blipmaker", 0, 0], ["Lurker", 0, 3], ["Phantom Knight", 0, 3]]]
 CREATOR_BOSS_REWARD = 50

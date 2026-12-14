@@ -69,10 +69,12 @@
     "Dino World":   { sky: ["#c8582a", "#ffc87a"], land: ["#5a7a3a", "#6a4a2a", "#4a3418"], fx: [["ash", 5], ["leaf", 1]], sun: "#ffe08a", volcano: true },
     "Space World":  { sky: ["#06061a", "#2a1a5a"], land: ["#5a5a7a", "#8a8aa8", "#6a6a88"], fx: [["star", 5]], sun: null, planet: true },
     "Egypt World":  { sky: ["#e88a3a", "#ffe8b0"], land: ["#e8c878", "#d8b060", "#c89a48"], fx: [["ash", 3]], sun: "#fff4c0" },
+    "Bliplabs":     { sky: ["#1d2b3a", "#33485f"], land: ["#3a5068", "#2a3e54", "#22344a"], fx: [["bubble", 3]], sun: null },     // 🧪 the lab (dev only for now)
     "Magma Ridge":  { sky: ["#1a0606", "#8a2a10"], land: ["#2a1818", "#3a2020", "#ff6a1a"], fx: [["ash", 9]], sun: null, magma: true },     // 🌋 a sub-world inside Dino World
   };
   const SUBWORLD = { "Magma Ridge": "Dino World" };
   const WORLDS = D.worlds || [], WORLD_OF = {};          // world Blips are locked until you unlock their world
+  if (window.__BLIP_DEV) WORLDS.push({ name: "Bliplabs", icon: "🧪", tab: null, cost: -1, lab: true });      // 🧪 Bliplabs: dev only until it ships
   for (const w of WORLDS) for (const [t, ks] of D.groups.tabs || []) if (t === w.tab) for (const k of ks) WORLD_OF[k] = w.name;
   const EGG_COST = D.eggCost;
   let view = window;                                   // the window the town is in (main page or the pop-out)
@@ -3670,7 +3672,8 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     row("🏠", "Home", "your town, with the seasons", here ? "Go home" : "You're here", here ? "" : "here", () => here && visitWorld(null));
     for (const w of WORLDS) {
       const n = Object.keys(WORLD_OF).filter((k) => WORLD_OF[k] === w.name).length;
-      if (!w.cost) row(w.icon, w.name, `free! dig up its ${n} gods (${n - Object.keys(WORLD_OF).filter((k) => WORLD_OF[k] === w.name && !isUnlocked(k)).length} found)`, "🏺 Dig", "", () => openDig());
+      if (w.lab) row(w.icon, w.name, "a pixel laboratory with an Experiment Bench", here === w.name ? "You're here" : "Visit", here === w.name ? "here" : "", () => { if (!save.worlds.includes(w.name)) save.worlds.push(w.name); here !== w.name && visitWorld(w.name); });
+      else if (!w.cost) row(w.icon, w.name, `free! dig up its ${n} gods (${n - Object.keys(WORLD_OF).filter((k) => WORLD_OF[k] === w.name && !isUnlocked(k)).length} found)`, "🏺 Dig", "", () => openDig());
       else if (save.worlds.includes(w.name)) row(w.icon, w.name, `${n} Blips unlocked`, here === w.name ? "You're here" : "Visit", here === w.name ? "here" : "", () => here !== w.name && visitWorld(w.name));
       else row(w.icon, w.name, `unlocks ${n} Blips in ${w.tab}`, `🔒 ${w.cost} 💖`, "locked", (b) => unlockWorld(w, b));
       if (w.name === "Dino World" && save.worlds.includes(w.name)) row("🌋", "Magma Ridge", "a lava ridge inside Dino World. Something is hidden here…", here === "Magma Ridge" ? "You're here" : "Visit", here === "Magma Ridge" ? "here" : "", () => here !== "Magma Ridge" && visitWorld("Magma Ridge"));
@@ -3678,6 +3681,36 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     openSheet("worldSheet");
   }
   $("worldBtn").onclick = openWorlds;
+
+  // 🧪 Bliplabs Experiment Bench: pick a Blip, run an experiment
+  const LAB_SPLICE = 20, LAB_SERUM = 40;
+  function openBench() {
+    const list = $("labList"); list.innerHTML = ""; $("labMsg").textContent = pets.length ? `You have ${save.hearts} 💖` : "Bring a Blip to the lab first!";
+    for (const p of pets) {
+      const d = document.createElement("div"); d.className = "worldRow";
+      const c = document.createElement("canvas"); c.width = 40; c.height = 40; c.style.imageRendering = "pixelated";
+      try { drawGrid(c.getContext("2d"), grid(p.kind, p.color, { t: 0, pc: p.pc, pal: p.pal, face: "happy" }), 2, 4, 2); } catch (e) { /* art never blocks the bench */ }
+      const t = document.createElement("div"); t.innerHTML = `<b></b><small>${p.kind}</small>`; t.firstChild.textContent = p.name || p.kind; t.style.flex = "1";
+      const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { fn(); openBench(); }; return b; };
+      d.append(c, t, mk(`🎨 Splice ${LAB_SPLICE}💖`, () => labSplice(p)), mk(`💉 Serum ${LAB_SERUM}💖`, () => labSerum(p)));
+      if (p.pal) d.append(mk("↺", () => { p.pal = null; persist(true); toast("↺ Back to normal colours", 2); }));
+      list.appendChild(d);
+    }
+    openSheet("labSheet");
+  }
+  function labSplice(p) {                                         // a one-off colour: every colour on the Blip shifts to a new hue
+    if (save.hearts < LAB_SPLICE) { toast(`Splicing costs ${LAB_SPLICE} 💖`, 2.5); return; }
+    const base = KINDS[p.kind].colors[p.color % KINDS[p.kind].colors.length], keys = Object.keys(base).filter((k) => k.length === 1 && /^#[0-9a-f]{6}$/i.test(base[k]));
+    const shift = 40 + Math.floor(Math.random() * 280), n = {};
+    for (const k of keys) { const [h, sa, l] = hexToHsl(base[k]); n[k] = hslToHex(h + shift, sa, l); }
+    save.hearts -= LAB_SPLICE; updateHearts(true); p.pal = n; persist(true); sfx("fanfare"); burst(p, "heart", 6); say(p, "whoa, do I look different?!", 3); toast("🎨 Splice complete!", 2);
+  }
+  function labSerum(p) {                                          // friendship serum: +25 bond, once per Blip per day
+    const day = todayStr(); if (p.labDay === day) { toast("This Blip already had its serum today 💉", 2.5); return; }
+    if (save.hearts < LAB_SERUM) { toast(`The serum costs ${LAB_SERUM} 💖`, 2.5); return; }
+    save.hearts -= LAB_SERUM; updateHearts(true); p.labDay = day; p.bond = (p.bond || 0) + 25; persist(true); sfx("fanfare"); burst(p, "heart", 8); say(p, "i feel closer to you already! 💞", 3); toast("💉 +25 friendship", 2);
+  }
+  window.addEventListener("bliplabs-bench", openBench);
 
   // 🏺 Dig Site: one hidden god per board, hot/cold hints, a few heart treasures, free new boards
   let dig = null;

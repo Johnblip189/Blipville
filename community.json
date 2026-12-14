@@ -1,3 +1,11 @@
 {
-  "blips": []
+  "blips": [
+    {
+      "id": "c1797242338",
+      "name": "2026B",
+      "maker": "",
+      "tier": "Legend",
+      "code": "BLIP1:eyJ2IjoxLCJuYW1lIjoiMjAyNkIiLCJyb3dzIjpbIi4ub28uLi4uLi4uLm9vLi4iLCIub2Jvby4uLi4uLm9vYm8uIiwiLm9CYm9vLi4uLm9vYkJvLiIsIm9vQmJiYm9vb29iYmJCb28iLCJvQmJiYmJiYmJiYmJiYkJvIiwib0JiayoqYmJiYioqa2JCbyIsIm9CYmsqKmJiYmIqKmtiQm8iLCIub0JicmJsbGxsYnJiQm8uIiwiLm9CYmx3a3d3a3dsYkJvLiIsIi4ub0JiYmxsbGxiYkJvLi4iLCIuLi5vQkJsbGxsQkJvLi4uIiwiLi4uLm9vb29vb29vLi4uLiJdLCJwYWwiOnsibyI6IiMwYjEwMjYiLCJiIjoiIzYzMWViOCIsIkIiOiIjMTIyYTc1IiwibCI6IiNhMzllZTYiLCJwIjoiI2I4MTQyYyIsImsiOiIjMDgwNjBhIiwidyI6IiNmNWY1ZjUiLCJyIjoiI2Q5MGYyNyIsIioiOiIjZmYxYTFhIn0sInRpZXIiOiJMZWdlbmQiLCJtb3ZlcyI6W3sibmFtZSI6IkkgQU0gQkxJUCIsInR5cGUiOiJjb3NtaWMiLCJkbWciOjI1LCJhY2MiOjgwLCJmYXN0IjpmYWxzZSwiaGVhbCI6MH0seyJuYW1lIjoiUmVkIFJpbmciLCJ0eXBlIjoicGhhbnRvbSIsImRtZyI6MjAsImFjYyI6OTAsImZhc3QiOmZhbHNlLCJoZWFsIjowfSx7Im5hbWUiOiJQbGF5IFdpdGggTWUiLCJ0eXBlIjoicGhhbnRvbSIsImRtZyI6MCwiYWNjIjoxMDAsImZhc3QiOmZhbHNlLCJoZWFsIjoyNX1dLCJtYWtlciI6IiJ9"
+    }
+  ]
 }

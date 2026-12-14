@@ -16,12 +16,13 @@ Tiny pixel pets that live on top of your taskbar. They wander around, nap, chase
 
 ## ✨ New in 1.10
 
-**[⬇️ Download Blipville.exe (1.10.9)](https://github.com/Johnblip189/Blipville/releases/latest/download/Blipville.exe)**
+**[⬇️ Download Blipville.exe (1.10.10)](https://github.com/Johnblip189/Blipville/releases/latest/download/Blipville.exe)**
 
 - 🦎 **Zillara**, a new kaiju: the real creature Silvertear-03 was built to look like. Kaiju are getting passives (Zillara regrows, Silvertear-03 shrugs off the first hit).
 - 📣 **Announcements:** news and events from the team show up in the game. Right-click a pet → 📣 Announcements.
 - 🎉 **2x Encounter weekends** on the website: from Friday to Sunday, visitors show up twice as often, with a live timer.
 - 📖 **Blip Wiki** link and 🤖 **Build a Blip with AI** on desktop.
+- 🛍️ **Blipshop:** add a friend's custom Blip with a code, or browse Blips other players drew that the mods approved. Tap one to see it up close first. On the website: Zoo → Custom → 🛍️ Blipshop. On desktop: right-click a pet → 🛍️ Blipshop.
 - 🔧 Fixed the pet menu not opening.
 
 ## ✨ Blipville 1.0

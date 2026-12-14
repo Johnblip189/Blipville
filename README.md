@@ -12,7 +12,7 @@ Tiny pixel pets that live on top of your taskbar. They wander around, nap, chase
 
 ![Blipville demo](docs/demo.gif)
 
-**449 kinds of pets · 1,000+ colors · hats, hearts, eggs, cryptids, kaiju, ghosts, trophies, an Arena & more** — one Python file, nothing to install.
+**420+ kinds of pets · 1,000+ colors · hats, hearts, eggs, cryptids, kaiju, ghosts, trophies, an Arena & more** — one Python file, nothing to install.
 
 ## ✨ New in 1.10
 

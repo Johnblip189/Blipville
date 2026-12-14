@@ -1604,7 +1604,12 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   // Every few minutes a cryptid shows up in town, each its own way (Mothman lands on a lamp post, Nessie
   // pops out of the water…). Tap it before it gets away to befriend it! Scenes come from blip.pyw.
   // ✨ Weekend 2x: from Friday 00:00 until Monday 00:00 (your local time) wandering visitors show up twice as often.
+  // 🛠️ The creator menu can start 2x Encounters by hand (for 3 hours) so an event can run any day.
+  const WK_FORCE = "blipville-2x-until";
+  const wkForced = () => { try { return +localStorage.getItem(WK_FORCE) || 0; } catch (e) { return 0; } };
   function weekendWindow(d = new Date()) {                                         // → { on, start, end } as Date objects
+    const fu = wkForced();
+    if (fu > Date.now()) return { on: true, start: new Date(fu - 3 * 3600e3), end: new Date(fu) };
     const day = d.getDay(), sod = new Date(d.getFullYear(), d.getMonth(), d.getDate());   // 0 Sun … 6 Sat
     const on = day === 5 || day === 6 || day === 0;
     const back = day === 0 ? 2 : day === 6 ? 1 : day === 5 ? 0 : 0;                 // days since Friday
@@ -4169,13 +4174,21 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   }
   function modMode() {                                    // moderators get a smaller menu
     if (isCreator()) return;
-    ["devHearts", "devEvent", "devUnlock", "devCreators"].forEach((id) => { $(id).hidden = true; });
+    ["devHearts", "devEvent", "devUnlock", "devCreators", "dev2x"].forEach((id) => { $(id).hidden = true; });
     $("devTitle").textContent = "🛡️ Mod menu"; $("devNote").textContent = "For checking reports and running events. Thanks for modding! 🛡️";
   }
   $("devBtn").hidden = !(isCreator() || isMod());
   if (isMod()) modMode();
   $("devBtn").onclick = () => openSheet("devSheet");
   $("devNexus").onclick = () => openNexus();
+  const dev2xLabel = () => { $("dev2x").textContent = wkForced() > Date.now() ? "⏹️ Stop 2x Encounters" : "✨ Start 2x Encounters (3h)"; };
+  $("dev2x").onclick = () => {
+    const on = wkForced() > Date.now();
+    try { if (on) localStorage.removeItem(WK_FORCE); else localStorage.setItem(WK_FORCE, String(Date.now() + 3 * 3600e3)); } catch (e) { /* private mode */ }
+    if (!on) { const n = now() + rnd(1, 2) * 60; nextSighting = Math.min(nextSighting, n); }   // first visitor soon
+    wkTick(); dev2xLabel(); toast(on ? "2x Encounters stopped" : "✨ 2x Encounters on for 3 hours!", 2.5);
+  };
+  dev2xLabel();
   $("devHearts").onclick = () => { reward(pets[0], 100); toast("💖 +100 hearts", 1.5); };
   $("devCryptid").onclick = () => devSpawn("cryptids");
   $("devKaiju").onclick = () => devSpawn("kaiju");

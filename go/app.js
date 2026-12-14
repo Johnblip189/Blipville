@@ -3683,7 +3683,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   $("worldBtn").onclick = openWorlds;
 
   // 🧪 Bliplabs Experiment Bench: pick a Blip, run an experiment
-  const LAB_SPLICE = 20, LAB_SERUM = 40;
+  const LAB_RECOLOR = 20, LAB_SERUM = 40;
   function openBench() {
     const list = $("labList"); list.innerHTML = ""; $("labMsg").textContent = pets.length ? `You have ${save.hearts} 💖` : "Bring a Blip to the lab first!";
     for (const p of pets) {
@@ -3692,18 +3692,18 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       try { drawGrid(c.getContext("2d"), grid(p.kind, p.color, { t: 0, pc: p.pc, pal: p.pal, face: "happy" }), 2, 4, 2); } catch (e) { /* art never blocks the bench */ }
       const t = document.createElement("div"); t.innerHTML = `<b></b><small>${p.kind}</small>`; t.firstChild.textContent = p.name || p.kind; t.style.flex = "1";
       const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { fn(); openBench(); }; return b; };
-      d.append(c, t, mk(`🎨 Splice ${LAB_SPLICE}💖`, () => labSplice(p)), mk(`💉 Serum ${LAB_SERUM}💖`, () => labSerum(p)));
+      d.append(c, t, mk(`🎨 Recolor ${LAB_RECOLOR}💖`, () => labRecolor(p)), mk(`💉 Serum ${LAB_SERUM}💖`, () => labSerum(p)));
       if (p.pal) d.append(mk("↺", () => { p.pal = null; persist(true); toast("↺ Back to normal colours", 2); }));
       list.appendChild(d);
     }
     openSheet("labSheet");
   }
-  function labSplice(p) {                                         // a one-off colour: every colour on the Blip shifts to a new hue
-    if (save.hearts < LAB_SPLICE) { toast(`Splicing costs ${LAB_SPLICE} 💖`, 2.5); return; }
+  function labRecolor(p) {                                         // a one-off colour: every colour on the Blip shifts to a new hue
+    if (save.hearts < LAB_RECOLOR) { toast(`Recolouring costs ${LAB_RECOLOR} 💖`, 2.5); return; }
     const base = KINDS[p.kind].colors[p.color % KINDS[p.kind].colors.length], keys = Object.keys(base).filter((k) => k.length === 1 && /^#[0-9a-f]{6}$/i.test(base[k]));
     const shift = 40 + Math.floor(Math.random() * 280), n = {};
     for (const k of keys) { const [h, sa, l] = hexToHsl(base[k]); n[k] = hslToHex(h + shift, sa, l); }
-    save.hearts -= LAB_SPLICE; updateHearts(true); p.pal = n; persist(true); sfx("fanfare"); burst(p, "heart", 6); say(p, "whoa, do I look different?!", 3); toast("🎨 Splice complete!", 2);
+    save.hearts -= LAB_RECOLOR; updateHearts(true); p.pal = n; persist(true); sfx("fanfare"); burst(p, "heart", 6); say(p, "whoa, do I look different?!", 3); toast("🎨 Recolor complete!", 2);
   }
   function labSerum(p) {                                          // friendship serum: +25 bond, once per Blip per day
     const day = todayStr(); if (p.labDay === day) { toast("This Blip already had its serum today 💉", 2.5); return; }

@@ -7,5 +7,14 @@
   },
   "message": "Blipville is getting a quick update. Back soon! 🔧 (A thank-you gift is waiting for you when we're back.)",
   "link": "",
-  "link_text": ""
+  "link_text": "",
+  "announcements": [
+    {
+      "id": "a1797242461",
+      "type": "event",
+      "title": "The big b",
+      "text": "its me",
+      "from": "2026-12-14T10:01:01Z"
+    }
+  ]
 }

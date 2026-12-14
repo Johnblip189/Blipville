@@ -248,6 +248,52 @@
     sh.querySelector("#imGo").onclick = () => { const r = importBlips(sh.querySelector("#imText").value); sh.querySelector("#imOut").textContent = r.join("\n"); if (r.some((x) => x.startsWith("✅"))) { sfx("fanfare"); sh.querySelector("#imText").value = ""; } };
     sh.querySelector("#imBack").onclick = () => openZoo(); openSheet("importSheet");
   }
+  // 🌍 Community Blips: mods approve a player's code (Actions → "Community Blip") and it shows up here for everyone to add
+  const COMMUNITY_URLS = ["https://raw.githubusercontent.com/Johnblip189/Blipville/main/community.json", "../community.json"];
+  async function loadCommunity() {
+    for (const u of COMMUNITY_URLS) {
+      try { const r = await fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Math.floor(Date.now() / 120000), { cache: "no-store" }); if (!r.ok) continue; const j = await r.json(); return (Array.isArray(j.blips) ? j.blips : []).slice(0, 200); } catch (e) { /* try the next one */ }
+    }
+    return null;
+  }
+  function mkPreview(c) {
+    const cv = document.createElement("canvas"); cv.width = 16; cv.height = 12; cv.style.cssText = "width:96px;height:72px;image-rendering:pixelated";
+    const pal = {}; for (const [k, def] of MK_SLOTS) if (def) pal[k] = def;
+    for (const [k] of MK_SLOTS) if (k !== "." && c.pal && /^#[0-9a-f]{6}$/i.test(c.pal[k] || "")) pal[k] = c.pal[k];
+    const eye = c.pal && /^#[0-9a-f]{6}$/i.test(c.pal["*"] || "") ? c.pal["*"] : "#2a1408", x = cv.getContext("2d");
+    c.rows.forEach((r, y) => [...r].forEach((ch, i) => { if (ch === ".") return; x.fillStyle = ch === "*" ? eye : (pal[ch] || pal.b); x.fillRect(i, y, 1, 1); }));
+    return cv;
+  }
+  async function openCommunity() {
+    let sh = document.getElementById("communitySheet");
+    if (!sh) { sh = document.createElement("div"); sh.className = "sheet"; sh.id = "communitySheet"; sh.hidden = true; document.body.appendChild(sh); }
+    sh.innerHTML = `<div class="card tall"><div class="sheetTitle">🌍 Community Blips</div>
+      <div class="muted small">Blips drawn by other players. A mod looked at every one before it was added. Adding one costs the same hearts as making it yourself.</div>
+      <div id="cmList" style="margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px"></div>
+      <button class="close" id="cmBack">Back</button></div>`;
+    sh.querySelector("#cmBack").onclick = () => openZoo(); openSheet("communitySheet");
+    const list = sh.querySelector("#cmList"); list.textContent = "Loading…";
+    const items = await loadCommunity();
+    if (!items) { list.textContent = "Couldn't load the list. Try again in a bit."; return; }
+    if (!items.length) { list.textContent = "Nothing here yet. Draw a Blip in the Maker and send it to a mod from the Gallery Notepad!"; return; }
+    list.textContent = "";
+    for (const it of items.slice().reverse()) {
+      let c; try { c = JSON.parse(decodeURIComponent(escape(atob(String(it.code || "").slice(6))))); } catch (e) { continue; }
+      if (mkCheck(c)) continue;
+      const tier = mkTier(c.tier), have = !!D.kinds[c.name], d = document.createElement("div");
+      d.style.cssText = "background:#ffffff14;border-radius:10px;padding:8px;text-align:center";
+      d.appendChild(mkPreview(c));
+      const n = document.createElement("div"); n.style.fontWeight = "700"; n.textContent = c.name; d.appendChild(n);
+      const m = document.createElement("div"); m.className = "muted small"; m.textContent = `${tier[1]} ${tier[0]}${it.maker ? " · by " + String(it.maker).replace(/[^A-Za-z0-9 ]/g, "").slice(0, 20) : ""}`; d.appendChild(m);
+      const b = document.createElement("button"); b.className = "peekAll"; b.style.marginTop = "6px";
+      b.textContent = have ? "✓ You have it" : `Add · ${tier[2]} 💖`; b.disabled = have;
+      b.onclick = () => { const r = importBlips(it.code); toast(r[0], 3.5); if (r[0].startsWith("✅")) { b.textContent = "✓ You have it"; b.disabled = true; sfx("fanfare"); } };
+      d.appendChild(b);
+      const rp = document.createElement("button"); rp.className = "peekAll"; rp.style.cssText = "margin-top:4px;opacity:.7;font-size:11px"; rp.textContent = "🚩 Report";
+      rp.onclick = async () => { const t = `Community Blip report: ${c.name} (${it.id})`; try { await navigator.clipboard.writeText(t); } catch (e) { /* ignore */ } toast("📋 Copied. Send it to a Blipville mod and they'll look.", 4); };
+      d.appendChild(rp); list.appendChild(d);
+    }
+  }
   function openMaker() {
     let sh = document.getElementById("makerSheet");
     if (!sh) {
@@ -3374,6 +3420,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       }
       if (title.startsWith("Custom")) {
         const mb = document.createElement("button"); mb.className = "peekAll lure worldBtn"; mb.textContent = `🎨 Make a Blip · from ${MAKER_COST} 💖`; mb.onclick = () => openMaker(); mb.classList.add("zooExtra"); sec.appendChild(mb);
+        { const cb = document.createElement("button"); cb.className = "peekAll lure worldBtn"; cb.textContent = "🌍 Community Blips"; cb.onclick = () => openCommunity(); cb.classList.add("zooExtra"); sec.appendChild(cb); }
         { const ib = document.createElement("button"); ib.className = "peekAll"; ib.textContent = "📥 Add a friend's Blip (code)"; ib.onclick = () => openImport(); ib.classList.add("zooExtra"); sec.appendChild(ib); }
         if ((D.groups.custom || []).length) { const sb = document.createElement("button"); sb.className = "peekAll"; sb.textContent = "📮 Submit a Blip (notepad)"; sb.onclick = () => openSubmit(); sb.classList.add("zooExtra"); sec.appendChild(sb); }
       }

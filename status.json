@@ -30,6 +30,13 @@
       "text": "some goober broke into the lab over here at Bliplabs and me and the fellas are trying to find out how it got in here.",
       "from": "2026-12-14T12:30:26Z",
       "until": "2026-12-14T13:30:26Z"
+    },
+    {
+      "id": "a1797266992",
+      "type": "update",
+      "title": "Blipshop",
+      "text": "We added a new feature. it allows you to make YOUR own custom blips in the zoo tab.",
+      "from": "2026-12-14T16:49:52Z"
     }
   ]
 }

@@ -176,7 +176,7 @@
       pal.name = "Original";
       const eyeRow = c.rows.findIndex((r) => r.includes("*"));                       // the game draws the eyes itself: put them where the eyes were painted
       D.kinds[c.name] = { body: c.rows.map((r) => r.replace(/\*/g, "b")), alt: null, eyes: eyeRow >= 1 ? Math.min(10, eyeRow) : 5, mouth: true, feet: tpl.feet, dx: 0, move: "walk", speed: 1.0, shifty: false, extra: {}, ghost: false, soul: "",
-        lines: ["i'm one of a kind!", "somebody drew me. 💖", "*wiggles*", "hello! i'm " + c.name + "!", "made with love (and 500 hearts)"], colors: [pal], default: 0, voice: tpl.voice };
+        lines: ["i'm one of a kind!", "somebody drew me. 💖", "*wiggles*", "hello! i'm " + c.name + "!", "made with love (and 500 hearts)", ...(c.maker ? ["drawn by " + c.maker + " 💜"] : [])], colors: [pal], default: 0, voice: tpl.voice };
       const mv = mkCleanMoves(c.moves), base = D.arena.stats.Blip;
       (D.arena.stats = D.arena.stats || {})[c.name] = { ...base, type: mv.find((m) => !m.heal).type, move: mv.find((m) => !m.heal).name,
         moves: mv.map((m) => m.heal ? { name: m.name, type: "", power: 0, acc: 1.0, heal: m.heal / 100 } : { name: m.name, type: m.type, power: m.dmg / base.atk, acc: m.acc / 100, fast: m.fast, cap: MK_DMG_CAP }) };
@@ -210,6 +210,43 @@
     maker.oninput = fill; fill();
     sh.querySelector("#smCopy").onclick = async () => { pad.select(); try { await navigator.clipboard.writeText(pad.value); toast("📋 Copied! Send it to a Blipville mod.", 3); } catch (e) { document.execCommand && document.execCommand("copy"); toast("📋 Copied (or press Ctrl+C)!", 3); } };
     sh.querySelector("#smBack").onclick = () => openZoo(); openSheet("submitSheet");
+  }
+  // 📥 Import a shared Blip: paste a BLIP1 code (from a friend's Gallery Notepad). Everything is re-checked here, and it costs the same hearts as making it.
+  function mkCheck(c) {
+    if (!c || c.v !== 1 || typeof c.name !== "string" || !Array.isArray(c.rows) || c.rows.length !== 12 || !c.rows.every((r) => typeof r === "string" && /^[.obBlpkwr*]{16}$/.test(r))) return "That code isn't a Blip.";
+    if (!/^[A-Za-z0-9 ]{2,12}$/.test(c.name)) return "That Blip's name isn't allowed.";
+    if (mkNameBad(c.name)) return "That Blip has a name that isn't allowed.";
+    if (c.rows.join("").replace(/\./g, "").length < 20 || !c.rows.join("").includes("*")) return "That Blip isn't finished (it needs a body and eyes).";
+    for (const m of Array.isArray(c.moves) ? c.moves : []) if (!m || typeof m.name !== "string" || mkNameBad(m.name)) return "One of that Blip's moves has a name that isn't allowed.";
+    return "";
+  }
+  function importBlips(text) {
+    const codes = String(text || "").match(/BLIP1:[A-Za-z0-9+\/=]+/g) || [], out = [];
+    if (!codes.length) return ["❌ I can't see a Blip code in there. It starts with BLIP1:"];
+    for (const code of codes.slice(0, 6)) {
+      let c; try { c = JSON.parse(decodeURIComponent(escape(atob(code.slice(6))))); } catch (e) { out.push("❌ One code is broken (maybe it got cut off when copying)."); continue; }
+      const bad = mkCheck(c); if (bad) { out.push("❌ " + bad); continue; }
+      if (D.kinds[c.name]) { out.push(`❌ You already have a Blip called ${c.name}.`); continue; }
+      if ((save.custom || []).length >= MAKER_MAX) { out.push(`❌ You can keep up to ${MAKER_MAX} custom Blips.`); break; }
+      const tier = mkTier(c.tier), cost = tier[2];
+      if (save.hearts < cost) { out.push(`❌ ${c.name} is a ${tier[0]}-tier Blip and costs ${cost} 💖 to add. You have ${save.hearts}.`); continue; }
+      const maker = typeof c.maker === "string" ? c.maker.replace(/[^A-Za-z0-9 ]/g, "").trim().slice(0, 20) : "";
+      save.hearts -= cost;
+      (save.custom = save.custom || []).push(JSON.stringify({ name: c.name, rows: c.rows, pal: c.pal, tier: tier[0], moves: mkCleanMoves(c.moves), maker }));
+      registerCustom(); out.push(`✅ ${c.name} (${tier[1]} ${tier[0]} tier)${maker ? " by " + maker : ""} was added! −${cost} 💖`);
+    }
+    persist(true); updateHearts(true); return out;
+  }
+  function openImport() {
+    let sh = document.getElementById("importSheet");
+    if (!sh) { sh = document.createElement("div"); sh.className = "sheet"; sh.id = "importSheet"; sh.hidden = true; document.body.appendChild(sh); }
+    sh.innerHTML = `<div class="card tall"><div class="sheetTitle">📥 Add a friend's Blip</div>
+      <div class="muted small">Paste a Blip code from a friend's Gallery Notepad (it starts with BLIP1:). It costs the same hearts as making that Blip yourself, and every code is checked again here. You can paste a few at once.</div>
+      <textarea id="imText" placeholder="BLIP1:…" style="width:100%;height:160px;box-sizing:border-box;background:#fffbe6;color:#3a2a10;border:0;border-radius:8px;padding:8px;font:12px monospace;margin-top:8px"></textarea>
+      <div id="imOut" class="small" style="margin:8px 0;min-height:20px;white-space:pre-line"></div>
+      <button class="peekAll lure" id="imGo">📥 Add it</button><button class="close" id="imBack">Back</button></div>`;
+    sh.querySelector("#imGo").onclick = () => { const r = importBlips(sh.querySelector("#imText").value); sh.querySelector("#imOut").textContent = r.join("\n"); if (r.some((x) => x.startsWith("✅"))) { sfx("fanfare"); sh.querySelector("#imText").value = ""; } };
+    sh.querySelector("#imBack").onclick = () => openZoo(); openSheet("importSheet");
   }
   function openMaker() {
     let sh = document.getElementById("makerSheet");
@@ -3337,6 +3374,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       }
       if (title.startsWith("Custom")) {
         const mb = document.createElement("button"); mb.className = "peekAll lure worldBtn"; mb.textContent = `🎨 Make a Blip · from ${MAKER_COST} 💖`; mb.onclick = () => openMaker(); mb.classList.add("zooExtra"); sec.appendChild(mb);
+        { const ib = document.createElement("button"); ib.className = "peekAll"; ib.textContent = "📥 Add a friend's Blip (code)"; ib.onclick = () => openImport(); ib.classList.add("zooExtra"); sec.appendChild(ib); }
         if ((D.groups.custom || []).length) { const sb = document.createElement("button"); sb.className = "peekAll"; sb.textContent = "📮 Submit a Blip (notepad)"; sb.onclick = () => openSubmit(); sb.classList.add("zooExtra"); sec.appendChild(sb); }
       }
       const cells = document.createElement("div"); cells.className = "zooCells";

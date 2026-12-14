@@ -6079,6 +6079,7 @@ class Blip:
         self.menu.add_command(label="🎒 Bag…", command=lambda: BagWindow(app))
         self.menu.add_command(label="🎄 Advent calendar…", command=lambda: AdventWindow(app))
         self.menu.add_command(label="🤖 Build a Blip with AI…", command=lambda: AIBlipWindow(app))
+        self.menu.add_command(label="🌍 Community Blips…", command=lambda: CommunityWindow(app))
         self.menu.add_command(label="📣 Announcements…", command=lambda: NewsWindow(app))
         self.menu.add_command(label="💾 Save code (move your town)…", command=lambda: SaveCodeWindow(app))
         talk = tk.Menu(self.menu, tearoff=0)
@@ -9767,6 +9768,177 @@ class AIBlipWindow:
         load_custom_blips()
         pet = self.app.add_pet(blip["name"].strip()[:20])
         self.msg.configure(text=f"✅ {blip['name']} joined your town!" if pet else f"✅ {blip['name']} is saved. Your town is full, so it will show up when there's room.", fg="#9ad8a8")
+        self.app.sound.play("coin")
+        self.box.delete("1.0", "end")
+
+
+# 🌍 Community Blips (same BLIP1: codes as the website). A friend's code or a mod-approved community Blip becomes one of your
+# own Blips (saved in my_blips.json). The website's custom moves are left out: it uses the Blip's normal Arena stats here.
+WEB_TIERS = {"Critter": 500, "Animal": 700, "Rare": 1000, "Cryptid": 1300, "Kaiju": 1600, "Ghost": 1800, "Legend": 2000}
+WEB_SLOT_COLORS = {"o": "#4a2a1a", "b": "#ff9a3a", "B": "#d8701a", "l": "#ffd09a", "p": "#ff7a6a", "k": "#1a1420", "w": "#f0ecf8", "r": "#d03a3a"}
+WEB_BAD_WORDS = ("fuck", "shit", "bitch", "cunt", "pussy", "penis", "vagina", "nazi", "hitler", "rape", "slut", "whore", "nigg", "fagg", "retard", "porn", "suicide")
+COMMUNITY_URL = STATUS_URL.replace("status.json", "community.json")
+
+
+def web_blip_decode(code):
+    """A BLIP1: code from the website -> its dict. Raises ValueError with a plain reason."""
+    import base64
+    import re
+    m = re.search(r"BLIP1:[A-Za-z0-9+/=]+", str(code or ""))
+    if not m:
+        raise ValueError("I can't see a Blip code in there. It starts with BLIP1:")
+    try:
+        c = json.loads(base64.b64decode(m.group(0)[6:]).decode("utf-8"))
+    except Exception:  # noqa: BLE001
+        raise ValueError("That code is broken (maybe it got cut off when copying).")
+    if not isinstance(c, dict) or c.get("v") != 1 or not isinstance(c.get("name"), str):
+        raise ValueError("That code isn't a Blip.")
+    name, rows = c["name"], c.get("rows")
+    if not re.fullmatch(r"[A-Za-z0-9 ]{2,12}", name):
+        raise ValueError("That Blip's name isn't allowed.")
+    flat = re.sub(r"[^a-z]", "", name.lower())
+    if any(w in flat for w in WEB_BAD_WORDS):
+        raise ValueError("That Blip has a name that isn't allowed.")
+    if not isinstance(rows, list) or len(rows) != 12 or not all(isinstance(r, str) and re.fullmatch(r"[.obBlpkwr*]{16}", r) for r in rows):
+        raise ValueError("That Blip's art isn't a valid 16x12 picture.")
+    joined = "".join(rows)
+    if len(joined.replace(".", "")) < 20 or "*" not in joined:
+        raise ValueError("That Blip isn't finished (it needs a body and eyes).")
+    for mv in c.get("moves") or []:
+        mn = re.sub(r"[^a-z]", "", str((mv or {}).get("name", "")).lower()) if isinstance(mv, dict) else ""
+        if any(w in mn for w in WEB_BAD_WORDS):
+            raise ValueError("One of that Blip's moves has a name that isn't allowed.")
+    return c
+
+
+def web_blip_to_desktop(c):
+    """A checked website Blip dict -> a my_blips.json entry (and its heart cost)."""
+    import re
+    colors = dict(WEB_SLOT_COLORS)
+    pal = c.get("pal") if isinstance(c.get("pal"), dict) else {}
+    for k in WEB_SLOT_COLORS:
+        if isinstance(pal.get(k), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", pal[k]):
+            colors[k] = pal[k]
+    eye = pal.get("*") if isinstance(pal.get("*"), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", pal.get("*", "")) else "#2a1408"
+    colors["e"] = eye
+    eye_row = next((i for i, r in enumerate(c["rows"]) if "*" in r), 5)
+    maker = re.sub(r"[^A-Za-z0-9 ]", "", str(c.get("maker", ""))).strip()[:20]
+    tier = c.get("tier") if c.get("tier") in WEB_TIERS else "Critter"
+    blip = {"name": c["name"], "body": [r.replace("*", "b") for r in c["rows"]], "eyes": max(1, min(10, eye_row)), "mouth": True, "move": "walk",
+            "colors": colors, "lines": ["i'm one of a kind!", "somebody drew me. 💖", "*wiggles*", f"hello! i'm {c['name']}!"] + ([f"drawn by {maker} 💜"] if maker else [])}
+    return blip, WEB_TIERS[tier], tier
+
+
+def save_custom_blip(blip):
+    """Add (or replace) a Blip in my_blips.json in the save folder, then register it. Raises ValueError/OSError."""
+    path = os.path.join(os.path.dirname(save_path()), "my_blips.json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    data = {"blips": []}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, dict) or not isinstance(data.get("blips"), list):
+            raise ValueError("your my_blips.json isn't in the expected format")
+    data["blips"] = [b for b in data["blips"] if not (isinstance(b, dict) and b.get("name") == blip["name"])][:23] + [blip]
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=1)
+    load_custom_blips()
+
+
+class CommunityWindow:
+    """🌍 Add a friend's Blip by code, or pick one from the community list the mods approved."""
+    BG, CARD, TEXT, GOLD = "#1d1a2e", "#2b2547", "#e8e4ff", "#ffd23a"
+
+    def __init__(self, app):
+        self.app = app
+        w = self.win = tk.Toplevel(app.root)
+        w.title("Community Blips")
+        w.configure(bg=self.BG, padx=16, pady=14)
+        w.attributes("-topmost", True)
+        lab = dict(bg=self.BG, fg=self.TEXT, font=("Segoe UI", 10), anchor="w", justify="left", wraplength=480)
+        tk.Label(w, text="🌍 Community Blips", bg=self.BG, fg=self.GOLD, font=("Segoe UI", 14, "bold"), anchor="w").pack(fill="x")
+        tk.Label(w, text="Add a friend's Blip with its code (it starts with BLIP1:), or pick one the mods approved. It costs the same hearts as drawing it yourself on the website.", **lab).pack(fill="x", pady=(4, 6))
+        self.box = tk.Text(w, height=4, width=60, wrap="char", bg=self.CARD, fg=self.TEXT, relief="flat", font=("Consolas", 9), insertbackground=self.TEXT)
+        self.box.pack(fill="x")
+        btn = dict(fg="white", relief="flat", font=("Segoe UI", 10, "bold"), padx=10, pady=3, cursor="hand2")
+        tk.Button(w, text="➕ Add this Blip", command=self.add_code, bg="#e8457a", activebackground="#ff6a9a", **btn).pack(anchor="w", pady=(6, 0))
+        self.msg = tk.Label(w, text="", **lab)
+        self.msg.pack(fill="x", pady=(6, 4))
+        tk.Label(w, text="Approved by the mods", bg=self.BG, fg=self.GOLD, font=("Segoe UI", 11, "bold"), anchor="w").pack(fill="x", pady=(6, 0))
+        self.list = tk.Frame(w, bg=self.BG)
+        self.list.pack(fill="x")
+        self.status = tk.Label(self.list, text="Loading…", **lab)
+        self.status.pack(fill="x")
+        import threading
+        threading.Thread(target=self._load, daemon=True).start()
+
+    def _load(self):
+        try:
+            data = json.loads(http_get(f"{COMMUNITY_URL}?t={int(time.time() // 120)}", timeout=10).decode("utf-8"))
+            items = [b for b in data.get("blips", []) if isinstance(b, dict)][-60:]
+        except Exception:  # noqa: BLE001
+            items = None
+        try:
+            self.win.after(0, lambda: self._show(items))
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _show(self, items):
+        try:
+            if not self.win.winfo_exists():
+                return
+        except Exception:  # noqa: BLE001
+            return
+        for child in self.list.winfo_children():
+            child.destroy()
+        lab = dict(bg=self.BG, fg=self.TEXT, font=("Segoe UI", 10), anchor="w")
+        if items is None:
+            tk.Label(self.list, text="Couldn't load the list. Try again in a bit.", **lab).pack(fill="x")
+            return
+        shown = 0
+        for it in reversed(items):
+            try:
+                c = web_blip_decode(it.get("code"))
+                blip, cost, tier = web_blip_to_desktop(c)
+            except ValueError:
+                continue
+            row = tk.Frame(self.list, bg=self.CARD)
+            row.pack(fill="x", pady=2)
+            by = f" · by {blip['lines'][-1][9:-2]}" if blip["lines"][-1].startswith("drawn by ") else ""
+            tk.Label(row, text=f"{blip['name']}  ({tier}{by})", bg=self.CARD, fg=self.TEXT, font=("Segoe UI", 10, "bold"), anchor="w").pack(side="left", padx=8, pady=4)
+            have = blip["name"] in VARIANTS and blip["name"] not in CUSTOM_KINDS
+            tk.Button(row, text="✓ yours" if blip["name"] in CUSTOM_KINDS else f"Add · {cost} 💖", state="disabled" if blip["name"] in CUSTOM_KINDS or have else "normal",
+                      command=lambda cc=c: self._add(cc), bg="#e8457a", fg="white", relief="flat", font=("Segoe UI", 9, "bold"), cursor="hand2").pack(side="right", padx=8, pady=3)
+            shown += 1
+        if not shown:
+            tk.Label(self.list, text="Nothing here yet. Draw a Blip on the website and send it to a mod!", **lab).pack(fill="x")
+
+    def add_code(self):
+        try:
+            c = web_blip_decode(self.box.get("1.0", "end"))
+        except ValueError as e:
+            self.msg.configure(text=f"❌ {e}", fg="#ff9fc0")
+            return
+        self._add(c)
+
+    def _add(self, c):
+        try:
+            blip, cost, tier = web_blip_to_desktop(c)
+            name = blip["name"]
+            if name in VARIANTS and name not in CUSTOM_KINDS:
+                raise ValueError(f"There's already a Blip called {name}.")
+            if name in CUSTOM_KINDS:
+                raise ValueError(f"You already have a {name}!")
+            if self.app.hearts() < cost:
+                raise ValueError(f"{name} is a {tier}-tier Blip and costs {cost} 💖. You have {self.app.hearts()}.")
+            save_custom_blip(blip)
+        except (ValueError, OSError) as e:
+            self.msg.configure(text=f"❌ {e}", fg="#ff9fc0")
+            return
+        self.app.save["hearts"] = self.app.hearts() - cost
+        pet = self.app.add_pet(name[:20])
+        write_save(self.app.save)
+        self.msg.configure(text=f"✅ {name} ({tier} tier) joined your town! −{cost} 💖" if pet else f"✅ {name} is saved. Your town is full, so it shows up when there's room. −{cost} 💖", fg="#9ad8a8")
         self.app.sound.play("coin")
         self.box.delete("1.0", "end")
 

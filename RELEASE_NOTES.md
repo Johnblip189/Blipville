@@ -1,5 +1,6 @@
 ## 🌍 Blipville 1.9: The Remaster
 
+> **1.10.9:** 🌍 Community Blips come to the desktop app too! Right-click a pet and pick 🌍 Community Blips… to add a friend's Blip with a code, or one the mods approved. 🎨
 > **1.10.8:** 🌍 Community Blips! On the website you can now add a friend's custom Blip with a code, and browse Blips other players drew that the mods approved. 🎨
 > **1.10.7:** 🔧 Small fixes and polish. 🛠️
 > **1.10.6:** 🔥 The RELOAD Pass is in the game (starts Dec 16), with six new Blips and Anguira, Zillara's new companion. Plus Zillara's new Sand/Volt typing, the new Dread type and Wraithgora. 🦎

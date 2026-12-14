@@ -484,6 +484,18 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     openSheet("makerSheet");
   }
   registerCustom();
+  // 🧬 Chimerix: the Splice Blip (dev only for now). Made at the Bliplabs bench from Zillara + Cosmora. Its bite mutates it.
+  const CHIMERIX = { rows: ["..oooo....oooo..", ".oBbbboooobbbBo.", "oBbbbbbllbbbbbBo", "oBbbBbbbbbbBbbBo", "oBbboobbbboobbBo", "oBbb**bbbb**bbBo", "oBbb**bbbb**bbBo", "oBblbooooooblbBo", ".oBowrroorrwoBo.", ".oBoorrrrrrooBo.", "..oBbworrowbBo..", "....oooooooo...."], pal: { o: "#121010", b: "#595552", B: "#383533", l: "#7d7772", r: "#6e2234", w: "#e6e2d5", e: "#ffb814", name: "Original" } };
+  function registerLab() {
+    if (!window.__BLIP_DEV || D.kinds.Chimerix) return;
+    const tpl = D.kinds.Blip, base = D.arena.stats.Blip;
+    D.kinds.Chimerix = { body: CHIMERIX.rows.map((r) => r.replace(/\*/g, "b")), alt: null, eyes: 5, mouth: false, feet: tpl.feet, dx: 0, move: "walk", speed: 1.0, shifty: false, extra: {}, ghost: false, soul: "",
+      lines: ["i have a bit of everyone in me.", "*snk snk*", "is this my arm? it's my arm now.", "hello! i'm Chimerix!", "DNA is just a suggestion."], colors: [CHIMERIX.pal], default: 0, voice: tpl.voice };
+    D.arena.stats.Chimerix = { ...base, lv: 2, type: "toxic", type2: "cosmic", hp: 110, atk: 22, spd: 10, move: "DNA Bite",
+      moves: [{ name: "DNA Bite", type: "toxic", power: 0.68, acc: 0.95, fast: true, mutate: true }, { name: "Shoulder Canno", type: "cosmic", power: 1.09, acc: 0.85 },
+              { name: "Grafted Strike", type: "cosmic", power: 0.82, acc: 0.9 }, { name: "Organizer G1", type: "", power: 0, acc: 1, heal: 0.25 }] };
+  }
+  registerLab();
   let saveTimer = null;
   const SIN_OK = ["wrath", "pride", "greed", "envy", "sloth", "gluttony", "lust"];
   let frozen = false;                                   // set while a loaded save code is taking over
@@ -2644,7 +2656,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     ms.forEach((m, i) => { if (m.heal || m.summon) return; const v = m.power * m.acc * typeMult(m.type, typesOf(fst(foe))) * rnd(0.8, 1.2); if (v > top) { top = v; best = i; } });
     return best;
   }
-  const sinSpd = (f) => f.sinOn ? (f.sin === "gluttony" ? 0.95 : 1.2) : 1;
+  const sinSpd = (f) => (f.spdMult || 1) * (f.sinOn ? (f.sin === "gluttony" ? 0.95 : 1.2) : 1);
   function planRound(b, mine) {
     const pre = [], B = active(b, 1);
     if (canAwaken(b, 1) && B.hp < B.max * 0.5) pre.push([1, "awaken", null]);
@@ -2692,7 +2704,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       }
       b.last = [side, 0, 1]; battleFx(b, { kind: "summon", side }); return `🎭 ${att.kind} pulls the strings… Shadow ${picks[0]} and Shadow ${picks[1]} join the team!`;
     }
-    if (Math.random() > m.acc * (did === "sandstorm" ? 0.9 : 1)) { b.last = [side, 0, 1]; battleFx(b, { kind: "miss", side }); return `${att.kind} used ${m.name}… but it missed!`; }
+    if (Math.random() > Math.min(1, m.acc + (att.accBonus || 0)) * (did === "sandstorm" ? 0.9 : 1)) { b.last = [side, 0, 1]; battleFx(b, { kind: "miss", side }); return `${att.kind} used ${m.name}… but it missed!`; }
     if (typesOf(fst(dfn)).includes("phantom") && Math.random() < (D.phantomDodge || 0.2)) {   // 👻 hits can pass right through a Phantom
       b.last = [side, 0, 1]; battleFx(b, { kind: "miss", side }); return `${att.kind} used ${m.name}… but it passed right through ${dfn.kind}! 👻`;
     }
@@ -2710,6 +2722,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     if (pid === "beacon" && att.hp / att.max < 0.3) { dm *= 1.2; dodNote += " · 💡 Beacon!"; }
     if (pid === "overcharge" && Math.random() < 0.12) { dm *= 1.5; dodNote += " · 🔋 Overcharge!"; }
     if (did === "deeproots") dm *= 0.92;
+    if (dfn.mutHide) dm *= 1 - 0.06 * dfn.mutHide;
     if (did === "lingering") dm *= 0.95;
     if (fst(dfn).dodoom) { const gap = lvOf(att) - lvOf(dfn); if (gap > 0) { const cut = Math.min(DOD.under_cap, DOD.under * gap); dm *= 1 - cut; dodNote = ` · underestimated! (-${Math.round(cut * 100)}%)`; } }
     const hitOnce = () => Math.max(1, Math.round(fst(att).atk * (att.atkMult || 1) * m.power * mult * rnd(0.85, 1.15) * (crit && did !== "plating" ? 1.5 : 1) * (1 + 0.25 * sinS("wrath")) * bigHit * dm));
@@ -2729,6 +2742,17 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     if (dmg > 0 && (did === "frostbite" || did === "nightmare") && dfn.hp > 0) { const r = Math.max(1, Math.round(dmg * (did === "frostbite" ? 0.04 : 0.08))); att.hp = Math.max(1, att.hp - r); passNote += ` · ${PASSIVES[did].icon} ${att.kind} takes ${r} back`; }
     if (pid === "venom" && dfn.hp > 1) { const x = Math.max(1, Math.round(dfn.max * 0.02)); dfn.hp = Math.max(1, dfn.hp - x); passNote += ` · ☠️ poison -${x}`; }
     if (did === "stardust" && !dfn.dustUsed && dfn.hp > 0 && dfn.hp / dfn.max < 0.35) { dfn.dustUsed = true; const h = Math.round(dfn.max * 0.1); dfn.hp = Math.min(dfn.max, dfn.hp + h); passNote += ` · ✨ Stardust heals ${dfn.kind} ${h}`; }
+    if (m.mutate && att.hp > 0) {                                  // 🧬 DNA Bite: every bite that lands mutates the biter (each mutation once before any repeats)
+      if (!att.mutBag || !att.mutBag.length) att.mutBag = ["regen", "twitchy", "overgrowth", "hide", "blood", "eye"].sort(() => Math.random() - 0.5);
+      const mu = att.mutBag.pop();
+      if (mu === "regen") { const g = Math.max(1, Math.round(att.max * 0.08)); att.hp = Math.min(att.max, att.hp + g); passNote += ` · 🧬 Mutation! Regen +${g} HP`; }
+      else if (mu === "twitchy") { att.spdMult = (att.spdMult || 1) * 1.1; passNote += " · 🧬 Mutation! +10% speed"; }
+      else if (mu === "overgrowth") { att.atkMult *= 1.08; passNote += " · 🧬 Mutation! +8% attack"; }
+      else if (mu === "hide") { att.mutHide = (att.mutHide | 0) + 1; passNote += " · 🧬 Mutation! Thick Hide (-6% damage taken)"; }
+      else if (mu === "blood") { att.mutBlood = (att.mutBlood | 0) + 1; passNote += " · 🧬 Mutation! Toxic Blood"; }
+      else { att.accBonus = (att.accBonus || 0) + 0.1; passNote += " · 🧬 Mutation! Third Eye (+10% accuracy)"; }
+    }
+    if (dfn.mutBlood && dmg > 0 && dfn.hp > 0) { const r = Math.max(1, Math.round(dmg * 0.03 * dfn.mutBlood)); att.hp = Math.max(1, att.hp - r); passNote += ` · ☠️ Toxic Blood: ${att.kind} takes ${r}`; }
     let sinNote = passNote;
     if (att.sinOn) {                                                                         // 😈 it can hurt itself, and some sins steal
       if (sinS("greed")) { const st = Math.max(1, Math.round(dmg * 0.25 * sinS("greed"))); att.hp = Math.min(att.max, att.hp + st); sinNote += ` · stole ${st} HP!`; }
@@ -3736,7 +3760,23 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       if (p.pal) d.append(mk("↺", () => { p.pal = null; persist(true); toast("↺ Back to normal colours", 2); }));
       list.appendChild(d);
     }
+    if (D.kinds.Chimerix) {                                         // 🧬 Splice: Zillara + Cosmora -> Chimerix (dev cost for now)
+      const zi = pets.find((q) => q.kind === "Zillara"), co = pets.find((q) => q.kind === "Cosmora"), d = document.createElement("div"); d.className = "worldRow";
+      const t = document.createElement("div"); t.style.flex = "1"; t.innerHTML = `<b>🧬 Splice</b><small>Zillara + Cosmora → Chimerix. Uses up both. ${zi ? "✓" : "✗"} Zillara ${co ? "✓" : "✗"} Cosmora</small>`;
+      const b = document.createElement("button"); b.textContent = `🧬 Splice ${LAB_SPLICE}💖`; b.onclick = () => { labSplice(zi, co); openBench(); };
+      d.append(t, b); list.prepend(d);
+    }
     openSheet("labSheet");
+  }
+  const LAB_SPLICE = 500;
+  function labSplice(zi, co) {
+    if (!zi || !co) { toast("You need a Zillara and a Cosmora in town for the Splice.", 3); return; }
+    if (save.hearts < LAB_SPLICE) { toast(`The Splice costs ${LAB_SPLICE} 💖`, 2.5); return; }
+    save.hearts -= LAB_SPLICE; updateHearts(true);
+    pets.splice(pets.indexOf(zi), 1); pets.splice(pets.indexOf(co), 1); tidyCookies();
+    const p = addPet("Chimerix", { quiet: true }); persist(true); sfx("fanfare");
+    if (p) { say(p, "we are... one. 🧬", 4); burst(p, "heart", 10); }
+    toast("🧬 Splice complete! Say hello to Chimerix!", 4); closeSheets();
   }
   function labRecolor(p) {                                         // a one-off colour: every colour on the Blip shifts to a new hue
     if (save.hearts < LAB_RECOLOR) { toast(`Recolouring costs ${LAB_RECOLOR} 💖`, 2.5); return; }

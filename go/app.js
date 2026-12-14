@@ -5393,7 +5393,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   // 📣 Announcements: the team adds them to status.json ("Announcement" button on GitHub) and every player sees them
   // within a couple of minutes: a toast, then the 📣 button keeps the list. Which ones you've read is remembered here.
   const NEWS_READ = "blipville-news-read";
-  let newsItems = [], newsToasted = false;
+  let newsItems = [], newsToasted = new Set();
   const newsReadSet = () => { try { return new Set(JSON.parse(localStorage.getItem(NEWS_READ) || "[]")); } catch (e) { return new Set(); } };
   function newsLive(a) {
     if (!a || !a.id || !(a.title || a.text)) return false;
@@ -5405,7 +5405,8 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     const btn = $("newsBtn"); btn.hidden = !newsItems.length;
     const seen = newsReadSet(), unread = newsItems.filter((a) => !seen.has(a.id));
     btn.classList.toggle("dot", unread.length > 0);
-    if (unread.length && !newsToasted && $("newsSheet").hidden) { newsToasted = true; const m = "📣 " + (unread[0].title || unread[0].text); setTimeout(() => toast(m, 6), 4000); }
+    const fresh = unread.filter((a) => !newsToasted.has(a.id));
+    if (fresh.length && $("newsSheet").hidden) { fresh.forEach((a) => newsToasted.add(a.id)); const m = "📣 " + (fresh[0].title || fresh[0].text); setTimeout(() => toast(m, 6), 1500); }
     if (!$("newsSheet").hidden) newsDraw();
   }
   function newsDraw() {
@@ -5420,7 +5421,15 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     }
     if (!newsItems.length) box.textContent = "Nothing new right now.";
   }
+  // GitHub keeps each copy of status.json for a few minutes, so ask both places and use whichever has more news
+  async function newsPull() {
+    const got = await Promise.all(STATUS_URLS.map((u) => fetch(`${u}?t=${Date.now()}`, { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null)));
+    const all = new Map();
+    for (const st of got) for (const a of (st && Array.isArray(st.announcements) ? st.announcements : [])) if (a && a.id && !all.has(a.id)) all.set(a.id, a);
+    if (got.some(Boolean)) news([...all.values()].sort((x, y) => String(x.id).localeCompare(String(y.id), "en", { numeric: true })));
+  }
   $("newsBtn").onclick = () => {
+    newsPull();
     newsDraw(); openSheet("newsSheet");
     try { localStorage.setItem(NEWS_READ, JSON.stringify([...new Set([...newsReadSet(), ...newsItems.map((a) => a.id)])].slice(-200))); } catch (e) { /* private mode */ }
     $("newsBtn").classList.remove("dot");
@@ -5431,7 +5440,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
         const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) continue;
         const st = await res.json();
-        try { news(st.announcements); } catch (e) { /* announcements never stop the game */ }
+        newsPull().catch(() => {});                  // announcements never stop the game
         let closed = typeof st.maintenance === "object" ? !!(st.maintenance && st.maintenance.web) : !!st.maintenance;
         if (IN_EARLY) {                              // early access ignores maintenance, but needs a code
           if (!(await earlyOk())) { earlyGate(); return st; }
@@ -5450,7 +5459,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     return null;                                    // can't tell: let them keep playing
   }
   $("maintRetry").onclick = () => { $("maintRetry").textContent = "Checking…"; checkStatus().finally(() => { $("maintRetry").textContent = "Check again"; }); };
-  checkStatus(); setInterval(checkStatus, 2 * 60 * 1000);
+  checkStatus(); setInterval(checkStatus, 60 * 1000);
 
   window.blipvilleGo = { kaijuLeft, sheet: () => pets[0] && openPetSheet(pets[0]), dodo: { force: () => { nextDodo = -1; }, state: () => dodo, tap: dodoTap }, fight: { newBattle, actMove, active, fighter }, warped: { clock: warpedFromClock, start: startWarped, state: () => warped, step: (t) => warped && arenaBattle && lightStep(t, arenaBattle) },  time: { open: () => window.BlipTime && window.BlipTime.open() }, moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
                          nightShift: NS, checkStatus, sighting: () => sighting, tapSighting: () => sighting && befriend(), checkTrophies, openTrophies, ghostAlpha, openArena, battleCodeFor, readBattleCode, arena: () => arenaBattle, arenaTick, arenaPick, aiMove, musicNow: () => music.name, spawnSighting: () => { nextSighting = 0; }, startSighting: (k, ago = 0) => { startSighting(k); sighting.t0 -= ago; },

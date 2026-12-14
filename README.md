@@ -16,7 +16,7 @@ Tiny pixel pets that live on top of your taskbar. They wander around, nap, chase
 
 ## ✨ New in 1.10
 
-**[⬇️ Download Blipville.exe (1.10.8)](https://github.com/Johnblip189/Blipville/releases/latest/download/Blipville.exe)**
+**[⬇️ Download Blipville.exe (1.10.9)](https://github.com/Johnblip189/Blipville/releases/latest/download/Blipville.exe)**
 
 - 🦎 **Zillara**, a new kaiju: the real creature Silvertear-03 was built to look like. Kaiju are getting passives (Zillara regrows, Silvertear-03 shrugs off the first hit).
 - 📣 **Announcements:** news and events from the team show up in the game. Right-click a pet → 📣 Announcements.

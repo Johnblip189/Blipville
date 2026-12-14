@@ -2560,6 +2560,32 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     return { base, kind: base, color: +color, lvl, stage: 0, canAw: lvl > 0, hp: st.hp, max: st.hp, aw: false, snacked: false, atkMult: 1, sin: sin || null, sin2: sin2 || null, od: od | 0, sinOn: false, spare: 0 };
   }
   const fst = (f) => f.so || AR.stats[f.kind];
+  // 🧬 Passives: every Blip has one. Named ones (Zillara, Silvertear-03…) are in the stats; everyone else gets the passive of their type.
+  const PASSIVES = {
+    tidewater: { icon: "🌊", name: "Tidewater", text: "heals 3% of its HP at the start of each of its turns" },
+    deeproots: { icon: "🌿", name: "Deep Roots", text: "takes 8% less damage from every hit" },
+    sugarrush: { icon: "🍬", name: "Sugar Rush", text: "its first attack in a fight hits 25% harder" },
+    staticcharge: { icon: "⚡", name: "Static Charge", text: "each attack in a row hits 5% harder (up to +20%)" },
+    rockhide: { icon: "🪨", name: "Rockhide", text: "every hit it takes does 2 less damage" },
+    frostbite: { icon: "❄️", name: "Frostbite", text: "whoever hits it takes 4% of the damage back" },
+    updraft: { icon: "🌬️", name: "Updraft", text: "every 3rd attack hits 30% harder" },
+    beacon: { icon: "💡", name: "Beacon", text: "below 30% HP it hits 20% harder" },
+    venom: { icon: "☠️", name: "Venom", text: "its hits poison: the target loses 2% of its HP extra (never a KO)" },
+    overcharge: { icon: "🔋", name: "Overcharge", text: "12% chance for an attack to hit 50% harder" },
+    plating: { icon: "🔩", name: "Plating", text: "critical hits against it do normal damage" },
+    sandstorm: { icon: "🏜️", name: "Sandstorm", text: "enemy attacks miss 10% more often" },
+    lingering: { icon: "👻", name: "Lingering", text: "takes 5% less damage (on top of passing hits right through)" },
+    stardust: { icon: "✨", name: "Stardust", text: "once per fight, heals 10% when it drops below 35% HP" },
+    nightmare: { icon: "😨", name: "Nightmare", text: "whoever hits it takes 8% of the damage back" },
+    regrowth: { icon: "🦎", name: "Regrowth", text: "heals 6% of its HP at the start of each of its turns" },
+    aegis: { icon: "🛡️", name: "Aegis", text: "the first hit it takes each fight is halved" },
+    secondChance: { icon: "🔁", name: "Second Chance", text: "once per fight, survives a knockout blow with 1 HP" },
+  };
+  const TYPE_PASSIVE = { splash: "tidewater", sprout: "deeproots", sweet: "sugarrush", spark: "staticcharge", stone: "rockhide", frost: "frostbite", gust: "updraft", light: "beacon",
+                         toxic: "venom", volt: "overcharge", metal: "plating", sand: "sandstorm", phantom: "lingering", cosmic: "stardust", dread: "nightmare" };
+  const NAMED_PASSIVE = new Set(["regrowth", "aegis", "secondChance"]);
+  const pasId = (f) => { const st = fst(f); if (!st) return null; if (st.passive) return st.passive; return TYPE_PASSIVE[st.type] || TYPE_PASSIVE[st.type2] || null; };
+  const pasInfo = (f) => PASSIVES[pasId(f)] || null;
   const DOD = D.dodoom || { def: 0.15, under: 0.12, under_cap: 0.4, stack: 0.25, stack_max: 8, grudge: 0.02, grudge_cap: 0.5 };
   const lvOf = (f) => ((AR.stats[f.base] || {}).lv | 0) + (f.stage | 0);          // a power level: common 0, rare and friends 1, legends 2, +1 per Awakening
   // backgrounds: little scenes 120 x 40 units, the same as the desktop app's (from blip.pyw)
@@ -2644,6 +2670,8 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     }
     let purrNote = "";
     if (fst(att).passive === "regrowth" && att.hp < att.max) { const g = Math.max(1, Math.round(att.max * 0.06)); att.hp = Math.min(att.max, att.hp + g); purrNote = ` · 🦎 ${att.kind} regrows (+${g} HP)`; }   // 🦎 Regrowth: heals 6% max HP at the start of each of its turns
+    const pid = pasId(att), did = pasId(dfn);
+    if (pid === "tidewater" && att.hp < att.max) { const g = Math.max(1, Math.round(att.max * 0.03)); att.hp = Math.min(att.max, att.hp + g); purrNote += ` · 🌊 ${att.kind} heals ${g}`; }
     if (sinS("gluttony") && att.hp < att.max) { const g = Math.max(1, Math.round(att.max * 0.06 * sinS("gluttony"))); att.hp = Math.min(att.max, att.hp + g); }
     if (sinS("envy") && Math.random() < sinS("envy") && b.lastM && b.lastM[1 - side] && !m.heal && !m.summon && !m.counter) m = b.lastM[1 - side];
     if (!m.heal && !m.summon && !m.counter) (b.lastM = b.lastM || [null, null])[side] = m;
@@ -2664,7 +2692,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       }
       b.last = [side, 0, 1]; battleFx(b, { kind: "summon", side }); return `🎭 ${att.kind} pulls the strings… Shadow ${picks[0]} and Shadow ${picks[1]} join the team!`;
     }
-    if (Math.random() > m.acc) { b.last = [side, 0, 1]; battleFx(b, { kind: "miss", side }); return `${att.kind} used ${m.name}… but it missed!`; }
+    if (Math.random() > m.acc * (did === "sandstorm" ? 0.9 : 1)) { b.last = [side, 0, 1]; battleFx(b, { kind: "miss", side }); return `${att.kind} used ${m.name}… but it missed!`; }
     if (typesOf(fst(dfn)).includes("phantom") && Math.random() < (D.phantomDodge || 0.2)) {   // 👻 hits can pass right through a Phantom
       b.last = [side, 0, 1]; battleFx(b, { kind: "miss", side }); return `${att.kind} used ${m.name}… but it passed right through ${dfn.kind}! 👻`;
     }
@@ -2676,11 +2704,19 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     const pk = m.stack ? 1 + m.stack * Math.min(att.pecks | 0, DOD.stack_max) : 1;
     const gr = side === 0 && fst(att).dodoom ? 1 + Math.min(DOD.grudge_cap, DOD.grudge * ((save.grudge || {})[dfn.base] | 0)) : 1;
     let dm = pk * gr * (1 - (fst(dfn).def || 0)), dodNote = "";
+    if (pid === "sugarrush" && !att.sugared) { att.sugared = true; dm *= 1.25; dodNote += " · 🍬 Sugar Rush!"; }
+    if (pid === "staticcharge") { att.chargeN = Math.min(5, (att.chargeN | 0) + 1); if (att.chargeN > 1) { dm *= 1 + 0.05 * (att.chargeN - 1); dodNote += ` · ⚡ charge x${att.chargeN - 1}`; } }
+    if (pid === "updraft") { att.gustN = (att.gustN | 0) + 1; if (att.gustN % 3 === 0) { dm *= 1.3; dodNote += " · 🌬️ Updraft!"; } }
+    if (pid === "beacon" && att.hp / att.max < 0.3) { dm *= 1.2; dodNote += " · 💡 Beacon!"; }
+    if (pid === "overcharge" && Math.random() < 0.12) { dm *= 1.5; dodNote += " · 🔋 Overcharge!"; }
+    if (did === "deeproots") dm *= 0.92;
+    if (did === "lingering") dm *= 0.95;
     if (fst(dfn).dodoom) { const gap = lvOf(att) - lvOf(dfn); if (gap > 0) { const cut = Math.min(DOD.under_cap, DOD.under * gap); dm *= 1 - cut; dodNote = ` · underestimated! (-${Math.round(cut * 100)}%)`; } }
-    const hitOnce = () => Math.max(1, Math.round(fst(att).atk * (att.atkMult || 1) * m.power * mult * rnd(0.85, 1.15) * (crit ? 1.5 : 1) * (1 + 0.25 * sinS("wrath")) * bigHit * dm));
+    const hitOnce = () => Math.max(1, Math.round(fst(att).atk * (att.atkMult || 1) * m.power * mult * rnd(0.85, 1.15) * (crit && did !== "plating" ? 1.5 : 1) * (1 + 0.25 * sinS("wrath")) * bigHit * dm));
     let dmg = hitOnce(); for (let h = 1; h < (m.hits || 1); h++) dmg += hitOnce();
     if (m.stack) { att.pecks = (att.pecks | 0) + 1; if (att.pecks > 1) dodNote += ` · stack x${att.pecks}`; }
     if (gr > 1) dodNote += ` · grudge +${Math.round((gr - 1) * 100)}%`;
+    if (did === "rockhide") dmg = Math.max(1, dmg - 2 * (m.hits || 1));
     if (m.cap) dmg = Math.min(m.cap, dmg);                                                  // 🎨 custom Blip moves can never go past 25 damage
     let back = 0;
     if (dfn.braced) { back = Math.round(dmg * 0.8); dmg = Math.max(1, Math.round(dmg * 0.4)); dfn.braced = false; if (1 - side === 0) b.st.counters++; att.hp = Math.max(1, att.hp - back); }   // 🛡️ Shield Counter: take less, give some back
@@ -2690,6 +2726,9 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     if (fst(dfn).passive === "secondChance" && !dfn.chanceUsed && dfn.hp - dmg <= 0 && dfn.hp > 1) { dmg = dfn.hp - 1; dfn.chanceUsed = true; passNote = ` · 🦎 Second Chance! ${dfn.kind} hangs on with 1 HP`; }   // 🔁 passive: survive the first would-be KO each fight
     dfn.hp = Math.max(0, dfn.hp - dmg); b.last = [side, dmg, mult];
     if (m.recoil) { const rb = Math.max(1, Math.round(dmg * m.recoil)); att.hp = Math.max(1, att.hp - rb); passNote += ` · it hurt itself for ${rb}`; }
+    if (dmg > 0 && (did === "frostbite" || did === "nightmare") && dfn.hp > 0) { const r = Math.max(1, Math.round(dmg * (did === "frostbite" ? 0.04 : 0.08))); att.hp = Math.max(1, att.hp - r); passNote += ` · ${PASSIVES[did].icon} ${att.kind} takes ${r} back`; }
+    if (pid === "venom" && dfn.hp > 1) { const x = Math.max(1, Math.round(dfn.max * 0.02)); dfn.hp = Math.max(1, dfn.hp - x); passNote += ` · ☠️ poison -${x}`; }
+    if (did === "stardust" && !dfn.dustUsed && dfn.hp > 0 && dfn.hp / dfn.max < 0.35) { dfn.dustUsed = true; const h = Math.round(dfn.max * 0.1); dfn.hp = Math.min(dfn.max, dfn.hp + h); passNote += ` · ✨ Stardust heals ${dfn.kind} ${h}`; }
     let sinNote = passNote;
     if (att.sinOn) {                                                                         // 😈 it can hurt itself, and some sins steal
       if (sinS("greed")) { const st = Math.max(1, Math.round(dmg * 0.25 * sinS("greed"))); att.hp = Math.min(att.max, att.hp + st); sinNote += ` · stole ${st} HP!`; }
@@ -2723,6 +2762,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       b.appendChild(thumb(e[0], e[1], false, 3));
       const nm = doc().createElement("span"); nm.className = "typed"; nm.append(...typesOf(st).map(pxImg), ` ${e[0]}`); b.appendChild(nm);
       const sm = doc().createElement("small"); sm.textContent = `❤${st.hp} ⚔${st.atk} 💨${st.spd}${e[2] ? " ✨" : ""}`; b.appendChild(sm);
+      { const pi = pasInfo({ kind: e[0], base: e[0] }); if (pi) { const ps = doc().createElement("small"); ps.className = "passive"; ps.textContent = `${pi.icon} ${pi.name}`; b.title = `${pi.name}: ${pi.text}`; b.appendChild(ps); } }
       b.onclick = () => { if (arenaTeam.includes(p)) arenaTeam = arenaTeam.filter((q) => q !== p); else { arenaTeam.push(p); if (arenaTeam.length > 3) arenaTeam.shift(); } openArena(); };
       box.appendChild(b);
     }

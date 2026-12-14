@@ -1,0 +1,81 @@
+# Approve a player's custom Blip so everyone can add it from the Zoo (Custom tab → 🌍 Community Blips).
+# On GitHub: Actions → "Community Blip" → Run workflow → paste the player's BLIP1 code (from their Gallery Notepad) → Run.
+# LOOK AT THE BLIP FIRST: paste the code into the Zoo's "Add a friend's Blip" box on a test save and check the art, name and moves.
+# To take one down, run it again with "remove_id" set to its id (shown in the run's log and on the card).
+name: Community Blip
+
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "The player's code (starts with BLIP1:)"
+        type: string
+        default: ""
+      remove_id:
+        description: "To take one down, type its id here (and leave the code empty)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update community.json
+        env:
+          CODE: ${{ inputs.code }}
+          REMOVE: ${{ inputs.remove_id }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, time, urllib.parse
+          with open("community.json", encoding="utf-8") as f:
+              data = json.load(f)
+          items = [b for b in data.get("blips", []) if isinstance(b, dict)]
+          rm = os.environ.get("REMOVE", "").strip()
+          if rm:
+              items = [b for b in items if b.get("id") != rm]
+              print("Removed", rm)
+          else:
+              m = re.search(r"BLIP1:[A-Za-z0-9+/=]+", os.environ.get("CODE", ""))
+              if not m:
+                  raise SystemExit("I can't see a BLIP1: code in there.")
+              try:
+                  c = json.loads(urllib.parse.unquote(base64.b64decode(m.group(0)[6:]).decode("latin-1")))
+              except Exception:
+                  raise SystemExit("That code is broken.")
+              name = c.get("name", "")
+              rows = c.get("rows")
+              bad = ["fuck","shit","bitch","cunt","pussy","penis","vagina","nazi","hitler","rape","slut","whore","nigg","fagg","retard","porn","suicide"]
+              if c.get("v") != 1 or not re.fullmatch(r"[A-Za-z0-9 ]{2,12}", name or ""):
+                  raise SystemExit("Bad name or version.")
+              if not isinstance(rows, list) or len(rows) != 12 or not all(isinstance(r, str) and re.fullmatch(r"[.obBlpkwr*]{16}", r) for r in rows):
+                  raise SystemExit("The art isn't a valid 16x12 Blip.")
+              flat = re.sub(r"[^a-z]", "", name.lower())
+              if any(w in flat for w in bad):
+                  raise SystemExit("That name isn't allowed.")
+              for mv in c.get("moves") or []:
+                  mn = re.sub(r"[^a-z]", "", str(mv.get("name", "")).lower())
+                  if any(w in mn for w in bad):
+                      raise SystemExit("A move name isn't allowed.")
+              if any(b.get("name") == name for b in items):
+                  raise SystemExit("There's already a community Blip called " + name + ".")
+              maker = re.sub(r"[^A-Za-z0-9 ]", "", str(c.get("maker", ""))).strip()[:20]
+              entry = {"id": "c" + str(int(time.time())), "name": name, "maker": maker, "tier": c.get("tier", "Critter"), "code": m.group(0)}
+              items.append(entry)
+              print("Approved", entry["id"], name)
+          data["blips"] = items[-200:]
+          with open("community.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          PY
+      - name: Save it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add community.json
+          git diff --cached --quiet && echo "Nothing changed." && exit 0
+          git commit -m "Community Blip"
+          git push

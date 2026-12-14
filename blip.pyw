@@ -6079,7 +6079,7 @@ class Blip:
         self.menu.add_command(label="🎒 Bag…", command=lambda: BagWindow(app))
         self.menu.add_command(label="🎄 Advent calendar…", command=lambda: AdventWindow(app))
         self.menu.add_command(label="🤖 Build a Blip with AI…", command=lambda: AIBlipWindow(app))
-        self.menu.add_command(label="🌍 Community Blips…", command=lambda: CommunityWindow(app))
+        self.menu.add_command(label="🛍️ Blipshop…", command=lambda: CommunityWindow(app))
         self.menu.add_command(label="📣 Announcements…", command=lambda: NewsWindow(app))
         self.menu.add_command(label="💾 Save code (move your town)…", command=lambda: SaveCodeWindow(app))
         talk = tk.Menu(self.menu, tearoff=0)
@@ -9772,7 +9772,7 @@ class AIBlipWindow:
         self.box.delete("1.0", "end")
 
 
-# 🌍 Community Blips (same BLIP1: codes as the website). A friend's code or a mod-approved community Blip becomes one of your
+# 🛍️ Blipshop (same BLIP1: codes as the website). A friend's code or a mod-approved community Blip becomes one of your
 # own Blips (saved in my_blips.json). The website's custom moves are left out: it uses the Blip's normal Arena stats here.
 WEB_TIERS = {"Critter": 500, "Animal": 700, "Rare": 1000, "Cryptid": 1300, "Kaiju": 1600, "Ghost": 1800, "Legend": 2000}
 WEB_SLOT_COLORS = {"o": "#4a2a1a", "b": "#ff9a3a", "B": "#d8701a", "l": "#ffd09a", "p": "#ff7a6a", "k": "#1a1420", "w": "#f0ecf8", "r": "#d03a3a"}
@@ -9846,17 +9846,17 @@ def save_custom_blip(blip):
 
 
 class CommunityWindow:
-    """🌍 Add a friend's Blip by code, or pick one from the community list the mods approved."""
+    """🛍️ Blipshop: add a friend's Blip by code, or pick one from the community list the mods approved."""
     BG, CARD, TEXT, GOLD = "#1d1a2e", "#2b2547", "#e8e4ff", "#ffd23a"
 
     def __init__(self, app):
         self.app = app
         w = self.win = tk.Toplevel(app.root)
-        w.title("Community Blips")
+        w.title("Blipshop")
         w.configure(bg=self.BG, padx=16, pady=14)
         w.attributes("-topmost", True)
         lab = dict(bg=self.BG, fg=self.TEXT, font=("Segoe UI", 10), anchor="w", justify="left", wraplength=480)
-        tk.Label(w, text="🌍 Community Blips", bg=self.BG, fg=self.GOLD, font=("Segoe UI", 14, "bold"), anchor="w").pack(fill="x")
+        tk.Label(w, text="🛍️ Blipshop", bg=self.BG, fg=self.GOLD, font=("Segoe UI", 14, "bold"), anchor="w").pack(fill="x")
         tk.Label(w, text="Add a friend's Blip with its code (it starts with BLIP1:), or pick one the mods approved. It costs the same hearts as drawing it yourself on the website.", **lab).pack(fill="x", pady=(4, 6))
         self.box = tk.Text(w, height=4, width=60, wrap="char", bg=self.CARD, fg=self.TEXT, relief="flat", font=("Consolas", 9), insertbackground=self.TEXT)
         self.box.pack(fill="x")
@@ -9904,6 +9904,17 @@ class CommunityWindow:
                 continue
             row = tk.Frame(self.list, bg=self.CARD)
             row.pack(fill="x", pady=2)
+            cv = tk.Canvas(row, width=64, height=48, bg=self.CARD, highlightthickness=0)
+            cv.pack(side="left", padx=(6, 0), pady=3)
+            for yy, r_ in enumerate(blip["body"]):
+                for xx, ch in enumerate(r_):
+                    if ch != "." and ch in blip["colors"]:
+                        cv.create_rectangle(xx * 4, yy * 4, xx * 4 + 4, yy * 4 + 4, fill=blip["colors"][ch], outline="")
+            for ex in (4, 10):                                      # the eyes the game draws on it
+                for dx_ in (0, 1):
+                    for dy_ in (0, 1):
+                        X, Y = ex + dx_, blip["eyes"] + dy_
+                        cv.create_rectangle(X * 4, Y * 4, X * 4 + 4, Y * 4 + 4, fill=blip["colors"]["e"], outline="")
             by = f" · by {blip['lines'][-1][9:-2]}" if blip["lines"][-1].startswith("drawn by ") else ""
             tk.Label(row, text=f"{blip['name']}  ({tier}{by})", bg=self.CARD, fg=self.TEXT, font=("Segoe UI", 10, "bold"), anchor="w").pack(side="left", padx=8, pady=4)
             have = blip["name"] in VARIANTS and blip["name"] not in CUSTOM_KINDS

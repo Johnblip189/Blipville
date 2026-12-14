@@ -1,8 +1,8 @@
-# Approve a player's custom Blip so everyone can add it from the Zoo (Custom tab → 🌍 Community Blips).
-# On GitHub: Actions → "Community Blip" → Run workflow → paste the player's BLIP1 code (from their Gallery Notepad) → Run.
+# Approve a player's custom Blip so everyone can add it from the Blipshop (Zoo → Custom tab → 🛍️ Blipshop).
+# On GitHub: Actions → "Blipshop" → Run workflow → paste the player's BLIP1 code (from their Gallery Notepad) → Run.
 # LOOK AT THE BLIP FIRST: paste the code into the Zoo's "Add a friend's Blip" box on a test save and check the art, name and moves.
 # To take one down, run it again with "remove_id" set to its id (shown in the run's log and on the card).
-name: Community Blip
+name: Blipshop
 
 on:
   workflow_dispatch:

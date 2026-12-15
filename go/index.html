@@ -351,6 +351,22 @@
   <div class="plSide"><button data-k="up" aria-label="Jump">⤴</button></div>
 </div>
 
+<div class="sheet" id="asmSheet" hidden>
+  <div class="card">
+    <div class="sheetTitle" id="asmTitle">🛠️ Assembly Line</div>
+    <canvas id="asmCanvas" width="360" height="300" style="width:100%;max-width:360px;display:block;margin:0 auto;touch-action:none;border-radius:10px"></canvas>
+    <div class="muted small" id="asmMsg"></div>
+    <button class="close" data-close>Close</button>
+  </div>
+</div>
+<div class="sheet" id="labSheet" hidden>
+  <div class="card tall">
+    <div class="sheetTitle">🧪 Experiment Bench</div>
+    <div class="muted small" id="labMsg"></div>
+    <div id="labList"></div>
+    <button class="close" data-close>Close</button>
+  </div>
+</div>
 <div class="sheet" id="worldSheet" hidden>
   <div class="card">
     <div class="sheetTitle">🌍 Worlds</div>
@@ -468,6 +484,7 @@
 <script src="shade.js?v=187"></script>
 <script src="worlds.js?v=187"></script>
 <script src="worlds2.js?v=187"></script>
+<script src="bliplabs.js?v=187"></script>
 <script src="time.js?v=187"></script>
 <script src="arcade.js?v=187"></script>
 <script src="app.js?v=187"></script>

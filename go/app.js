@@ -46,6 +46,7 @@
   const isNexusKind = (k) => !!NEXUS_ID[k];                       // only the five Nexus Blips can use the Cores
   const RARE = new Set(D.groups.rare);
   const NIGHT = new Set(D.groups.nightShift);
+  const ROBO_BUILD = !!window.__BLIP_DEV;               // 🔩 dev only for now: the Night Shift crew is BUILT at the Bliplabs bench (parts + hearts) instead of won
   const CRYPT = new Set(D.groups.cryptids);
   const KAIJU = new Set([...(D.groups.kaiju || []), ...(D.parkedKinds || [])]), HITS = D.kaijuHits || 3;
   const GIFTS = new Set(D.groups.gifts || []);
@@ -69,10 +70,12 @@
     "Dino World":   { sky: ["#c8582a", "#ffc87a"], land: ["#5a7a3a", "#6a4a2a", "#4a3418"], fx: [["ash", 5], ["leaf", 1]], sun: "#ffe08a", volcano: true },
     "Space World":  { sky: ["#06061a", "#2a1a5a"], land: ["#5a5a7a", "#8a8aa8", "#6a6a88"], fx: [["star", 5]], sun: null, planet: true },
     "Egypt World":  { sky: ["#e88a3a", "#ffe8b0"], land: ["#e8c878", "#d8b060", "#c89a48"], fx: [["ash", 3]], sun: "#fff4c0" },
+    "Bliplabs":     { sky: ["#1d2b3a", "#33485f"], land: ["#3a5068", "#2a3e54", "#22344a"], fx: [["bubble", 3]], sun: null },     // 🧪 the lab (dev only for now)
     "Magma Ridge":  { sky: ["#1a0606", "#8a2a10"], land: ["#2a1818", "#3a2020", "#ff6a1a"], fx: [["ash", 9]], sun: null, magma: true },     // 🌋 a sub-world inside Dino World
   };
   const SUBWORLD = { "Magma Ridge": "Dino World" };
   const WORLDS = D.worlds || [], WORLD_OF = {};          // world Blips are locked until you unlock their world
+  if (window.__BLIP_DEV) WORLDS.push({ name: "Bliplabs", icon: "🧪", tab: null, cost: -1, lab: true });      // 🧪 Bliplabs: dev only until it ships
   for (const w of WORLDS) for (const [t, ks] of D.groups.tabs || []) if (t === w.tab) for (const k of ks) WORLD_OF[k] = w.name;
   const EGG_COST = D.eggCost;
   let view = window;                                   // the window the town is in (main page or the pop-out)
@@ -482,6 +485,19 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     openSheet("makerSheet");
   }
   registerCustom();
+  // 🧬 Chimerix: the Splice Blip (dev only for now). Made at the Bliplabs bench from Zillara + Cosmora. Its bite mutates it.
+  const CHIMERIX = { rows: ["..oooo....oooo..", ".oBbbboooobbbBo.", "oBbbbbbllbbbbbBo", "oBbbBbbbbbbBbbBo", "oBbboobbbboobbBo", "oBbb**bbbb**bbBo", "oBbb**bbbb**bbBo", "oBblbooooooblbBo", ".oBowrroorrwoBo.", ".oBoorrrrrrooBo.", "..oBbworrowbBo..", "....oooooooo...."], pal: { o: "#121010", b: "#595552", B: "#383533", l: "#7d7772", r: "#6e2234", w: "#e6e2d5", e: "#ffb814", name: "Original" } };
+  function registerLab() {
+    if (!window.__BLIP_DEV || D.kinds.Chimerix) return;
+    if (!save.robosMig) { save.robosBuilt = save.robosBuilt || []; for (const k of D.groups.nightShift) if (D.unlocks[k] <= save.nightsWon && !save.robosBuilt.includes(k)) save.robosBuilt.push(k); save.robosMig = true; }   // 🔩 crew you already won stays yours
+    const tpl = D.kinds.Blip, base = D.arena.stats.Blip;
+    D.kinds.Chimerix = { body: CHIMERIX.rows.map((r) => r.replace(/\*/g, "b")), alt: null, eyes: 5, mouth: false, feet: tpl.feet, dx: 0, move: "walk", speed: 1.0, shifty: false, extra: {}, ghost: false, soul: "",
+      lines: ["i have a bit of everyone in me.", "*snk snk*", "is this my arm? it's my arm now.", "hello! i'm Chimerix!", "DNA is just a suggestion."], colors: [CHIMERIX.pal], default: 0, voice: tpl.voice };
+    D.arena.stats.Chimerix = { ...base, lv: 2, type: "toxic", type2: "cosmic", hp: 110, atk: 22, spd: 10, move: "DNA Bite",
+      moves: [{ name: "DNA Bite", type: "toxic", power: 0.68, acc: 0.95, fast: true, mutate: true }, { name: "Shoulder Canno", type: "cosmic", power: 1.09, acc: 0.85 },
+              { name: "Grafted Strike", type: "cosmic", power: 0.82, acc: 0.9 }, { name: "Organizer G1", type: "", power: 0, acc: 1, heal: 0.25 }] };
+  }
+  registerLab();
   let saveTimer = null;
   const SIN_OK = ["wrath", "pride", "greed", "envy", "sloth", "gluttony", "lust"];
   let frozen = false;                                   // set while a loaded save code is taking over
@@ -588,7 +604,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   const codeOwners = (k) => Object.keys(D.modCodeKinds || {}).filter((h) => D.modCodeKinds[h].includes(k));   // 💎 one moderator code's own Blips
   const SECRET = new Set(D.secretKinds || []);
   for (const k of Object.keys(DEEP_ART)) SECRET.add(k);                          // the deep crew only comes from winning their nights
-  const isUnlocked = (k) => PARKED.has(k) ? false : SECRET.has(k) ? (save.merchKinds || []).includes(k) : NEXUS_ID[k] ? (save.apexNexusCores || []).includes(NEXUS_ID[k]) : (save.merchKinds || []).includes(k) || (save.eventKinds || []).includes(k) ? true : (D.groups.eventKinds || []).includes(k) ? false : DREAMS.has(k) ? save.badDreams.includes(k) : EGYPT.has(k) ? save.gods.includes(k) : codeOwners(k).length ? codeOwners(k).includes(modCode()) : MODK.has(k) ? isCreator() || isMod() : CREATOR.has(k) ? isCreator() : AWAKEN_BASE[k] ? awLevel(AWAKEN_BASE[k]) >= awStage(k) && isUnlocked(AWAKEN_BASE[k]) : GHOST.has(k) ? save.ghosts.includes(k) : LEG.has(k) ? save.legends.includes(k) : WORLD_OF[k] ? save.worlds.includes(WORLD_OF[k]) : GIZMOS.has(k) ? (save.gizmos || []).includes(k) : SHOPKEEPER.has(k) ? (save.gizmos || []).length > 0 : GIFTS.has(k) ? save.gifts.includes(k) : KAIJU.has(k) ? save.kaiju.includes(k) : CRYPT.has(k) ? save.cryptids.includes(k) : (RARE.has(k) ? save.hatched.includes(k) : NIGHT.has(k) ? D.unlocks[k] <= save.nightsWon || (save.robosFound || []).includes(k) : true);
+  const isUnlocked = (k) => PARKED.has(k) ? false : SECRET.has(k) ? (save.merchKinds || []).includes(k) : NEXUS_ID[k] ? (save.apexNexusCores || []).includes(NEXUS_ID[k]) : (save.merchKinds || []).includes(k) || (save.eventKinds || []).includes(k) ? true : (D.groups.eventKinds || []).includes(k) ? false : DREAMS.has(k) ? save.badDreams.includes(k) : EGYPT.has(k) ? save.gods.includes(k) : codeOwners(k).length ? codeOwners(k).includes(modCode()) : MODK.has(k) ? isCreator() || isMod() : CREATOR.has(k) ? isCreator() : AWAKEN_BASE[k] ? awLevel(AWAKEN_BASE[k]) >= awStage(k) && isUnlocked(AWAKEN_BASE[k]) : GHOST.has(k) ? save.ghosts.includes(k) : LEG.has(k) ? save.legends.includes(k) : WORLD_OF[k] ? save.worlds.includes(WORLD_OF[k]) : GIZMOS.has(k) ? (save.gizmos || []).includes(k) : SHOPKEEPER.has(k) ? (save.gizmos || []).length > 0 : GIFTS.has(k) ? save.gifts.includes(k) : KAIJU.has(k) ? save.kaiju.includes(k) : CRYPT.has(k) ? save.cryptids.includes(k) : (RARE.has(k) ? save.hatched.includes(k) : NIGHT.has(k) ? (ROBO_BUILD ? (save.robosBuilt || []).includes(k) : D.unlocks[k] <= save.nightsWon) || (save.robosFound || []).includes(k) : true);
 
   // ------------------------------------------------------------------ canvas & layout
   const cv = $("world"), ctx = cv.getContext("2d");
@@ -2642,7 +2658,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     ms.forEach((m, i) => { if (m.heal || m.summon) return; const v = m.power * m.acc * typeMult(m.type, typesOf(fst(foe))) * rnd(0.8, 1.2); if (v > top) { top = v; best = i; } });
     return best;
   }
-  const sinSpd = (f) => f.sinOn ? (f.sin === "gluttony" ? 0.95 : 1.2) : 1;
+  const sinSpd = (f) => (f.spdMult || 1) * (f.sinOn ? (f.sin === "gluttony" ? 0.95 : 1.2) : 1);
   function planRound(b, mine) {
     const pre = [], B = active(b, 1);
     if (canAwaken(b, 1) && B.hp < B.max * 0.5) pre.push([1, "awaken", null]);
@@ -2690,7 +2706,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       }
       b.last = [side, 0, 1]; battleFx(b, { kind: "summon", side }); return `🎭 ${att.kind} pulls the strings… Shadow ${picks[0]} and Shadow ${picks[1]} join the team!`;
     }
-    if (Math.random() > m.acc * (did === "sandstorm" ? 0.9 : 1)) { b.last = [side, 0, 1]; battleFx(b, { kind: "miss", side }); return `${att.kind} used ${m.name}… but it missed!`; }
+    if (Math.random() > Math.min(1, m.acc + (att.accBonus || 0)) * (did === "sandstorm" ? 0.9 : 1)) { b.last = [side, 0, 1]; battleFx(b, { kind: "miss", side }); return `${att.kind} used ${m.name}… but it missed!`; }
     if (typesOf(fst(dfn)).includes("phantom") && Math.random() < (D.phantomDodge || 0.2)) {   // 👻 hits can pass right through a Phantom
       b.last = [side, 0, 1]; battleFx(b, { kind: "miss", side }); return `${att.kind} used ${m.name}… but it passed right through ${dfn.kind}! 👻`;
     }
@@ -2708,6 +2724,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     if (pid === "beacon" && att.hp / att.max < 0.3) { dm *= 1.2; dodNote += " · 💡 Beacon!"; }
     if (pid === "overcharge" && Math.random() < 0.12) { dm *= 1.5; dodNote += " · 🔋 Overcharge!"; }
     if (did === "deeproots") dm *= 0.92;
+    if (dfn.mutHide) dm *= 1 - 0.06 * dfn.mutHide;
     if (did === "lingering") dm *= 0.95;
     if (fst(dfn).dodoom) { const gap = lvOf(att) - lvOf(dfn); if (gap > 0) { const cut = Math.min(DOD.under_cap, DOD.under * gap); dm *= 1 - cut; dodNote = ` · underestimated! (-${Math.round(cut * 100)}%)`; } }
     const hitOnce = () => Math.max(1, Math.round(fst(att).atk * (att.atkMult || 1) * m.power * mult * rnd(0.85, 1.15) * (crit && did !== "plating" ? 1.5 : 1) * (1 + 0.25 * sinS("wrath")) * bigHit * dm));
@@ -2727,12 +2744,23 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     if (dmg > 0 && (did === "frostbite" || did === "nightmare") && dfn.hp > 0) { const r = Math.max(1, Math.round(dmg * (did === "frostbite" ? 0.04 : 0.08))); att.hp = Math.max(1, att.hp - r); passNote += ` · ${PASSIVES[did].icon} ${att.kind} takes ${r} back`; }
     if (pid === "venom" && dfn.hp > 1) { const x = Math.max(1, Math.round(dfn.max * 0.02)); dfn.hp = Math.max(1, dfn.hp - x); passNote += ` · ☠️ poison -${x}`; }
     if (did === "stardust" && !dfn.dustUsed && dfn.hp > 0 && dfn.hp / dfn.max < 0.35) { dfn.dustUsed = true; const h = Math.round(dfn.max * 0.1); dfn.hp = Math.min(dfn.max, dfn.hp + h); passNote += ` · ✨ Stardust heals ${dfn.kind} ${h}`; }
+    if (m.mutate && att.hp > 0) {                                  // 🧬 DNA Bite: every bite that lands mutates the biter (each mutation once before any repeats)
+      if (!att.mutBag || !att.mutBag.length) att.mutBag = ["regen", "twitchy", "overgrowth", "hide", "blood", "eye"].sort(() => Math.random() - 0.5);
+      const mu = att.mutBag.pop();
+      if (mu === "regen") { const g = Math.max(1, Math.round(att.max * 0.08)); att.hp = Math.min(att.max, att.hp + g); passNote += ` · 🧬 Mutation! Regen +${g} HP`; }
+      else if (mu === "twitchy") { att.spdMult = (att.spdMult || 1) * 1.1; passNote += " · 🧬 Mutation! +10% speed"; }
+      else if (mu === "overgrowth") { att.atkMult *= 1.08; passNote += " · 🧬 Mutation! +8% attack"; }
+      else if (mu === "hide") { att.mutHide = (att.mutHide | 0) + 1; passNote += " · 🧬 Mutation! Thick Hide (-6% damage taken)"; }
+      else if (mu === "blood") { att.mutBlood = (att.mutBlood | 0) + 1; passNote += " · 🧬 Mutation! Toxic Blood"; }
+      else { att.accBonus = (att.accBonus || 0) + 0.1; passNote += " · 🧬 Mutation! Third Eye (+10% accuracy)"; }
+    }
+    if (dfn.mutBlood && dmg > 0 && dfn.hp > 0) { const r = Math.max(1, Math.round(dmg * 0.03 * dfn.mutBlood)); att.hp = Math.max(1, att.hp - r); passNote += ` · ☠️ Toxic Blood: ${att.kind} takes ${r}`; }
     let sinNote = passNote;
     if (att.sinOn) {                                                                         // 😈 it can hurt itself, and some sins steal
       if (sinS("greed")) { const st = Math.max(1, Math.round(dmg * 0.25 * sinS("greed"))); att.hp = Math.min(att.max, att.hp + st); sinNote += ` · stole ${st} HP!`; }
       if (Math.random() < [0, 0.12, 0.2, 0.28][ph] + 0.15 * sinS("wrath")) { const hurt = Math.max(1, Math.round(dmg * 0.35)); att.hp = Math.max(1, att.hp - hurt); sinNote += ` · it hurt ITSELF for ${hurt}!`; }
     }
-    battleFx(b, { kind: "hit", side, type: m.type, dmg, mult, crit, ranged: !!m.ranged, out: dfn.hp === 0, dfn, hpFrom: dfn.hp + dmg });
+    battleFx(b, { kind: "hit", side, type: m.type, dmg, mult, crit, ranged: !!m.ranged, ray: !!m.ray, dur: m.ray ? 2.6 : 0, out: dfn.hp === 0, dfn, hpFrom: dfn.hp + dmg });
     if (side === 0) { if (m.ranged) b.st.ranged++; if (m.slam) b.st.slams++; if (m.core === "cobalt") b.st.lunges++; } else b.takenSum += dmg;
     let line = `${att.kind} used ${m.name}! ${dmg} damage` + effectText(mult) + (crit ? " · critical!" : "") + (back ? ` · countered for ${back}!` : "") + ((m.hits || 1) > 1 ? ` · hit ${m.hits} times!` : "") + dodNote + sinNote + purrNote;
     if (dfn.hp === 0) {
@@ -3282,11 +3310,13 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   }
   function drawArena(b) {
     const cv = $("arenaCanvas"), c = cv.getContext("2d"), T = now(), fx = b.fx;
-    const p = fx ? (T - fx.t0) / FXD : 9, live = !!fx && p < 1, hit = live && fx.kind === "hit";
+    const p = fx ? (T - fx.t0) / (fx.dur || FXD) : 9, live = !!fx && p < 1, hit = live && fx.kind === "hit";
     if (b.winner !== null && b.endT == null) b.endT = T;
     c.save(); c.clearRect(0, 0, cv.width, cv.height); c.imageSmoothingEnabled = false;
-    if (hit && (fx.crit || fx.mult > 1) && p > 0.33 && p < 0.6) c.translate(Math.round(Math.sin(p * 90) * 4 * (1 - (p - 0.33) / 0.27)), Math.round(Math.cos(p * 70) * 2));   // big hits shake the whole screen
+    if (hit && fx.ray && p > 0.4 && p < 0.78) c.translate(Math.round(Math.sin(p * 120) * 3), Math.round(Math.cos(p * 95) * 2));
+    if (hit && (fx.crit || fx.mult > 1) && !fx.ray && p > 0.33 && p < 0.6) c.translate(Math.round(Math.sin(p * 90) * 4 * (1 - (p - 0.33) / 0.27)), Math.round(Math.cos(p * 70) * 2));   // big hits shake the whole screen
     drawArenaBg(c, b.bg, cv.width, cv.height);
+    if (hit && fx.ray) { const dk = p < 0.12 ? p / 0.12 : p > 0.82 ? Math.max(0, (1 - p) / 0.18) : 1; c.fillStyle = `rgba(14,6,4,${0.62 * dk})`; c.fillRect(0, 0, cv.width, cv.height); }   // 🔥 the screen darkens for the heat ray
     const info = [];                                                // where each fighter is on screen (for the effects)
     [0, 1].forEach((side) => {
       const f = active(b, side), x0 = side === 0 ? 20 : 200, dir = side === 0 ? 1 : -1, adir = fx ? (fx.side === 0 ? 1 : -1) : 1;
@@ -3299,7 +3329,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       else if (!live) o.oy = Math.round(Math.sin(T * 2.4 + side) * 1.5);
       if (live && fx.kind === "enter") { const q = clamp01(p / 0.55), s = Math.max(0.02, easeOutBack(q)); o.sx = o.sy = s; o.alpha = clamp01(q * 2.5); o.oy = (1 - q) * -16; }
       if (isA) {
-        if (fx.kind === "hit" && !fx.ranged) { const q = clamp01(p / 0.5); o.ox = dir * Math.sin(Math.PI * q) * 40; o.sx = 1 + 0.08 * Math.sin(Math.PI * q); o.sy = 1 - 0.06 * Math.sin(Math.PI * q); }
+        if (fx.kind === "hit" && !fx.ranged && !fx.ray) { const q = clamp01(p / 0.5); o.ox = dir * Math.sin(Math.PI * q) * 40; o.sx = 1 + 0.08 * Math.sin(Math.PI * q); o.sy = 1 - 0.06 * Math.sin(Math.PI * q); }
         else if (fx.kind === "hit") o.ox = -dir * Math.sin(Math.PI * clamp01(p / 0.3)) * 7;
         else if (fx.kind === "brace") { o.sy = 1 - 0.1 * Math.sin(Math.PI * clamp01(p / 0.4)); o.oy = 4 * Math.sin(Math.PI * clamp01(p / 0.4)); }
         else if (fx.kind === "awaken") { const z = 1 + 0.14 * Math.sin(p * Math.PI * 3) * (1 - p); o.sx = o.sy = z; o.flash = 0.55 * Math.pow(Math.sin(p * Math.PI * 4), 2) * (1 - p); }
@@ -3332,10 +3362,23 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     if (live && info[fx.side] && info[1 - fx.side]) {               // effects on top of the fighters
       const A = info[fx.side], D_ = info[1 - fx.side], col = (FXCOL[fx.type] || FXCOL.plain);
       if (hit) {
+        if (fx.ray) {                                                // 🔥 SEARING HEATRAY: charge → beam → blast
+          const ay = A.cy - 6, dx = D_.cx - A.cx, sd = Math.sign(dx) || 1;
+          if (p < 0.4) { const q = p / 0.4; c.globalAlpha = 0.5 + 0.5 * q; const gr = c.createRadialGradient(A.cx, ay, 2, A.cx, ay, 14 + q * 46); gr.addColorStop(0, "#fff6c0"); gr.addColorStop(0.35, "#ffb02a"); gr.addColorStop(1, "rgba(255,90,20,0)"); c.fillStyle = gr; c.beginPath(); c.arc(A.cx, ay, 14 + q * 46, 0, 6.3); c.fill(); c.globalAlpha = 1;
+            for (let i = 0; i < 10; i++) { const an = srand(i) * 6.28 + p * 4, r = (1 - ((q * 2 + srand(i, 1)) % 1)) * 60 + 8; c.fillStyle = i % 2 ? "#ffd23a" : "#ff7a2a"; c.fillRect(Math.round(A.cx + Math.cos(an) * r) - 1, Math.round(ay + Math.sin(an) * r) - 1, 3, 3); } }
+          if (p >= 0.4 && p < 0.8) { const q = clamp01((p - 0.4) / 0.08), out = clamp01((p - 0.72) / 0.08), th = (14 + Math.sin(p * 90) * 3) * q * (1 - out), len = Math.abs(dx) * q + 12;
+            const x1 = sd > 0 ? A.cx : A.cx - len, g2 = c.createLinearGradient(0, ay - th, 0, ay + th); g2.addColorStop(0, "rgba(255,70,10,0)"); g2.addColorStop(0.3, "#ff7a1a"); g2.addColorStop(0.5, "#fffbe0"); g2.addColorStop(0.7, "#ff7a1a"); g2.addColorStop(1, "rgba(255,70,10,0)");
+            c.fillStyle = g2; c.fillRect(Math.round(x1), Math.round(ay - th), Math.round(len), Math.round(th * 2));
+            c.fillStyle = "#fff"; c.fillRect(Math.round(x1), Math.round(ay - th * 0.18), Math.round(len), Math.max(1, Math.round(th * 0.36)));
+            for (let i = 0; i < 8; i++) { const sx = A.cx + sd * ((srand(i, 3) * len + p * 260) % len), sy = ay + (srand(i, 4) - 0.5) * th * 2.4; c.fillStyle = "#ffe27a"; c.fillRect(Math.round(sx), Math.round(sy), 2, 2); } }
+          if (p >= 0.46) { const q = clamp01((p - 0.46) / 0.4); c.globalAlpha = 1 - q; c.fillStyle = "#fff0b0"; c.beginPath(); c.arc(D_.cx, ay, 12 + q * 52, 0, 6.3); c.fill(); c.strokeStyle = "#ff6a1a"; c.lineWidth = 4 * (1 - q) + 1; c.beginPath(); c.arc(D_.cx, ay, 18 + q * 70, 0, 6.3); c.stroke(); c.globalAlpha = 1; }
+          if (p > 0.4 && p < 0.55) { c.fillStyle = `rgba(255,240,200,${0.5 * (1 - (p - 0.4) / 0.15)})`; c.fillRect(0, 0, cv.width, cv.height); }
+          if (p < 0.42) { c.font = "800 15px " + FONT; c.textAlign = "center"; c.lineWidth = 4; c.lineJoin = "round"; c.strokeStyle = "rgba(10,4,2,.9)"; c.strokeText("🔥 SEARING HEATRAY 🔥", cv.width / 2, 34); c.fillStyle = "#ffd23a"; c.fillText("🔥 SEARING HEATRAY 🔥", cv.width / 2, 34); }
+        }
         if (fx.ranged && p > 0.08 && p < 0.38) { const q = (p - 0.08) / 0.3, x = A.cx + (D_.cx - A.cx) * q, y = A.cy + (D_.cy - A.cy) * q - Math.sin(Math.PI * q) * 12;
           c.fillStyle = col[1]; c.beginPath(); c.arc(x, y, 8, 0, 6.3); c.fill(); c.fillStyle = col[0]; c.beginPath(); c.arc(x, y, 5, 0, 6.3); c.fill();
           c.globalAlpha = 0.4; c.fillStyle = col[0]; c.beginPath(); c.arc(x - (D_.cx - A.cx) * 0.06, y, 6, 0, 6.3); c.fill(); c.globalAlpha = 1; }
-        if (p >= 0.33) { fxBurst(c, fx.type, D_.cx, D_.cy, (p - 0.33) * FXD, fx.crit || fx.mult > 1);
+        if (p >= 0.33) { fxBurst(c, fx.type, D_.cx, D_.cy, (p - 0.33) * (fx.dur || FXD), fx.crit || fx.mult > 1);
           const q = clamp01((p - 0.33) / 0.2); if (q < 1) { c.strokeStyle = "#fff"; c.lineWidth = 3 * (1 - q) + 1; c.beginPath(); c.arc(D_.cx, D_.cy, 10 + q * 34, 0, 6.3); c.stroke(); } }
         if (p >= 0.38) {                                            // the damage number pops up and floats away
           const q = clamp01((p - 0.38) / 0.62), big = fx.crit || fx.mult > 1, sz = Math.round((big ? 26 : 18) * (q < 0.15 ? 0.6 + q * 2.7 : 1));
@@ -3710,7 +3753,8 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     row("🏠", "Home", "your town, with the seasons", here ? "Go home" : "You're here", here ? "" : "here", () => here && visitWorld(null));
     for (const w of WORLDS) {
       const n = Object.keys(WORLD_OF).filter((k) => WORLD_OF[k] === w.name).length;
-      if (!w.cost) row(w.icon, w.name, `free! dig up its ${n} gods (${n - Object.keys(WORLD_OF).filter((k) => WORLD_OF[k] === w.name && !isUnlocked(k)).length} found)`, "🏺 Dig", "", () => openDig());
+      if (w.lab) row(w.icon, w.name, "a pixel laboratory with an Experiment Bench", here === w.name ? "You're here" : "Visit", here === w.name ? "here" : "", () => { if (!save.worlds.includes(w.name)) save.worlds.push(w.name); here !== w.name && visitWorld(w.name); });
+      else if (!w.cost) row(w.icon, w.name, `free! dig up its ${n} gods (${n - Object.keys(WORLD_OF).filter((k) => WORLD_OF[k] === w.name && !isUnlocked(k)).length} found)`, "🏺 Dig", "", () => openDig());
       else if (save.worlds.includes(w.name)) row(w.icon, w.name, `${n} Blips unlocked`, here === w.name ? "You're here" : "Visit", here === w.name ? "here" : "", () => here !== w.name && visitWorld(w.name));
       else row(w.icon, w.name, `unlocks ${n} Blips in ${w.tab}`, `🔒 ${w.cost} 💖`, "locked", (b) => unlockWorld(w, b));
       if (w.name === "Dino World" && save.worlds.includes(w.name)) row("🌋", "Magma Ridge", "a lava ridge inside Dino World. Something is hidden here…", here === "Magma Ridge" ? "You're here" : "Visit", here === "Magma Ridge" ? "here" : "", () => here !== "Magma Ridge" && visitWorld("Magma Ridge"));
@@ -3718,6 +3762,155 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     openSheet("worldSheet");
   }
   $("worldBtn").onclick = openWorlds;
+
+  // 🧪 Bliplabs Experiment Bench: pick a Blip, run an experiment
+  const LAB_RECOLOR = 20, LAB_SERUM = 40;
+  function openBench() {
+    const list = $("labList"); list.innerHTML = ""; $("labMsg").textContent = pets.length ? `You have ${save.hearts} 💖` : "Bring a Blip to the lab first!";
+    for (const p of pets) {
+      const d = document.createElement("div"); d.className = "worldRow";
+      const c = document.createElement("canvas"); c.width = 40; c.height = 40; c.style.imageRendering = "pixelated";
+      try { drawGrid(c.getContext("2d"), grid(p.kind, p.color, { t: 0, pc: p.pc, pal: p.pal, face: "happy" }), 2, 4, 2); } catch (e) { /* art never blocks the bench */ }
+      const t = document.createElement("div"); t.innerHTML = `<b></b><small>${p.kind}</small>`; t.firstChild.textContent = p.name || p.kind; t.style.flex = "1";
+      const mk = (label, fn) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { fn(); openBench(); }; return b; };
+      d.append(c, t, mk(`🎨 Recolor ${LAB_RECOLOR}💖`, () => labRecolor(p)), mk(`💉 Serum ${LAB_SERUM}💖`, () => labSerum(p)));
+      if (p.pal) d.append(mk("↺", () => { p.pal = null; persist(true); toast("↺ Back to normal colours", 2); }));
+      list.appendChild(d);
+    }
+    { const costs = [50, 75, 100, 125];                          // 🔩 build the Night Shift crew: play the Assembly Line
+      D.groups.nightShift.forEach((k, i) => {
+        const built = isUnlocked(k), prevOk = i === 0 || isUnlocked(D.groups.nightShift[i - 1]), d = document.createElement("div"); d.className = "worldRow";
+        const t = document.createElement("div"); t.style.flex = "1"; t.innerHTML = `<b>🔩 ${k}</b><small>${built ? "built ✓" : prevOk ? `play the Assembly Line · ${costs[i]} 💖 when it's done` : "build the one before it first"}</small>`;
+        const b = document.createElement("button"); b.textContent = built ? "✓" : "🛠️ Build"; b.disabled = built || !prevOk;
+        b.onclick = () => { if (save.hearts < costs[i]) { toast(`Building ${k} costs ${costs[i]} 💖`, 2.5); return; } startAssembly(k, i, costs[i]); };
+        d.append(t, b); list.append(d); }); }
+    if (D.kinds.Chimerix) {                                         // 🧬 Splice: Zillara + Cosmora -> Chimerix (dev cost for now)
+      const zi = pets.find((q) => q.kind === "Zillara"), co = pets.find((q) => q.kind === "Cosmora"), d = document.createElement("div"); d.className = "worldRow";
+      const t = document.createElement("div"); t.style.flex = "1"; t.innerHTML = `<b>🧬 Splice</b><small>Zillara + Cosmora → Chimerix. Uses up both. ${zi ? "✓" : "✗"} Zillara ${co ? "✓" : "✗"} Cosmora</small>`;
+      const b = document.createElement("button"); b.textContent = `🧬 Splice ${LAB_SPLICE}💖`; b.onclick = () => { labSplice(zi, co); openBench(); };
+      d.append(t, b); list.prepend(d);
+    }
+    openSheet("labSheet");
+  }
+  // 🛠️ Assembly Line: a conveyor belt brings parts. Tap the part the blueprint needs next; a wrong part short-circuits (3 lives).
+  const ASM_PARTS = ["core", "leg", "arm", "head", "ears", "tail"];
+  const ASM_PLANS = [["core", "leg", "leg", "head"], ["core", "leg", "leg", "head", "ears"], ["core", "leg", "leg", "arm", "arm", "head"], ["core", "leg", "leg", "arm", "arm", "head", "tail"]];
+  const ASM_NAME = { core: "power core", leg: "leg", arm: "arm", head: "head", ears: "ears", tail: "tail" };
+  // where each part snaps onto the endoskeleton (the 2nd leg / arm goes on the other side)
+  const ASM_SOCKET = { core: [[180, 158]], leg: [[160, 214], [200, 214]], arm: [[128, 164], [232, 164]], head: [[180, 108]], ears: [[180, 84]], tail: [[222, 196]] };
+  function asmPart(c, id, cx, cy, k, pal, glow) {                  // one robo part, drawn from rectangles (the same art on the belt and on the skeleton)
+    const R_ = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(cx + x * k), Math.round(cy + y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); };
+    const o = pal.o, b = pal.b, l = pal.l || pal.b, B = pal.B || pal.b, e = pal.e || "#ff5a5a";
+    if (id === "core") { R_(-24, -22, 48, 44, o); R_(-21, -19, 42, 38, b); R_(-21, -19, 42, 5, l); R_(-21, 14, 42, 5, B); R_(-9, -8, 18, 18, o); R_(-6, -5, 12, 12, glow ? "#ffe05a" : "#ffb814"); }
+    else if (id === "leg") { R_(-10, -22, 20, 36, o); R_(-8, -20, 16, 32, b); R_(-8, -20, 5, 32, l); R_(-15, 12, 30, 10, o); R_(-13, 13, 26, 7, B); }
+    else if (id === "arm") { R_(-9, -26, 18, 40, o); R_(-7, -24, 14, 36, b); R_(-7, -24, 4, 36, l); R_(-9, 12, 6, 14, o); R_(3, 12, 6, 14, o); R_(-7, 13, 3, 11, B); R_(4, 13, 3, 11, B); }
+    else if (id === "head") { R_(-23, -19, 46, 38, o); R_(-20, -16, 40, 32, b); R_(-20, -16, 40, 5, l); R_(-14, -8, 10, 10, "#121010"); R_(4, -8, 10, 10, "#121010"); R_(-12, -6, 6, 6, e); R_(6, -6, 6, 6, e); R_(-10, 8, 20, 4, o); }
+    else if (id === "ears") { R_(-26, -9, 14, 18, o); R_(-24, -7, 10, 14, b); R_(12, -9, 14, 18, o); R_(14, -7, 10, 14, b); }
+    else if (id === "tail") { R_(-12, 0, 24, 10, o); R_(-10, 2, 20, 6, b); R_(8, -18, 10, 24, o); R_(10, -16, 6, 20, b); R_(10, -22, 6, 6, l); }
+  }
+  function asmEndo(c) {                                              // the bare endoskeleton the parts get added onto
+    const m = "#8a97a8", d = "#5a6878", j = "#c8d4e4";
+    const R_ = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+    R_(177, 126, 6, 70, m); for (let i = 0; i < 4; i++) R_(160, 144 + i * 10, 40, 3, d);                                   // spine + ribs
+    R_(130, 140, 100, 6, m); R_(126, 138, 8, 10, j); R_(226, 138, 8, 10, j);                                              // shoulders
+    R_(128, 146, 5, 46, d); R_(227, 146, 5, 46, d);                                                                          // arm rods
+    R_(150, 192, 60, 6, m); R_(158, 198, 5, 36, d); R_(197, 198, 5, 36, d); R_(156, 232, 10, 4, j); R_(194, 232, 10, 4, j);   // pelvis + leg rods + feet
+    R_(168, 98, 24, 20, d); R_(172, 102, 6, 6, "#10202e"); R_(182, 102, 6, 6, "#10202e"); R_(176, 118, 8, 10, m);               // bare skull + neck
+    R_(214, 198, 18, 4, d);                                                                                                 // tail mount
+  }
+  const ASM_SKIN = (kind) => { const col = KINDS[kind].colors[0]; return { o: col.o || "#121010", b: col.b || "#888", l: col.l || col.b, B: col.B || col.b, e: col.e }; };
+  let asm = null;
+  function startAssembly(kind, idx, cost) {
+    const plan = ASM_PLANS[Math.min(idx, ASM_PLANS.length - 1)].slice(), n = plan.length;
+    asm = { kind, idx, cost, plan, done: 0, lives: 3, t: 0, belt: [], nextSpawn: 0.3, speed: 70 + idx * 22, time: 70 - idx * 5, state: "play", fx: [], last: performance.now() };
+    $("asmTitle").textContent = `🛠️ Building ${kind}`; $("asmMsg").textContent = "Tap the part the glowing slot needs and it snaps onto the endoskeleton. Wrong parts short-circuit!";
+    if (window.__BLIP_DEV) window.__asm = () => asm;
+    openSheet("asmSheet"); requestAnimationFrame(asmLoop);
+  }
+  function asmLoop(now) {
+    const sh = $("asmSheet"); if (!asm || sh.hidden) return;
+    const dt = Math.min(0.05, (now - asm.last) / 1000); asm.last = now;
+    const cv = $("asmCanvas"), c = cv.getContext("2d"), W = 360, H = 300;
+    if (asm.state === "play") {
+      asm.t += dt; if (asm.t > asm.time) asm.state = "lost";
+      asm.nextSpawn -= dt;
+      if (asm.nextSpawn <= 0) {
+        asm.nextSpawn = 0.75 - asm.idx * 0.05 + Math.random() * 0.3;
+        const need = asm.plan[asm.done], real = Math.random() < 0.5 || !asm.belt.some((q) => q.ch === need);
+        asm.belt.push({ ch: real ? need : ASM_PARTS[Math.floor(Math.random() * ASM_PARTS.length)], x: W + 20, y: 232 + (Math.random() - 0.5) * 16, spin: Math.random() * 6 });
+      }
+      for (const q of asm.belt) q.x -= asm.speed * dt; asm.belt = asm.belt.filter((q) => q.x > -30);
+      if (asm.done >= asm.plan.length) { asm.state = "won"; }
+    }
+    asm.fx = asm.fx.filter((f) => (f.life -= dt) > 0);
+    // draw
+    c.fillStyle = "#1d2b3a"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#27394d"; for (let x = 0; x < W; x += 40) c.fillRect(x, 0, 1, H);
+    c.font = "16px system-ui"; c.fillStyle = "#e8e4ff"; c.textAlign = "left"; c.fillText("❤".repeat(asm.lives) + "🖤".repeat(3 - asm.lives), 10, 22);
+    c.fillStyle = "#33485f"; c.fillRect(110, 12, 240, 8); c.fillStyle = asm.t > asm.time * 0.8 ? "#ff6a6a" : "#5affb0"; c.fillRect(110, 12, 240 * Math.max(0, 1 - asm.t / asm.time), 8);
+    // blueprint slots
+    const skin = ASM_SKIN(asm.kind);
+    const sw = Math.min(46, (W - 20) / asm.plan.length);
+    asm.plan.forEach((ch, i) => { const x = 10 + i * sw, y = 28, on = i < asm.done, nxt = i === asm.done && asm.state === "play";
+      c.fillStyle = on ? "#2a6a4a" : "#10202e"; c.fillRect(x, y, sw - 4, 36); c.strokeStyle = nxt ? `rgba(255,224,90,${0.6 + 0.4 * Math.sin(asm.t * 8)})` : "#46607a"; c.lineWidth = nxt ? 3 : 1; c.strokeRect(x, y, sw - 4, 36);
+      c.globalAlpha = on || nxt ? 1 : 0.4; asmPart(c, ch, x + (sw - 4) / 2, y + 18, 0.34, skin); c.globalAlpha = 1; });
+    c.font = "11px system-ui"; c.textAlign = "center"; c.fillStyle = "#9ab8c8"; if (asm.state === "play" && asm.done < asm.plan.length) c.fillText(`next: ${ASM_NAME[asm.plan[asm.done]]}`, W / 2, 78);
+    // the endoskeleton, with every part added so far snapped on
+    asmEndo(c);
+    const used = {}; asm.plan.slice(0, asm.done).forEach((id) => { const n = used[id] = (used[id] | 0) + 1, sock = ASM_SOCKET[id][n - 1] || ASM_SOCKET[id][0]; asmPart(c, id, sock[0], sock[1], 1, skin, asm.state === "won"); });
+    // conveyor
+    c.fillStyle = "#3a4656"; c.fillRect(0, 254, W, 26); c.fillStyle = "#2a3441"; for (let x = -((asm.t * asm.speed) % 24); x < W; x += 24) c.fillRect(x, 254, 12, 26);
+    c.fillStyle = "#6a7a8a"; c.fillRect(0, 252, W, 3);
+    c.textAlign = "center";
+    for (const q of asm.belt) { c.fillStyle = "rgba(0,0,0,0.25)"; c.fillRect(q.x - 18, q.y + 2, 36, 36); asmPart(c, q.ch, q.x, q.y + 20, 0.55, skin); }
+    for (const f of asm.fx) { c.globalAlpha = Math.max(0, f.life * 2); c.font = "22px system-ui"; c.fillText(f.t, f.x, f.y - (0.6 - f.life) * 30); c.globalAlpha = 1; }
+    if (asm.state !== "play") {
+      const won = asm.state === "won", y0 = won ? 244 : 100;
+      c.fillStyle = "rgba(10,14,22,0.82)"; c.fillRect(0, y0, W, won ? 50 : 110); c.fillStyle = "#fff"; c.font = "bold 20px system-ui";
+      c.fillText(won ? `${asm.kind} is online! 🤖` : asm.lives <= 0 ? "Short circuit! ⚡" : "Out of time! ⏰", W / 2, y0 + (won ? 22 : 40));
+      c.font = "13px system-ui"; c.fillStyle = "#c8d8e8"; c.fillText(won ? "tap to take it to town" : "tap to try again", W / 2, y0 + (won ? 38 : 70));
+    }
+    requestAnimationFrame(asmLoop);
+  }
+  $("asmCanvas").addEventListener("pointerdown", (e) => {
+    if (!asm) return; const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) * 360 / r.width, y = (e.clientY - r.top) * 300 / r.height;
+    if (asm.state === "won") { finishAssembly(); return; }
+    if (asm.state === "lost") { startAssembly(asm.kind, asm.idx, asm.cost); return; }
+    const hit = asm.belt.find((q) => Math.abs(q.x - x) < 24 && Math.abs(q.y + 14 - y) < 30); if (!hit) return;
+    asm.belt = asm.belt.filter((q) => q !== hit);
+    if (hit.ch === asm.plan[asm.done]) { asm.fx.push({ t: "✔️", x: hit.x, y: 230, life: 0.6 }); asm.done++; sfx("coin"); }
+    else { asm.lives--; asm.fx.push({ t: "⚡", x: hit.x, y: 230, life: 0.6 }); sfx("pop"); if (asm.lives <= 0) asm.state = "lost"; }
+  });
+  function finishAssembly() {
+    const k = asm.kind, cost = asm.cost; asm = null;
+    if (isUnlocked(k)) { openBench(); return; }
+    if (save.hearts < cost) { toast(`It's done, but the parts cost ${cost} 💖. Come back with more hearts!`, 4); openBench(); return; }
+    save.hearts -= cost; updateHearts(true); (save.robosBuilt = save.robosBuilt || []).push(k); const p = addPet(k, { quiet: true }); persist(true); sfx("fanfare");
+    if (p) { say(p, "*whirr* ...i'm online! hi!!", 4); burst(p, "heart", 8); } toast(`🔩 ${k} built!`, 3); openBench();
+  }
+  const LAB_SPLICE = 500;
+  function labSplice(zi, co) {
+    if (!zi || !co) { toast("You need a Zillara and a Cosmora in town for the Splice.", 3); return; }
+    if (save.hearts < LAB_SPLICE) { toast(`The Splice costs ${LAB_SPLICE} 💖`, 2.5); return; }
+    save.hearts -= LAB_SPLICE; updateHearts(true);
+    pets.splice(pets.indexOf(zi), 1); pets.splice(pets.indexOf(co), 1); tidyCookies();
+    const p = addPet("Chimerix", { quiet: true }); persist(true); sfx("fanfare");
+    if (p) { say(p, "we are... one. 🧬", 4); burst(p, "heart", 10); }
+    toast("🧬 Splice complete! Say hello to Chimerix!", 4); closeSheets();
+  }
+  function labRecolor(p) {                                         // a one-off colour: every colour on the Blip shifts to a new hue
+    if (save.hearts < LAB_RECOLOR) { toast(`Recolouring costs ${LAB_RECOLOR} 💖`, 2.5); return; }
+    const base = KINDS[p.kind].colors[p.color % KINDS[p.kind].colors.length], keys = Object.keys(base).filter((k) => k.length === 1 && /^#[0-9a-f]{6}$/i.test(base[k]));
+    const shift = 40 + Math.floor(Math.random() * 280), n = {};
+    for (const k of keys) { const [h, sa, l] = hexToHsl(base[k]); n[k] = hslToHex(h + shift, sa, l); }
+    save.hearts -= LAB_RECOLOR; updateHearts(true); p.pal = n; persist(true); sfx("fanfare"); burst(p, "heart", 6); say(p, "whoa, do I look different?!", 3); toast("🎨 Recolor complete!", 2);
+  }
+  function labSerum(p) {                                          // friendship serum: +25 bond, once per Blip per day
+    const day = todayStr(); if (p.labDay === day) { toast("This Blip already had its serum today 💉", 2.5); return; }
+    if (save.hearts < LAB_SERUM) { toast(`The serum costs ${LAB_SERUM} 💖`, 2.5); return; }
+    save.hearts -= LAB_SERUM; updateHearts(true); p.labDay = day; p.bond = (p.bond || 0) + 25; persist(true); sfx("fanfare"); burst(p, "heart", 8); say(p, "i feel closer to you already! 💞", 3); toast("💉 +25 friendship", 2);
+  }
+  window.addEventListener("bliplabs-bench", openBench);
 
   // 🏺 Dig Site: one hidden god per board, hot/cold hints, a few heart treasures, free new boards
   let dig = null;
@@ -5137,7 +5330,9 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     }
     function won() {
       const first = g.night > save.nightsWon;
-      const list = DEEP_UNLOCK[g.night] || [(g.night === LAST && g.cfg.gold ? DEEP_BOSS : null) || CREW.find((k) => D.unlocks[k] === g.night)];
+      const crewNight = ROBO_BUILD && g.night <= 4 && !DEEP_UNLOCK[g.night];
+      const list = crewNight ? [] : DEEP_UNLOCK[g.night] || [(g.night === LAST && g.cfg.gold ? DEEP_BOSS : null) || CREW.find((k) => D.unlocks[k] === g.night)];
+      g.parts = 0;
       g.newUnlocks = list.filter((k) => k && !isUnlocked(k)); g.newUnlock = g.newUnlocks[0] || null;
       if (g.newUnlock && (DEEP_UNLOCK[g.night] || g.newUnlock === DEEP_BOSS)) { save.merchKinds = save.merchKinds || []; for (const k of g.newUnlocks) if (!save.merchKinds.includes(k)) save.merchKinds.push(k); }
       save.nightsWon = Math.max(save.nightsWon, g.night);
@@ -5514,6 +5709,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   $("maintRetry").onclick = () => { $("maintRetry").textContent = "Checking…"; checkStatus().finally(() => { $("maintRetry").textContent = "Check again"; }); };
   checkStatus(); setInterval(checkStatus, 60 * 1000);
 
+  if (window.__BLIP_DEV) window.__arenaTest = (mine, theirs) => { closeSheets(); arenaBattle = newBattle(mine, theirs, "Test", 0); openSheet("arenaSheet"); $("arenaLobby").hidden = true; $("arenaFight").hidden = false; battleFx(arenaBattle, { kind: "enter" }); drawBattle(); return arenaBattle; };
   window.blipvilleGo = { kaijuLeft, sheet: () => pets[0] && openPetSheet(pets[0]), dodo: { force: () => { nextDodo = -1; }, state: () => dodo, tap: dodoTap }, fight: { newBattle, actMove, active, fighter }, warped: { clock: warpedFromClock, start: startWarped, state: () => warped, step: (t) => warped && arenaBattle && lightStep(t, arenaBattle) },  time: { open: () => window.BlipTime && window.BlipTime.open() }, moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
                          nightShift: NS, checkStatus, sighting: () => sighting, tapSighting: () => sighting && befriend(), checkTrophies, openTrophies, ghostAlpha, openArena, battleCodeFor, readBattleCode, arena: () => arenaBattle, arenaTick, arenaPick, aiMove, musicNow: () => music.name, spawnSighting: () => { nextSighting = 0; }, startSighting: (k, ago = 0) => { startSighting(k); sighting.t0 -= ago; },
                          setSeason: (s) => { seasonOverride = s; weather = []; }, plays: () => plays,

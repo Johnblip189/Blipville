@@ -85,7 +85,7 @@ const dk = (c, f) => "#" + new TH.Color(c).multiplyScalar(f).getHexString(), lt 
 const ARCH_X = { "Donut": { ears: "none", blob: 1 }, "Cupcake": { ears: "none", blob: 1 }, "Ice Cream": { ears: "none", blob: 1 }, "Macaron": { ears: "none", blob: 1 }, "Seahorse": { ears: "tuft" }, "Squid": { ears: "none", blob: 1 }, "Lobster": { ears: "horns" }, "Stingray": { ears: "none", wings: 1 }, "Triceratops": { ears: "none", horns: 1, tail: 1 }, "Stegosaurus": { ears: "none", spikes: 1, tail: 1 }, "Pterodactyl": { ears: "none", beak: 1, wings: 1 }, "Brachiosaurus": { ears: "none", tail: 1 }, "Space Jelly": { ears: "none", blob: 1 }, "Astronaut": { ears: "none" }, "UFO": { ears: "none", blob: 1, star: 1 }, "Star": { ears: "none", star: 1 }, "Bamboo": { ears: "sprout" }, "Daisy": { ears: "sprout" }, "Tulip": { ears: "sprout" }, "Sunflower": { ears: "sprout" }, "Bastet": { ears: "cat" }, "Anubis": { ears: "long" }, "Horus": { ears: "none", beak: 1, wings: 1 }, "Ra": { ears: "none", star: 1, shine: 1 } };
 const ARCH = { "Blip": { ears: "cat" }, "Bun": { ears: "long" }, "Sprout": { ears: "sprout" }, "Slime": { ears: "none", blob: 1 }, "Dodoom": { ears: "tuft", beak: 1 }, "Golden Blip": { ears: "cat", shine: 1 }, "Yeti": { ears: "none", fur: 1, size: 1.2 }, "Pegasus": { ears: "cat", wings: 1 }, "Cosmora": { ears: "cat", star: 1 }, "Zillara": { ears: "horns", spikes: 1, size: 1.7, tail: 1 } };
 Object.assign(ARCH, ARCH_X);
-function makeBlip(kind, idx, o) {
+function makeToyBlip(kind, idx, o) {
   o = o || {}; const k = D.kinds[kind] || D.kinds.Blip, p = o.pal || k.colors[(idx || 0) % k.colors.length], A = Object.assign({ ears: "cat" }, ARCH[kind], o.arch || {});
   const body = p.b || "#9b7bd8", shade = p.B || dk(body, 0.72), light = p.l || lt(body, 0.6), cheek = p.p || "#ff8fb3", line = p.o || "#2b1d3a";
   const g = new TH.Group(), P = new TH.Group(); g.add(P); P.scale.setScalar((A.size || 1) * 0.95); const anim = { ears: [], P };
@@ -112,6 +112,30 @@ function makeBlip(kind, idx, o) {
   if (!A.blob) for (const sx of [-1, 1]) part(S(0.3), shade, sx * 0.52, 0.2, 0.32, 1, 0.65, 1.25, true);
   if (A.tail) { for (let i = 0; i < 4; i++) part(S(0.38 - i * 0.07), body, 0, 0.5 - i * 0.04, -1 - i * 0.42, 1, 1, 1, true); } else if (!A.blob) part(S(0.3), body, 0, 0.6, -0.98, 1, 1, 1, true);
   g.userData.anim = anim; return g;
+}
+// ---------- voxel Blips: the real pixel sprites, extruded into little cubes ----------
+function makeBlip(kind, idx, o) {
+  const k = D.kinds[kind]; if (!k || !k.body || !k.colors) return makeToyBlip(kind, idx, o);
+  o = o || {}; const pal = o.pal || k.colors[(idx || 0) % k.colors.length], CS = 0.17, rows = k.body, H = rows.length, W = Math.max(...rows.map(r => r.length));
+  const filled = (x, y) => y >= 0 && y < H && x >= 0 && x < W && rows[y][x] && rows[y][x] !== ".";
+  const dist = Array.from({ length: H }, () => Array(W).fill(0)); // how far a cell is from the edge of the silhouette
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (filled(x, y)) { let d = 1; while (d < 6 && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => filled(x + dx * d, y + dy * d))) d++; dist[y][x] = d; }
+  const cols = new Map(), colOf = ch => { if (!cols.has(ch)) { const hex = ch === "*" ? pal.b : (pal[ch] && /^#/.test(pal[ch]) ? pal[ch] : pal.b), cc = new TH.Color(hex); if (ch === "o") cc.lerp(new TH.Color(pal.b), 0.5); cols.set(ch, cc); } return cols.get(ch); };
+  const vox = new Map(), key = (x, y, z) => x + "," + y + "," + z, put = (x, y, z, c) => vox.set(key(x, y, z), c);
+  const feetRow = k.feet && k.feet.stand ? k.feet.stand : null;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (filled(x, y)) {
+    const n = Math.max(3, Math.min(8, Math.round(dist[y][x] * 1.5) + 2)), c = colOf(rows[y][x]);
+    for (let z = 0; z < n; z++) { const zz = z - Math.floor(n / 2), back = z === 0 ? 0.72 : 1; put(x, y, zz, back === 1 ? c : c.clone().multiplyScalar(back)); }
+  }
+  if (feetRow) for (let x = 0; x < feetRow.length; x++) if (feetRow[x] !== ".") for (let z = -1; z <= 0; z++) put(x, H, z, colOf(feetRow[x] === "o" ? "o" : feetRow[x]));
+  const eyeC = new TH.Color(pal.e || "#1a1024"), er = k.eyes | 0, ex = k.xeyes ? [5, 10] : [5, 11];
+  for (const x of ex) for (let dy = 0; dy < 2; dy++) { let zf = -9; for (const kk of vox.keys()) { const [vx, vy, vz] = kk.split(",").map(Number); if (vx === x && vy === er + dy && vz > zf) zf = vz; } if (zf > -9) put(x, er + dy, zf + 1, eyeC); }
+  const pos = [], nor = [], colr = [], idxs = [], FACES = [[[1, 0, 0], [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]]], [[-1, 0, 0], [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]]], [[0, 1, 0], [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]]], [[0, -1, 0], [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]], [[0, 0, 1], [[1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 1]]], [[0, 0, -1], [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]]]];
+  const cx = (W - 1) / 2 + (k.dx || 0) * 0;
+  for (const [kk, c] of vox) { const [vx, vy, vz] = kk.split(",").map(Number); for (const [nrm, quad] of FACES) { if (vox.has(key(vx + nrm[0], vy - nrm[1], vz + nrm[2]))) continue; const base = pos.length / 3; for (const q of quad) { pos.push((vx + q[0] - cx - 0.5) * CS, (H - vy - 1 + q[1] + (feetRow ? 0 : 0)) * CS + (feetRow ? CS : 0), (vz + q[2]) * CS); nor.push(nrm[0], nrm[1], nrm[2]); colr.push(c.r, c.g, c.b); } idxs.push(base, base + 1, base + 2, base, base + 2, base + 3); } }
+  const geo = new TH.BufferGeometry(); geo.setAttribute("position", new TH.Float32BufferAttribute(pos, 3)); geo.setAttribute("normal", new TH.Float32BufferAttribute(nor, 3)); geo.setAttribute("color", new TH.Float32BufferAttribute(colr, 3)); geo.setIndex(idxs);
+  const body = new TH.Mesh(geo, new TH.MeshLambertMaterial({ vertexColors: true })); body.castShadow = true; body.receiveShadow = false;
+  const g = new TH.Group(); g.add(body); g.userData.anim = { ears: [], body }; return g;
 }
 function animBlip(g, t, moving) { const a = g.userData.anim; if (!a) return; for (const [e, sx, tilt] of a.ears) e.rotation.z = -sx * (tilt + 0.1 * Math.sin(t * (moving ? 10 : 2) + sx)); if (a.wing) for (const [w, sx] of a.wing) w.rotation.z = sx * (0.4 + 0.35 * Math.sin(t * (moving ? 12 : 3))); if (a.star) { a.star.rotation.y = t * 2; a.star.position.y = 2.25 + Math.sin(t * 3) * 0.06; } a.body.scale.y = (a.body.userData.sy || (a.body.userData.sy = a.body.scale.y)) * (1 + 0.04 * Math.sin(t * (moving ? 10 : 2.4))); }
 // ---------- town ----------
@@ -303,7 +327,7 @@ async function turn(i) { if (!B || B.busy) return; B.busy = true; $("moves").que
 async function endBattle(how) { if (!B) return; $("moves").innerHTML = ""; B.busy = true; await flash("#fff", 500); scene.remove(B.pf.mesh, B.ef.mesh); B = null; $("bat").style.display = "none"; stage.visible = false; townObjs.forEach(o => o.visible = !area); friends.forEach(f => f.visible = !area); if (area) area.g.visible = true; me.visible = true; scene.background = new TH.Color(area ? area.bg : 0x9ad8ff); scene.fog.color.set(area ? area.bg : 0x9ad8ff); me.position.copy(lastTownPos); me.position.x += 1; mode = "town"; encCool = 4; toast(how === "ran" ? "🏃 Got away safely!" : how === "won" ? (area ? "✨ All quiet again." : "✨ The grass goes quiet.") : "💤 You wake up back on the path."); }
 $("ps1b").textContent = "📺 PS1 look: " + (PS1 ? "on" : "off"); $("ps1b").onclick = () => { try { localStorage.setItem("nf-ps1", PS1 ? "0" : "1"); } catch (e) {} location.reload(); };
 $("enc").onclick = () => { if (mode === "town" && !inLab) startEncounter(); };
-window.__nf = { enterArea: i => enterArea(AREAS[i]), area: () => area && area.id, edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, hearts: () => hearts, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };
+window.__nf = { mk: makeBlip, scene, enterArea: i => enterArea(AREAS[i]), area: () => area && area.id, edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, hearts: () => hearts, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };
 // solid things: walls, houses, fences, trees, rocks and lamps push the player back out
 function collide(p) { const R = 0.7;
   for (const it of items) { let hx = 0, hz = 0, cr = 0; const sc = it.s || 1;

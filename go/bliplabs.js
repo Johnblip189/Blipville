@@ -9,6 +9,15 @@
   const LIQ = ["#5affb0", "#ff6ad0", "#6ac8ff", "#ffe05a", "#b86aff"];
   let bot = null, nextBot = 0, bench = null;
 
+  // 🤖 Something is floating in one of the tubes...
+  const CHROME = ["..aa........aa..", ".adaa..aa..aada.", ".acdaaddddaadca.", "aacddddddddddcaa", "acddbbddddbbddca", "acdbhhbddbhhbdca", "acdbhhbbbbhhbdca", "acddeebbbbeeddca", ".acdgeeeeeegdca.", ".acddffffffddca.", "..acddffffddca..", "....aaaaaaaa...."];
+  const CHROME_PAL = { a: "#0a0e1c", b: "#0b0c12", c: "#6a1183", d: "#9c1fd6", e: "#b096af", f: "#c083c9", g: "#d91c2b", h: "#ff1a2a" };
+  function chromeInTube(c, x, y, tw, t) {
+    const cs = tw * 0.84 / 16, bob = Math.sin(t * 0.9) * cs * 1.2, ox = x - cs * 8, oy = y + bob, glow = 0.55 + 0.45 * Math.sin(t * 2.3);
+    for (let r = 0; r < 12; r++) for (let q = 0; q < 16; q++) { const ch = CHROME[r][q]; if (ch === ".") continue; R(ox + q * cs, oy + r * cs, cs + 0.6, cs + 0.6, ch === "h" ? `rgba(255,${Math.round(26 + 90 * (1 - glow))},42,1)` : CHROME_PAL[ch]); }
+    c.globalAlpha = 0.18 * glow; circ(c, ox + cs * 4.5, oy + cs * 6, cs * 3.2, "#ff1a2a"); circ(c, ox + cs * 11.5, oy + cs * 6, cs * 3.2, "#ff1a2a"); c.globalAlpha = 1;
+  }
+
   function back(t) {
     const { W, H, g, u } = dims(), c = ctx();
     R(0, 0, W, g, "#1d2b3a");
@@ -26,6 +35,7 @@
     for (let i = 0; i < 5; i++) { const x = W * (0.2 + i * 0.15), th = u * 15, tw = u * 5, y0 = g - th - u * 3, col = LIQ[i % LIQ.length];
       if (Math.abs(x - W * 0.5) < u * 8) continue;
       R(x - tw / 2, y0, tw, th, "rgba(180,220,255,0.15)"); R(x - tw / 2, y0 + u * 5, tw, th - u * 5, col + "88");
+      if (i === 1) chromeInTube(c, x, y0 + th * 0.5, tw, t);
       R(x - tw / 2 - 2, y0 - 3, tw + 4, 4, "#8aa0b8"); R(x - tw / 2 - 2, y0 + th, tw + 4, 5, "#8aa0b8");
       for (let k = 0; k < 4; k++) { const ph = (t * 0.5 + k * 0.27 + i * 0.13) % 1; circ(c, x + Math.sin(ph * 9 + k) * u * 1.4, y0 + th - ph * (th - u * 5), u * 0.5, "rgba(255,255,255,0.7)"); }
       R(x - tw / 2 + 2, y0 + 3, 2, th - 6, "rgba(255,255,255,0.25)"); }

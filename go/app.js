@@ -2760,7 +2760,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       if (sinS("greed")) { const st = Math.max(1, Math.round(dmg * 0.25 * sinS("greed"))); att.hp = Math.min(att.max, att.hp + st); sinNote += ` · stole ${st} HP!`; }
       if (Math.random() < [0, 0.12, 0.2, 0.28][ph] + 0.15 * sinS("wrath")) { const hurt = Math.max(1, Math.round(dmg * 0.35)); att.hp = Math.max(1, att.hp - hurt); sinNote += ` · it hurt ITSELF for ${hurt}!`; }
     }
-    battleFx(b, { kind: "hit", side, type: m.type, dmg, mult, crit, ranged: !!m.ranged, out: dfn.hp === 0, dfn, hpFrom: dfn.hp + dmg });
+    battleFx(b, { kind: "hit", side, type: m.type, dmg, mult, crit, ranged: !!m.ranged, ray: !!m.ray, dur: m.ray ? 2.6 : 0, out: dfn.hp === 0, dfn, hpFrom: dfn.hp + dmg });
     if (side === 0) { if (m.ranged) b.st.ranged++; if (m.slam) b.st.slams++; if (m.core === "cobalt") b.st.lunges++; } else b.takenSum += dmg;
     let line = `${att.kind} used ${m.name}! ${dmg} damage` + effectText(mult) + (crit ? " · critical!" : "") + (back ? ` · countered for ${back}!` : "") + ((m.hits || 1) > 1 ? ` · hit ${m.hits} times!` : "") + dodNote + sinNote + purrNote;
     if (dfn.hp === 0) {
@@ -3310,11 +3310,13 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   }
   function drawArena(b) {
     const cv = $("arenaCanvas"), c = cv.getContext("2d"), T = now(), fx = b.fx;
-    const p = fx ? (T - fx.t0) / FXD : 9, live = !!fx && p < 1, hit = live && fx.kind === "hit";
+    const p = fx ? (T - fx.t0) / (fx.dur || FXD) : 9, live = !!fx && p < 1, hit = live && fx.kind === "hit";
     if (b.winner !== null && b.endT == null) b.endT = T;
     c.save(); c.clearRect(0, 0, cv.width, cv.height); c.imageSmoothingEnabled = false;
-    if (hit && (fx.crit || fx.mult > 1) && p > 0.33 && p < 0.6) c.translate(Math.round(Math.sin(p * 90) * 4 * (1 - (p - 0.33) / 0.27)), Math.round(Math.cos(p * 70) * 2));   // big hits shake the whole screen
+    if (hit && fx.ray && p > 0.4 && p < 0.78) c.translate(Math.round(Math.sin(p * 120) * 3), Math.round(Math.cos(p * 95) * 2));
+    if (hit && (fx.crit || fx.mult > 1) && !fx.ray && p > 0.33 && p < 0.6) c.translate(Math.round(Math.sin(p * 90) * 4 * (1 - (p - 0.33) / 0.27)), Math.round(Math.cos(p * 70) * 2));   // big hits shake the whole screen
     drawArenaBg(c, b.bg, cv.width, cv.height);
+    if (hit && fx.ray) { const dk = p < 0.12 ? p / 0.12 : p > 0.82 ? Math.max(0, (1 - p) / 0.18) : 1; c.fillStyle = `rgba(14,6,4,${0.62 * dk})`; c.fillRect(0, 0, cv.width, cv.height); }   // 🔥 the screen darkens for the heat ray
     const info = [];                                                // where each fighter is on screen (for the effects)
     [0, 1].forEach((side) => {
       const f = active(b, side), x0 = side === 0 ? 20 : 200, dir = side === 0 ? 1 : -1, adir = fx ? (fx.side === 0 ? 1 : -1) : 1;
@@ -3327,7 +3329,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       else if (!live) o.oy = Math.round(Math.sin(T * 2.4 + side) * 1.5);
       if (live && fx.kind === "enter") { const q = clamp01(p / 0.55), s = Math.max(0.02, easeOutBack(q)); o.sx = o.sy = s; o.alpha = clamp01(q * 2.5); o.oy = (1 - q) * -16; }
       if (isA) {
-        if (fx.kind === "hit" && !fx.ranged) { const q = clamp01(p / 0.5); o.ox = dir * Math.sin(Math.PI * q) * 40; o.sx = 1 + 0.08 * Math.sin(Math.PI * q); o.sy = 1 - 0.06 * Math.sin(Math.PI * q); }
+        if (fx.kind === "hit" && !fx.ranged && !fx.ray) { const q = clamp01(p / 0.5); o.ox = dir * Math.sin(Math.PI * q) * 40; o.sx = 1 + 0.08 * Math.sin(Math.PI * q); o.sy = 1 - 0.06 * Math.sin(Math.PI * q); }
         else if (fx.kind === "hit") o.ox = -dir * Math.sin(Math.PI * clamp01(p / 0.3)) * 7;
         else if (fx.kind === "brace") { o.sy = 1 - 0.1 * Math.sin(Math.PI * clamp01(p / 0.4)); o.oy = 4 * Math.sin(Math.PI * clamp01(p / 0.4)); }
         else if (fx.kind === "awaken") { const z = 1 + 0.14 * Math.sin(p * Math.PI * 3) * (1 - p); o.sx = o.sy = z; o.flash = 0.55 * Math.pow(Math.sin(p * Math.PI * 4), 2) * (1 - p); }
@@ -3360,10 +3362,23 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     if (live && info[fx.side] && info[1 - fx.side]) {               // effects on top of the fighters
       const A = info[fx.side], D_ = info[1 - fx.side], col = (FXCOL[fx.type] || FXCOL.plain);
       if (hit) {
+        if (fx.ray) {                                                // 🔥 SEARING HEATRAY: charge → beam → blast
+          const ay = A.cy - 6, dx = D_.cx - A.cx, sd = Math.sign(dx) || 1;
+          if (p < 0.4) { const q = p / 0.4; c.globalAlpha = 0.5 + 0.5 * q; const gr = c.createRadialGradient(A.cx, ay, 2, A.cx, ay, 14 + q * 46); gr.addColorStop(0, "#fff6c0"); gr.addColorStop(0.35, "#ffb02a"); gr.addColorStop(1, "rgba(255,90,20,0)"); c.fillStyle = gr; c.beginPath(); c.arc(A.cx, ay, 14 + q * 46, 0, 6.3); c.fill(); c.globalAlpha = 1;
+            for (let i = 0; i < 10; i++) { const an = srand(i) * 6.28 + p * 4, r = (1 - ((q * 2 + srand(i, 1)) % 1)) * 60 + 8; c.fillStyle = i % 2 ? "#ffd23a" : "#ff7a2a"; c.fillRect(Math.round(A.cx + Math.cos(an) * r) - 1, Math.round(ay + Math.sin(an) * r) - 1, 3, 3); } }
+          if (p >= 0.4 && p < 0.8) { const q = clamp01((p - 0.4) / 0.08), out = clamp01((p - 0.72) / 0.08), th = (14 + Math.sin(p * 90) * 3) * q * (1 - out), len = Math.abs(dx) * q + 12;
+            const x1 = sd > 0 ? A.cx : A.cx - len, g2 = c.createLinearGradient(0, ay - th, 0, ay + th); g2.addColorStop(0, "rgba(255,70,10,0)"); g2.addColorStop(0.3, "#ff7a1a"); g2.addColorStop(0.5, "#fffbe0"); g2.addColorStop(0.7, "#ff7a1a"); g2.addColorStop(1, "rgba(255,70,10,0)");
+            c.fillStyle = g2; c.fillRect(Math.round(x1), Math.round(ay - th), Math.round(len), Math.round(th * 2));
+            c.fillStyle = "#fff"; c.fillRect(Math.round(x1), Math.round(ay - th * 0.18), Math.round(len), Math.max(1, Math.round(th * 0.36)));
+            for (let i = 0; i < 8; i++) { const sx = A.cx + sd * ((srand(i, 3) * len + p * 260) % len), sy = ay + (srand(i, 4) - 0.5) * th * 2.4; c.fillStyle = "#ffe27a"; c.fillRect(Math.round(sx), Math.round(sy), 2, 2); } }
+          if (p >= 0.46) { const q = clamp01((p - 0.46) / 0.4); c.globalAlpha = 1 - q; c.fillStyle = "#fff0b0"; c.beginPath(); c.arc(D_.cx, ay, 12 + q * 52, 0, 6.3); c.fill(); c.strokeStyle = "#ff6a1a"; c.lineWidth = 4 * (1 - q) + 1; c.beginPath(); c.arc(D_.cx, ay, 18 + q * 70, 0, 6.3); c.stroke(); c.globalAlpha = 1; }
+          if (p > 0.4 && p < 0.55) { c.fillStyle = `rgba(255,240,200,${0.5 * (1 - (p - 0.4) / 0.15)})`; c.fillRect(0, 0, cv.width, cv.height); }
+          if (p < 0.42) { c.font = "800 15px " + FONT; c.textAlign = "center"; c.lineWidth = 4; c.lineJoin = "round"; c.strokeStyle = "rgba(10,4,2,.9)"; c.strokeText("🔥 SEARING HEATRAY 🔥", cv.width / 2, 34); c.fillStyle = "#ffd23a"; c.fillText("🔥 SEARING HEATRAY 🔥", cv.width / 2, 34); }
+        }
         if (fx.ranged && p > 0.08 && p < 0.38) { const q = (p - 0.08) / 0.3, x = A.cx + (D_.cx - A.cx) * q, y = A.cy + (D_.cy - A.cy) * q - Math.sin(Math.PI * q) * 12;
           c.fillStyle = col[1]; c.beginPath(); c.arc(x, y, 8, 0, 6.3); c.fill(); c.fillStyle = col[0]; c.beginPath(); c.arc(x, y, 5, 0, 6.3); c.fill();
           c.globalAlpha = 0.4; c.fillStyle = col[0]; c.beginPath(); c.arc(x - (D_.cx - A.cx) * 0.06, y, 6, 0, 6.3); c.fill(); c.globalAlpha = 1; }
-        if (p >= 0.33) { fxBurst(c, fx.type, D_.cx, D_.cy, (p - 0.33) * FXD, fx.crit || fx.mult > 1);
+        if (p >= 0.33) { fxBurst(c, fx.type, D_.cx, D_.cy, (p - 0.33) * (fx.dur || FXD), fx.crit || fx.mult > 1);
           const q = clamp01((p - 0.33) / 0.2); if (q < 1) { c.strokeStyle = "#fff"; c.lineWidth = 3 * (1 - q) + 1; c.beginPath(); c.arc(D_.cx, D_.cy, 10 + q * 34, 0, 6.3); c.stroke(); } }
         if (p >= 0.38) {                                            // the damage number pops up and floats away
           const q = clamp01((p - 0.38) / 0.62), big = fx.crit || fx.mult > 1, sz = Math.round((big ? 26 : 18) * (q < 0.15 ? 0.6 + q * 2.7 : 1));
@@ -5694,6 +5709,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   $("maintRetry").onclick = () => { $("maintRetry").textContent = "Checking…"; checkStatus().finally(() => { $("maintRetry").textContent = "Check again"; }); };
   checkStatus(); setInterval(checkStatus, 60 * 1000);
 
+  if (window.__BLIP_DEV) window.__arenaTest = (mine, theirs) => { closeSheets(); arenaBattle = newBattle(mine, theirs, "Test", 0); openSheet("arenaSheet"); $("arenaLobby").hidden = true; $("arenaFight").hidden = false; battleFx(arenaBattle, { kind: "enter" }); drawBattle(); return arenaBattle; };
   window.blipvilleGo = { kaijuLeft, sheet: () => pets[0] && openPetSheet(pets[0]), dodo: { force: () => { nextDodo = -1; }, state: () => dodo, tap: dodoTap }, fight: { newBattle, actMove, active, fighter }, warped: { clock: warpedFromClock, start: startWarped, state: () => warped, step: (t) => warped && arenaBattle && lightStep(t, arenaBattle) },  time: { open: () => window.BlipTime && window.BlipTime.open() }, moon: { open: () => window.BlipMoon.open(), ready: moonReady, at: moonAt, pos: sunMoonPos, api: () => window.BlipMoon }, board: { open: openBoard, check: boardCheck, on: boardOn, state: () => save.board }, sky: { eligible: () => SKY_KINDS.filter((k) => !isUnlocked(k) && skyDropped(k) && (SKYG[k].when === "day") === skyIsDay()), call: () => skyCall, force: (k) => { skyCall = { kind: k, t0: now(), until: now() + 50 }; }, cut: startSkyCut, found: skyFound, open: () => skyCutOpen, pos: sunMoonPos, scenes: SKYSCENES }, transfer: { code: transferCodeFor, read: readTransferCode, open: openTransfer, pick: (a) => { xferPick = a.slice(); }, lock: lockTransfer }, chase: { cut: () => startMimicCut(pets[0], () => { pets[0].mimicUntil = now() + 10; }), cutOpen: () => MCUT.open, start: () => startChase(null), debug: () => CHASE.debug, slip: () => { if (pets[0]) pets[0].mimicUntil = now() + 8; } }, bag: { form: drawNexusForm, weapon: drawWeaponSprite, give: giveItem, take: takeItem, has: hasItem, open: openBag, items: ITEMS }, apex: { open: openNexus, check: apexCheck, award: apexAward, trials: TRIALS, start: startTrial, battle: () => arenaBattle, draw: () => drawBattle() }, cookies: () => cookies, chat: { open: openChat, show: chatShow }, dream: { open: openDream, game: () => dreamGame, rewrite: badDreamRewrite, rest: (v) => { dreamRest = v; } }, pets, save, addPet, grid, glitching, petIt, feed, nap, openEgg, openZoo, openPetSheet, hatCells, currentSeason,
                          nightShift: NS, checkStatus, sighting: () => sighting, tapSighting: () => sighting && befriend(), checkTrophies, openTrophies, ghostAlpha, openArena, battleCodeFor, readBattleCode, arena: () => arenaBattle, arenaTick, arenaPick, aiMove, musicNow: () => music.name, spawnSighting: () => { nextSighting = 0; }, startSighting: (k, ago = 0) => { startSighting(k); sighting.t0 -= ago; },
                          setSeason: (s) => { seasonOverride = s; weather = []; }, plays: () => plays,

@@ -218,6 +218,59 @@ const toast = t => { const e = $("toast"); e.textContent = t; e.style.opacity = 
 let hearts = SAVE ? (SAVE.hearts | 0) : 0, inLab = false, labCool = 0, benchSaid = 0, chromeSaid = 0, said = null, vy = 0, face = 0, mode = "town", stepAcc = 0, encCool = 0, lastTownPos = new TH.Vector3(0, 0, 14);
 const setHearts = n => { hearts += n; $("hearts").textContent = "💖 " + hearts; if (SAVE && n) { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) { s.hearts = (s.hearts | 0) + n; localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } } catch (e) {} } };
 $("hearts").textContent = "💖 " + hearts; if (SAVE) $("saveTag").textContent = "🔗 Your Blipville save · " + PETS.length + " Blip" + (PETS.length === 1 ? "" : "s");
+// ---------- the new wild areas (one behind each tunnel) ----------
+let area = null;
+const AREAS = [
+  { id: "cavern", name: "Glowcap Cavern", icon: "💎", tunnel: 0, ox: 1500, bg: 0x120a22, zMin: -30, back: { x: -35, z: -8 }, wild: ["Slime", "Yeti", "Cosmora", "Zillara"] },
+  { id: "dunes", name: "Sunbaked Dunes", icon: "🌵", tunnel: 1, ox: 2000, bg: 0xffd9a0, zMin: -30, back: { x: 35, z: -8 }, wild: ["Dodoom", "Golden Blip", "Bun", "Zillara"] },
+  { id: "shore", name: "Driftwood Shore", icon: "🏖️", tunnel: 2, ox: 2500, bg: 0x8fdcff, zMin: -16, back: { x: 0, z: 37 }, wild: ["Sprout", "Bun", "Slime", "Pegasus"] },
+].map(a => Object.assign(a, { wild: a.wild.filter(k => D.kinds[k]), g: new TH.Group(), obs: [], anim: [] }));
+AREAS.forEach(a => {
+  const g = a.g, X = a.ox; g.visible = false; scene.add(g);
+  const bx = (w, h, d, c, x, y, z, o, m) => box(w, h, d, c, X + x, y, z, o, m, g);
+  const ob = (x, z, r) => a.obs.push({ x: X + x, z, r });
+  const gc = { cavern: [0x6a5a90, T.stone], dunes: [0xf0c878, T.path], shore: [0xf4dca0, T.path] }[a.id];
+  const fl = new TH.Mesh(new TH.PlaneGeometry(64, 56), tmat(gc[1], gc[0], 26, 22)); fl.rotation.x = -Math.PI / 2; fl.position.set(X, 0.02, -10); fl.receiveShadow = true; g.add(fl);
+  // the way back: a little glowing arch at the south end
+  bx(0.9, 4, 0.9, 0xffffff, -2.6, 2, 11.5, null, T.stone); bx(0.9, 4, 0.9, 0xffffff, 2.6, 2, 11.5, null, T.stone); bx(6.2, 0.9, 0.9, 0xffffff, 0, 4.2, 11.5, null, T.stone);
+  a.exitGlow = bx(4, 0.06, 3, 0xffffff, 0, 0.05, 10.2, { emissive: new TH.Color(0xffe08a), emissiveIntensity: 0.6 }); ob(-2.6, 11.5, 0.9); ob(2.6, 11.5, 0.9);
+  const R = (i) => Math.abs(Math.sin(i * 91.7 + a.ox) * 43758.5) % 1;
+  const tryPos = (i, minR) => { for (let k = 0; k < 20; k++) { const x = (R(i * 7 + k) - 0.5) * 44, z = a.zMin + 2 + R(i * 13 + k * 3) * (10 - a.zMin - 6); if (Math.abs(x) < 4.5 && z > 4) continue; if (a.obs.some(o => Math.hypot(X + x - o.x, z - o.z) < minR)) continue; return [x, z]; } return null; };
+  if (a.id === "cavern") {
+    for (let i = 0; i < 22; i++) { const x = -31 + i * 2.9, s = 3 + R(i) * 3; const rk = new TH.Mesh(new TH.DodecahedronGeometry(s, 0), tmat(T.stone, 0x4a3f66, 2, 2)); rk.position.set(X + x, s * 0.5, a.zMin - 1 + R(i + 40) * 2); rk.castShadow = true; g.add(rk); }
+    for (const sx of [-1, 1]) for (let i = 0; i < 9; i++) { const s = 3 + R(i + sx * 9) * 2.5, rk = new TH.Mesh(new TH.DodecahedronGeometry(s, 0), tmat(T.stone, 0x4a3f66, 2, 2)); rk.position.set(X + sx * (25 + R(i + 77) * 2), s * 0.5, -28 + i * 4.6); g.add(rk); }
+    const CC = [0x66e0ff, 0xff7ae0, 0x9a7aff, 0x7affc0];
+    for (let i = 0; i < 16; i++) { const p = tryPos(i, 3); if (!p) continue; const c = CC[i % 4], h = 1.4 + R(i + 5) * 2.2, cr = new TH.Mesh(new TH.OctahedronGeometry(0.7, 0), mat(c, { emissive: new TH.Color(c), emissiveIntensity: 0.85 })); cr.scale.set(0.8, h, 0.8); cr.position.set(X + p[0], h * 0.7, p[1]); cr.rotation.y = R(i) * 3; g.add(cr); a.anim.push(cr); ob(p[0], p[1], 0.9); }
+    for (let i = 0; i < 18; i++) { const p = tryPos(i + 50, 2.2); if (!p) continue; const m = new TH.Group(); m.position.set(X + p[0], 0, p[1]); const st = new TH.Mesh(new TH.CylinderGeometry(0.12, 0.16, 0.7, 6), mat(0xe8dcc8)); st.position.y = 0.35; m.add(st); const cp = new TH.Mesh(new TH.SphereGeometry(0.55, 8, 6, 0, 6.3, 0, 1.6), mat(i % 2 ? 0x44ffc8 : 0xff6ad0, { emissive: new TH.Color(i % 2 ? 0x22aa88 : 0xaa2288), emissiveIntensity: 0.8 })); cp.position.y = 0.7; m.add(cp); const s = 0.8 + R(i) * 1.4; m.scale.setScalar(s); g.add(m); ob(p[0], p[1], 0.5 * s); }
+    for (let i = 0; i < 10; i++) { const p = tryPos(i + 90, 2.5); if (!p) continue; const sp = new TH.Mesh(new TH.ConeGeometry(0.6, 2.4, 6), tmat(T.stone, 0x5a4f78, 1, 1)); sp.position.set(X + p[0], 1.2, p[1]); g.add(sp); ob(p[0], p[1], 0.7); }
+    const l1 = new TH.PointLight(0x66e0ff, 0.9, 30); l1.position.set(X - 8, 3, -10); g.add(l1); const l2 = new TH.PointLight(0xff7ae0, 0.8, 30); l2.position.set(X + 9, 3, -16); g.add(l2);
+  }
+  if (a.id === "dunes") {
+    for (let i = 0; i < 12; i++) { const s = 4 + R(i) * 5, d = new TH.Mesh(new TH.SphereGeometry(s, 10, 6), tmat(T.path, 0xf2c374, 3, 3)); d.scale.set(1.6, 0.35, 1); d.position.set(X + (R(i + 3) - 0.5) * 60, -0.4, a.zMin - 2 - R(i + 9) * 3); d.receiveShadow = true; g.add(d); }
+    for (let i = 0; i < 12; i++) { const s = 3.5 + R(i + 20) * 3, rk = new TH.Mesh(new TH.DodecahedronGeometry(s, 0), tmat(T.stone, 0xc98a50, 2, 2)); rk.position.set(X + (i < 6 ? -26 - R(i) * 3 : 26 + R(i) * 3), s * 0.5, -26 + (i % 6) * 6.5); g.add(rk); }
+    for (let i = 0; i < 12; i++) { const p = tryPos(i, 3.5); if (!p) continue; const c = new TH.Group(); c.position.set(X + p[0], 0, p[1]); const gm = mat(0x4aa860); const tr = new TH.Mesh(new TH.CylinderGeometry(0.35, 0.4, 2.6, 8), gm); tr.position.y = 1.3; tr.castShadow = true; c.add(tr); for (const sx of [-1, 1]) { const ar = new TH.Mesh(new TH.CylinderGeometry(0.22, 0.25, 1, 6), gm); ar.position.set(sx * 0.7, 1.6 + sx * 0.2, 0); c.add(ar); const up = new TH.Mesh(new TH.CylinderGeometry(0.22, 0.22, 0.9, 6), gm); up.position.set(sx * 0.95, 2.1 + sx * 0.2, 0); c.add(up); } const fl2 = new TH.Mesh(new TH.SphereGeometry(0.18, 6, 5), mat(0xff7aa8)); fl2.position.set(0, 2.7, 0); c.add(fl2); c.scale.setScalar(0.8 + R(i) * 0.7); c.rotation.y = R(i + 4) * 6; g.add(c); ob(p[0], p[1], 0.8); }
+    for (let i = 0; i < 9; i++) { const p = tryPos(i + 40, 2.5); if (!p) continue; const rk = new TH.Mesh(new TH.DodecahedronGeometry(0.8 + R(i) * 0.7, 0), tmat(T.stone, 0xb08a60, 1, 1)); rk.position.set(X + p[0], 0.4, p[1]); rk.castShadow = true; g.add(rk); ob(p[0], p[1], 0.9); }
+    for (let i = 0; i < 6; i++) { const p = tryPos(i + 70, 2); if (!p) continue; const b = new TH.Mesh(new TH.SphereGeometry(0.5, 6, 5), mat(0x9a8a3a)); b.position.set(X + p[0], 0.3, p[1]); b.scale.set(1, 0.6, 1); g.add(b); }
+  }
+  if (a.id === "shore") {
+    const wt = new TH.Mesh(new TH.PlaneGeometry(64, 26), mat(0x3aa8e8, { transparent: true, opacity: 0.85 })); wt.rotation.x = -Math.PI / 2; wt.position.set(X, 0.05, -30); g.add(wt); a.water = wt;
+    const fo = new TH.Mesh(new TH.PlaneGeometry(64, 1.4), mat(0xffffff, { transparent: true, opacity: 0.6 })); fo.rotation.x = -Math.PI / 2; fo.position.set(X, 0.07, -17.5); g.add(fo); a.foam = fo;
+    for (let i = 0; i < 9; i++) { const p = tryPos(i, 4); if (!p) continue; const pm = new TH.Group(); pm.position.set(X + p[0], 0, p[1]); const tr = new TH.Mesh(new TH.CylinderGeometry(0.3, 0.45, 4.6, 7), tmat(T.bark, 0xc89a60, 1, 2)); tr.position.y = 2.3; tr.rotation.z = 0.12; tr.castShadow = true; pm.add(tr); for (let k = 0; k < 6; k++) { const lf = new TH.Mesh(new TH.ConeGeometry(0.55, 3.2, 4), mat(0x3aa84a)); lf.position.set(Math.cos(k * 1.05) * 1.3, 4.6, Math.sin(k * 1.05) * 1.3); lf.rotation.set(Math.sin(k * 1.05) * 1.25, 0, -Math.cos(k * 1.05) * 1.25); pm.add(lf); } for (let k = 0; k < 2; k++) { const co = new TH.Mesh(new TH.SphereGeometry(0.25, 6, 5), mat(0x6a4a2a)); co.position.set(k * 0.4 - 0.2, 4.2, 0.3); pm.add(co); } pm.scale.setScalar(0.9 + R(i) * 0.4); g.add(pm); ob(p[0], p[1], 0.7); }
+    for (let i = 0; i < 12; i++) { const p = tryPos(i + 30, 2.2); if (!p) continue; if (i % 3 === 0) { const lg = new TH.Mesh(new TH.CylinderGeometry(0.25, 0.3, 3, 6), tmat(T.bark, 0xd8c09a, 1, 1)); lg.rotation.z = Math.PI / 2; lg.rotation.y = R(i) * 3; lg.position.set(X + p[0], 0.3, p[1]); lg.castShadow = true; g.add(lg); ob(p[0], p[1], 1.1); } else { const sh = new TH.Mesh(new TH.SphereGeometry(0.4, 6, 5), mat(i % 2 ? 0xffb0c8 : 0xfff0d8)); sh.scale.set(1, 0.5, 0.8); sh.position.set(X + p[0], 0.15, p[1]); g.add(sh); } }
+    for (let i = 0; i < 7; i++) { const p = tryPos(i + 60, 2.5); if (!p) continue; const rk = new TH.Mesh(new TH.DodecahedronGeometry(0.9 + R(i) * 0.9, 0), tmat(T.stone, 0x8a8f98, 1, 1)); rk.position.set(X + p[0], 0.5, p[1]); rk.castShadow = true; g.add(rk); ob(p[0], p[1], 1.1); }
+    for (const sx of [-1, 1]) for (let i = 0; i < 8; i++) { const s = 2.5 + R(i + sx * 5) * 2, rk = new TH.Mesh(new TH.DodecahedronGeometry(s, 0), tmat(T.stone, 0x8a8f98, 2, 2)); rk.position.set(X + sx * (25 + R(i + 11) * 2), s * 0.5, -14 + i * 3.4); g.add(rk); }
+  }
+});
+function enterArea(a) { area = a; inLab = false; labRoom.visible = false; townObjs.forEach(o => o.visible = false); friends.forEach(f => f.visible = false); a.g.visible = true; scene.background = new TH.Color(a.bg); scene.fog.color.set(a.bg); me.position.set(a.ox, 0, 7); cam.position.set(a.ox, 8.5, 18); labCool = 1.5; encCool = 3; toast(`${a.icon} ${a.name}`); }
+function leaveArea() { const a = area; a.g.visible = false; area = null; townObjs.forEach(o => o.visible = true); friends.forEach(f => f.visible = true); scene.background = new TH.Color(0x9ad8ff); scene.fog.color.set(0x9ad8ff); me.position.set(a.back.x, 0, a.back.z); me.position.x -= Math.sign(a.back.x) * 3; if (a.back.z > 20) me.position.z -= 4; cam.position.set(me.position.x, 8.5, me.position.z + 11); labCool = 1.5; toast("🌍 Back in town"); }
+function updateArea(t, dt) {
+  const a = area; me.position.x = Math.max(a.ox - 23, Math.min(a.ox + 23, me.position.x)); me.position.z = Math.max(a.zMin, Math.min(11, me.position.z));
+  for (const o of a.obs) { const dx = me.position.x - o.x, dz = me.position.z - o.z, d = Math.hypot(dx, dz), R = o.r + 0.7; if (d < R && d > 0.001) { me.position.x = o.x + dx / d * R; me.position.z = o.z + dz / d * R; } }
+  a.exitGlow.material.emissiveIntensity = 0.5 + 0.4 * Math.sin(t * 3);
+  a.anim.forEach((c, i) => c.material.emissiveIntensity = 0.7 + 0.3 * Math.sin(t * 2 + i));
+  if (a.water) { a.water.position.y = 0.05 + Math.sin(t * 1.2) * 0.03; a.foam.position.z = -17.5 + Math.sin(t * 0.9) * 0.5; }
+  if (labCool < 0 && me.position.z > 9.4 && Math.abs(me.position.x - a.ox) < 3) leaveArea();
+}
 function go(lab) { inLab = lab; labRoom.visible = lab; townObjs.forEach(o => o.visible = !lab); friends.forEach(f => f.visible = !lab); scene.background = new TH.Color(lab ? 0x0e1620 : 0x9ad8ff); scene.fog.color.set(lab ? 0x0e1620 : 0x9ad8ff); me.position.set(lab ? LX : 0, 0, lab ? 8 : -26); cam.position.set(me.position.x, 8.5, me.position.z + 11); labCool = 1.2; toast(lab ? "🧪 Welcome to Bliplabs" : "🌍 Back in town"); }
 // ---------- encounters + battle ----------
 const TYPE = D.arena.types, BEATS = D.arena.beats, em = t => (TYPE[t] || ["", ""])[0];
@@ -230,12 +283,12 @@ const mkF = (kind, idx, side) => { const st = D.arena.stats[kind] || D.arena.sta
 function floatDmg(obj, txt, col) { const v = new TH.Vector3(); obj.getWorldPosition(v); v.y += 2.6; v.project(cam); const d = document.createElement("div"); d.className = "dmg"; d.textContent = txt; d.style.color = col || "#ff5a7a"; d.style.left = (v.x * 0.5 + 0.5) * innerWidth + "px"; d.style.top = (-v.y * 0.5 + 0.5) * innerHeight + "px"; $("bat").appendChild(d); requestAnimationFrame(() => { d.style.transform = "translate(-50%,-140px)"; d.style.opacity = 0; }); setTimeout(() => d.remove(), 1100); }
 async function startEncounter(kind) {
   if (mode !== "town" || inLab) return; mode = "intro"; lastTownPos.copy(me.position);
-  kind = kind || (rng() < 0.12 ? "Zillara" : wild[Math.floor(rng() * (wild.length - 1))]);
-  toast("🌿 The grass rustles…"); const alert = document.createElement("div"); alert.textContent = "!"; alert.style.cssText = "position:fixed;left:50%;top:34%;transform:translate(-50%,0);font-size:80px;font-weight:900;color:#ffd23a;text-shadow:0 4px 0 #b85a1a,0 0 20px #fff";$("bat").parentNode.appendChild(alert); await wait(650); alert.remove();
+  kind = kind || (area ? (rng() < 0.12 ? area.wild[area.wild.length - 1] : area.wild[Math.floor(rng() * (area.wild.length - 1))]) : (rng() < 0.12 ? "Zillara" : wild[Math.floor(rng() * (wild.length - 1))]));
+  toast(area ? "❗ A wild Blip appears!" : "🌿 The grass rustles…"); const alert = document.createElement("div"); alert.textContent = "!"; alert.style.cssText = "position:fixed;left:50%;top:34%;transform:translate(-50%,0);font-size:80px;font-weight:900;color:#ffd23a;text-shadow:0 4px 0 #b85a1a,0 0 20px #fff";$("bat").parentNode.appendChild(alert); await wait(650); alert.remove();
   for (let i = 0; i < 3; i++) { await flash("#fff", 180); await wait(140); }
   // swap to the battle stage
-  townObjs.forEach(o => o.visible = false); friends.forEach(f => f.visible = false); me.visible = false; stage.visible = true; scene.background = new TH.Color(0x7ac8ff); scene.fog.color.set(0x7ac8ff);
-  const pf = mkF(LEAD.kind, LEAD.color, 0), ef = mkF(kind, wild.indexOf(kind), 1); pf.mesh.position.set(BX - 2.6, 0, 1.6); ef.mesh.position.set(BX + 3.8, 0, -3.8); pf.mesh.rotation.y = 2.28; ef.mesh.rotation.y = -0.85; scene.add(pf.mesh, ef.mesh);
+  townObjs.forEach(o => o.visible = false); friends.forEach(f => f.visible = false); if (area) area.g.visible = false; me.visible = false; stage.visible = true; scene.background = new TH.Color(0x7ac8ff); scene.fog.color.set(0x7ac8ff);
+  const pf = mkF(LEAD.kind, LEAD.color, 0), ef = mkF(kind, Math.max(0, wild.indexOf(kind)), 1); pf.mesh.position.set(BX - 2.6, 0, 1.6); ef.mesh.position.set(BX + 3.8, 0, -3.8); pf.mesh.rotation.y = 2.28; ef.mesh.rotation.y = -0.85; scene.add(pf.mesh, ef.mesh);
   B = { pf, ef, turn: 0, busy: true, t0: performance.now() }; $("bat").style.display = "block"; $("moves").innerHTML = ""; fillBox($("pBox"), pf); fillBox($("eBox"), ef); say("", 0); $("banner").style.opacity = 0;
   ef.mesh.position.y = 14; mode = "battle"; await flash("#fff", 700); await wait(250); say(`A wild <span style="color:#ffd23a">${ef.name}</span> appeared!`, 0);
   const t0 = performance.now(); while (ef.mesh.position.y > 0.01) { await wait(16); ef.mesh.position.y = Math.max(0, 14 - (performance.now() - t0) / 1000 * 22); } ef.mesh.scale.set(1.2, 0.7, 1.2); await wait(120); ef.mesh.scale.set(1, 1, 1); await flash("rgba(255,255,255,.5)", 250);
@@ -260,9 +313,9 @@ async function turn(i) { if (!B || B.busy) return; B.busy = true; $("moves").que
   const ms = B.ef.st.moves.filter(m => !(m.heal && B.ef.snack)), em2 = ms[Math.floor(Math.random() * ms.length)]; await useMove(B.ef, B.pf, em2, false);
   if (B.pf.hp <= 0) { say(`${B.pf.name} is too tired… 💤`, 0); await wait(1600); B.pf.hp = Math.ceil(B.pf.max * 0.3); return endBattle("lost"); }
   B.busy = false; menu(); }
-async function endBattle(how) { if (!B) return; $("moves").innerHTML = ""; B.busy = true; await flash("#fff", 500); scene.remove(B.pf.mesh, B.ef.mesh); B = null; $("bat").style.display = "none"; stage.visible = false; townObjs.forEach(o => o.visible = true); friends.forEach(f => f.visible = true); me.visible = true; scene.background = new TH.Color(0x9ad8ff); scene.fog.color.set(0x9ad8ff); me.position.copy(lastTownPos); me.position.x += 1; mode = "town"; encCool = 4; toast(how === "ran" ? "🏃 Got away safely!" : how === "won" ? "✨ The grass goes quiet." : "💤 You wake up back on the path."); }
+async function endBattle(how) { if (!B) return; $("moves").innerHTML = ""; B.busy = true; await flash("#fff", 500); scene.remove(B.pf.mesh, B.ef.mesh); B = null; $("bat").style.display = "none"; stage.visible = false; townObjs.forEach(o => o.visible = !area); friends.forEach(f => f.visible = !area); if (area) area.g.visible = true; me.visible = true; scene.background = new TH.Color(area ? area.bg : 0x9ad8ff); scene.fog.color.set(area ? area.bg : 0x9ad8ff); me.position.copy(lastTownPos); me.position.x += 1; mode = "town"; encCool = 4; toast(how === "ran" ? "🏃 Got away safely!" : how === "won" ? (area ? "✨ All quiet again." : "✨ The grass goes quiet.") : "💤 You wake up back on the path."); }
 $("enc").onclick = () => { if (mode === "town" && !inLab) startEncounter(); };
-window.__nf = { edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, go, hearts: () => hearts, bot, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };
+window.__nf = { enterArea: i => enterArea(AREAS[i]), area: () => area && area.id, edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, go, hearts: () => hearts, bot, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };
 // solid things: walls, houses, fences, trees, rocks and lamps push the player back out
 function collide(p) { const R = 0.7;
   for (const it of items) { let hx = 0, hz = 0, cr = 0; const sc = it.s || 1;
@@ -342,12 +395,13 @@ function loop() {
     const d = Math.hypot(f.position.x - me.position.x, f.position.z - me.position.z); if (d < 2.8 && said !== f && !inLab) { said = f; const ls = (D.kinds[f.userData.kind] || {}).lines || ["hi!"]; toast(`${f.userData.name}: “${ls[Math.floor(rng() * ls.length)]}”`); f.rotation.y = Math.atan2(me.position.x - f.position.x, me.position.z - f.position.z); } else if (d > 5 && said === f) said = null; });
   glow.material.emissiveIntensity = 0.6 + 0.4 * Math.sin(t * 3);
   items.forEach(q => { if (q.t === "fire" && q._o && q._o.userData.flame) q._o.userData.flame.forEach((f, i) => { f.scale.y = 1 + 0.25 * Math.sin(t * (9 + i * 4)); f.scale.x = f.scale.z = 1 + 0.1 * Math.sin(t * 7 + i); }); });
-  if (!inLab) { collide(me.position); me.position.x = Math.max(-WALL.x, Math.min(WALL.x, me.position.x)); me.position.z = Math.max(WALL.zMin, Math.min(WALL.zMax, me.position.z));   // the forest is a wall
+  if (!inLab && !area) { collide(me.position); me.position.x = Math.max(-WALL.x, Math.min(WALL.x, me.position.x)); me.position.z = Math.max(WALL.zMin, Math.min(WALL.zMax, me.position.z));   // the forest is a wall
     const tn = TUNNELS.find(q => Math.hypot(me.position.x - q.x * 0.97, me.position.z - q.z * (q.z > 20 ? 0.97 : 1)) < 3.2 && (Math.abs(me.position.x) > WALL.x - 0.5 || me.position.z > WALL.zMax - 0.5));
-    if (tn && Date.now() - (tn.said || 0) > 4000) { tn.said = Date.now(); toast("🚇 " + tn.name + ": it leads somewhere new… (coming soon)"); } }
+    if (tn && labCool < 0) { const a = AREAS[TUNNELS.indexOf(tn)]; if (a) enterArea(a); } }
   labCool -= dt; encCool -= dt;
-  if (!inLab && labCool < 0 && Math.hypot(me.position.x, me.position.z + 29.6) < 2.2) go(true);
-  if (!inLab && l > 0.05 && inGrass(me.position.x, me.position.z)) { stepAcc += l * 7 * dt; if (stepAcc > 1.2) { stepAcc = 0; if (encCool < 0 && rng() < 0.12) startEncounter(); } } else stepAcc = 0;
+  if (!inLab && !area && labCool < 0 && Math.hypot(me.position.x, me.position.z + 29.6) < 2.2) go(true);
+  if (area) { updateArea(t, dt); if (l > 0.05) { stepAcc += l * 7 * dt; if (stepAcc > 1.2) { stepAcc = 0; if (encCool < 0 && rng() < 0.14) startEncounter(); } } else stepAcc = 0; }
+  if (!inLab && !area && l > 0.05 && inGrass(me.position.x, me.position.z)) { stepAcc += l * 7 * dt; if (stepAcc > 1.2) { stepAcc = 0; if (encCool < 0 && rng() < 0.12) startEncounter(); } } else stepAcc = 0;
   if (inLab) {
     me.position.x = Math.max(LX - 13, Math.min(LX + 13, me.position.x)); me.position.z = Math.max(-9, Math.min(11.5, me.position.z));
     if (labCool < 0 && me.position.z > 9.6 && Math.abs(me.position.x - LX) < 2.2) go(false);
@@ -360,7 +414,7 @@ function loop() {
     if (Math.hypot(me.position.x - LX, me.position.z + 1) < 4 && Date.now() - benchSaid > 6000) { benchSaid = Date.now(); toast("🧪 Experiment Bench (Recolor, Serum and Splice come next)"); }
     if (Math.hypot(me.position.x - (LX + CT.x), me.position.z + 8) < 3.5 && Date.now() - chromeSaid > 9000) { chromeSaid = Date.now(); toast("…something is floating in this tube. It is watching you."); }
   }
-  cam.position.x += (me.position.x - cam.position.x) * Math.min(1, dt * 4); cam.position.z += ((inLab ? me.position.z + 11 : Math.min(me.position.z + 11, 39)) - cam.position.z) * Math.min(1, dt * 4); cam.position.y = 8.5; cam.lookAt(me.position.x, 1.2, me.position.z - 1);
+  cam.position.x += (me.position.x - cam.position.x) * Math.min(1, dt * 4); cam.position.z += (((inLab || area) ? me.position.z + 11 : Math.min(me.position.z + 11, 39)) - cam.position.z) * Math.min(1, dt * 4); cam.position.y = 8.5; cam.lookAt(me.position.x, 1.2, me.position.z - 1);
   ren.render(scene, cam);
 }
 cam.position.set(0, 8.5, 25); loop();

@@ -3421,6 +3421,13 @@ AWAKENED["Lurker"] = {"name": "Wide-Eyed Lurker", "eyes": 5, "move": "float", "s
              {"name": "Tar", "o": "#000000", "b": "#121212", "y": "#ff5a3a", "e": "#ff5a3a"},
              {"name": "Void", "o": "#06021a", "b": "#20104a", "y": "#aaffef", "e": "#aaffef"}]}
 # Some Blips can awaken more than once: each deeper stage needs its own (pricier) Awakening Crystal.
+
+# 🦎🔥 Apex Zillara: Zillara's Awakening. A dark, green-horned apex predator with ember eyes. Spark-type Searing Heatray (with a cutscene on the web).
+AWAKENED['Zillara'] = {"name": "Apex Zillara", "eyes": 5, "move": "walk", "speed": 0.8, "feet": True, "mouth": False, "ghost": False,
+    "lines": ["*the horns glow, just a little*", "i was never just sleepy.", "the rooftops are mine now. (you can visit)", "*a low rumble. then a very small yawn*", "she remembers the city. it burned bright."],
+    "body": ["..oo..oooo..oo..", ".ogooobbbbooogo.", ".oggbbbbbbbbggo.", "oobbbbbbbbbbbboo", "oBgbbbbbbbbbbgBo", "oBbbbbbbbbbbbbBo", "oBbbbbbbbbbbbbBo", "oBbgbbbbbbbbgbBo", ".oBktktkktktkBo.", ".oBgBkkkkkkBgBo.", "..oBBggBBggBBo..", "...oooooooooo..."],
+    "colors": [{"name": "Apex", "o": "#0f1210", "b": "#404540", "B": "#2c302c", "g": "#67ad67", "k": "#141414", "t": "#c9b885", "e": "#ff9d14", "f": "#0f1210"},
+               {"name": "Molten", "o": "#150a06", "b": "#5a3a2e", "B": "#3a2218", "g": "#ff7a2a", "k": "#1a0c08", "t": "#e8d0a0", "e": "#ffe23a", "f": "#150a06"}]}
 AWAKEN_STAGES = {
  "Lurker": [
   {"name": "Shadow Lurker", "eyes": 5, "move": "float", "speed": 1.45, "feet": False, "mouth": False, "ghost": True,
@@ -3758,11 +3765,7 @@ KAIJU["Zillara"] = {"eyes": 5, "move": "walk", "speed": 0.6, "feet": True, "mout
     "lines": ["*yawns, then forgets why*", "i'm big, but i'm very gentle", "she has my face. she's kind, though.", "*basks on a warm rooftop*",
               "is it nap time? it's always nap time.", "i remember a city. it was loud. i liked it."],
     "body": ["...oo..oo..oo...", "..okkooooookko..", "..okBBBBBBBBko..", ".okBbbbbbbbbBko.", ".oBbbbbbbbbbbBo.", ".oBbbbbbbbbbbBo.", ".oBbbbbbbbbbbBo.", ".oBbpbbbbbbpbBo.", "..oBbllkkllbBo..", "..oBBbllllbBBo..", "...oBBllllBBo...", "....oooooooo...."],
-    "colors": [{"name": "Ashen", "o": "#161a26", "b": "#3b465e", "B": "#262e40", "l": "#6c7a96", "p": "#a8557a", "k": "#1f2433", "e": "#f7d842", "f": "#161a26"},
-               # 🌿 Apex: an apex-predator Zillara with her own drawing (green horn tufts, ember eyes, bone teeth). New colors go at the end.
-               {"name": "Apex", "o": "#0f1210", "b": "#404540", "B": "#2c302c", "g": "#67ad67", "k": "#141414", "t": "#c9b885", "e": "#ff9d14", "f": "#0f1210",
-                "art": ["..oo..oooo..oo..", ".ogooobbbbooogo.", ".oggbbbbbbbbggo.", "oobbbbbbbbbbbboo", "oBgbbbbbbbbbbgBo", "oBbbbbbbbbbbbbBo",
-                        "oBbbbbbbbbbbbbBo", "oBbgbbbbbbbbgbBo", ".oBktktkktktkBo.", ".oBgBkkkkkkBgBo.", "..oBBggBBggBBo..", "...oooooooooo..."]}]}
+    "colors": [{"name": "Ashen", "o": "#161a26", "b": "#3b465e", "B": "#262e40", "l": "#6c7a96", "p": "#a8557a", "k": "#1f2433", "e": "#f7d842", "f": "#161a26"}]}
 KAIJU['Anguira'] = {'eyes': 5, 'move': 'walk', 'speed': 0.7, 'feet': True, 'mouth': False, 'lines': ['*scrapes a horn on a boulder, politely*', 'zillara walks slow. i walk slower. we get there.', "i'm armoured. emotionally, too.", "don't mind the rumbling. that's just me.", '*nods slowly, like a small mountain*', 'my horns are for decoration. mostly.'], 'body': ['..o....oo....o..', '.owo..owwo..owo.', '..owoobbbboowo..', 'ooBbbbbbbbbbbBoo', 'owbbbbbbbbbbbbwo', 'oBbbbbbbbbbbbbBo', 'oBbbbbbbbbbbbbBo', '.oBbpbbwwbbpbBo.', '.oBbbttttttbbBo.', '..oBBttttttBBo..', '...oBBBBBBBBo...', '....oooooooo....'], 'colors': [{'o': '#26180f', 'B': '#5e3d28', 'b': '#8c6244', 't': '#d9be9c', 'w': '#f5eedc', 'p': '#c96f5b', 'e': '#f5c842', 'name': 'Bronze'}]}
 # 💬 Chats: talk to a Blip by picking ready-made lines. Each node is what the Blip says plus your choices
 # [what you say, next node]; "end" closes the chat. Add a Blip here (and nothing else) to let it chat.
@@ -10427,6 +10430,9 @@ for _tk, (_hp, _atk, _spd) in {'Twisted Ram': (150, 22, 10), 'Twisted Matriarch'
     if _tk in ARENA_STATS:
         ARENA_STATS[_tk].update({'hp': _hp, 'atk': _atk, 'spd': _spd})
 ARENA_STATS['Zillara']['passive'] = 'regrowth'                  # 🦎 Regrowth: heals 6% max HP at the start of each of her turns
+if 'Apex Zillara' in ARENA_STATS:                              # 🦎🔥 Apex Zillara: sturdier and faster; keeps Regrowth; Searing Heatray replaces her big move
+    ARENA_STATS['Apex Zillara'].update({'passive': 'regrowth', 'hp': 150, 'atk': 27, 'spd': 11})
+    ARENA_STATS['Apex Zillara']['moves'][2] = {'name': 'Searing Heatray', 'type': 'spark', 'power': 2.2, 'acc': 0.7, 'ray': True}
 ARENA_STATS['Silvertear-03']['passive'] = 'aegis'               # 🛡️ Aegis: the first hit she takes each fight is halved
 if 'The Warped Core' in ARENA_STATS:
     ARENA_STATS['The Warped Core'].update({'type': 'phantom', 'hp': 260, 'atk': 27, 'spd': 12})

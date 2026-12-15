@@ -56,7 +56,6 @@
       const e = E(), s = e.save(), day = new Date().toDateString(); if (s.visDay !== day) { s.visDay = day; s.visGot = 0; }
       const gain = Math.max(0, Math.min(60 - (s.visGot || 0), 3 + (Math.random() < 0.15 ? 5 : 0)));
       bot = null; nextBot = Date.now() + 25000 + Math.random() * 25000; e.sfx("fanfare");
-      if (Math.random() < 0.15) { s.robotParts = (s.robotParts | 0) + 1; e.toast("🔩 The lab bot dropped a Robo Part!", 2.5); }
       if (gain > 0) { s.visGot = (s.visGot || 0) + gain; e.hearts(gain); e.toast(`🤖 Beep boop! A lab bot! +${gain} 💖`, 2.5); } else e.toast("🤖 Beep boop! (the worlds have given all they can today)", 3);
       e.persist(true); return true;
     }

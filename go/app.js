@@ -3762,14 +3762,12 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       if (p.pal) d.append(mk("↺", () => { p.pal = null; persist(true); toast("↺ Back to normal colours", 2); }));
       list.appendChild(d);
     }
-    { const costs = [50, 75, 100, 125], need = 3; $("labMsg").textContent += ` · 🔩 ${save.robotParts | 0} Robo Parts`;      // 🔩 build the Night Shift crew
+    { const costs = [50, 75, 100, 125];                          // 🔩 build the Night Shift crew: play the Assembly Line
       D.groups.nightShift.forEach((k, i) => {
         const built = isUnlocked(k), prevOk = i === 0 || isUnlocked(D.groups.nightShift[i - 1]), d = document.createElement("div"); d.className = "worldRow";
-        const t = document.createElement("div"); t.style.flex = "1"; t.innerHTML = `<b>🔩 ${k}</b><small>${built ? "built ✓" : prevOk ? `${need} 🔩 parts + ${costs[i]} 💖` : "build the one before it first"}</small>`;
-        const b = document.createElement("button"); b.textContent = built ? "✓" : `Build`; b.disabled = built || !prevOk;
-        b.onclick = () => { if ((save.robotParts | 0) < need) { toast(`You need ${need} 🔩 Robo Parts (win a Night Shift night, or catch the lab bot).`, 3.5); return; } if (save.hearts < costs[i]) { toast(`Building ${k} costs ${costs[i]} 💖`, 2.5); return; }
-          save.robotParts -= need; save.hearts -= costs[i]; updateHearts(true); (save.robosBuilt = save.robosBuilt || []).push(k); const p = addPet(k, { quiet: true }); persist(true); sfx("fanfare");
-          if (p) { say(p, "*whirr* ...i'm online! hi!!", 4); burst(p, "heart", 8); } toast(`🔩 ${k} built!`, 3); openBench(); };
+        const t = document.createElement("div"); t.style.flex = "1"; t.innerHTML = `<b>🔩 ${k}</b><small>${built ? "built ✓" : prevOk ? `play the Assembly Line · ${costs[i]} 💖 when it's done` : "build the one before it first"}</small>`;
+        const b = document.createElement("button"); b.textContent = built ? "✓" : "🛠️ Build"; b.disabled = built || !prevOk;
+        b.onclick = () => { if (save.hearts < costs[i]) { toast(`Building ${k} costs ${costs[i]} 💖`, 2.5); return; } startAssembly(k, i, costs[i]); };
         d.append(t, b); list.append(d); }); }
     if (D.kinds.Chimerix) {                                         // 🧬 Splice: Zillara + Cosmora -> Chimerix (dev cost for now)
       const zi = pets.find((q) => q.kind === "Zillara"), co = pets.find((q) => q.kind === "Cosmora"), d = document.createElement("div"); d.className = "worldRow";
@@ -3778,6 +3776,73 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       d.append(t, b); list.prepend(d);
     }
     openSheet("labSheet");
+  }
+  // 🛠️ Assembly Line: a conveyor belt brings parts. Tap the part the blueprint needs next; a wrong part short-circuits (3 lives).
+  const ASM_PARTS = ["⚙️", "🔋", "📡", "💡", "🔌", "🧲", "🪛", "🔧"];
+  let asm = null;
+  function startAssembly(kind, idx, cost) {
+    const n = 4 + idx, plan = Array.from({ length: n }, () => ASM_PARTS[Math.floor(Math.random() * ASM_PARTS.length)]);
+    asm = { kind, idx, cost, plan, done: 0, lives: 3, t: 0, belt: [], nextSpawn: 0.3, speed: 70 + idx * 22, time: 70 - idx * 5, state: "play", fx: [], last: performance.now() };
+    $("asmTitle").textContent = `🛠️ Building ${kind}`; $("asmMsg").textContent = "Tap the glowing part's twin when it rolls by. Wrong parts short-circuit!";
+    if (window.__BLIP_DEV) window.__asm = () => asm;
+    openSheet("asmSheet"); requestAnimationFrame(asmLoop);
+  }
+  function asmLoop(now) {
+    const sh = $("asmSheet"); if (!asm || sh.hidden) return;
+    const dt = Math.min(0.05, (now - asm.last) / 1000); asm.last = now;
+    const cv = $("asmCanvas"), c = cv.getContext("2d"), W = 360, H = 300;
+    if (asm.state === "play") {
+      asm.t += dt; if (asm.t > asm.time) asm.state = "lost";
+      asm.nextSpawn -= dt;
+      if (asm.nextSpawn <= 0) {
+        asm.nextSpawn = 0.75 - asm.idx * 0.05 + Math.random() * 0.3;
+        const need = asm.plan[asm.done], real = Math.random() < 0.5 || !asm.belt.some((q) => q.ch === need);
+        asm.belt.push({ ch: real ? need : ASM_PARTS[Math.floor(Math.random() * ASM_PARTS.length)], x: W + 20, y: 232 + (Math.random() - 0.5) * 16, spin: Math.random() * 6 });
+      }
+      for (const q of asm.belt) q.x -= asm.speed * dt; asm.belt = asm.belt.filter((q) => q.x > -30);
+      if (asm.done >= asm.plan.length) { asm.state = "won"; }
+    }
+    asm.fx = asm.fx.filter((f) => (f.life -= dt) > 0);
+    // draw
+    c.fillStyle = "#1d2b3a"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#27394d"; for (let x = 0; x < W; x += 40) c.fillRect(x, 0, 1, H);
+    c.font = "16px system-ui"; c.fillStyle = "#e8e4ff"; c.textAlign = "left"; c.fillText("❤".repeat(asm.lives) + "🖤".repeat(3 - asm.lives), 10, 22);
+    c.fillStyle = "#33485f"; c.fillRect(110, 12, 240, 8); c.fillStyle = asm.t > asm.time * 0.8 ? "#ff6a6a" : "#5affb0"; c.fillRect(110, 12, 240 * Math.max(0, 1 - asm.t / asm.time), 8);
+    // blueprint slots
+    const sw = Math.min(40, (W - 20) / asm.plan.length);
+    asm.plan.forEach((ch, i) => { const x = 10 + i * sw, y = 36, on = i < asm.done, nxt = i === asm.done && asm.state === "play";
+      c.fillStyle = on ? "#2a6a4a" : "#10202e"; c.fillRect(x, y, sw - 4, 34); c.strokeStyle = nxt ? `rgba(255,224,90,${0.6 + 0.4 * Math.sin(asm.t * 8)})` : "#46607a"; c.lineWidth = nxt ? 3 : 1; c.strokeRect(x, y, sw - 4, 34);
+      c.font = "20px system-ui"; c.textAlign = "center"; c.globalAlpha = on ? 1 : nxt ? 1 : 0.45; c.fillText(ch, x + (sw - 4) / 2, y + 25); c.globalAlpha = 1; });
+    // the robo takes shape
+    { const g_ = grid(asm.kind, 3, { t: 0, face: "normal" }); c.save(); c.globalAlpha = 0.15 + 0.85 * (asm.done / asm.plan.length); drawGrid(c, g_, W / 2 - 48, 84, 6); c.restore(); }
+    // conveyor
+    c.fillStyle = "#3a4656"; c.fillRect(0, 254, W, 26); c.fillStyle = "#2a3441"; for (let x = -((asm.t * asm.speed) % 24); x < W; x += 24) c.fillRect(x, 254, 12, 26);
+    c.fillStyle = "#6a7a8a"; c.fillRect(0, 252, W, 3);
+    c.textAlign = "center"; c.font = "30px system-ui";
+    for (const q of asm.belt) c.fillText(q.ch, q.x, q.y + 26);
+    for (const f of asm.fx) { c.globalAlpha = Math.max(0, f.life * 2); c.font = "22px system-ui"; c.fillText(f.t, f.x, f.y - (0.6 - f.life) * 30); c.globalAlpha = 1; }
+    if (asm.state !== "play") {
+      c.fillStyle = "rgba(10,14,22,0.82)"; c.fillRect(0, 100, W, 110); c.fillStyle = "#fff"; c.font = "bold 22px system-ui";
+      c.fillText(asm.state === "won" ? `${asm.kind} is online! 🤖` : asm.lives <= 0 ? "Short circuit! ⚡" : "Out of time! ⏰", W / 2, 140);
+      c.font = "13px system-ui"; c.fillStyle = "#c8d8e8"; c.fillText(asm.state === "won" ? "tap to take it to town" : "tap to try again", W / 2, 170);
+    }
+    requestAnimationFrame(asmLoop);
+  }
+  $("asmCanvas").addEventListener("pointerdown", (e) => {
+    if (!asm) return; const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) * 360 / r.width, y = (e.clientY - r.top) * 300 / r.height;
+    if (asm.state === "won") { finishAssembly(); return; }
+    if (asm.state === "lost") { startAssembly(asm.kind, asm.idx, asm.cost); return; }
+    const hit = asm.belt.find((q) => Math.abs(q.x - x) < 24 && Math.abs(q.y + 14 - y) < 30); if (!hit) return;
+    asm.belt = asm.belt.filter((q) => q !== hit);
+    if (hit.ch === asm.plan[asm.done]) { asm.fx.push({ t: "✔️", x: hit.x, y: 230, life: 0.6 }); asm.done++; sfx("coin"); }
+    else { asm.lives--; asm.fx.push({ t: "⚡", x: hit.x, y: 230, life: 0.6 }); sfx("pop"); if (asm.lives <= 0) asm.state = "lost"; }
+  });
+  function finishAssembly() {
+    const k = asm.kind, cost = asm.cost; asm = null;
+    if (isUnlocked(k)) { openBench(); return; }
+    if (save.hearts < cost) { toast(`It's done, but the parts cost ${cost} 💖. Come back with more hearts!`, 4); openBench(); return; }
+    save.hearts -= cost; updateHearts(true); (save.robosBuilt = save.robosBuilt || []).push(k); const p = addPet(k, { quiet: true }); persist(true); sfx("fanfare");
+    if (p) { say(p, "*whirr* ...i'm online! hi!!", 4); burst(p, "heart", 8); } toast(`🔩 ${k} built!`, 3); openBench();
   }
   const LAB_SPLICE = 500;
   function labSplice(zi, co) {
@@ -5223,7 +5288,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       const first = g.night > save.nightsWon;
       const crewNight = ROBO_BUILD && g.night <= 4 && !DEEP_UNLOCK[g.night];
       const list = crewNight ? [] : DEEP_UNLOCK[g.night] || [(g.night === LAST && g.cfg.gold ? DEEP_BOSS : null) || CREW.find((k) => D.unlocks[k] === g.night)];
-      g.parts = 0; if (crewNight) { g.parts = first ? 3 : 1; save.robotParts = (save.robotParts | 0) + g.parts; }
+      g.parts = 0;
       g.newUnlocks = list.filter((k) => k && !isUnlocked(k)); g.newUnlock = g.newUnlocks[0] || null;
       if (g.newUnlock && (DEEP_UNLOCK[g.night] || g.newUnlock === DEEP_BOSS)) { save.merchKinds = save.merchKinds || []; for (const k of g.newUnlocks) if (!save.merchKinds.includes(k)) save.merchKinds.push(k); }
       save.nightsWon = Math.max(save.nightsWon, g.night);
@@ -5422,7 +5487,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       sprite(g.newUnlock || "Blip", CW / 2 - 40, 88, 5, "happy");
       if (window.__BLIP_DEV && LORE_NEW[g.night]) { c.fillStyle = "rgba(20,12,30,.9)"; c.fillRect(14, 196, CW - 28, 62); wrap(LORE_NEW[g.night][1], CW / 2, 210, CW - 44, 9.5, "#d8ecf6", 12); }
       if (g.night === LAST && g.cfg.gold) { c.fillStyle = "rgba(20,12,30,.9)"; c.fillRect(14, 206, CW - 28, 50); wrap("“Thank you for turning around. They were never lost. They were looking for the stage.” 🐻", CW / 2, 225, CW - 50, 10, "#f4e8b8", 13); }
-      wrap(g.parts ? `+${g.parts} 🔩 Robo Parts! Build the crew at the Bliplabs bench (🌍 Worlds).` : g.newUnlock ? (g.newUnlocks.length > 1 ? `UNLOCKED: ${g.newUnlocks.map((k) => k.replace("Robo ", "")).join(", ")}! Bring them to town from here or the 📖 Zoo.` : `UNLOCKED: ${g.newUnlock}! Bring it to town from here or the 📖 Zoo.`) : g.night === LAST ? "You beat every night. The whole crew is yours! 🏆" : "Blip is proud of you.",
+      wrap(g.newUnlock ? (g.newUnlocks.length > 1 ? `UNLOCKED: ${g.newUnlocks.map((k) => k.replace("Robo ", "")).join(", ")}! Bring them to town from here or the 📖 Zoo.` : `UNLOCKED: ${g.newUnlock}! Bring it to town from here or the 📖 Zoo.`) : g.night === LAST ? "You beat every night. The whole crew is yours! 🏆" : "Blip is proud of you.",
            CW / 2, 175, CW - 40, 13, "#ffffff", 18);
     }
     function frame(ts) {

@@ -3778,12 +3778,37 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     openSheet("labSheet");
   }
   // 🛠️ Assembly Line: a conveyor belt brings parts. Tap the part the blueprint needs next; a wrong part short-circuits (3 lives).
-  const ASM_PARTS = ["⚙️", "🔋", "📡", "💡", "🔌", "🧲", "🪛", "🔧"];
+  const ASM_PARTS = ["core", "leg", "arm", "head", "ears", "tail"];
+  const ASM_PLANS = [["core", "leg", "leg", "head"], ["core", "leg", "leg", "head", "ears"], ["core", "leg", "leg", "arm", "arm", "head"], ["core", "leg", "leg", "arm", "arm", "head", "tail"]];
+  const ASM_NAME = { core: "power core", leg: "leg", arm: "arm", head: "head", ears: "ears", tail: "tail" };
+  // where each part snaps onto the endoskeleton (the 2nd leg / arm goes on the other side)
+  const ASM_SOCKET = { core: [[180, 158]], leg: [[160, 214], [200, 214]], arm: [[128, 164], [232, 164]], head: [[180, 108]], ears: [[180, 84]], tail: [[222, 196]] };
+  function asmPart(c, id, cx, cy, k, pal, glow) {                  // one robo part, drawn from rectangles (the same art on the belt and on the skeleton)
+    const R_ = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(cx + x * k), Math.round(cy + y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); };
+    const o = pal.o, b = pal.b, l = pal.l || pal.b, B = pal.B || pal.b, e = pal.e || "#ff5a5a";
+    if (id === "core") { R_(-24, -22, 48, 44, o); R_(-21, -19, 42, 38, b); R_(-21, -19, 42, 5, l); R_(-21, 14, 42, 5, B); R_(-9, -8, 18, 18, o); R_(-6, -5, 12, 12, glow ? "#ffe05a" : "#ffb814"); }
+    else if (id === "leg") { R_(-10, -22, 20, 36, o); R_(-8, -20, 16, 32, b); R_(-8, -20, 5, 32, l); R_(-15, 12, 30, 10, o); R_(-13, 13, 26, 7, B); }
+    else if (id === "arm") { R_(-9, -26, 18, 40, o); R_(-7, -24, 14, 36, b); R_(-7, -24, 4, 36, l); R_(-9, 12, 6, 14, o); R_(3, 12, 6, 14, o); R_(-7, 13, 3, 11, B); R_(4, 13, 3, 11, B); }
+    else if (id === "head") { R_(-23, -19, 46, 38, o); R_(-20, -16, 40, 32, b); R_(-20, -16, 40, 5, l); R_(-14, -8, 10, 10, "#121010"); R_(4, -8, 10, 10, "#121010"); R_(-12, -6, 6, 6, e); R_(6, -6, 6, 6, e); R_(-10, 8, 20, 4, o); }
+    else if (id === "ears") { R_(-26, -9, 14, 18, o); R_(-24, -7, 10, 14, b); R_(12, -9, 14, 18, o); R_(14, -7, 10, 14, b); }
+    else if (id === "tail") { R_(-12, 0, 24, 10, o); R_(-10, 2, 20, 6, b); R_(8, -18, 10, 24, o); R_(10, -16, 6, 20, b); R_(10, -22, 6, 6, l); }
+  }
+  function asmEndo(c) {                                              // the bare endoskeleton the parts get added onto
+    const m = "#8a97a8", d = "#5a6878", j = "#c8d4e4";
+    const R_ = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+    R_(177, 126, 6, 70, m); for (let i = 0; i < 4; i++) R_(160, 144 + i * 10, 40, 3, d);                                   // spine + ribs
+    R_(130, 140, 100, 6, m); R_(126, 138, 8, 10, j); R_(226, 138, 8, 10, j);                                              // shoulders
+    R_(128, 146, 5, 46, d); R_(227, 146, 5, 46, d);                                                                          // arm rods
+    R_(150, 192, 60, 6, m); R_(158, 198, 5, 36, d); R_(197, 198, 5, 36, d); R_(156, 232, 10, 4, j); R_(194, 232, 10, 4, j);   // pelvis + leg rods + feet
+    R_(168, 98, 24, 20, d); R_(172, 102, 6, 6, "#10202e"); R_(182, 102, 6, 6, "#10202e"); R_(176, 118, 8, 10, m);               // bare skull + neck
+    R_(214, 198, 18, 4, d);                                                                                                 // tail mount
+  }
+  const ASM_SKIN = (kind) => { const col = KINDS[kind].colors[0]; return { o: col.o || "#121010", b: col.b || "#888", l: col.l || col.b, B: col.B || col.b, e: col.e }; };
   let asm = null;
   function startAssembly(kind, idx, cost) {
-    const n = 4 + idx, plan = Array.from({ length: n }, () => ASM_PARTS[Math.floor(Math.random() * ASM_PARTS.length)]);
+    const plan = ASM_PLANS[Math.min(idx, ASM_PLANS.length - 1)].slice(), n = plan.length;
     asm = { kind, idx, cost, plan, done: 0, lives: 3, t: 0, belt: [], nextSpawn: 0.3, speed: 70 + idx * 22, time: 70 - idx * 5, state: "play", fx: [], last: performance.now() };
-    $("asmTitle").textContent = `🛠️ Building ${kind}`; $("asmMsg").textContent = "Tap the glowing part's twin when it rolls by. Wrong parts short-circuit!";
+    $("asmTitle").textContent = `🛠️ Building ${kind}`; $("asmMsg").textContent = "Tap the part the glowing slot needs and it snaps onto the endoskeleton. Wrong parts short-circuit!";
     if (window.__BLIP_DEV) window.__asm = () => asm;
     openSheet("asmSheet"); requestAnimationFrame(asmLoop);
   }
@@ -3809,22 +3834,26 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     c.font = "16px system-ui"; c.fillStyle = "#e8e4ff"; c.textAlign = "left"; c.fillText("❤".repeat(asm.lives) + "🖤".repeat(3 - asm.lives), 10, 22);
     c.fillStyle = "#33485f"; c.fillRect(110, 12, 240, 8); c.fillStyle = asm.t > asm.time * 0.8 ? "#ff6a6a" : "#5affb0"; c.fillRect(110, 12, 240 * Math.max(0, 1 - asm.t / asm.time), 8);
     // blueprint slots
-    const sw = Math.min(40, (W - 20) / asm.plan.length);
-    asm.plan.forEach((ch, i) => { const x = 10 + i * sw, y = 36, on = i < asm.done, nxt = i === asm.done && asm.state === "play";
-      c.fillStyle = on ? "#2a6a4a" : "#10202e"; c.fillRect(x, y, sw - 4, 34); c.strokeStyle = nxt ? `rgba(255,224,90,${0.6 + 0.4 * Math.sin(asm.t * 8)})` : "#46607a"; c.lineWidth = nxt ? 3 : 1; c.strokeRect(x, y, sw - 4, 34);
-      c.font = "20px system-ui"; c.textAlign = "center"; c.globalAlpha = on ? 1 : nxt ? 1 : 0.45; c.fillText(ch, x + (sw - 4) / 2, y + 25); c.globalAlpha = 1; });
-    // the robo takes shape
-    { const g_ = grid(asm.kind, 3, { t: 0, face: "normal" }); c.save(); c.globalAlpha = 0.15 + 0.85 * (asm.done / asm.plan.length); drawGrid(c, g_, W / 2 - 48, 84, 6); c.restore(); }
+    const skin = ASM_SKIN(asm.kind);
+    const sw = Math.min(46, (W - 20) / asm.plan.length);
+    asm.plan.forEach((ch, i) => { const x = 10 + i * sw, y = 28, on = i < asm.done, nxt = i === asm.done && asm.state === "play";
+      c.fillStyle = on ? "#2a6a4a" : "#10202e"; c.fillRect(x, y, sw - 4, 36); c.strokeStyle = nxt ? `rgba(255,224,90,${0.6 + 0.4 * Math.sin(asm.t * 8)})` : "#46607a"; c.lineWidth = nxt ? 3 : 1; c.strokeRect(x, y, sw - 4, 36);
+      c.globalAlpha = on || nxt ? 1 : 0.4; asmPart(c, ch, x + (sw - 4) / 2, y + 18, 0.34, skin); c.globalAlpha = 1; });
+    c.font = "11px system-ui"; c.textAlign = "center"; c.fillStyle = "#9ab8c8"; if (asm.state === "play" && asm.done < asm.plan.length) c.fillText(`next: ${ASM_NAME[asm.plan[asm.done]]}`, W / 2, 78);
+    // the endoskeleton, with every part added so far snapped on
+    asmEndo(c);
+    const used = {}; asm.plan.slice(0, asm.done).forEach((id) => { const n = used[id] = (used[id] | 0) + 1, sock = ASM_SOCKET[id][n - 1] || ASM_SOCKET[id][0]; asmPart(c, id, sock[0], sock[1], 1, skin, asm.state === "won"); });
     // conveyor
     c.fillStyle = "#3a4656"; c.fillRect(0, 254, W, 26); c.fillStyle = "#2a3441"; for (let x = -((asm.t * asm.speed) % 24); x < W; x += 24) c.fillRect(x, 254, 12, 26);
     c.fillStyle = "#6a7a8a"; c.fillRect(0, 252, W, 3);
-    c.textAlign = "center"; c.font = "30px system-ui";
-    for (const q of asm.belt) c.fillText(q.ch, q.x, q.y + 26);
+    c.textAlign = "center";
+    for (const q of asm.belt) { c.fillStyle = "rgba(0,0,0,0.25)"; c.fillRect(q.x - 18, q.y + 2, 36, 36); asmPart(c, q.ch, q.x, q.y + 20, 0.55, skin); }
     for (const f of asm.fx) { c.globalAlpha = Math.max(0, f.life * 2); c.font = "22px system-ui"; c.fillText(f.t, f.x, f.y - (0.6 - f.life) * 30); c.globalAlpha = 1; }
     if (asm.state !== "play") {
-      c.fillStyle = "rgba(10,14,22,0.82)"; c.fillRect(0, 100, W, 110); c.fillStyle = "#fff"; c.font = "bold 22px system-ui";
-      c.fillText(asm.state === "won" ? `${asm.kind} is online! 🤖` : asm.lives <= 0 ? "Short circuit! ⚡" : "Out of time! ⏰", W / 2, 140);
-      c.font = "13px system-ui"; c.fillStyle = "#c8d8e8"; c.fillText(asm.state === "won" ? "tap to take it to town" : "tap to try again", W / 2, 170);
+      const won = asm.state === "won", y0 = won ? 244 : 100;
+      c.fillStyle = "rgba(10,14,22,0.82)"; c.fillRect(0, y0, W, won ? 50 : 110); c.fillStyle = "#fff"; c.font = "bold 20px system-ui";
+      c.fillText(won ? `${asm.kind} is online! 🤖` : asm.lives <= 0 ? "Short circuit! ⚡" : "Out of time! ⏰", W / 2, y0 + (won ? 22 : 40));
+      c.font = "13px system-ui"; c.fillStyle = "#c8d8e8"; c.fillText(won ? "tap to take it to town" : "tap to try again", W / 2, y0 + (won ? 38 : 70));
     }
     requestAnimationFrame(asmLoop);
   }

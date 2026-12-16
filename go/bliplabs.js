@@ -18,6 +18,28 @@
     c.globalAlpha = 0.18 * glow; circ(c, ox + cs * 4.5, oy + cs * 6, cs * 3.2, "#ff1a2a"); circ(c, ox + cs * 11.5, oy + cs * 6, cs * 3.2, "#ff1a2a"); c.globalAlpha = 1;
   }
 
+
+  // 💎 ...and in another corner, a Blip is stuck in a big crystal. It's fine. It says it's fine.
+  const CRYSTAL_BLIP = [".oo..........oo.", ".obo........obo.", ".obpo.oooo.opBo.", ".obbBo.bbBobbBo.", "obbbbb.bbbbbbbBo", "obbbbbbbbbbbbbBo", "obbbbbbbbbbbbbBo", "obpbbbbbbbbbbpBo", "oBbbbbbllbbbbbBo", ".obbbbllllbbbBo.", ".oBbllllllbBBo..", "..ooBBBBBBBBoo.."];
+  const CB_PAL = { o: "#2b1d3a", b: "#9b7bd8", B: "#7a5cb8", l: "#ddd0ff", p: "#ff8fb3" };
+  const CB_LINES = ["...help.", "it's cozy in here though", "is it lunch yet", "*taps the glass*", "i'm fine. this is fine", "nice crystal, huh", "ten out of ten. would not recommend"];
+  function blipInCrystal(c, x, y0, th, tw, t) {
+    const w = tw * 0.95, cs = tw * 1.1 / 16, ox = x - cs * 8, oy = y0 + th * 0.36, base = y0 + th, pts = [[x, y0], [x + w, y0 + th * 0.22], [x + w * 0.9, y0 + th * 0.82], [x, base], [x - w * 0.9, y0 + th * 0.82], [x - w, y0 + th * 0.22]];
+    R(x - tw * 0.8, base, tw * 1.6, u0(th) * 0.5, "#3a4a66"); R(x - tw * 0.6, base + u0(th) * 0.5, tw * 1.2, u0(th) * 0.4, "#8aa0b8");
+    for (let r = 0; r < 12; r++) for (let q = 0; q < 16; q++) { const ch = CRYSTAL_BLIP[r][q]; if (ch !== ".") R(ox + q * cs, oy + r * cs, cs + 0.6, cs + 0.6, CB_PAL[ch]); }
+    const blink = (t % 3.4) > 3.25, eye = blink ? "#9b7bd8" : "#1a1024"; for (const ex of [5, 11]) { R(ox + ex * cs, oy + 4 * cs, cs, 2 * cs, eye); }
+    R(ox + 7.4 * cs, oy + 8.2 * cs, cs * 1.2, cs * 0.5, "#1a1024");
+    c.save(); c.beginPath(); pts.forEach(([px, py], i) => i ? c.lineTo(px, py) : c.moveTo(px, py)); c.closePath();
+    const gr = c.createLinearGradient(x - w, y0, x + w, base); gr.addColorStop(0, "rgba(190,250,255,0.55)"); gr.addColorStop(0.5, "rgba(120,200,255,0.30)"); gr.addColorStop(1, "rgba(200,140,255,0.5)"); c.fillStyle = gr; c.fill();
+    c.lineWidth = 2; c.strokeStyle = "rgba(235,255,255,0.9)"; c.stroke();
+    c.lineWidth = 1; c.strokeStyle = "rgba(255,255,255,0.55)"; c.beginPath(); c.moveTo(x, y0); c.lineTo(x - w * 0.35, y0 + th * 0.4); c.lineTo(x, base); c.moveTo(x, y0); c.lineTo(x + w * 0.35, y0 + th * 0.4); c.lineTo(x, base); c.moveTo(x - w, y0 + th * 0.22); c.lineTo(x - w * 0.35, y0 + th * 0.4); c.moveTo(x + w, y0 + th * 0.22); c.lineTo(x + w * 0.35, y0 + th * 0.4); c.stroke();
+    c.fillStyle = "rgba(255,255,255,0.25)"; c.beginPath(); c.moveTo(x - w * 0.8, y0 + th * 0.3); c.lineTo(x - w * 0.45, y0 + th * 0.22); c.lineTo(x - w * 0.5, y0 + th * 0.7); c.lineTo(x - w * 0.8, y0 + th * 0.75); c.closePath(); c.fill(); c.restore();
+    for (let k = 0; k < 3; k++) { const ph = (t * 0.7 + k * 0.33) % 1, sx = x + (k - 1) * w * 0.9 + Math.sin(t + k) * 4, sy = y0 + th * (0.1 + 0.8 * ((k * 0.37 + 0.2) % 1)), a = Math.sin(ph * Math.PI); c.globalAlpha = a; R(sx - 1, sy - 5, 2, 10, "#ffffff"); R(sx - 5, sy - 1, 10, 2, "#ffffff"); c.globalAlpha = 1; }
+    const cyc = Math.floor(t / 7), ph2 = t % 7;
+    if (ph2 < 4) { const txt = CB_LINES[cyc % CB_LINES.length]; c.font = "bold " + Math.max(11, Math.round(tw * 0.28)) + "px system-ui, sans-serif"; const tw2 = c.measureText(txt).width + 14, bx = x - tw2 / 2, by = y0 - 30; c.globalAlpha = Math.min(1, ph2 * 3, (4 - ph2) * 3); c.fillStyle = "#fff"; c.fillRect(bx, by, tw2, 22); c.fillRect(x - 4, by + 22, 8, 5); c.fillStyle = "#2b1d3a"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, x, by + 11); c.globalAlpha = 1; }
+  }
+  const u0 = (th) => th / 15;
+
   function back(t) {
     const { W, H, g, u } = dims(), c = ctx();
     R(0, 0, W, g, "#1d2b3a");
@@ -34,6 +56,7 @@
       R(x - u * 5, y + u + ((t * 12) % (u * 6)), u * 10, 2, "rgba(120,255,180,0.5)"); R(x - u * 1, y + u * 9, u * 2, u * 2, "#0e1620"); }
     for (let i = 0; i < 5; i++) { const x = W * (0.2 + i * 0.15), th = u * 15, tw = u * 5, y0 = g - th - u * 3, col = LIQ[i % LIQ.length];
       if (Math.abs(x - W * 0.5) < u * 8) continue;
+      if (i === 3) { blipInCrystal(c, x, y0 - u * 2, th + u * 2, tw, t); continue; }
       R(x - tw / 2, y0, tw, th, "rgba(180,220,255,0.15)"); R(x - tw / 2, y0 + u * 5, tw, th - u * 5, col + "88");
       if (i === 1) chromeInTube(c, x, y0 + th * 0.5, tw, t);
       R(x - tw / 2 - 2, y0 - 3, tw + 4, 4, "#8aa0b8"); R(x - tw / 2 - 2, y0 + th, tw + 4, 5, "#8aa0b8");

@@ -165,6 +165,41 @@
   const mkBadKind = (n) => { const f = mkNorm(n); return MK_BAD.some((w) => f.includes(w)) ? "rude" : (MK_IP.some((w) => (w === "sans" ? f === w : f.includes(w))) ? "ip" : ""); };
   const mkNameBad = (n) => !!mkBadKind(n);
   const mkBadMsg = (n, what) => (mkBadKind(n) === "ip" ? `${what} looks like someone else's character or brand. Please invent your own! 💜` : `Please pick a friendlier ${what.toLowerCase()}. 💜`);
+  // 💰 Sell a custom Blip: frees a slot (you can keep up to MAKER_MAX) and gives half the hearts back
+  function openSell() {
+    let sh = document.getElementById("sellSheet");
+    if (!sh) { sh = document.createElement("div"); sh.className = "sheet"; sh.id = "sellSheet"; sh.hidden = true; document.body.appendChild(sh); }
+    const list = [];
+    for (const raw of save.custom || []) { let c; try { c = JSON.parse(raw); } catch (e) { continue; } if (c && (D.groups.custom || []).includes(c.name)) list.push({ raw, c }); }
+    sh.innerHTML = `<div class="card tall"><div class="sheetTitle">💰 Sell a custom Blip</div>
+      <div class="muted small">You have ${list.length}/${MAKER_MAX} custom Blips. Selling one gives back <b>half</b> of what its tier cost, and frees up a slot. It leaves your town, and you can only get it back by making it again (or importing its code).</div>
+      <div id="slList" style="display:flex;flex-direction:column;gap:6px;margin:10px 0"></div><button class="close" id="slBack">Back</button></div>`;
+    const box = sh.querySelector("#slList");
+    if (!list.length) box.innerHTML = `<div class="muted small" style="text-align:center">You haven't made any custom Blips yet. 🎨</div>`;
+    for (const { raw, c } of list) {
+      const t = mkTier(c.tier), back = Math.floor(t[2] / 2), row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:10px;padding:6px 8px";
+      const th = thumb(c.name, 0, false, 3); row.appendChild(th);
+      const nm = document.createElement("div"); nm.style.cssText = "flex:1;text-align:left;font-weight:800"; nm.innerHTML = `${c.name}<br><small style="font-weight:400;opacity:.8">${t[1]} ${t[0]}</small>`; row.appendChild(nm);
+      const b = document.createElement("button"); b.className = "peekAll"; b.textContent = `Sell · ${back} 💖`; let armed = false;
+      b.onclick = () => {
+        if (!armed) { armed = true; b.textContent = "Tap again to sell"; b.classList.add("armed"); setTimeout(() => { armed = false; b.textContent = `Sell · ${back} 💖`; b.classList.remove("armed"); }, 3000); return; }
+        sellCustom(c.name, back); openSell();
+      };
+      row.appendChild(b); box.appendChild(row);
+    }
+    sh.querySelector("#slBack").onclick = () => openZoo(); openSheet("sellSheet");
+  }
+  function sellCustom(name, back) {
+    const mine = pets.filter((p) => p.kind === name);
+    if (mine.length >= pets.length) { toast("Your town needs at least one Blip! Change one of your Blips into something else first. 🏡", 4); return; }
+    save.custom = (save.custom || []).filter((raw) => { try { return JSON.parse(raw).name !== name; } catch (e) { return true; } });
+    for (const p of mine) pets.splice(pets.indexOf(p), 1);
+    tidyCookies();
+    delete D.kinds[name]; if (D.arena && D.arena.stats) delete D.arena.stats[name]; D.groups.custom = (D.groups.custom || []).filter((n) => n !== name);
+    save.hearts += back; passLast = save.hearts; persist(true); updateHearts(true); sfx("coin");      // (passLast: a refund is not hearts you earned, so it gives no pass XP)
+    toast(`💰 Sold ${name} for ${back} 💖. ${save.custom.length}/${MAKER_MAX} custom Blips.`, 3.5);
+  }
   function registerCustom() {
     const names = [];
     for (const raw of save.custom || []) {
@@ -3532,6 +3567,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       if (title.startsWith("Custom")) {
         const mb = document.createElement("button"); mb.className = "peekAll lure worldBtn"; mb.textContent = `🎨 Make a Blip · from ${MAKER_COST} 💖`; mb.onclick = () => openMaker(); mb.classList.add("zooExtra"); sec.appendChild(mb);
         { const cb = document.createElement("button"); cb.className = "peekAll lure worldBtn"; cb.textContent = "🛍️ Blipshop"; cb.onclick = () => openCommunity(); cb.classList.add("zooExtra"); sec.appendChild(cb); }
+        if ((D.groups.custom || []).length) { const xb = document.createElement("button"); xb.className = "peekAll"; xb.textContent = "💰 Sell a custom Blip"; xb.onclick = () => openSell(); xb.classList.add("zooExtra"); sec.appendChild(xb); }
         { const ib = document.createElement("button"); ib.className = "peekAll"; ib.textContent = "📥 Add a friend's Blip (code)"; ib.onclick = () => openImport(); ib.classList.add("zooExtra"); sec.appendChild(ib); }
         if ((D.groups.custom || []).length) { const sb = document.createElement("button"); sb.className = "peekAll"; sb.textContent = "📮 Submit a Blip (notepad)"; sb.onclick = () => openSubmit(); sb.classList.add("zooExtra"); sec.appendChild(sb); }
       }

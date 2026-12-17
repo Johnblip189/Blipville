@@ -1,4 +1,4 @@
-/* 🕹️ The Arcade (dev): a prize counter (hearts -> tickets) and a SKILL claw machine. Capsules show their prize tumbling around inside.
+/* 🕹️ The Arcade (dev): a prize counter (hearts -> tickets), a SKILL claw machine and a no-luck CAPSULE shop (you pick the Blip, you pay, you get it). Capsules show their prize tumbling around inside.
    Pure canvas + a little DOM. app.js calls BlipArcade.init(api). Only creators, mods and testers get the button (see app.js). */
 (function () {
   "use strict";
@@ -10,6 +10,8 @@
     apex: { name: "Legendary", cost: 12, zone: 10, w: 1.8, col: "#ff4a4a" } };
   const TICKET_PRICE = 40; let MIRROR_ODDS = 0.000001;
   const SLOTS = 6, X0 = 130, GAP = 46, CAP_Y = 160, R = 22, CHUTE_X = 52, RAIL_Y = 40;
+  let mode = "claw", ccaps = [], ct = 0, cbuy = null;   // 💊 capsule shop: today's 4 capsules, the selected one, and the purchase animation
+  const CAP_COST = { skin: 4, mid: 6, hard: 10 };
   let pool = null, caps = [], rng = Math.random, target = 0, claw, msg = "", msgT = 0, wins = [];
   function seedRng(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } let a = h >>> 0;
     return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
@@ -42,6 +44,32 @@
     const plan = [rng() < 0.3 && pool.apex.length ? "apex" : "top", "top", "hard", "hard", "mid", "skin"], fallback = { apex: ["top", "hard"], top: ["hard", "mid", "skin"], hard: ["top", "mid", "skin"], mid: ["hard", "skin", "top"], skin: ["mid", "hard", "top"] };
     plan.forEach((tr, i) => { const p = anyPrize([tr, ...fallback[tr]]); caps.push(p ? mk(p, i) : null); });
     target = Math.max(0, caps.findIndex(Boolean));
+  }
+  // ---- 💊 the capsule shop: no luck. Today's stock is picked once (seeded by the date) and saved, so it never shifts under you.
+  function stockCap() {
+    const s = st(), day = api.today();
+    if (!s.cap || s.cap.day !== day) {
+      const P = buildPool(), r = seedRng(day + ":capsule"), used = [], list = [], fb = { mid: ["hard", "skin"], hard: ["mid", "skin"] };
+      for (const tr of ["mid", "mid", "hard", "hard"]) for (const t2 of [tr, ...fb[tr]]) { const l = P[t2].filter((q) => !used.includes(q.id)); if (l.length) { const q = l[Math.floor(r() * l.length)]; used.push(q.id); list.push(q); break; } }
+      s.cap = { day, list, sold: [] }; api.persist(true);
+    }
+    ccaps = s.cap.list.map((q, i) => s.cap.sold.includes(q.id) ? null : { prize: q, x: 70 + i * 86, y: 118, ph: i * 1.7, shake: 0, state: "idle" });
+    if (!ccaps[ct]) ct = Math.max(0, ccaps.findIndex(Boolean));
+  }
+  function buyCap() {
+    const cp = ccaps[ct]; if (!open || mode !== "cap" || cbuy || !cp) return;
+    const cost = CAP_COST[cp.prize.tier] || 6; if (st().tickets < cost) { say(`you need ${cost} 🎟️ for this one. Visit the prize counter!`); snd.miss(); return; }
+    st().tickets -= cost; api.persist(true); snd.drop(); cp.state = "held"; cbuy = { i: ct, t0: t, sounded: false }; refresh();
+  }
+  function finishCap() {
+    if (!cbuy) return; const cp = ccaps[cbuy.i], q = cp.prize; cbuy = null;
+    st().cap.sold.push(q.id); if (q.skinName) api.awardSkin(q.kind, q.skinName, !!q.giveKind); else api.awardKind(q.kind);
+    ccaps[ccaps.indexOf(cp)] = null; wins.push(q); ct = Math.max(0, ccaps.findIndex(Boolean)); api.toast(`💊 You got ${q.label}!`); refresh();
+  }
+  function stepCap() {
+    if (!cbuy) return; const cp = ccaps[cbuy.i], k = t - cbuy.t0;
+    if (k < 0.6) cp.y = 118 + 62 * (k / 0.6) * (k / 0.6); else if (!cbuy.sounded) { cbuy.sounded = true; snd.win(); }
+    if (k > 2.2) finishCap();
   }
   const mk = (p, i) => ({ prize: p, x: X0 + i * GAP, y: CAP_Y, ph: Math.random() * 6.28, born: t, shake: 0, state: "idle" });
   // ---- save
@@ -96,7 +124,32 @@
     c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, R - 5, 3.6, 4.4); c.stroke();
     c.restore();
   }
+  function drawCap() {
+    const bg = c.createLinearGradient(0, 0, 0, CH); bg.addColorStop(0, "#0a2a3a"); bg.addColorStop(1, "#1a1050"); c.fillStyle = bg; c.fillRect(0, 0, CW, CH);
+    c.fillStyle = "#4ad8ff"; c.fillRect(0, 0, CW, 4); c.fillStyle = "#ff4ad8"; c.fillRect(0, CH - 4, CW, 4);
+    for (let i = 0; i < 18; i++) { c.fillStyle = (Math.floor(t * 3) + i) % 3 === 0 ? "#ffd23a" : "#2a5a8a"; c.fillRect(8 + i * 22, 10, 8, 8); }
+    c.fillStyle = "#0b0620"; c.fillRect(12, 24, CW - 24, 176); c.strokeStyle = "#4ad8ff"; c.lineWidth = 3; c.strokeRect(12, 24, CW - 24, 176);
+    c.fillStyle = "#3a2a6a"; c.fillRect(12, 146, CW - 24, 8);                                                              // the shelf
+    c.fillStyle = "#ffd23a"; c.font = "800 10px system-ui"; c.textAlign = "center"; c.fillText("💊 PICK YOUR BLIP · NO LUCK, NO CLAW", CW / 2, 40);
+    ccaps.forEach((cp, i) => {
+      if (!cp) { c.fillStyle = "#2a1a4a"; c.fillRect(70 + i * 86 - 22, 124, 44, 22); c.fillStyle = "#7a6aa8"; c.font = "800 9px system-ui"; c.fillText("SOLD", 70 + i * 86, 139); return; }
+      const tier = cp.prize.tier, cost = CAP_COST[tier] || 6;
+      if (cbuy && cbuy.i === i && t - cbuy.t0 >= 0.6) return;
+      if (i === ct && !cbuy) { c.strokeStyle = "#fff"; c.lineWidth = 2; c.setLineDash([4, 3]); c.strokeRect(cp.x - 30, 66, 60, 112); c.setLineDash([]); }
+      capsule(cp, tier);
+      c.fillStyle = TIERS[tier].col; c.font = "800 11px system-ui"; c.textAlign = "center"; c.fillText(`${cost} 🎟️`, cp.x, 172);
+    });
+    if (cbuy && t - cbuy.t0 >= 0.6) {                                                                                      // the capsule pops open and the Blip jumps out
+      const k = Math.min(1, (t - cbuy.t0 - 0.6) / 0.9), p = ccaps[cbuy.i].prize;
+      c.fillStyle = `rgba(255,255,255,${0.35 * (1 - k)})`; c.fillRect(14, 24, CW - 28, 176);
+      c.save(); c.translate(CW / 2, 170 - 70 * Math.sin(k * 3.14)); api.draw(c, p.kind, p.color, 0, 0, 3 + k * 2); c.restore();
+      for (let i = 0; i < 12; i++) { const a = i * 0.52 + k * 2; c.fillStyle = TIERS[p.tier].col; c.fillRect(CW / 2 + Math.cos(a) * 60 * k, 130 + Math.sin(a) * 40 * k, 3, 3); }
+    }
+    if (t < msgT) { c.fillStyle = "rgba(10,4,24,.85)"; c.fillRect(70, 205, CW - 140, 28); c.fillStyle = "#fff"; c.font = "800 12px system-ui"; c.textAlign = "center"; c.fillText(msg, CW / 2, 223); }
+    c.textAlign = "left";
+  }
   function draw() {
+    if (mode === "cap") return drawCap();
     const bg = c.createLinearGradient(0, 0, 0, CH); bg.addColorStop(0, "#1a0a3a"); bg.addColorStop(1, "#2a1050"); c.fillStyle = bg; c.fillRect(0, 0, CW, CH);
     c.fillStyle = "#ff4ad8"; c.fillRect(0, 0, CW, 4); c.fillStyle = "#4ad8ff"; c.fillRect(0, CH - 4, CW, 4);
     for (let i = 0; i < 18; i++) { c.fillStyle = (Math.floor(t * 3) + i) % 3 === 0 ? "#ffd23a" : "#5a2a8a"; c.fillRect(8 + i * 22, 10, 8, 8); }                  // marquee lights
@@ -130,12 +183,17 @@
     if (t < msgT) { c.fillStyle = "rgba(10,4,24,.85)"; c.fillRect(70, 205, CW - 140, 28); c.fillStyle = "#fff"; c.font = "800 12px system-ui"; c.textAlign = "center"; c.fillText(msg, CW / 2, 223); }
     c.textAlign = "left";
   }
-  function frame(ms) { if (!open) return; raf = requestAnimationFrame(frame); const now = ms / 1000, dt = Math.min(0.05, now - (last || now)); last = now; t = now; stepClaw(dt); for (const cp of caps) if (cp && cp.shake > 0) cp.shake -= dt;
+  function frame(ms) { if (!open) return; raf = requestAnimationFrame(frame); const now = ms / 1000, dt = Math.min(0.05, now - (last || now)); last = now; t = now; if (mode === "cap") stepCap(); else stepClaw(dt); for (const cp of caps) if (cp && cp.shake > 0) cp.shake -= dt; for (const cp of ccaps) if (cp && cp.shake > 0) cp.shake -= dt;
     c.setTransform(c.canvas.width / CW, 0, 0, c.canvas.height / CH, 0, 0); c.imageSmoothingEnabled = false; c.clearRect(0, 0, CW, CH); draw(); }
   // ---- DOM
   function refresh() {
-    if (!built) return; const s = st(), cp = caps[target], tier = cp && TIERS[cp.prize.tier];
+    if (!built) return; const s = st(), cp = mode === "cap" ? ccaps[ct] : caps[target], tier = cp && TIERS[cp.prize.tier];
     $("arTix").textContent = s.tickets; $("arHearts").textContent = api.hearts();
+    $("arM1").style.background = mode === "claw" ? "#ff3a8a" : ""; $("arM2").style.background = mode === "cap" ? "#ff3a8a" : "";
+    if (mode === "cap") { const cost = cp ? CAP_COST[cp.prize.tier] || 6 : 0;
+      $("arInfo").innerHTML = cp ? `<b>${cp.prize.label}</b> · ${tier.name} · ${cost} 🎟️ · you get exactly this one` : "everything in the shop today is sold… come back tomorrow!";
+      $("arDrop").textContent = cp ? `💊 GET IT (${cost} 🎟️)` : "💊 GET IT"; $("arDrop").disabled = !cp || !!cbuy;
+      for (const [id, n] of [["arBuy1", 1], ["arBuy5", 5], ["arBuy10", 10]]) $(id).disabled = api.hearts() < n * TICKET_PRICE; return; }
     $("arInfo").innerHTML = cp ? `<b>${cp.prize.label}</b> · ${tier.name} · ${tier.cost} 🎟️ per try · grab zone ±${tier.zone}px` : "the machine is empty… come back tomorrow!";
     $("arDrop").textContent = cp ? `🔻 DROP (${tier.cost} 🎟️)` : "🔻 DROP"; $("arDrop").disabled = !cp;
     for (const [id, n] of [["arBuy1", 1], ["arBuy5", 5], ["arBuy10", 10]]) $(id).disabled = api.hearts() < n * TICKET_PRICE;
@@ -151,25 +209,30 @@
     document.head.appendChild(style);
     const d = document.createElement("div"); d.id = "arW"; d.hidden = true;
     d.innerHTML = `<div id="arApp"><div id="arBar"><span>🕹️ ARCADE</span><span>🎟️ <b id="arTix">0</b> · 💖 <b id="arHearts">0</b></span><button id="arBack">← Back</button></div>
+<div id="arMode" style="display:flex;gap:8px"><button id="arM1" style="flex:1">🦾 Claw</button><button id="arM2" style="flex:1">💊 Capsules</button></div>
 <canvas id="arCv" width="${CW * 2}" height="${CH * 2}"></canvas><div id="arInfo"></div>
 <div id="arRow"><button id="arPrev">◀ prize</button><button id="arDrop">🔻 DROP</button><button id="arNext">prize ▶</button></div>
 <div id="arCounter"><b>🎟️ Prize counter</b> · ${TICKET_PRICE} 💖 per ticket<div class="r"><button id="arBuy1">1 🎟️</button><button id="arBuy5">5 🎟️</button><button id="arBuy10">10 🎟️</button></div></div></div>`;
     document.body.appendChild(d); c = $("arCv").getContext("2d");
-    $("arBack").onclick = close; $("arDrop").onclick = () => { ac() && ac().state === "suspended" && ac().resume(); drop(); };
-    const pick = (dir) => { if (claw && claw.phase !== "swing") return; for (let i = 1; i <= SLOTS; i++) { const j = (target + dir * i + SLOTS * 4) % SLOTS; if (caps[j]) { target = j; caps[j].shake = 0.25; snd.tick(); break; } } refresh(); };
+    $("arBack").onclick = close; const go = () => mode === "cap" ? buyCap() : drop();
+    $("arDrop").onclick = () => { ac() && ac().state === "suspended" && ac().resume(); go(); };
+    const setMode = (m) => { if (cbuy || (claw && claw.phase !== "swing")) return; mode = m; if (m === "cap") stockCap(); snd.click(); refresh(); }; $("arM1").onclick = () => setMode("claw"); $("arM2").onclick = () => setMode("cap");
+    const pick = (dir) => { if (mode === "cap") { if (cbuy) return; const n = ccaps.length; for (let i = 1; i <= n; i++) { const j = (ct + dir * i + n * 4) % n; if (ccaps[j]) { ct = j; ccaps[j].shake = 0.25; snd.tick(); break; } } refresh(); return; }
+      if (claw && claw.phase !== "swing") return; for (let i = 1; i <= SLOTS; i++) { const j = (target + dir * i + SLOTS * 4) % SLOTS; if (caps[j]) { target = j; caps[j].shake = 0.25; snd.tick(); break; } } refresh(); };
     $("arPrev").onclick = () => pick(-1); $("arNext").onclick = () => pick(1);
     $("arBuy1").onclick = () => buy(1); $("arBuy5").onclick = () => buy(5); $("arBuy10").onclick = () => buy(10);
     $("arCv").addEventListener("pointerdown", (e) => { const r = $("arCv").getBoundingClientRect(), x = (e.clientX - r.left) * CW / r.width, y = (e.clientY - r.top) * CH / r.height;
+      if (mode === "cap") { const j = ccaps.findIndex((q) => q && Math.hypot(q.x - x, q.y - y) < R + 6); if (j >= 0 && !cbuy) { ct = j; ccaps[j].shake = 0.25; snd.tick(); refresh(); } return; }
       const i = caps.findIndex((q) => q && Math.hypot(q.x - x, q.y - y) < R + 4); if (i >= 0 && (!claw || claw.phase === "swing")) { target = i; caps[i].shake = 0.25; snd.tick(); refresh(); } else if (y < 200) drop(); });
-    addEventListener("keydown", (e) => { if (!open) return; if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); drop(); }
+    addEventListener("keydown", (e) => { if (!open) return; if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); go(); }
       else if (e.key === "ArrowLeft") pick(-1); else if (e.key === "ArrowRight") pick(1); }, true);
   }
   function openArcade() {
     if (open) return; build(); open = true; $("arW").hidden = false; api.setOpen && api.setOpen(true); last = 0;
     const s = st(); if (s.free !== api.today()) { s.free = api.today(); s.tickets += 1; api.persist(true); api.toast("🎟️ Your free daily ticket!"); }
-    stock(); resetClaw(); refresh(); raf = requestAnimationFrame(frame);
+    stock(); resetClaw(); stockCap(); refresh(); raf = requestAnimationFrame(frame);
   }
-  function close() { open = false; cancelAnimationFrame(raf); if ($("arW")) $("arW").hidden = true; api && api.setOpen && api.setOpen(false); api.persist(true); }
+  function close() { finishCap(); open = false; cancelAnimationFrame(raf); if ($("arW")) $("arW").hidden = true; api && api.setOpen && api.setOpen(false); api.persist(true); }
   window.BlipArcade = { init: (a) => { api = a; const ab = $("arcadeBtn"); if (ab) { ab.hidden = false; ab.onclick = () => { api.closeSheets(); openArcade(); }; } },
-    open: openArcade, close, isOpen: () => open, debug: { caps: () => caps, state: () => claw, target: (i) => { target = i; refresh(); }, drop, tix: () => st().tickets, stock, pool: () => pool, wins: () => wins, buy, forceMirror: (v) => { MIRROR_ODDS = v; } } };
+    open: openArcade, close, isOpen: () => open, debug: { cap: () => ({ ccaps, ct, cbuy }), buyCap, setMode: (m) => { mode = m; if (m === "cap") stockCap(); refresh(); }, caps: () => caps, state: () => claw, target: (i) => { target = i; refresh(); }, drop, tix: () => st().tickets, stock, pool: () => pool, wins: () => wins, buy, forceMirror: (v) => { MIRROR_ODDS = v; } } };
 })();

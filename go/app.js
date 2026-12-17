@@ -200,13 +200,14 @@
     save.hearts += back; passLast = save.hearts; persist(true); updateHearts(true); sfx("coin");      // (passLast: a refund is not hearts you earned, so it gives no pass XP)
     toast(`💰 Sold ${name} for ${back} 💖. ${save.custom.length}/${MAKER_MAX} custom Blips.`, 3.5);
   }
-  function registerCustom() {
-    const names = [];
-    for (const raw of save.custom || []) {
-      let c; try { c = JSON.parse(raw); } catch (e) { continue; }
-      if (!c || typeof c.name !== "string" || !Array.isArray(c.rows) || c.rows.length !== 12 || !c.rows.every((r) => typeof r === "string" && /^[.obBlpkwr*]{16}$/.test(r))) continue;
-      if (mkNameBad(c.name) || !/^[A-Za-z0-9 ]{2,12}$/.test(c.name)) continue;
-      if (D.kinds[c.name] && !names.includes(c.name)) continue;                    // never overwrite a real Blip
+  // 💊 Capsule-shop exclusives (sold only by the Arcade's capsule machine, for tickets). Each is a normal custom-format Blip, so the same rules and caps apply.
+  const SHOP_BLIPS = [
+    {"name": "Cosmic Zillara", "rows": [".o....oooo....o.", "olo..olwwlo..olo", "oplo.owppwo.olpo", "orpBoobbbbooBpro", "opbbbbbbbbbbbbpo", "obbb**bbbb**bbBo", "obbb**bbbb**bbBo", "oBbbkwkkkkwkbbBo", ".oBbbprwlrpbBBo.", ".oBllbprrpbBBBo.", "..oBwlBBBBlwBo..", "..oooooooooooo.."], "pal": {"o": "#1a102b", "b": "#3d4259", "B": "#282b3d", "l": "#e2e8f0", "p": "#b57aff", "k": "#120b1f", "w": "#ffffff", "r": "#e040fb", "*": "#f0abfc"}, "tier": "Legend", "moves": [{"name": "Crystal Surge", "type": "cosmic", "dmg": 14, "acc": 95, "fast": true, "heal": 0}, {"name": "Asteroid Burst", "type": "cosmic", "dmg": 24, "acc": 80, "fast": false, "heal": 0}, {"name": "Corona Beam", "type": "dread", "dmg": 20, "acc": 90, "fast": false, "heal": 0}, {"name": "Nova Siphon", "type": "cosmic", "dmg": 0, "acc": 100, "fast": false, "heal": 25}], "lines": ["i fell from a very big star.", "...zillara.", "*sparkles ominously*", "my corona beam does 20 damage. just so you know.", "do not poke the nebula"]},
+  ];
+  function regCustomOne(c, names, shop) {
+      if (!c || typeof c.name !== "string" || !Array.isArray(c.rows) || c.rows.length !== 12 || !c.rows.every((r) => typeof r === "string" && /^[.obBlpkwr*]{16}$/.test(r))) return;
+      if (mkNameBad(c.name) || (!shop && !/^[A-Za-z0-9 ]{2,12}$/.test(c.name))) return;
+      if (D.kinds[c.name] && !names.includes(c.name) && !shop) return;                    // never overwrite a real Blip
       const tpl = D.kinds.Blip, pal = { e: "#2a1408" };
       for (const [k, def] of MK_SLOTS) if (def && k !== "*") pal[k] = def;           // missing colours fall back to defaults
       for (const [k] of MK_SLOTS) if (k !== "." && k !== "*" && c.pal && /^#[0-9a-f]{6}$/i.test(c.pal[k] || "")) pal[k] = c.pal[k];
@@ -214,14 +215,21 @@
       pal.name = "Original";
       const eyeRow = c.rows.findIndex((r) => r.includes("*"));                       // the game draws the eyes itself: put them where the eyes were painted
       D.kinds[c.name] = { body: c.rows.map((r) => r.replace(/\*/g, "b")), alt: null, eyes: eyeRow >= 1 ? Math.min(10, eyeRow) : 5, mouth: true, feet: tpl.feet, dx: 0, move: "walk", speed: 1.0, shifty: false, extra: {}, ghost: false, soul: "",
-        lines: ["i'm one of a kind!", "somebody drew me. 💖", "*wiggles*", "hello! i'm " + c.name + "!", "made with love (and 500 hearts)", ...(c.maker ? ["drawn by " + c.maker + " 💜"] : [])], colors: [pal], default: 0, voice: tpl.voice };
+        lines: shop ? (c.lines || []) : ["i'm one of a kind!", "somebody drew me. 💖", "*wiggles*", "hello! i'm " + c.name + "!", "made with love (and 500 hearts)", ...(c.maker ? ["drawn by " + c.maker + " 💜"] : [])], colors: [pal], default: 0, voice: tpl.voice };
       const mv = mkCleanMoves(c.moves), base = D.arena.stats.Blip;
       (D.arena.stats = D.arena.stats || {})[c.name] = { ...base, type: mv.find((m) => !m.heal).type, move: mv.find((m) => !m.heal).name,
         moves: mv.map((m) => m.heal ? { name: m.name, type: "", power: 0, acc: 1.0, heal: m.heal / 100 } : { name: m.name, type: m.type, power: m.dmg / base.atk, acc: m.acc / 100, fast: m.fast, cap: MK_DMG_CAP }) };
-      D.kinds[c.name].customTier = mkTier(c.tier)[0];
+      if (shop) D.kinds[c.name].shopTier = mkTier(c.tier)[0]; else D.kinds[c.name].customTier = mkTier(c.tier)[0];
       names.push(c.name);
+  }
+  function registerCustom() {
+    const names = [];
+    for (const raw of save.custom || []) {
+      let c; try { c = JSON.parse(raw); } catch (e) { continue; }
+      regCustomOne(c, names, false);
     }
     D.groups.custom = names;
+    D.groups.shop = []; for (const c of SHOP_BLIPS) regCustomOne(c, D.groups.shop, true);      // 💊 the Arcade's capsule-shop exclusives
   }
   // 📮 Gallery submissions: the notepad lists every custom Blip as a name + code. Players copy it and send it to the mods.
   function mkSubmitCode(raw, maker) {
@@ -639,7 +647,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   const codeOwners = (k) => Object.keys(D.modCodeKinds || {}).filter((h) => D.modCodeKinds[h].includes(k));   // 💎 one moderator code's own Blips
   const SECRET = new Set(D.secretKinds || []);
   for (const k of Object.keys(DEEP_ART)) SECRET.add(k);                          // the deep crew only comes from winning their nights
-  const isUnlocked = (k) => PARKED.has(k) ? false : SECRET.has(k) ? (save.merchKinds || []).includes(k) : NEXUS_ID[k] ? (save.apexNexusCores || []).includes(NEXUS_ID[k]) : (save.merchKinds || []).includes(k) || (save.eventKinds || []).includes(k) ? true : (D.groups.eventKinds || []).includes(k) ? false : DREAMS.has(k) ? save.badDreams.includes(k) : EGYPT.has(k) ? save.gods.includes(k) : codeOwners(k).length ? codeOwners(k).includes(modCode()) : MODK.has(k) ? isCreator() || isMod() : CREATOR.has(k) ? isCreator() : AWAKEN_BASE[k] ? awLevel(AWAKEN_BASE[k]) >= awStage(k) && isUnlocked(AWAKEN_BASE[k]) : GHOST.has(k) ? save.ghosts.includes(k) : LEG.has(k) ? save.legends.includes(k) : WORLD_OF[k] ? save.worlds.includes(WORLD_OF[k]) : GIZMOS.has(k) ? (save.gizmos || []).includes(k) : SHOPKEEPER.has(k) ? (save.gizmos || []).length > 0 : GIFTS.has(k) ? save.gifts.includes(k) : KAIJU.has(k) ? save.kaiju.includes(k) : CRYPT.has(k) ? save.cryptids.includes(k) : (RARE.has(k) ? save.hatched.includes(k) : NIGHT.has(k) ? (ROBO_BUILD ? (save.robosBuilt || []).includes(k) : D.unlocks[k] <= save.nightsWon) || (save.robosFound || []).includes(k) : true);
+  const isUnlocked = (k) => PARKED.has(k) ? false : (D.groups.shop || []).includes(k) ? (save.merchKinds || []).includes(k) : SECRET.has(k) ? (save.merchKinds || []).includes(k) : NEXUS_ID[k] ? (save.apexNexusCores || []).includes(NEXUS_ID[k]) : (save.merchKinds || []).includes(k) || (save.eventKinds || []).includes(k) ? true : (D.groups.eventKinds || []).includes(k) ? false : DREAMS.has(k) ? save.badDreams.includes(k) : EGYPT.has(k) ? save.gods.includes(k) : codeOwners(k).length ? codeOwners(k).includes(modCode()) : MODK.has(k) ? isCreator() || isMod() : CREATOR.has(k) ? isCreator() : AWAKEN_BASE[k] ? awLevel(AWAKEN_BASE[k]) >= awStage(k) && isUnlocked(AWAKEN_BASE[k]) : GHOST.has(k) ? save.ghosts.includes(k) : LEG.has(k) ? save.legends.includes(k) : WORLD_OF[k] ? save.worlds.includes(WORLD_OF[k]) : GIZMOS.has(k) ? (save.gizmos || []).includes(k) : SHOPKEEPER.has(k) ? (save.gizmos || []).length > 0 : GIFTS.has(k) ? save.gifts.includes(k) : KAIJU.has(k) ? save.kaiju.includes(k) : CRYPT.has(k) ? save.cryptids.includes(k) : (RARE.has(k) ? save.hatched.includes(k) : NIGHT.has(k) ? (ROBO_BUILD ? (save.robosBuilt || []).includes(k) : D.unlocks[k] <= save.nightsWon) || (save.robosFound || []).includes(k) : true);
 
   // ------------------------------------------------------------------ canvas & layout
   const cv = $("world"), ctx = cv.getContext("2d");
@@ -1886,6 +1894,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     egg: () => { if (save.timeEgg) return false; save.timeEgg = true; save.hearts += 10; persist(true); updateHearts(true); return true; } });
   const arcadeOK = () => { try { return !!window.__BLIP_DEV || isCreator() || isMod() || !!localStorage.getItem("blipville-early-code"); } catch (e) { return false; } };   // 🕹️ creators, mods and testers only
   const arcadeInit = () => { if (window.BlipArcade && arcadeOK()) window.BlipArcade.init({ data: D, MIRROR: "Owner's Mirrorshade", muted: () => false, setOpen: (v) => { skyCutOpen = v; }, closeSheets, persist, toast: (t) => toast(t, 4),
+    shopKinds: () => (D.groups.shop || []).slice(), tierOf: (k) => (KINDS[k] && KINDS[k].shopTier) || "Legend",
     ok: (k) => !!KINDS[k] && !PARKED.has(k), owned: (k) => !window.__BLIP_DEV && isUnlocked(k), today: () => localDay(), hearts: () => save.hearts, state: () => (save.arcade = save.arcade || {}),
     hasSkin: (k, n) => !window.__BLIP_DEV && (save.skins || []).includes(`${k}:${n}`), colorOf: (k, n) => KINDS[k] ? KINDS[k].colors.findIndex((c) => c.name === n) : -1,
     spend: (n) => { if (save.hearts < n) return false; save.hearts -= n; updateHearts(true); persist(true); return true; },
@@ -3537,7 +3546,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   function openZoo(swapPet = null) {
     if ($("zooSheet").hidden) { $("zooSearch").value = ""; zooF.f = "all"; for (const x of $("zooTabs").children) x.classList.toggle("on", x.dataset.f === "all"); }
     const grid_ = $("zooGrid"); grid_.innerHTML = "";
-    const groups = [["Critters", D.groups.critters], ["Animals", D.groups.animals], ...(D.groups.tabs || []), ["Custom 🎨 (draw your own in the Blip Maker)", D.groups.custom || []], ["Rare ✨ (hatch from eggs)", D.groups.rare],
+    const groups = [["Critters", D.groups.critters], ["Animals", D.groups.animals], ...(D.groups.tabs || []), ["Custom 🎨 (draw your own in the Blip Maker)", D.groups.custom || []], ...(arcadeOK() && (D.groups.shop || []).length ? [["Capsule Shop 💊 (Arcade exclusives)", D.groups.shop]] : []), ["Rare ✨ (hatch from eggs)", D.groups.rare],
                     ["Night Shift 🌙 (survive the nights)", D.groups.nightShift], ["Cryptids 👣 (spot them in town)", D.groups.cryptids],
                     [`Kaiju 🦖 (super rare! tap one ${HITS} times)`, D.groups.kaiju || []],
                     ["Legends ✨ (visit a world, tap them when they stroll by)", D.groups.legends || []],

@@ -11,7 +11,7 @@
   const TICKET_PRICE = 40; let MIRROR_ODDS = 0.000001;
   const SLOTS = 6, X0 = 130, GAP = 46, CAP_Y = 160, R = 22, CHUTE_X = 52, RAIL_Y = 40;
   let mode = "claw", ccaps = [], ct = 0, cbuy = null;   // 💊 capsule shop: today's 4 capsules, the selected one, and the purchase animation
-  const CAP_COST = { skin: 4, mid: 6, hard: 10 };
+  const CAP_COST = { skin: 4, mid: 6, hard: 10, top: 15 }, CAP_SLOTS = 5, CAP_X0 = 52, CAP_GAP = 74;
   let pool = null, caps = [], rng = Math.random, target = 0, claw, msg = "", msgT = 0, wins = [];
   function seedRng(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } let a = h >>> 0;
     return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
@@ -46,14 +46,10 @@
     target = Math.max(0, caps.findIndex(Boolean));
   }
   // ---- 💊 the capsule shop: no luck. Today's stock is picked once (seeded by the date) and saved, so it never shifts under you.
-  function stockCap() {
-    const s = st(), day = api.today();
-    if (!s.cap || s.cap.day !== day) {
-      const P = buildPool(), r = seedRng(day + ":capsule"), used = [], list = [], fb = { mid: ["hard", "skin"], hard: ["mid", "skin"] };
-      for (const tr of ["mid", "mid", "hard", "hard"]) for (const t2 of [tr, ...fb[tr]]) { const l = P[t2].filter((q) => !used.includes(q.id)); if (l.length) { const q = l[Math.floor(r() * l.length)]; used.push(q.id); list.push(q); break; } }
-      s.cap = { day, list, sold: [] }; api.persist(true);
-    }
-    ccaps = s.cap.list.map((q, i) => s.cap.sold.includes(q.id) ? null : { prize: q, x: 70 + i * 86, y: 118, ph: i * 1.7, shake: 0, state: "idle" });
+  function stockCap() {   // fixed stock: only the shop exclusives, each until you buy it. Empty slots say SOON.
+    const s = st(); s.capBought = Array.isArray(s.capBought) ? s.capBought : [];
+    const have = (api.shopKinds ? api.shopKinds() : []).filter((k) => !s.capBought.includes(k) && !(api.owned(k)));
+    ccaps = []; for (let i = 0; i < CAP_SLOTS; i++) { const k = have[i]; ccaps.push(k ? { prize: { id: k, kind: k, color: 0, label: k, tier: "top" }, x: CAP_X0 + i * CAP_GAP, y: 118, ph: i * 1.7, shake: 0, state: "idle" } : null); }
     if (!ccaps[ct]) ct = Math.max(0, ccaps.findIndex(Boolean));
   }
   function buyCap() {
@@ -63,7 +59,7 @@
   }
   function finishCap() {
     if (!cbuy) return; const cp = ccaps[cbuy.i], q = cp.prize; cbuy = null;
-    st().cap.sold.push(q.id); if (q.skinName) api.awardSkin(q.kind, q.skinName, !!q.giveKind); else api.awardKind(q.kind);
+    st().capBought.push(q.id); if (q.skinName) api.awardSkin(q.kind, q.skinName, !!q.giveKind); else api.awardKind(q.kind);
     ccaps[ccaps.indexOf(cp)] = null; wins.push(q); ct = Math.max(0, ccaps.findIndex(Boolean)); api.toast(`💊 You got ${q.label}!`); refresh();
   }
   function stepCap() {
@@ -130,14 +126,14 @@
     for (let i = 0; i < 18; i++) { c.fillStyle = (Math.floor(t * 3) + i) % 3 === 0 ? "#ffd23a" : "#2a5a8a"; c.fillRect(8 + i * 22, 10, 8, 8); }
     c.fillStyle = "#0b0620"; c.fillRect(12, 24, CW - 24, 176); c.strokeStyle = "#4ad8ff"; c.lineWidth = 3; c.strokeRect(12, 24, CW - 24, 176);
     c.fillStyle = "#3a2a6a"; c.fillRect(12, 146, CW - 24, 8);                                                              // the shelf
-    c.fillStyle = "#ffd23a"; c.font = "800 10px system-ui"; c.textAlign = "center"; c.fillText("💊 PICK YOUR BLIP · NO LUCK, NO CLAW", CW / 2, 40);
+    c.fillStyle = "#ffd23a"; c.font = "800 10px system-ui"; c.textAlign = "center"; c.fillText("💊 CAPSULE SHOP · EXCLUSIVE BLIPS · NO LUCK", CW / 2, 40);
     ccaps.forEach((cp, i) => {
-      if (!cp) { c.fillStyle = "#2a1a4a"; c.fillRect(70 + i * 86 - 22, 124, 44, 22); c.fillStyle = "#7a6aa8"; c.font = "800 9px system-ui"; c.fillText("SOLD", 70 + i * 86, 139); return; }
+      if (!cp) { const x = CAP_X0 + i * CAP_GAP, sold = st().capBought.length > i; c.fillStyle = "#2a1a4a"; c.beginPath(); c.arc(x, 118, 21, 0, 7); c.fill(); c.strokeStyle = "#4a3a7a"; c.lineWidth = 2; c.setLineDash([4, 4]); c.stroke(); c.setLineDash([]); c.fillStyle = "#7a6aa8"; c.font = "800 10px system-ui"; c.fillText(sold ? "OWNED" : "SOON", x, 122); return; }
       const tier = cp.prize.tier, cost = CAP_COST[tier] || 6;
       if (cbuy && cbuy.i === i && t - cbuy.t0 >= 0.6) return;
-      if (i === ct && !cbuy) { c.strokeStyle = "#fff"; c.lineWidth = 2; c.setLineDash([4, 3]); c.strokeRect(cp.x - 30, 66, 60, 112); c.setLineDash([]); }
+      if (i === ct && !cbuy) { c.strokeStyle = "#fff"; c.lineWidth = 2; c.setLineDash([4, 3]); c.strokeRect(cp.x - 31, 66, 62, 128); c.setLineDash([]); }
       capsule(cp, tier);
-      c.fillStyle = TIERS[tier].col; c.font = "800 11px system-ui"; c.textAlign = "center"; c.fillText(`${cost} 🎟️`, cp.x, 172);
+      c.fillStyle = TIERS[tier].col; c.font = "800 11px system-ui"; c.textAlign = "center"; c.fillText(`${cost} 🎟️`, cp.x, 172); c.fillStyle = "#fff"; c.font = "800 8px system-ui"; c.fillText(cp.prize.label, cp.x, 184);
     });
     if (cbuy && t - cbuy.t0 >= 0.6) {                                                                                      // the capsule pops open and the Blip jumps out
       const k = Math.min(1, (t - cbuy.t0 - 0.6) / 0.9), p = ccaps[cbuy.i].prize;
@@ -191,7 +187,7 @@
     $("arTix").textContent = s.tickets; $("arHearts").textContent = api.hearts();
     $("arM1").style.background = mode === "claw" ? "#ff3a8a" : ""; $("arM2").style.background = mode === "cap" ? "#ff3a8a" : "";
     if (mode === "cap") { const cost = cp ? CAP_COST[cp.prize.tier] || 6 : 0;
-      $("arInfo").innerHTML = cp ? `<b>${cp.prize.label}</b> · ${tier.name} · ${cost} 🎟️ · you get exactly this one` : "everything in the shop today is sold… come back tomorrow!";
+      $("arInfo").innerHTML = cp ? `<b>${cp.prize.label}</b> · ${tier.name} · ${cost} 🎟️ · you get exactly this one` : "nothing left in the shop right now… more Blips are coming soon!";
       $("arDrop").textContent = cp ? `💊 GET IT (${cost} 🎟️)` : "💊 GET IT"; $("arDrop").disabled = !cp || !!cbuy;
       for (const [id, n] of [["arBuy1", 1], ["arBuy5", 5], ["arBuy10", 10]]) $(id).disabled = api.hearts() < n * TICKET_PRICE; return; }
     $("arInfo").innerHTML = cp ? `<b>${cp.prize.label}</b> · ${tier.name} · ${tier.cost} 🎟️ per try · grab zone ±${tier.zone}px` : "the machine is empty… come back tomorrow!";

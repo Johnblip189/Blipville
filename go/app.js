@@ -4368,6 +4368,9 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     } else if (EARLY_HASHES.includes(h)) {
       try { localStorage.setItem(EARLY_KEY, code); } catch (e) { /* private mode */ }
       $("secretMsg").textContent = "🎟️ Early access code saved on this device!";
+    } else if (h === "e24c411da6b37b21aa2de8016a0ce660670a798eae68bd9b6c2df17554e16df7") {                                                          // 🖤 Steel Crew pre-launch code: the Dark skins, saved now, usable once the Steel Crew exists (only the hash lives here)
+      save.skins = save.skins || []; const keys = ["Steel Wolf:Dark", "Steel Hammerhead:Dark", "Steel Alligator:Dark"], fresh = keys.filter((k) => !save.skins.includes(k)); save.skins.push(...fresh);
+      sfx("fanfare"); $("secretMsg").textContent = fresh.length ? "🖤 Dark skins saved for the whole Steel Crew! They unlock when the Steel Crew arrives." : "🖤 Your Dark skins are already saved. They unlock when the Steel Crew arrives."; persist(true);
     } else if (h === "25646b407606e388d8cac9f6333ff374ee4a8f19207521a5c2d7f715e6b456ff") {                                // 🦎 Vengecko's personal code (only the hash lives here)
       save.merchKinds = save.merchKinds || []; const had = save.merchKinds.includes("Vengecko"); if (!had) save.merchKinds.push("Vengecko");
       const own = pets.some((p) => p.kind === "Vengecko"), g = own ? null : addPet("Vengecko", { name: "Vengecko", quiet: true });

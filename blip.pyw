@@ -4194,16 +4194,16 @@ NEW_ANIMALS.update({'Pyrodan': {'eyes': 5, 'move': 'walk', 'speed': 1.1, 'mouth'
 STEEL_CREW = {'Steel Wolf': {'eyes': 4, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False,
     'lines': ['*howls, and it sounds like a door hinge*', 'i am 40% wolf, 60% plating.', 'my bark is a little squeaky. my bite is not.', '*polishes a paw, then trips on it*', 'pack? i brought a whole toolbox.'],
     'body': ['..oo........oo..', '.olBo......oBlo.', '.olbboooooobblo.', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obBbbbbbbbbbBbo' + 'o'[:0], 'oppbbllllllbbppo', 'oBbbllkookllbbBo', '.obbllwwwwllbbo.', '..oobbbbbbbboo..', '....oooooooo....'],
-    'colors': [{'o': '#2a2a35', 'B': '#5d6270', 'b': '#9ea3ad', 'l': '#d8dce4', 'p': '#e8922a', 'k': '#1b1b22', 'w': '#ffffff', 'e': '#d6329a', 'name': 'Chrome'}]}}
+    'colors': [{'o': '#2a2a35', 'B': '#5d6270', 'b': '#9ea3ad', 'l': '#d8dce4', 'p': '#e8922a', 'k': '#1b1b22', 'w': '#ffffff', 'e': '#d6329a', 'name': 'Chrome'}, {'o': '#050507', 'B': '#121216', 'b': '#1c1c24', 'l': '#d9b13a', 'p': '#e0a820', 'k': '#050507', 'w': '#ffffff', 'e': '#e01a1a', 'unlock': 'code', 'name': 'Dark'}]}}
 STEEL_CREW['Steel Wolf']['body'][6] = 'obBbbbbbbbbbbBbo'
 STEEL_CREW['Steel Hammerhead'] = {'eyes': 4, 'move': 'walk', 'speed': 1.0, 'feet': False, 'mouth': False,
     'lines': ['*swims through the air, very smugly*', 'my head is wide. my plans are wider.', 'hammer time. every time.', '*bonks a lamp post, apologises to it*', 'i have excellent peripheral vision.'],
     'body': ['.......oo.......', '......olBo......', 'oooooooBBooooooo', 'oBBbbbbbbbbbbBBo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'oBbbbbbbbbbbbbBo', '.ooBbbllllbbBoo.', '...oBbllllllbBo.', '...obpwpwpwpbo..', '....oBBbbBBo....', '.....oooooo.....'],
-    'colors': [{'o': '#1c1030', 'B': '#4a2a7a', 'b': '#7a45b8', 'l': '#c9ced8', 'p': '#e0a820', 'w': '#ffffff', 'e': '#ffd23a', 'name': 'Violet Steel'}]}
+    'colors': [{'o': '#1c1030', 'B': '#4a2a7a', 'b': '#7a45b8', 'l': '#c9ced8', 'p': '#e0a820', 'w': '#ffffff', 'e': '#ffd23a', 'name': 'Violet Steel'}, {'o': '#050507', 'B': '#101014', 'b': '#1c1c24', 'l': '#d9b13a', 'p': '#f0c040', 'w': '#ffffff', 'e': '#e01a1a', 'unlock': 'code', 'name': 'Dark'}]}
 STEEL_CREW['Steel Alligator'] = {'eyes': 4, 'move': 'walk', 'speed': 0.9, 'feet': True, 'mouth': False,
     'lines': ['*snaps at a passing butterfly, politely*', 'i am not a crocodile. please stop asking.', 'my tail is detachable. it is also very shiny.', '*rolls over, clanks, rolls back*', 'see you later, alligator. (that is me.)'],
     'body': ['...oo......oo...', '..obbo....obbo..', '.obbbbbggggbbbbo', 'obbBbbbggggbbBbo', 'obbbbbbbbbbbbbbo', 'obBbbbbbbbbbbBbo', 'oBbbllllllllbbBo', '.obllllllllllbo.', '.obllkllllkllbo.', '..obwlwllwlwbo..', '...obBkkkkBbo...', '....oooooooo....'],
-    'colors': [{'o': '#0f2418', 'B': '#1f6b34', 'b': '#2f9a4a', 'g': '#e0b828', 'l': '#c9ced8', 'k': '#1b1b22', 'w': '#ffffff', 'e': '#e02424', 'name': 'Swamp Steel'}]}
+    'colors': [{'o': '#0f2418', 'B': '#1f6b34', 'b': '#2f9a4a', 'g': '#e0b828', 'l': '#c9ced8', 'k': '#1b1b22', 'w': '#ffffff', 'e': '#e02424', 'name': 'Swamp Steel'}, {'o': '#050507', 'B': '#101014', 'b': '#1c1c24', 'g': '#d9b13a', 'l': '#c49a2c', 'k': '#050507', 'w': '#ffffff', 'e': '#e01a1a', 'unlock': 'code', 'name': 'Dark'}]}
 NEW_ANIMALS.update(STEEL_CREW)
 TAB_GROUPS.append(('Steel Crew 🔩', list(STEEL_CREW)))
 SECRET_KINDS |= set(STEEL_CREW)

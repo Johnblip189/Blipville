@@ -615,6 +615,7 @@ ANIMALS.update({
     dict(name="Timber", o="#24160a", b="#8a6a4a", l="#efe2cf", a="#4a3420", n="#140c06", e="#f2a11e"),
     dict(name="Arctic", o="#6a7080", b="#f4f6fa", l="#ffffff", a="#c8ced8", n="#2a2e36", e="#3a7bd5"),
     dict(name="Shadow", o="#08080c", b="#26262e", l="#55555f", a="#14141a", n="#08080c", e="#ffe066"),
+    dict(name="Dark",   unlock="code", o="#030304", b="#1b1b22", l="#d9b13a", a="#c49a2c", n="#030304", e="#e01a1a"),     # 🖤 code-only skin (black, gold details, red eyes)
  ]),
  "Squirrel": dict(eyes=5, dx=-2, body=[
     "............aaa.", ".o.......o..aaaa", "oao.....oao.aaaa", "oaboooooobaoaaaa",

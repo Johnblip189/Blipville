@@ -2432,7 +2432,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     for (const k of [null, ...myFx]) { const b = document.createElement("button"); b.className = (p.fx || null) === k ? "on" : ""; b.textContent = k ? `${FIRE_STYLES[k].icon} ${FIRE_STYLES[k].name}` : "None"; b.onclick = () => { p.fx = k; sfx("pop"); persist(true); openPetSheet(p); }; fxRow.appendChild(b); }
     const chips = $("colorChips"); chips.innerHTML = "";
     KINDS[p.kind].colors.forEach((col, i) => {
-      if (PARK_ON && (col.event || col.unlock || col.flame) && i !== p.color) return;          // 🅿️ parked skin
+      if (PARK_ON && (col.event || col.unlock || col.flame) && i !== p.color && !(col.unlock === "code" && (save.skins || []).includes(`${p.kind}:${col.name}`))) return;          // 🅿️ parked skin
       const b = document.createElement("button"), locked = skinLocked(p.kind, i);
       b.className = i === p.color ? "on" : locked ? "locked" : "";
       const cc = colorCost(col);

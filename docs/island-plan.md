@@ -22,3 +22,10 @@ Status: planning. Nothing here is live. Update this file as decisions change.
 3. Orb requirements: which ones, one per orb?
 4. Orbs fixed in place or moving?
 5. Are the statues on the island only, or also seen in town?
+
+## Prototype (built, dev only: `window.__BLIP_DEV`)
+- Zoo > Steel Crew > "Fly to the Floating Island" (`openIsland` in `go/app.js`). Needs a Gust Blip in your town (the flying ride; placeholder).
+- 12 search spots; 3 fixed orb spots; all found in one visit (`save.orbs`). Three statues, each with its own requirement:
+  Wolf: a Metal Blip in town; Hammerhead: pay 50 hearts; Alligator: at least 5 Blips in town.
+- Waking a statue unlocks the Blip (`merchKinds`) and adds it to the town. Tested with Playwright (all 3 unlock; failed requirement keeps the orb).
+- Placeholders to replace: the island scene (a tile grid, not a drawn map), the flying ride, the requirements, orb positions.

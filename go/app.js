@@ -190,6 +190,62 @@
     }
     sh.querySelector("#slBack").onclick = () => openZoo(); openSheet("sellSheet");
   }
+  // 🏝️ Floating Island (DEV prototype): fly there with a Gust Blip, find the soul orbs (all in one visit), wake each Steel Crew statue (each needs something different)
+  const STEEL_STATUES = [
+    { kind: "Steel Wolf", need: "A Metal Blip in your town (not a statue)", ok: () => pets.some((p) => { const st = (D.arena.stats || {})[p.kind] || {}; return (st.type === "metal" || st.type2 === "metal") && !p.kind.startsWith("Steel "); }) },
+    { kind: "Steel Hammerhead", need: "Pay 50 💖 to power the statue", cost: 50, ok: () => save.hearts >= 50 },
+    { kind: "Steel Alligator", need: "At least 5 Blips in your town", ok: () => pets.length >= 5 },
+  ];
+  const ISLAND_SPOTS = ["☁️", "🌿", "🪨", "☁️", "🌿", "🏛️", "🪨", "☁️", "🌿", "☁️", "🪨", "🌿"], ISLAND_ORBS = { 2: "Steel Wolf", 6: "Steel Hammerhead", 11: "Steel Alligator" };
+  const hasFlier = () => pets.some((p) => { const st = (D.arena.stats || {})[p.kind] || {}; return st.type === "gust" || st.type2 === "gust"; });
+  let islandDug = {};
+  function openIsland() {
+    let sh = document.getElementById("islandSheet");
+    if (!sh) { sh = document.createElement("div"); sh.className = "sheet"; sh.id = "islandSheet"; sh.hidden = true; document.body.appendChild(sh); }
+    save.orbs = save.orbs || [];
+    if (!hasFlier()) {
+      sh.innerHTML = `<div class="card"><div class="sheetTitle">🏝️ The Floating Island</div><div class="muted small">A tiny island floats high above the clouds. You need a flying Blip (a 🌬️ Gust Blip) in your town to carry you there.</div><button class="close" id="isBack">Back</button></div>`;
+      sh.querySelector("#isBack").onclick = () => openZoo(); openSheet("islandSheet"); return;
+    }
+    const left = STEEL_STATUES.filter((x) => !save.orbs.includes(x.kind) && !isUnlocked(x.kind)).length;
+    sh.innerHTML = `<div class="card tall"><div class="sheetTitle">🏝️ The Floating Island</div>
+      <div class="muted small">Your flying Blip carried you up! Three soul orbs are hidden here. Tap the spots to search (${left} orb${left === 1 ? "" : "s"} left to find).</div>
+      <div id="isGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0"></div>
+      <div class="sheetTitle" style="font-size:15px">🗿 Steel Crew statues</div><div id="isStat" style="display:flex;flex-direction:column;gap:6px;margin:8px 0"></div><button class="close" id="isBack">Back</button></div>`;
+    const grid = sh.querySelector("#isGrid");
+    ISLAND_SPOTS.forEach((em, i) => {
+      const b = document.createElement("button"); b.className = "peekAll"; b.style.cssText = "font-size:22px;padding:10px 0"; const orb = ISLAND_ORBS[i], got = orb && (save.orbs.includes(orb) || isUnlocked(orb));
+      b.textContent = islandDug[i] ? (got ? "🔮" : "·") : em;
+      b.onclick = () => {
+        if (islandDug[i]) return; islandDug[i] = true;
+        if (orb && !got) { save.orbs.push(orb); sfx("fanfare"); vibrate([20, 30, 20]); toast(`🔮 You found a soul orb! It hums like ${orb}.`, 3.5); persist(true); }
+        else toast("Nothing here. Keep looking!", 1.6);
+        openIsland();
+      };
+      grid.appendChild(b);
+    });
+    const box = sh.querySelector("#isStat");
+    for (const st of STEEL_STATUES) {
+      const own = isUnlocked(st.kind), orb = save.orbs.includes(st.kind), row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:10px;padding:6px 8px";
+      row.appendChild(thumb(st.kind, 0, !own, 3));
+      const nm = document.createElement("div"); nm.style.cssText = "flex:1;text-align:left;font-weight:800"; nm.innerHTML = `${own ? st.kind : "Frozen statue"}<br><small style="font-weight:400;opacity:.8">${own ? "Awake! 💜" : orb ? "🔮 Orb found. Needs: " + st.need : "No orb yet"}</small>`; row.appendChild(nm);
+      if (!own) {
+        const b = document.createElement("button"); b.className = "peekAll"; b.textContent = "Wake it"; b.disabled = !orb;
+        b.onclick = () => {
+          if (!st.ok()) { toast(`The orb stays dark. It needs: ${st.need}.`, 3.5); sfx("nope"); return; }
+          if (st.cost) { save.hearts -= st.cost; passLast = save.hearts; updateHearts(true); }
+          save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(st.kind)) save.merchKinds.push(st.kind);
+          save.orbs = save.orbs.filter((k) => k !== st.kind);
+          if (pets.length < maxPets()) addPet(st.kind, { quiet: true });
+          sfx("fanfare"); vibrate([30, 40, 30]); toast(`✨ The statue cracks... ${st.kind} wakes up!`, 4); persist(true); openIsland();
+        };
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    }
+    sh.querySelector("#isBack").onclick = () => openZoo(); openSheet("islandSheet");
+  }
   function sellCustom(name, back) {
     const mine = pets.filter((p) => p.kind === name);
     if (mine.length >= pets.length) { toast("Your town needs at least one Blip! Change one of your Blips into something else first. 🏡", 4); return; }
@@ -3566,6 +3622,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
         u.onclick = () => unlockWorld(world, u); u.classList.add("zooExtra");
         sec.appendChild(u);
       }
+      if (title.startsWith("Steel Crew") && window.__BLIP_DEV) { const ib = document.createElement("button"); ib.className = "peekAll lure worldBtn"; ib.textContent = "🏝️ Fly to the Floating Island"; ib.onclick = () => openIsland(); ib.classList.add("zooExtra"); sec.appendChild(ib); }
       if (title.startsWith("Custom")) {
         const mb = document.createElement("button"); mb.className = "peekAll lure worldBtn"; mb.textContent = `🎨 Make a Blip · from ${MAKER_COST} 💖`; mb.onclick = () => openMaker(); mb.classList.add("zooExtra"); sec.appendChild(mb);
         { const cb = document.createElement("button"); cb.className = "peekAll lure worldBtn"; cb.textContent = "🛍️ Blipshop"; cb.onclick = () => openCommunity(); cb.classList.add("zooExtra"); sec.appendChild(cb); }

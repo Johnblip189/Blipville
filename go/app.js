@@ -196,7 +196,9 @@
     { kind: "Steel Hammerhead", need: "Pay 50 💖 to power the statue", cost: 50, ok: () => save.hearts >= 50 },
     { kind: "Steel Alligator", need: "At least 5 Blips in your town", ok: () => pets.length >= 5 },
   ];
-  const ISLAND_SPOTS = ["☁️", "🌿", "🪨", "☁️", "🌿", "🏛️", "🪨", "☁️", "🌿", "☁️", "🪨", "🌿"], ISLAND_ORBS = { 2: "Steel Wolf", 6: "Steel Hammerhead", 11: "Steel Alligator" };
+  // search spots on the island picture (x, y in the 192 x 108 scene); three of them hide a soul orb
+  const ISLAND_SPOTS = [[38, 63], [60, 66], [84, 64], [106, 65], [130, 64], [150, 63], [46, 78], [72, 84], [96, 90], [122, 84], [148, 78], [96, 30]];
+  const ISLAND_ORBS = { 2: "Steel Wolf", 7: "Steel Hammerhead", 11: "Steel Alligator" }, ISLAND_STATUE_X = [48, 88, 128];
   const hasFlier = () => pets.some((p) => { const st = (D.arena.stats || {})[p.kind] || {}; return st.type === "gust" || st.type2 === "gust"; });
   let islandDug = {};
   function openIsland() {
@@ -210,19 +212,26 @@
     const left = STEEL_STATUES.filter((x) => !save.orbs.includes(x.kind) && !isUnlocked(x.kind)).length;
     sh.innerHTML = `<div class="card tall"><div class="sheetTitle">🏝️ The Floating Island</div>
       <div class="muted small">Your flying Blip carried you up! Three soul orbs are hidden here. Tap the spots to search (${left} orb${left === 1 ? "" : "s"} left to find).</div>
-      <div id="isGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0"></div>
+      <div id="isScene" style="position:relative;width:100%;aspect-ratio:16/9;background:url(island.png) center/100% 100%;image-rendering:pixelated;border-radius:10px;overflow:hidden;margin:10px 0;flex:none"></div>
       <div class="sheetTitle" style="font-size:15px">🗿 Steel Crew statues</div><div id="isStat" style="display:flex;flex-direction:column;gap:6px;margin:8px 0"></div><button class="close" id="isBack">Back</button></div>`;
-    const grid = sh.querySelector("#isGrid");
-    ISLAND_SPOTS.forEach((em, i) => {
-      const b = document.createElement("button"); b.className = "peekAll"; b.style.cssText = "font-size:22px;padding:10px 0"; const orb = ISLAND_ORBS[i], got = orb && (save.orbs.includes(orb) || isUnlocked(orb));
-      b.textContent = islandDug[i] ? (got ? "🔮" : "·") : em;
+    const scene = sh.querySelector("#isScene");
+    STEEL_STATUES.forEach((st, i) => {      // the three statues stand inside the temple (grey until they wake)
+      const own = isUnlocked(st.kind), th = thumb(st.kind, 0, false, 2);
+      th.style.cssText = `position:absolute;left:${ISLAND_STATUE_X[i] / 1.92}%;top:${46 / 1.08}%;width:${16 / 1.92}%;height:auto;image-rendering:pixelated;pointer-events:none;${own ? "" : "filter:grayscale(1) brightness(.85)"}`;
+      scene.appendChild(th);
+      if (save.orbs.includes(st.kind) && !own) { const o = document.createElement("div"); o.textContent = "🔮"; o.style.cssText = `position:absolute;left:${(ISLAND_STATUE_X[i] + 4) / 1.92}%;top:${34 / 1.08}%;font-size:clamp(12px,4vw,20px);pointer-events:none`; scene.appendChild(o); }
+    });
+    ISLAND_SPOTS.forEach(([x, y], i) => {
+      const orb = ISLAND_ORBS[i], got = orb && (save.orbs.includes(orb) || isUnlocked(orb)), b = document.createElement("button");
+      b.style.cssText = `position:absolute;left:${x / 1.92}%;top:${y / 1.08}%;width:11%;height:19%;transform:translate(-50%,-50%);background:none;border:0;color:#fff;font-size:clamp(14px,4.4vw,22px);text-shadow:0 0 6px #c8a0ff;opacity:${islandDug[i] ? 0.5 : 0.9};cursor:pointer`;
+      b.textContent = islandDug[i] ? (got ? "🔮" : "·") : "✦"; b.setAttribute("aria-label", "Search here");
       b.onclick = () => {
         if (islandDug[i]) return; islandDug[i] = true;
         if (orb && !got) { save.orbs.push(orb); sfx("fanfare"); vibrate([20, 30, 20]); toast(`🔮 You found a soul orb! It hums like ${orb}.`, 3.5); persist(true); }
         else toast("Nothing here. Keep looking!", 1.6);
         openIsland();
       };
-      grid.appendChild(b);
+      scene.appendChild(b);
     });
     const box = sh.querySelector("#isStat");
     for (const st of STEEL_STATUES) {

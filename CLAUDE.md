@@ -44,6 +44,11 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
   Every Blip is looked at by a person before anyone else sees it. Max 12 custom Blips (`MAKER_MAX`); the Zoo can sell one back for half its tier cost.
 - Written down in `docs/custom-blips-ai.md` and in the game (`go/app.js`, "Blip Maker guidelines").
 
+## Art rules
+- **Eyes:** follow the rare-Blips sheet (`docs/rare-blips.png`) everywhere (2D game, Frontiers, trailers, my own redraws): each eye is a 2x2 block of the
+  Blip's eye colour at columns 4-5 and 10-11 on row `eyes`, with ONE shine pixel in the top-left corner (white, or the outline colour if the eye
+  colour is light). A blink or sleep is a single line; happy is little arches. Never draw eyes as a single dot.
+
 ## Testing without a phone
 - Playwright is installed. Serve with `python3 -m http.server PORT` from `go/` and kill it afterwards. Run node with `NODE_PATH=$(npm root -g)`.
 - Dev features: add `window.__BLIP_DEV = true` in `addInitScript`. Seed a save in `localStorage["blipville-go-v1"]`

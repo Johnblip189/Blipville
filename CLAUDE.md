@@ -1,0 +1,75 @@
+# Blipville: notes for Claude (and for the owner)
+
+This file is the project's memory. Sessions run in throw-away cloud containers, so anything that is not in the repo is
+lost when a session moves. If you learn a rule or a workaround, add it here. Never put passwords or secrets in this file.
+
+## What this is
+- `blip.pyw`: the desktop app (tkinter), one big file. Windows `.exe` builds come from `.github/workflows/build-exe.yml`.
+- `go/`: the web version ("Blipville Go"): `index.html`, `app.js`, `data.js`, `arcade.js`, `bliplabs.js`, `worlds*.js`, ...
+- `go/data.js` is GENERATED from `blip.pyw` by `tools/export_go_data.py`. Never hand-edit it. (546 Blip kinds; colours and skins are extra.)
+- `VERSION` is the desktop version (v1.10.10). The web version is versioned by its cache number.
+- Live branches: `main` and `release-1.0`. GitHub Pages deploys the site from them. The repo moved to `Johnblip189/Blipville`
+  (pushes through the old `connormroczka-prog/blipville` name still work).
+
+## How we ship (the "quiet ship" pattern)
+1. Work in a git worktree with an ABSOLUTE path. Start from `git fetch origin main && git reset --hard origin/main`.
+2. Real game changes: bump the cache in BOTH places together: `go/sw.js` (`CACHE = "blipville-go-vNNN"`) and every `?v=NNN` in
+   `go/index.html` (currently v189; next is v190).
+3. Check: `node --check go/app.js` and `python3 -m py_compile blip.pyw` (plus `node --check` on any other `go/*.js` you touched).
+4. Regenerate data if `blip.pyw` changed: `python3 tools/export_go_data.py` (needs tkinter; where it is missing, stub tkinter/PIL with
+   `unittest.mock.MagicMock` first, then `runpy.run_path`).
+5. Commit, `git push origin HEAD:main`. Then put it on `release-1.0`: fetch it, `reset --hard origin/release-1.0`,
+   `git merge -X theirs --no-edit origin/main`, push `HEAD:release-1.0`.
+6. Check the Pages deploy. The GitHub API is not reachable from the cloud container; read `origin/ci-logs` (`site-deploy-*/log.txt`:
+   line 1 has the commit, line 2 `deploy job result: success|failure`). One deploy has failed once at random and passed on re-run.
+7. Commit trailers: `Co-Authored-By: Claude ... <noreply@anthropic.com>` and the `Claude-Session:` link. No model names in commits.
+   Do not open pull requests unless the owner asks.
+
+## Dev-only features ("ship it" rule)
+- New or risky features go on a dev branch and stay OFF `main` until the owner says **"ship it"**. Dev-gated code can still sit on
+  `main` behind `window.__BLIP_DEV` (for example Bliplabs), which only the dev page sets.
+- The dev page is an ENCRYPTED page, `go/dev/index.html` (+ `go/dev/vr/index.html`). Rebuild it with `python3 tools/build_dev_data.py`
+  then `python3 tools/build_dev.py "<password>"` after merging the dev branches. Commit only the two built HTML files
+  ("Update dev pages"); never commit the plaintext `tools/dev_data.js`.
+  **The dev password is NOT stored anywhere in the repo, and it was lost once already. The owner must keep it somewhere safe.**
+- Waiting on "ship it": Bliplabs, Chimerix (Splice Blip), Night Shift Assembly Line, Apex Zillara + Searing Heatray, Chrome Blip tube,
+  crystal Blip (`crystal-dev`), capsule shop + Cosmic Zillara (`capsule-dev`, parked: "nvm").
+
+## Rules for custom Blips (Blip Maker)
+- Picture: 16 wide x 12 tall. Letters: `.` clear, `o` outline, `b` body, `B` shade, `l` light, `p` cheeks, `k` dark, `w` white, `r` red,
+  `*` eye colour. At least 20 pixels. Give it eyes.
+- Up to 4 moves, at least one an attack. Attack damage 1-25 (fast moves max 15). Heals 10-35 with 0 damage. Move names 2-14 letters/numbers/spaces.
+- Names 2-12 letters/numbers/spaces; not rude, not an existing Blip, not someone else's character or brand.
+- Guidelines players agree to: friendly (nothing hateful, sexual, gory), your own work (no copyrighted characters or copied art).
+  Every Blip is looked at by a person before anyone else sees it. Max 12 custom Blips (`MAKER_MAX`); the Zoo can sell one back for half its tier cost.
+- Written down in `docs/custom-blips-ai.md` and in the game (`go/app.js`, "Blip Maker guidelines").
+
+## Testing without a phone
+- Playwright is installed. Serve with `python3 -m http.server PORT` from `go/` and kill it afterwards. Run node with `NODE_PATH=$(npm root -g)`.
+- Dev features: add `window.__BLIP_DEV = true` in `addInitScript`. Seed a save in `localStorage["blipville-go-v1"]`
+  (`{hearts, pets:[{kind,color,name}], merchKinds:[...], custom:[...], ...}`). Putting a kind in `merchKinds` unlocks it.
+- WebGL needs `--use-gl=swiftshader --enable-webgl --ignore-gpu-blocklist`.
+- Hearts gains feed season-pass XP (`passLast`). Anything that gives hearts back (refunds) must set `passLast = save.hearts`.
+- Not yet tested on a real phone: Frontiers, the arcade capsule shop.
+
+## Gotchas we hit
+- A folder named `go/3d/` broke the Pages deploy ("No artifacts named github-pages were found"). Frontiers lives in `go/frontiers/`.
+- Remote branches cannot be deleted from the cloud container (HTTP 403): `amir-dev` is still there, harmless.
+- Containers are ephemeral: worktrees, scratch files and anything gitignored (`tools/private/`) vanish. The MetalBlip villain art and its
+  import code were lost this way and the old Frontiers source too. Commit things worth keeping.
+
+## Where we are (2026-12-18)
+- Site is open (maintenance off). Pirate Pass ended Dec 15; the RELOAD Pass started Dec 16.
+- Done and live recently: passives for every Blip (web), Blipshop/community Blips, creator 2x-encounters button, Blipmaker's
+  "i told you we needed more blips." line, sell-a-custom-Blip button.
+- Parked: **Frontiers** ("Blipville: New Frontiers", 3D spin-off at `go/frontiers/index.html`, live but unlinked). Ideas for it: restart small and
+  carefully, "toys to life" figures that swap who you play as.
+- Scrapped: Amir (fennec prince Blip), Roblox edition, capsule shop for now.
+- Later / Chapter 2: the MetalBlip rival and army ("leave it till we get there"); art was lost, redo from the grid in `docs/` if/when it comes back.
+- Open items: Apex unlock method, Splice cost/ingredients, Chimerix passive, robo build costs, lab unlock, RELOAD teaser date, Oxycrab forms 2-3 art,
+  dashboard artifact refresh, "The big b" test announcement still live, desktop catch-up (no type passives, no 2x encounters, no lab).
+
+## How the owner likes to work
+- Short, plain answers. Ask only when it really changes the result; otherwise pick a sensible default and say so.
+- Show a picture/preview before shipping anything visual. The owner changes their mind quickly: build on a branch first.
+- "Ship it" = go live. A request like "can we add X" for a normal player feature has been shipped after testing; risky or dev-only things wait.

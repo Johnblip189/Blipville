@@ -3,8 +3,8 @@
 Status: planning. Nothing here is live. Update this file as decisions change.
 
 ## Crews (a crew = Blips that share ONE mechanic; replaces the old rarity tiers)
-- **Steel Crew 🔩**: passive **Hardened**: the first hit each fight does 8 less damage. Members: Steel Wolf (built), +2 more (owner is finding references).
-- **Ancient Crew 🏺**: passive **Relic Power**: hits 5% harder for each turn it has been in the fight, up to +25%. Members: not decided yet.
+- **Steel Crew 🔩**: passive **Hardened**: the first hit each fight does 8 less damage. Members: Steel Wolf (built), Steel Hammerhead (built), +1 more (reference coming).
+- **Ancient Crew 🏺**: passive **Relic Power**: hits 5% harder for each turn it has been in the fight, up to +25%. Members: 5 planned (owner has them; none built yet).
 - Crew passives live in `blip.pyw` (STEEL CREW block) and `go/app.js` (PASSIVES / damage hook). Adding a Blip to a crew = add it to the crew list.
 
 ## Unlock (Steel Crew, probably Ancient too)

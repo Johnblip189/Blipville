@@ -4190,6 +4190,17 @@ TAB_GROUPS.append(('Warped 🌑', list(WARPED)))
 SECRET_KINDS |= set(WARPED_FOES) | set(WARPED)
 # <<< WARPED
 NEW_ANIMALS.update({'Pyrodan': {'eyes': 5, 'move': 'walk', 'speed': 1.1, 'mouth': False, 'lines': ['*flaps once, sets a lamp post on fire*', 'sorry! that was an accident. mostly.', "i'm a very good flyer. i only crash sometimes.", '*warms its wings on the nearest volcano*', 'hot take: everything is better toasted.'], 'body': ['..oo........oo..', '.ollo..oo..ollo.', '.oBlloollloolBo.', 'ooBbbbbbbbbbbBoo', 'olbbbbbbbbbbbBlo', 'oBbbbbbbbbbbbbBo', 'oBbbbbbbbbbbbbBo', '.oBbpbbkkbbpbBo.', '.oBbbbkkkkbbbBo.', '..oBBbbbbbbBBo..', '...oBBBBBBBBo...', '....oooooooo....'], 'colors': [{'o': '#2b0d0a', 'B': '#5e1a12', 'b': '#8f2d1e', 'l': '#b2472a', 'p': '#d95b43', 'k': '#e8a048', 'e': '#c8b74c', 'name': 'Ember'}]}, 'Vexblade': {'eyes': 5, 'move': 'walk', 'speed': 1.0, 'mouth': False, 'lines': ['*sharpens itself on a lamp post*', 'i was forged for greatness. also snacks.', "my visor is not angry. that's just my face.", '*gleams menacingly, then trips*', 'tier one means first, you know.'], 'body': ['......oooo......', '..oo.oggggo.oo..', '.oBooobbbboooBo.', '.oBbbbbbbbbbbBo.', 'oobbrrbbbbrrbboo', 'oobbrrrbbrrrbboo', 'oobbbrrrrrrbbboo', '.oBbpbgwwgbpbBo.', '.oBbbggggggbbBo.', '..oBbgwggwgbBo..', '...oBBggggBBo...', '....oooooooo....'], 'colors': [{'o': '#0e1d26', 'B': '#174444', 'b': '#1f4b51', 'g': '#d4af37', 'r': '#ff3b3b', 'w': '#dce6f2', 'p': '#b83b4d', 'e': '#ff3b3b', 'name': 'Forged'}], 'noeyes': True}, 'Glacimo': {'eyes': 5, 'move': 'walk', 'speed': 0.7, 'mouth': False, 'lines': ['*creaks, then sparkles*', "i'm not cold. i'm just very, very cool.", 'careful, i melt for no one.', '*glints in the sunlight, politely*', "my eyes are LEDs. don't ask."], 'body': ['...oo..oo..oo...', '..owooowwoowoo..', '.oBllwbbbbwllBo.', '.oBbbbbbbbbbbBo.', 'oobbbbbbbbbbbboo', 'oBbbbbbbbbbbbbBo', 'oBbbbblbblbbbbBo', '.oBbpllllllpbBo.', '.oBbbBllllBbbBo.', '..oBBBBllBBBBo..', '...oBBBBBBBBo...', '....oooooooo....'], 'colors': [{'o': '#1d3557', 'B': '#8cb6d9', 'b': '#c8e0f4', 'l': '#a1d1d3', 'w': '#f0fbff', 'p': '#8fa8ff', 'e': '#00f0ff', 'name': 'Permafrost'}]}, 'Cosmora': {'eyes': 5, 'move': 'walk', 'speed': 0.8, 'mouth': False, 'lines': ['*adjusts crown, which is a little heavy*', 'i rule the night sky. and this rock.', 'stars are just tiny friends, far away.', '*rumbles like a small mountain*', 'bow? ...a small nod is fine.'], 'body': ['.oo..........oo.', 'owoo.oooooo.oowo', 'olwoobbggbboowlo', 'olwlbgbggbgblwlo', 'oolbbggggggbBloo', '.obbbbbbbbbbbbo.', '.obbbbbbbbbbbbo.', '.oBbbkkbbkkbbBo.', '..oBbkkkkkkbBo..', '..oBBkkkkkkBBo..', '...oBBkkkkBBo...', '....oooooooo....'], 'colors': [{'o': '#191533', 'B': '#22264a', 'b': '#343b6b', 'k': '#97513f', 'g': '#ae8e19', 'l': '#dda9f9', 'w': '#f4d9ff', 'e': '#ff3b5c', 'name': 'Royal'}]}, 'Briarjaw': {'eyes': 5, 'move': 'walk', 'speed': 0.9, 'mouth': False, 'lines': ['*snaps at a passing butterfly, misses*', "i'm not prickly. the bushes are.", "my bite is worse than my bark. i don't bark.", '*chews a thorny stick thoughtfully*', "gardening? i prefer 'eating the garden'."], 'body': ['..oo..oooo..oo..', '.oddooddddooddo.', '.oBddoddddoddBo.', 'odBbbbbbbbbbbBoo', 'oBbbbbbbbbbbbbBo', 'oBbbbbbbbbbbbbBo', 'oBbbbbbbbbbbbbBo', '.oBbpbwkkwbpbBo.', '.oBbbbkkkkbbbBo.', '..oBBBBkkBBBBo..', '...oBBBBBBBBo...', '....oooooooo....'], 'colors': [{'o': '#102418', 'd': '#0b321e', 'B': '#1b4227', 'b': '#2b633c', 'e': '#ffd93d', 'k': '#ff9e2c', 'p': '#d1496a', 'w': '#f4f7ec', 'name': 'Thornwood'}]}, 'Oxycrab': {'eyes': 5, 'move': 'walk', 'speed': 0.7, 'mouth': False, 'lines': ['*clicks claws, then shyly hides them*', "i'm only a little rusty. mostly on the outside.", 'sideways is a perfectly good direction.', '*breathes out a puff of orange smoke*', "there's more to me. you'll see."], 'body': ['................', '....oooooooo....', '..oobbbbbbbboo..', '.oobbbbbbbbbboo.', 'ooBbbbbbbbbbbBoo', 'oBbbbbbbbbbbbbBo', 'oBbbbbbbbbbbbbBo', 'oBBpbbbbbbbbpBBo', '.oBBbkkbbkkbBBo.', '..ooBBBBBBBBoo..', '.oBo.oB..Bo.oBo.', '.oo..oo..oo..oo.'], 'colors': [{'o': '#24080e', 'B': '#590c1a', 'b': '#8c162b', 'e': '#ffe600', 'k': '#993514', 'p': '#d92b4b', 'name': 'Rust'}]}})
+# >>> STEEL CREW (a "crew" = Blips that share one mechanic; Steel Crew passive: Hardened)
+STEEL_CREW = {'Steel Wolf': {'eyes': 4, 'move': 'walk', 'speed': 1.0, 'feet': True, 'mouth': False,
+    'lines': ['*howls, and it sounds like a door hinge*', 'i am 40% wolf, 60% plating.', 'my bark is a little squeaky. my bite is not.', '*polishes a paw, then trips on it*', 'pack? i brought a whole toolbox.'],
+    'body': ['..oo........oo..', '.olBo......oBlo.', '.olbboooooobblo.', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'obBbbbbbbbbbBbo' + 'o'[:0], 'oppbbllllllbbppo', 'oBbbllkookllbbBo', '.obbllwwwwllbbo.', '..oobbbbbbbboo..', '....oooooooo....'],
+    'colors': [{'o': '#2a2a35', 'B': '#5d6270', 'b': '#9ea3ad', 'l': '#d8dce4', 'p': '#e8922a', 'k': '#1b1b22', 'w': '#ffffff', 'e': '#d6329a', 'name': 'Chrome'}]}}
+STEEL_CREW['Steel Wolf']['body'][6] = 'obBbbbbbbbbbbBbo'
+NEW_ANIMALS.update(STEEL_CREW)
+TAB_GROUPS.append(('Steel Crew 🔩', list(STEEL_CREW)))
+SECRET_KINDS |= set(STEEL_CREW)
+STEEL_PASSIVE = 'hardened'          # 🔩 Hardened: the first hit each Steel Crew Blip takes in a fight does 8 less damage
+# <<< STEEL CREW
 PROWL_KINDS = list(PROWL)
 
 
@@ -10185,6 +10196,7 @@ _NEW_TYPES.setdefault('cosmic', set()).add('Cosmora')
 _NEW_TYPES.setdefault('sprout', set()).add('Briarjaw')
 _NEW_TYPES.setdefault('splash', set()).add('Oxycrab')
 _NEW_TYPES.setdefault('stone', set()).add('Anguira')
+_NEW_TYPES.setdefault('metal', set()).add('Steel Wolf')
 _NEW_TYPES.setdefault('dread', set()).add('Wraithgora')
 # >>> MISO TYPE (written by tools/miso_apply.py)
 _NEW_TYPES.setdefault('splash', set()).add('Miso')
@@ -10446,6 +10458,13 @@ if 'Knight of Destruction' in ARENA_STATS:
     ARENA_STATS['Knight of Destruction']['moves'] = [{'name': 'Slash EX', 'type': 'phantom', 'power': 9, 'acc': 1.0, 'fast': True, 'ohko': True}, {'name': 'Axe Swing', 'type': 'phantom', 'power': 1.3, 'acc': 1.0},
                                               {'name': 'Roar', 'type': 'phantom', 'power': 0.8, 'acc': 1.0, 'fast': True}, {'name': 'Snack', 'type': '', 'power': 0, 'acc': 1.0, 'heal': SNACK_HEAL}]
 # <<< ROARING STATS
+# >>> STEEL STATS
+for _sk in STEEL_CREW:
+    if _sk in ARENA_STATS:
+        ARENA_STATS[_sk].update({'type': 'metal', 'hp': 128, 'atk': 23, 'spd': 12, 'move': 'Steel Fang', 'passive': STEEL_PASSIVE})
+        ARENA_STATS[_sk]['moves'][0] = {'name': 'Steel Fang', 'type': 'metal', 'power': MOVE_POWER, 'acc': 1.0}
+        ARENA_STATS[_sk]['moves'][1] = {'name': 'Chrome Pounce', 'type': 'metal', 'power': QUICK_POWER, 'acc': 1.0, 'fast': True}
+# <<< STEEL STATS
 # Arena backgrounds: little scenes 120 x 40 "units" (y down), drawn behind the battle. Shapes: ["rect", color, x, y, w, h],
 # ["poly", color, [x, y, x, y, ...]], ["circ", color, cx, cy, r], ["pix", sprite, x, y, unit] (a sprite from ARENA_PIX).
 ARENA_PIX = {

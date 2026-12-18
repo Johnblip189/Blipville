@@ -12,7 +12,7 @@
   for (const g of ["gizmos", "shopkeeper"]) for (const k of D.groups[g] || []) PARK_BASE.add(k);          // 🛠️ the Workshop and its Gizmo Blips are back
   for (const g of ["cryptids", "kaiju", "ghosts", "legends"]) for (const k of D.groups[g] || []) PARK_BASE.add(k);          // 👣 the wandering Blips are back: Cryptids, Kaiju, Ghosts and Legends
   for (const k of [...(D.secretKinds || []), "Glowspinner"]) PARK_BASE.delete(k);
-  for (const k of ["Deckhand", "Cannonball", "Parrotail", "Inkbeard", "Prismate", "Pyrodan", "Vexblade", "Briarjaw", "Cosmora", "Glacimo", "Oxycrab"]) PARK_BASE.add(k);   // 🎟️ battle pass Blips (the secret-kinds sweep above must not park them)
+  for (const k of ["Deckhand", "Cannonball", "Parrotail", "Inkbeard", "Prismate", "Pyrodan", "Vexblade", "Briarjaw", "Cosmora", "Glacimo", "Oxycrab", "Steel Wolf"]) PARK_BASE.add(k);   // 🎟️ battle pass Blips (the secret-kinds sweep above must not park them)
   PARK_BASE.add("Vengecko");                                          // 🦎 the creator's own code Blip is never parked
   const PARKED = new Set(PARK_ON ? Object.keys(KINDS).filter((k) => !PARK_BASE.has(k)) : []);
   if (PARK_ON) document.documentElement.classList.add("park");
@@ -2628,11 +2628,12 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     nightmare: { icon: "😨", name: "Nightmare", text: "whoever hits it takes 8% of the damage back" },
     regrowth: { icon: "🦎", name: "Regrowth", text: "heals 6% of its HP at the start of each of its turns" },
     aegis: { icon: "🛡️", name: "Aegis", text: "the first hit it takes each fight is halved" },
+    hardened: { icon: "🔩", name: "Hardened", text: "Steel Crew: the first hit it takes each fight does 8 less damage" },
     secondChance: { icon: "🔁", name: "Second Chance", text: "once per fight, survives a knockout blow with 1 HP" },
   };
   const TYPE_PASSIVE = { splash: "tidewater", sprout: "deeproots", sweet: "sugarrush", spark: "staticcharge", stone: "rockhide", frost: "frostbite", gust: "updraft", light: "beacon",
                          toxic: "venom", volt: "overcharge", metal: "plating", sand: "sandstorm", phantom: "lingering", cosmic: "stardust", dread: "nightmare" };
-  const NAMED_PASSIVE = new Set(["regrowth", "aegis", "secondChance"]);
+  const NAMED_PASSIVE = new Set(["regrowth", "aegis", "secondChance", "hardened"]);
   const pasId = (f) => { const st = fst(f); if (!st) return null; if (st.passive) return st.passive; return TYPE_PASSIVE[st.type] || TYPE_PASSIVE[st.type2] || null; };
   const pasInfo = (f) => PASSIVES[pasId(f)] || null;
   const DOD = D.dodoom || { def: 0.15, under: 0.12, under_cap: 0.4, stack: 0.25, stack_max: 8, grudge: 0.02, grudge_cap: 0.5 };
@@ -2773,6 +2774,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     if (m.ohko) { dmg = Math.max(dmg, dfn.hp); dodNote += " · ONE SHOT!"; }                // ⚔️ Slash EX one-shots
     let passNote = "";
     if (fst(dfn).passive === "aegis" && !dfn.aegisUsed && dmg > 1 && !m.ohko) { dfn.aegisUsed = true; dmg = Math.max(1, Math.round(dmg * 0.5)); passNote += ` · 🛡️ Aegis! ${dfn.kind} takes only ${dmg}`; }   // 🛡️ Aegis: the first hit it takes each fight is halved
+    if (fst(dfn).passive === "hardened" && !dfn.hardUsed && dmg > 1 && !m.ohko) { dfn.hardUsed = true; dmg = Math.max(1, dmg - 8); passNote += ` · 🔩 Hardened! ${dfn.kind} takes only ${dmg}`; }   // 🔩 Steel Crew: the first hit each fight does 8 less
     if (fst(dfn).passive === "secondChance" && !dfn.chanceUsed && dfn.hp - dmg <= 0 && dfn.hp > 1) { dmg = dfn.hp - 1; dfn.chanceUsed = true; passNote = ` · 🦎 Second Chance! ${dfn.kind} hangs on with 1 HP`; }   // 🔁 passive: survive the first would-be KO each fight
     dfn.hp = Math.max(0, dfn.hp - dmg); b.last = [side, dmg, mult];
     if (m.recoil) { const rb = Math.max(1, Math.round(dmg * m.recoil)); att.hp = Math.max(1, att.hp - rb); passNote += ` · it hurt itself for ${rb}`; }

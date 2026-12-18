@@ -3,7 +3,7 @@
 Status: planning. Nothing here is live. Update this file as decisions change.
 
 ## Crews (a crew = Blips that share ONE mechanic; replaces the old rarity tiers)
-- **Steel Crew 🔩**: passive **Hardened**: the first hit each fight does 8 less damage. Members: Steel Wolf (built), Steel Hammerhead (built), +1 more (reference coming).
+- **Steel Crew 🔩**: passive **Hardened**: the first hit each fight does 8 less damage. Members: Steel Wolf (built), Steel Hammerhead (built), Steel Alligator (built). Steel Crew is complete (3).
 - **Ancient Crew 🏺**: passive **Relic Power**: hits 5% harder for each turn it has been in the fight, up to +25%. Members: 5 planned (owner has them; none built yet).
 - Crew passives live in `blip.pyw` (STEEL CREW block) and `go/app.js` (PASSIVES / damage hook). Adding a Blip to a crew = add it to the crew list.
 
@@ -22,4 +22,3 @@ Status: planning. Nothing here is live. Update this file as decisions change.
 3. Orb requirements: which ones, one per orb?
 4. Orbs fixed in place or moving?
 5. Are the statues on the island only, or also seen in town?
-6. The two other steel Blips (references coming).

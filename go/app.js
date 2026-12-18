@@ -12,7 +12,7 @@
   for (const g of ["gizmos", "shopkeeper"]) for (const k of D.groups[g] || []) PARK_BASE.add(k);          // 🛠️ the Workshop and its Gizmo Blips are back
   for (const g of ["cryptids", "kaiju", "ghosts", "legends"]) for (const k of D.groups[g] || []) PARK_BASE.add(k);          // 👣 the wandering Blips are back: Cryptids, Kaiju, Ghosts and Legends
   for (const k of [...(D.secretKinds || []), "Glowspinner"]) PARK_BASE.delete(k);
-  for (const k of ["Deckhand", "Cannonball", "Parrotail", "Inkbeard", "Prismate", "Pyrodan", "Vexblade", "Briarjaw", "Cosmora", "Glacimo", "Oxycrab", "Steel Wolf", "Steel Hammerhead"]) PARK_BASE.add(k);   // 🎟️ battle pass Blips (the secret-kinds sweep above must not park them)
+  for (const k of ["Deckhand", "Cannonball", "Parrotail", "Inkbeard", "Prismate", "Pyrodan", "Vexblade", "Briarjaw", "Cosmora", "Glacimo", "Oxycrab", "Steel Wolf", "Steel Hammerhead", "Steel Alligator"]) PARK_BASE.add(k);   // 🎟️ battle pass Blips (the secret-kinds sweep above must not park them)
   PARK_BASE.add("Vengecko");                                          // 🦎 the creator's own code Blip is never parked
   const PARKED = new Set(PARK_ON ? Object.keys(KINDS).filter((k) => !PARK_BASE.has(k)) : []);
   if (PARK_ON) document.documentElement.classList.add("park");

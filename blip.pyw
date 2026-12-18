@@ -4200,6 +4200,10 @@ STEEL_CREW['Steel Hammerhead'] = {'eyes': 4, 'move': 'walk', 'speed': 1.0, 'feet
     'lines': ['*swims through the air, very smugly*', 'my head is wide. my plans are wider.', 'hammer time. every time.', '*bonks a lamp post, apologises to it*', 'i have excellent peripheral vision.'],
     'body': ['.......oo.......', '......olBo......', 'oooooooBBooooooo', 'oBBbbbbbbbbbbBBo', 'obbbbbbbbbbbbbbo', 'obbbbbbbbbbbbbbo', 'oBbbbbbbbbbbbbBo', '.ooBbbllllbbBoo.', '...oBbllllllbBo.', '...obpwpwpwpbo..', '....oBBbbBBo....', '.....oooooo.....'],
     'colors': [{'o': '#1c1030', 'B': '#4a2a7a', 'b': '#7a45b8', 'l': '#c9ced8', 'p': '#e0a820', 'w': '#ffffff', 'e': '#ffd23a', 'name': 'Violet Steel'}]}
+STEEL_CREW['Steel Alligator'] = {'eyes': 4, 'move': 'walk', 'speed': 0.9, 'feet': True, 'mouth': False,
+    'lines': ['*snaps at a passing butterfly, politely*', 'i am not a crocodile. please stop asking.', 'my tail is detachable. it is also very shiny.', '*rolls over, clanks, rolls back*', 'see you later, alligator. (that is me.)'],
+    'body': ['...oo......oo...', '..obbo....obbo..', '.obbbbbggggbbbbo', 'obbBbbbggggbbBbo', 'obbbbbbbbbbbbbbo', 'obBbbbbbbbbbbBbo', 'oBbbllllllllbbBo', '.obllllllllllbo.', '.obllkllllkllbo.', '..obwlwllwlwbo..', '...obBkkkkBbo...', '....oooooooo....'],
+    'colors': [{'o': '#0f2418', 'B': '#1f6b34', 'b': '#2f9a4a', 'g': '#e0b828', 'l': '#c9ced8', 'k': '#1b1b22', 'w': '#ffffff', 'e': '#e02424', 'name': 'Swamp Steel'}]}
 NEW_ANIMALS.update(STEEL_CREW)
 TAB_GROUPS.append(('Steel Crew 🔩', list(STEEL_CREW)))
 SECRET_KINDS |= set(STEEL_CREW)
@@ -10200,7 +10204,7 @@ _NEW_TYPES.setdefault('cosmic', set()).add('Cosmora')
 _NEW_TYPES.setdefault('sprout', set()).add('Briarjaw')
 _NEW_TYPES.setdefault('splash', set()).add('Oxycrab')
 _NEW_TYPES.setdefault('stone', set()).add('Anguira')
-_NEW_TYPES.setdefault('metal', set()).update({'Steel Wolf', 'Steel Hammerhead'})
+_NEW_TYPES.setdefault('metal', set()).update({'Steel Wolf', 'Steel Hammerhead', 'Steel Alligator'})
 _NEW_TYPES.setdefault('dread', set()).add('Wraithgora')
 # >>> MISO TYPE (written by tools/miso_apply.py)
 _NEW_TYPES.setdefault('splash', set()).add('Miso')
@@ -10463,7 +10467,7 @@ if 'Knight of Destruction' in ARENA_STATS:
                                               {'name': 'Roar', 'type': 'phantom', 'power': 0.8, 'acc': 1.0, 'fast': True}, {'name': 'Snack', 'type': '', 'power': 0, 'acc': 1.0, 'heal': SNACK_HEAL}]
 # <<< ROARING STATS
 # >>> STEEL STATS
-for _sk, (_hp, _atk, _spd, _mv, _q) in {'Steel Wolf': (128, 23, 12, 'Steel Fang', 'Chrome Pounce'), 'Steel Hammerhead': (136, 24, 11, 'Hammer Bonk', 'Fin Dash')}.items():
+for _sk, (_hp, _atk, _spd, _mv, _q) in {'Steel Wolf': (128, 23, 12, 'Steel Fang', 'Chrome Pounce'), 'Steel Hammerhead': (136, 24, 11, 'Hammer Bonk', 'Fin Dash'), 'Steel Alligator': (142, 23, 9, 'Gator Chomp', 'Tail Whip')}.items():
     if _sk in ARENA_STATS:
         ARENA_STATS[_sk].update({'type': 'metal', 'hp': _hp, 'atk': _atk, 'spd': _spd, 'move': _mv, 'passive': STEEL_PASSIVE})
         ARENA_STATS[_sk]['moves'][0] = {'name': _mv, 'type': 'metal', 'power': MOVE_POWER, 'acc': 1.0}

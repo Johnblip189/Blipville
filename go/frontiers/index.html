@@ -30,7 +30,7 @@ canvas{display:block}#hud{position:fixed;left:12px;top:10px;color:#fff;font-weig
 <div id="hud">🌍 Blipville: New Frontiers <span style="opacity:.7;font-weight:600">· prototype</span><div id="hearts" style="margin-top:4px">💖 0</div><div id="clock" style="font-size:13px;margin-top:2px;pointer-events:auto;cursor:pointer;width:max-content"></div><div id="saveTag" style="font-size:12px;opacity:.8;margin-top:2px"></div></div>
 <div id="lk" style="position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:8px"><button id="lkU" class="lkb">🔭<br>▲</button><button id="lkD" class="lkb">▼</button></div><button id="ps1b" style="position:fixed;left:12px;bottom:12px;z-index:5;border:0;border-radius:10px;padding:6px 10px;font:700 12px system-ui;background:rgba(20,12,40,.7);color:#fff;cursor:pointer"></button><button id="enc">🌿 Try an encounter</button><div id="toast"></div><div id="stick"><div id="knob"></div></div>
 <div id="hint">WASD / arrows to move · Space to hop · tall grass = wild Blips · drag, Q/E or 🔭 to look up</div>
-<div id="bat"><div class="box" id="eBox"></div><div class="box" id="pBox"></div><div id="banner"></div><div id="moves"></div></div><button id="editBtn">🛠️ Edit map</button>
+<div id="bat"><div class="box" id="eBox"></div><div class="box" id="pBox"></div><div id="banner"></div><div id="moves"></div></div><button id="editBtn">🛠️ Edit map</button><button id="hubBtn" style="position:fixed;right:12px;top:94px;background:#2aa87a;color:#fff;border:0;border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px;box-shadow:0 3px 0 #1a7050;cursor:pointer">🌐 Hub</button><div id="hubTag" style="position:fixed;left:50%;top:10px;transform:translateX(-50%);background:rgba(20,12,40,.82);color:#fff;border-radius:12px;padding:6px 12px;font-weight:800;font-size:13px;display:none;z-index:6;text-align:center"></div><div id="emo" style="position:fixed;left:0;right:0;bottom:16px;display:none;justify-content:center;gap:10px;z-index:6"></div>
 <div id="ed"><div id="edTop"></div><div id="insp"></div><div id="pal"></div>
 <div id="codeBox"><div style="margin-bottom:6px">Map code: copy it to save or share, or paste one and press Load.</div><textarea id="codeTxt"></textarea><div style="display:flex;gap:6px;margin-top:8px"><button id="codeLoad">Load</button><button class="grey" id="codeCopy">Copy</button><button class="grey" id="codeClose">Close</button></div><div id="codeMsg" style="margin-top:6px;opacity:.8"></div></div></div>
 <div id="flash"></div>
@@ -279,8 +279,54 @@ AREAS.forEach(a => {
     for (const sx of [-1, 1]) for (let i = 0; i < 8; i++) { const s = 2.5 + R(i + sx * 5) * 2, rk = new TH.Mesh(new TH.DodecahedronGeometry(s, 0), tmat(T.stone, 0x8a8f98, 2, 2)); rk.position.set(X + sx * (25 + R(i + 11) * 2), s * 0.5, -14 + i * 3.4); g.add(rk); }
   }
 });
+// ---------- 🌐 the Hub (prototype): a small plaza where players meet. For now the other players are PRETEND ones; a database will replace them ----------
+const HUB = { id: "hub", hub: true, name: "The Hub", icon: "🌐", ox: 3000, bg: 0x9ad8ff, zMin: -30, out: { x: 0, z: 14 }, wild: [], g: new TH.Group(), obs: [], anim: [], bots: [], fx: [] };
+const hubGeo = () => {
+  const a = HUB, g = a.g, X = a.ox; g.visible = false; scene.add(g);
+  const bx = (w, h, d, c, x, y, z, o, m) => box(w, h, d, c, X + x, y, z, o, m, g), ob = (x, z, r) => a.obs.push({ x: X + x, z, r });
+  const gr = new TH.Mesh(new TH.PlaneGeometry(200, 200), mat(0x6cc070)); gr.rotation.x = -Math.PI / 2; gr.position.set(X, -0.02, -10); g.add(gr);
+  const fl = new TH.Mesh(new TH.PlaneGeometry(52, 46), tmat(T.path, 0xe8dcc0, 20, 18)); fl.rotation.x = -Math.PI / 2; fl.position.set(X, 0.02, -10); fl.receiveShadow = true; g.add(fl);
+  const ba = new TH.Mesh(new TH.CylinderGeometry(3.2, 3.4, 0.7, 16), tmat(T.stone, 0xb8b8c8, 4, 1)); ba.position.set(X, 0.35, -8); ba.castShadow = true; g.add(ba);
+  const wt = new TH.Mesh(new TH.CylinderGeometry(2.8, 2.8, 0.1, 16), mat(0x5ab8f0, { transparent: true, opacity: 0.9 })); wt.position.set(X, 0.68, -8); g.add(wt); a.water = null; a.fount = wt;
+  const pl = new TH.Mesh(new TH.CylinderGeometry(0.4, 0.5, 2.6, 8), tmat(T.stone, 0xb8b8c8, 1, 2)); pl.position.set(X, 1.6, -8); g.add(pl); ob(0, -8, 3.6);
+  const LC = [0xff7a9a, 0x7ab8ff, 0xffd23a, 0x9aff9a];
+  for (let i = 0; i < 6; i++) { const lx = (i % 2 ? 1 : -1) * 15, lz = -22 + Math.floor(i / 2) * 11; bx(0.25, 3.4, 0.25, 0x5a4a6a, lx, 1.7, lz); bx(0.7, 0.7, 0.7, 0xfff0b0, lx, 3.6, lz, { emissive: new TH.Color(0xffd060), emissiveIntensity: 0.7 }); ob(lx, lz, 0.4); }
+  for (let i = 0; i < 4; i++) { const bxx = (i % 2 ? 1 : -1) * 8, bz = i < 2 ? -17 : 0; bx(3, 0.5, 1, 0x9a6a3a, bxx, 0.55, bz); bx(3, 0.9, 0.25, 0x9a6a3a, bxx, 1.1, bz - 0.5); bx(0.25, 0.5, 0.8, 0x5a3a1a, bxx - 1.2, 0.25, bz); bx(0.25, 0.5, 0.8, 0x5a3a1a, bxx + 1.2, 0.25, bz); ob(bxx, bz, 1.6); }
+  for (let i = 0; i < 8; i++) { const fx = -21 + i * 6, c = LC[i % 4]; bx(0.18, 4, 0.18, 0xdddddd, fx, 2, -30); bx(2.2, 1.1, 0.1, c, fx + 1.1, 3.4, -30); }
+  for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) { const tx = sx * (29 + (i % 2) * 3), tz = -28 + i * 7, tr = new TH.Mesh(new TH.CylinderGeometry(0.35, 0.5, 3, 6), mat(0x7a5230)); tr.position.set(X + tx, 1.5, tz); g.add(tr); const lf = new TH.Mesh(new TH.ConeGeometry(2.4, 5, 6), mat(0x3aa04a)); lf.position.set(X + tx, 5, tz); lf.castShadow = true; g.add(lf); }
+  bx(0.9, 4, 0.9, 0xffffff, -2.6, 2, 11.5, null, T.stone); bx(0.9, 4, 0.9, 0xffffff, 2.6, 2, 11.5, null, T.stone); bx(6.2, 0.9, 0.9, 0xffffff, 0, 4.2, 11.5, null, T.stone);
+  a.exitGlow = bx(4, 0.06, 3, 0xffffff, 0, 0.05, 10.2, { emissive: new TH.Color(0xffe08a), emissiveIntensity: 0.6 }); ob(-2.6, 11.5, 0.9); ob(2.6, 11.5, 0.9);
+  // the pretend players (name, kind, colour)
+  [["Pixel", "Bun", 0], ["Mochi", "Panda", 0], ["Ember", "Fox", 0], ["Juno", "Penguin", 0], ["Rowan", "Owl", 0], ["Zed", "Frog", 0], ["Nova", "Dragon", 0]].filter(b => D.kinds[b[1]]).forEach(([nm, kd, ci], i) => {
+    const m = makeBlip(kd, ci); m.position.set(X + (rng() - 0.5) * 30, 0, -4 - rng() * 16); m.userData = { name: nm, tx: m.position.x, tz: m.position.z, wait: rng() * 3, emo: 4 + rng() * 8, moving: false }; m.add(hubLabel(nm)); g.add(m); a.bots.push(m); });
+};
+function hubLabel(txt) { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d"); x.font = "bold 30px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; const w = x.measureText(txt).width + 28; x.fillStyle = "rgba(20,12,40,.85)"; x.beginPath(); x.roundRect ? x.roundRect(128 - w / 2, 8, w, 48, 14) : x.rect(128 - w / 2, 8, w, 48); x.fill(); x.fillStyle = "#fff"; x.fillText(txt, 128, 33);
+  const sp = new TH.Sprite(new TH.SpriteMaterial({ map: new TH.CanvasTexture(c), transparent: true, fog: false })); sp.scale.set(3.4, 0.85, 1); sp.position.y = 3.1; sp.userData.label = true; return sp; }
+function hubEmote(m, emo) { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.font = "44px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(emo, 32, 36);
+  const sp = new TH.Sprite(new TH.SpriteMaterial({ map: new TH.CanvasTexture(c), transparent: true, fog: false })); sp.scale.set(1.6, 1.6, 1); sp.position.set(0, 3.9, 0); m.add(sp); HUB.fx.push({ sp, m, t: 0 }); }
+let hubDone = false, hubMine = null;
+function hubTick(t, dt) {
+  const a = HUB, X = a.ox;
+  a.fount.material.opacity = 0.82 + 0.1 * Math.sin(t * 2);
+  a.bots.forEach((m, i) => { const u = m.userData; u.wait -= dt; u.emo -= dt;
+    if (u.wait <= 0 && !u.moving) { u.tx = X + (rng() - 0.5) * 44; u.tz = -28 + rng() * 34; if (a.obs.some(o => Math.hypot(u.tx - o.x, u.tz - o.z) < o.r + 1)) { u.wait = 0.2; } else u.moving = true; }
+    if (u.moving) { const dx = u.tx - m.position.x, dz = u.tz - m.position.z, d = Math.hypot(dx, dz); if (d < 0.3) { u.moving = false; u.wait = 1.5 + rng() * 5; } else { const sp = 2.4 * dt, nx = m.position.x + dx / d * sp, nz = m.position.z + dz / d * sp; if (a.obs.some(o => Math.hypot(nx - o.x, nz - o.z) < o.r + 0.6)) { u.moving = false; u.wait = 0.3; } else { m.position.x = nx; m.position.z = nz; m.rotation.y += ((Math.atan2(dx, dz) - m.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10); } } }
+    m.position.y = u.moving ? Math.abs(Math.sin(t * 6 + i)) * 0.2 : 0; animBlip(m, t, u.moving);
+    if (u.emo <= 0) { u.emo = 6 + rng() * 10; hubEmote(m, ["👋", "💜", "✨", "😂"][Math.floor(rng() * 4)]); } });
+  a.fx = a.fx.filter(f => { f.t += dt; f.sp.position.y = 3.9 + f.t * 0.5; f.sp.material.opacity = Math.max(0, 1 - Math.max(0, f.t - 1.2) / 0.9); if (f.t > 2.1) { f.m.remove(f.sp); return false; } return true; });
+}
+function hubEnter() { if (!hubDone) { hubGeo(); hubDone = true; } if (!hubMine) { hubMine = hubLabel(LEAD.name); } me.add(hubMine); $("hubTag").style.display = "block"; $("hubTag").innerHTML = `🌐 The Hub · ${HUB.bots.length + 1} here<br><small style="opacity:.75;font-weight:600">demo: the other players are pretend for now</small>`; }
+function hubLeave() { if (hubMine) me.remove(hubMine); $("hubTag").style.display = "none"; }
+$("emo").innerHTML = ["👋", "💜", "✨", "😂"].map(e => `<button style="font-size:26px;border:0;border-radius:14px;padding:6px 12px;background:rgba(20,12,40,.82);cursor:pointer">${e}</button>`).join("");
+[...$("emo").children].forEach(b => b.onclick = () => { if (area && area.hub) hubEmote(me, b.textContent); });
+function hubUI() { const inHub = !!(area && area.hub), vis = mode === "town" && !area && !inLab ? "block" : "none"; if ($("hubBtn").style.display !== vis) $("hubBtn").style.display = vis; const ev = inHub && mode === "town" ? "flex" : "none"; if ($("emo").style.display !== ev) $("emo").style.display = ev; for (const id of ["enc", "editBtn"]) { const el = $(id); if (el) { const v = inHub ? "none" : ""; if (el.style.display !== v) el.style.display = v; } }
+  if (mode !== "town" && $("hubTag").style.display !== "none") $("hubTag").style.visibility = "hidden"; else $("hubTag").style.visibility = "visible"; }
+$("hubBtn").onclick = () => { if (mode === "town" && !area && !inLab) { if (!hubDone) { hubGeo(); hubDone = true; } enterArea(HUB); } };
 function enterArea(a) { area = a; inLab = false; townObjs.forEach(o => o.visible = false); friends.forEach(f => f.visible = false); a.g.visible = true; scene.background = new TH.Color(a.bg); scene.fog.color.set(a.bg); me.position.set(a.ox, 0, 7); cam.position.set(a.ox, 8.5, 18); labCool = 1.5; encCool = 3; toast(`${a.icon} ${a.name}`); }
 function leaveArea() { const a = area; a.g.visible = false; area = null; townObjs.forEach(o => o.visible = true); friends.forEach(f => f.visible = true); scene.background = new TH.Color(skyNow()); scene.fog.color.set(skyNow()); if (a.out) { me.position.set(a.out.x, 0, a.out.z); } else { me.position.set(a.back.x, 0, a.back.z); me.position.x -= Math.sign(a.back.x) * 3; if (a.back.z > 20) me.position.z -= 4; } cam.position.set(me.position.x, 8.5, me.position.z + 11); labCool = 1.5; toast("🌍 Back in town"); }
+const _enterArea = enterArea, _leaveArea = leaveArea;
+enterArea = function (a) { _enterArea(a); if (a.hub) hubEnter(); };
+leaveArea = function () { const a = area; _leaveArea(); if (a && a.hub) hubLeave(); };
 function updateArea(t, dt) {
   const a = area; me.position.x = Math.max(a.ox - 23, Math.min(a.ox + 23, me.position.x)); me.position.z = Math.max(a.zMin, Math.min(11, me.position.z));
   for (const o of a.obs) { const dx = me.position.x - o.x, dz = me.position.z - o.z, d = Math.hypot(dx, dz), R = o.r + 0.7; if (d < R && d > 0.001) { me.position.x = o.x + dx / d * R; me.position.z = o.z + dz / d * R; } }
@@ -426,7 +472,7 @@ function updateDay(dt) {
 }
 clockEl.onclick = () => { REAL = !REAL; try { localStorage.setItem("nf-realtime", REAL ? "1" : "0"); } catch (e) {} toast(REAL ? "🕒 Using your real clock" : "⏩ Fast day (6 min)"); };
 function loop() {
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime; requestAnimationFrame(loop); updateDay(dt);
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime; requestAnimationFrame(loop); updateDay(dt); hubUI();
   if (mode === "battle" && B) { const e = (performance.now() - B.t0) / 1000; cam.position.set(BX - 6.5 + Math.sin(e * 0.3) * 0.8, 5.6, 9); cam.lookAt(BX + 0.8, -0.9, -1.2); animBlip(B.pf.mesh, t, false); animBlip(B.ef.mesh, t, false); stage.userData.clouds.forEach((c, i) => c.position.x += dt * (0.4 + i * 0.05)); ren.render(scene, cam); return; }
   if (mode === "edit") { const sp = 26 * dt; ex += ((keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0)) * sp; ez += ((keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0)) * sp; ex = Math.max(-48, Math.min(48, ex)); ez = Math.max(-50, Math.min(50, ez));
     cam.position.x += (ex - cam.position.x) * Math.min(1, dt * 10); cam.position.y += (eh - cam.position.y) * Math.min(1, dt * 8); cam.position.z += (ez + eh * 0.62 - cam.position.z) * Math.min(1, dt * 10); cam.lookAt(cam.position.x, 0, cam.position.z - eh * 0.62);
@@ -447,7 +493,7 @@ function loop() {
     const tn = TUNNELS.find(q => Math.hypot(me.position.x - q.x * 0.97, me.position.z - q.z * (q.z > 20 ? 0.97 : 1)) < 3.2 && (Math.abs(me.position.x) > WALL.x - 0.5 || me.position.z > WALL.zMax - 0.5));
     if (tn && labCool < 0) { const a = AREAS[TUNNELS.indexOf(tn)]; if (a) enterArea(a); } }
   labCool -= dt; encCool -= dt;
-  if (area) { updateArea(t, dt); if (l > 0.05) { stepAcc += l * 7 * dt; if (stepAcc > 1.2) { stepAcc = 0; if (encCool < 0 && rng() < 0.14) startEncounter(); } } else stepAcc = 0; }
+  if (area) { const ar = area; updateArea(t, dt); if (ar.hub) { if (area === ar) hubTick(t, dt); } else if (l > 0.05) { stepAcc += l * 7 * dt; if (stepAcc > 1.2) { stepAcc = 0; if (encCool < 0 && rng() < 0.14) startEncounter(); } } else stepAcc = 0; }
   if (!inLab && !area && l > 0.05 && inGrass(me.position.x, me.position.z)) { stepAcc += l * 7 * dt; if (stepAcc > 1.2) { stepAcc = 0; if (encCool < 0 && rng() < 0.12) startEncounter(); } } else stepAcc = 0;
   look += (lookT - look) * Math.min(1, dt * 8); { const el = EL0 - look * (EL0 - 0.1), offY = 13.9 * Math.sin(el), offZ = 13.9 * Math.cos(el);
     cam.position.x += (me.position.x - cam.position.x) * Math.min(1, dt * 4); cam.position.z += (((inLab || area) ? me.position.z + offZ : Math.min(me.position.z + offZ, 39)) - cam.position.z) * Math.min(1, dt * 4); cam.position.y = offY;

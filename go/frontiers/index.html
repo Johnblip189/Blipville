@@ -337,7 +337,7 @@ function hubLabel(txt) { const c = document.createElement("canvas"); c.width = 2
 function hubEmote(m, idx) { const src = emoCanvas(idx, 6), tex = new TH.CanvasTexture(src); tex.magFilter = tex.minFilter = TH.NearestFilter; tex.generateMipmaps = false;
   const sp = new TH.Sprite(new TH.SpriteMaterial({ map: tex, transparent: true, fog: false })); sp.scale.set(1.7, 1.7, 1); sp.position.set(0, 3.9, 0); m.add(sp); HUB.fx.push({ sp, m, t: 0 }); }
 // ---- live players (Firebase Realtime Database over plain HTTPS: no library). Falls back to the pretend players if it can't connect ----
-const HUB_MAX = 10, HUB_DB = "https://blipvilleservers-default-rtdb.firebaseio.com";
+const HUB_MAX = 10, HUB_ROOMS = 5, HUB_DB = "https://blipvilleservers-default-rtdb.firebaseio.com";
 let net = null;
 const netTag = () => { const kind = D.kinds[LEAD.kind] ? LEAD.kind : "Blip"; return `${kind.slice(0, 9)} ${String(10 + Math.floor(Math.random() * 90))}`; };       // names are "Bun 42", never free text
 function netApply(path, data, merge) {
@@ -347,46 +347,55 @@ function netApply(path, data, merge) {
   if (parts.length === 1) { if (data === null) delete R[id]; else R[id] = merge ? Object.assign(R[id] || {}, data) : data; }
   else { R[id] = R[id] || {}; if (data === null) delete R[id][parts[1]]; else R[id][parts[1]] = data; }
 }
-function netStart() {
-  if (net) return; const id = Math.random().toString(36).slice(2, 10);
-  net = { id, name: netTag(), remote: {}, change: {}, objs: {}, ok: false, got: false, pend: false, last: 0, lx: 1e9, lz: 1e9, lr: 0, e: "", n: 0, es: null };
+function netConnect() {
   try {
-    const es = new EventSource(HUB_DB + "/hub/players.json"); net.es = es;
+    const es = new EventSource(`${HUB_DB}/hub/rooms/${net.room}/players.json`); net.es = es;
     es.addEventListener("put", e => { try { const m = JSON.parse(e.data); netApply(m.path, m.data, false); } catch (x) {} });
     es.addEventListener("patch", e => { try { const m = JSON.parse(e.data); netApply(m.path, m.data, true); } catch (x) {} });
     es.onopen = () => { net.ok = true; }; es.onerror = () => { net.ok = false; };
-  } catch (x) { net = null; }
+  } catch (x) { net.dead = true; }
 }
-function netStop() { if (!net) return; try { net.es.close(); } catch (x) {} try { fetch(`${HUB_DB}/hub/players/${net.id}.json`, { method: "DELETE", keepalive: true }); } catch (x) {} const a = HUB; for (const o of Object.values(net.objs)) a.g.remove(o); net = null; HUB.bots.forEach(b => b.visible = true); }
+function netStart() {
+  if (net) return; const id = Math.random().toString(36).slice(2, 10), me0 = net = { id, name: netTag(), room: 0, remote: {}, change: {}, objs: {}, ok: false, got: false, pend: false, last: 0, lx: 1e9, lz: 1e9, lr: 0, e: "", n: 0, es: null, dead: false };
+  // numbered rooms: take the first room with space (10 players each)
+  fetch(`${HUB_DB}/hub/rooms.json`).then(r => r.json()).then(all => {
+    if (net !== me0) return; all = all || {}; let pick = 0;
+    for (let r = 1; r <= HUB_ROOMS && !pick; r++) { const ps = (all[r] || {}).players || {}, n = Object.values(ps).filter(v => v && typeof v.t === "number" && Date.now() - v.t < 60000).length; if (n < HUB_MAX) pick = r; }
+    if (!pick) { toast(`The Hub is full (${HUB_ROOMS} rooms of ${HUB_MAX}). Try again in a bit!`); leaveArea(); return; }
+    net.room = pick; netConnect();
+  }).catch(() => { if (net === me0) net.dead = true; });
+}
+function netStop() { if (!net) return; try { net.es.close(); } catch (x) {} if (net.room) try { fetch(`${HUB_DB}/hub/rooms/${net.room}/players/${net.id}.json`, { method: "DELETE", keepalive: true }); } catch (x) {} const a = HUB; for (const o of Object.values(net.objs)) a.g.remove(o); net = null; HUB.bots.forEach(b => b.visible = true); }
 addEventListener("pagehide", () => { if (net) netStop(); });
 function netTick(t, dt) {
   const a = HUB, X = a.ox, now = performance.now(); if (!net) return false;
-  const live = net.ok && net.got; a.bots.forEach(b => { b.visible = !live; });
+  const live = net.room && net.ok && net.got; a.bots.forEach(b => { b.visible = !live; });
   if (!live) return false;
   if (!net.checked) {                                         // a full hub turns new players away (10 at a time)
     net.checked = true; const others = Object.keys(net.remote).filter(id => id !== net.id && net.remote[id] && typeof net.remote[id].t === "number" && Date.now() - net.remote[id].t < 60000).length;
-    if (others >= HUB_MAX) { toast(`🌐 The Hub is full (${HUB_MAX}/${HUB_MAX}). Try again in a bit!`); leaveArea(); return false; }
+    if (others >= HUB_MAX) { toast(`The room is full (${HUB_MAX}/${HUB_MAX}). Try again in a bit!`); leaveArea(); return false; }
   }
+  if (!net.greeted) { net.greeted = true; net.born = now; const gi = Math.floor(Math.random() * 4); hubEmote(me, gi); net.e = gi + String(net.n++ % 10); net.force = true; }     // a random emote (one of ours) when you arrive
   // send my own spot
   const px = me.position.x - X, pz = me.position.z, moved = Math.hypot(px - net.lx, pz - net.lz) > 0.05 || Math.abs(me.rotation.y - net.lr) > 0.1;
   if (!net.pend && (now - net.last > (moved ? 200 : 4000) || net.force)) {
     net.pend = true; net.last = now; net.force = false; net.lx = px; net.lz = pz; net.lr = me.rotation.y;
     const body = { n: net.name, k: D.kinds[LEAD.kind] ? LEAD.kind : "Blip", c: LEAD.color | 0, x: +px.toFixed(2), z: +pz.toFixed(2), r: +me.rotation.y.toFixed(2), t: Date.now() }; if (net.e) body.e = net.e;
-    fetch(`${HUB_DB}/hub/players/${net.id}.json`, { method: "PUT", body: JSON.stringify(body) }).catch(() => {}).finally(() => { net.pend = false; });
+    fetch(`${HUB_DB}/hub/rooms/${net.room}/players/${net.id}.json`, { method: "PUT", body: JSON.stringify(body) }).catch(() => {}).finally(() => { net.pend = false; });
   }
   // show the other players
   const ids = Object.keys(net.remote).filter(id => id !== net.id && net.remote[id] && typeof net.remote[id].n === "string" && typeof net.remote[id].x === "number" && typeof net.remote[id].z === "number");
-  for (const id of ids) { const age = now - (net.change[id] || 0); if (age > 30000) { try { fetch(`${HUB_DB}/hub/players/${id}.json`, { method: "DELETE" }); } catch (x) {} delete net.remote[id]; } }
+  for (const id of ids) { const age = now - (net.change[id] || 0); if (age > 30000) { try { fetch(`${HUB_DB}/hub/rooms/${net.room}/players/${id}.json`, { method: "DELETE" }); } catch (x) {} delete net.remote[id]; } }
   let count = 1;
   for (const id of Object.keys(net.objs)) if (!net.remote[id] || now - (net.change[id] || 0) > 15000) { a.g.remove(net.objs[id]); delete net.objs[id]; }
   for (const id of ids) { const v = net.remote[id]; if (!v || now - (net.change[id] || 0) > 15000) continue; count++;
     let o = net.objs[id];
-    if (!o) { const kd = D.kinds[v.k] ? v.k : "Blip"; o = makeBlip(kd, v.c | 0); o.position.set(X + Math.max(-23, Math.min(23, v.x)), 0, Math.max(-30, Math.min(11, v.z))); const nm = String(v.n).replace(/[^A-Za-z0-9 ]/g, "").slice(0, 12) || "Blip"; o.add(hubLabel(nm)); o.userData = { le: v.e || "" }; a.g.add(o); net.objs[id] = o; }
+    if (!o) { const kd = D.kinds[v.k] ? v.k : "Blip"; o = makeBlip(kd, v.c | 0); o.position.set(X + Math.max(-23, Math.min(23, v.x)), 0, Math.max(-30, Math.min(11, v.z))); const nm = String(v.n).replace(/[^A-Za-z0-9 ]/g, "").slice(0, 12) || "Blip"; o.add(hubLabel(nm)); o.userData = { le: now - net.born > 1500 ? "" : (v.e || "") }; a.g.add(o); net.objs[id] = o; }
     const tx = X + Math.max(-23, Math.min(23, v.x)), tz = Math.max(-30, Math.min(11, v.z)), dx = tx - o.position.x, dz = tz - o.position.z, d = Math.hypot(dx, dz), k = Math.min(1, dt * 8);
     o.position.x += dx * k; o.position.z += dz * k; if (typeof v.r === "number") o.rotation.y += ((v.r - o.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10);
     const mv = d > 0.15; o.position.y = mv ? Math.abs(Math.sin(t * 6)) * 0.2 : 0; animBlip(o, t, mv);
     if (typeof v.e === "string" && v.e && v.e !== o.userData.le) { o.userData.le = v.e; const ei = v.e.charCodeAt(0) - 48; if (ei >= 0 && ei < 4) hubEmote(o, ei); } }
-  $("hubTag").innerHTML = `🌐 The Hub · ${count} here · <span style="color:#7aff9a">live</span><br><small style="opacity:.75;font-weight:600">you are ${net.name}</small>`;
+  $("hubTag").innerHTML = `🌐 The Hub · Room ${net.room} · ${count} here · <span style="color:#7aff9a">live</span><br><small style="opacity:.75;font-weight:600">you are ${net.name}</small>`;
   return true;
 }
 let hubDone = false, hubMine = null;

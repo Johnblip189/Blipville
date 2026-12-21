@@ -358,12 +358,13 @@ function netConnect() {
 function netStart() {
   if (net) return; const id = Math.random().toString(36).slice(2, 10), me0 = net = { id, name: netTag(), room: 0, remote: {}, change: {}, objs: {}, ok: false, got: false, pend: false, last: 0, lx: 1e9, lz: 1e9, lr: 0, e: "", n: 0, es: null, dead: false };
   // numbered rooms: take the first room with space (10 players each)
-  fetch(`${HUB_DB}/hub/rooms.json`).then(r => r.json()).then(all => {
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 6000);
+  fetch(`${HUB_DB}/hub/rooms.json`, { signal: ac.signal }).then(r => r.json()).then(all => { clearTimeout(to);
     if (net !== me0) return; all = all || {}; let pick = 0;
     for (let r = 1; r <= HUB_ROOMS && !pick; r++) { const ps = (all[r] || {}).players || {}, n = Object.values(ps).filter(v => v && typeof v.t === "number" && Date.now() - v.t < 60000).length; if (n < HUB_MAX) pick = r; }
     if (!pick) { toast(`The Hub is full (${HUB_ROOMS} rooms of ${HUB_MAX}). Try again in a bit!`); leaveArea(); return; }
     net.room = pick; netConnect();
-  }).catch(() => { if (net === me0) net.dead = true; });
+  }).catch(e => { clearTimeout(to); if (net !== me0) return; net.err = String(e && e.message || e).slice(0, 60); if (!net.room) { net.room = 1; netConnect(); } });   // can't list the rooms? just join room 1
 }
 function netStop() { if (!net) return; try { net.es.close(); } catch (x) {} try { net.chat && net.chat.es.close(); } catch (x) {} $("chatLog").innerHTML = ""; if (net.room) try { fetch(`${HUB_DB}/hub/rooms/${net.room}/players/${net.id}.json`, { method: "DELETE", keepalive: true }); } catch (x) {} const a = HUB; for (const o of Object.values(net.objs)) a.g.remove(o); net = null; HUB.bots.forEach(b => b.visible = true); }
 addEventListener("pagehide", () => { if (net) netStop(); });
@@ -421,7 +422,7 @@ function hubTick(t, dt) {
   const a = HUB, X = a.ox;
   a.fount.material.opacity = 0.82 + 0.1 * Math.sin(t * 2);
   const live = netTick(t, dt);
-  if (!live) { const why = !net ? "not started" : net.dead ? "can't reach the server" : !net.room ? "finding a room..." : !net.ok ? "connecting to room " + net.room + "..." : "waiting for the room...", txt = `🌐 The Hub · ${a.bots.length + 1} here<br><small style="opacity:.75;font-weight:600">demo: the other players are pretend (${why})</small>`; if (a.lastWhy !== txt) { a.lastWhy = txt; $("hubTag").innerHTML = txt; } }
+  if (!live) { const why = !net ? "not started" : net.dead ? "can't reach the server" + (net.err ? ": " + net.err : "") : !net.room ? "finding a room..." + (net.err ? " " + net.err : "") : !net.ok ? "connecting to room " + net.room + "..." + (net.err ? " (room list failed: " + net.err + ")" : "") : "waiting for the room...", txt = `🌐 The Hub · ${a.bots.length + 1} here<br><small style="opacity:.75;font-weight:600">demo: the other players are pretend (${why})</small>`; if (a.lastWhy !== txt) { a.lastWhy = txt; $("hubTag").innerHTML = txt; } }
   if (!live) a.bots.forEach((m, i) => { const u = m.userData; u.wait -= dt; u.emo -= dt;
     if (u.wait <= 0 && !u.moving) { u.tx = X + (rng() - 0.5) * 44; u.tz = -28 + rng() * 34; if (a.obs.some(o => Math.hypot(u.tx - o.x, u.tz - o.z) < o.r + 1)) { u.wait = 0.2; } else u.moving = true; }
     if (u.moving) { const dx = u.tx - m.position.x, dz = u.tz - m.position.z, d = Math.hypot(dx, dz); if (d < 0.3) { u.moving = false; u.wait = 1.5 + rng() * 5; } else { const sp = 2.4 * dt, nx = m.position.x + dx / d * sp, nz = m.position.z + dz / d * sp; if (a.obs.some(o => Math.hypot(nx - o.x, nz - o.z) < o.r + 0.6)) { u.moving = false; u.wait = 0.3; } else { m.position.x = nx; m.position.z = nz; m.rotation.y += ((Math.atan2(dx, dz) - m.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10); } } }

@@ -379,9 +379,9 @@ function netTick(t, dt) {
   // send my own spot
   const px = me.position.x - X, pz = me.position.z, moved = Math.hypot(px - net.lx, pz - net.lz) > 0.05 || Math.abs(me.rotation.y - net.lr) > 0.1;
   if (!net.pend && (now - net.last > (moved ? 200 : 4000) || net.force)) {
-    net.pend = true; net.last = now; net.force = false; net.lx = px; net.lz = pz; net.lr = me.rotation.y;
+    const nn = net; net.pend = true; net.last = now; net.force = false; net.lx = px; net.lz = pz; net.lr = me.rotation.y;
     const body = { n: net.name, k: D.kinds[LEAD.kind] ? LEAD.kind : "Blip", c: LEAD.color | 0, x: +px.toFixed(2), z: +pz.toFixed(2), r: +me.rotation.y.toFixed(2), t: Date.now() }; if (net.e) body.e = net.e;
-    fetch(`${HUB_DB}/hub/rooms/${net.room}/players/${net.id}.json`, { method: "PUT", body: JSON.stringify(body) }).catch(() => {}).finally(() => { net.pend = false; });
+    fetch(`${HUB_DB}/hub/rooms/${net.room}/players/${net.id}.json`, { method: "PUT", body: JSON.stringify(body) }).catch(() => {}).finally(() => { nn.pend = false; });
   }
   // show the other players
   const ids = Object.keys(net.remote).filter(id => id !== net.id && net.remote[id] && typeof net.remote[id].n === "string" && typeof net.remote[id].x === "number" && typeof net.remote[id].z === "number");

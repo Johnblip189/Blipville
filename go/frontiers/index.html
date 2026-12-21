@@ -512,8 +512,11 @@ $("hubBtn").onclick = () => { if (mode === "town" && !area && !inLab) { if (!hub
 function enterArea(a) { area = a; inLab = false; townObjs.forEach(o => o.visible = false); friends.forEach(f => f.visible = false); a.g.visible = true; scene.background = new TH.Color(a.bg); scene.fog.color.set(a.bg); me.position.set(a.ox, 0, 7); cam.position.set(a.ox, 8.5, 18); labCool = 1.5; encCool = 3; toast(`${a.icon} ${a.name}`); }
 function leaveArea() { const a = area; a.g.visible = false; area = null; townObjs.forEach(o => o.visible = true); friends.forEach(f => f.visible = true); scene.background = new TH.Color(skyNow()); scene.fog.color.set(skyNow()); if (a.out) { me.position.set(a.out.x, 0, a.out.z); } else { me.position.set(a.back.x, 0, a.back.z); me.position.x -= Math.sign(a.back.x) * 3; if (a.back.z > 20) me.position.z -= 4; } cam.position.set(me.position.x, 8.5, me.position.z + 11); labCool = 1.5; toast("🌍 Back in town"); }
 const _enterArea = enterArea, _leaveArea = leaveArea;
-enterArea = function (a) { _enterArea(a); if (a.hub) hubEnter(); };
-leaveArea = function () { const a = area; _leaveArea(); if (a && a.hub) hubLeave(); };
+// a loading screen: the screen is covered, the move happens behind it, then it fades away (instead of teleporting instantly)
+const veil = (() => { const v = document.createElement("div"); v.style.cssText = "position:fixed;inset:0;background:#140c26;color:#fff;display:flex;align-items:center;justify-content:center;font:800 24px system-ui,sans-serif;letter-spacing:1px;z-index:30;pointer-events:none;opacity:0"; document.body.appendChild(v); let t = null;
+  return txt => { clearTimeout(t); v.textContent = txt; v.style.transition = "none"; v.style.opacity = "1"; void v.offsetWidth; t = setTimeout(() => { v.style.transition = "opacity .6s"; v.style.opacity = "0"; }, 450); }; })();
+enterArea = function (a) { veil(a.name); _enterArea(a); if (a.hub) hubEnter(); };
+leaveArea = function () { const a = area; veil("Back to Blipville"); _leaveArea(); if (a && a.hub) hubLeave(); };
 function updateArea(t, dt) {
   const a = area, bx = a.bx || 23; me.position.x = Math.max(a.ox - bx, Math.min(a.ox + bx, me.position.x)); me.position.z = Math.max(a.zLim != null ? a.zLim : a.zMin, Math.min(11, me.position.z));   // the cave walls are rocks: stay in front of them
   for (const o of a.obs) { const dx = me.position.x - o.x, dz = me.position.z - o.z, d = Math.hypot(dx, dz), R = o.r + 0.7; if (d < R && d > 0.001) { me.position.x = o.x + dx / d * R; me.position.z = o.z + dz / d * R; } }

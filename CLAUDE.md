@@ -68,7 +68,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - The hub now POLLS its room once a second (no live stream), with a 6 s limit on the room list (falls back to room 1). Banner says why it is in demo mode.
 - Chat is ON (`CHAT_ON` in `go/frontiers/index.html`; rules for `hub/rooms/$room/chat` are published). "Change Blip" button cycles your town's Blips in the plaza. Hidden tabs drop their connections and rejoin when shown.
 - `go/frontiers/nettest.html` is a connection test page (OK/FAIL lines). One device could not reach firebaseio.com from the page (plain reads hung) while a private window worked: tell testers to use a private window / another browser.
-- The guest script (Claude joining as "Byte" for playtests) is `tools/hub_guest.js` (needs Playwright).
+- The Firebase rules MUST include the chat path (`hub/rooms/$room/chat/$msg`: n 1-12, m 1-80, t number, no other fields), or chat silently fails with "Permission denied". The guest script (Claude joining as "Byte" for playtests) is `tools/hub_guest.js` (needs Playwright).
 
 ## Gotchas we hit
 - A folder named `go/3d/` broke the Pages deploy ("No artifacts named github-pages were found"). Frontiers lives in `go/frontiers/`.

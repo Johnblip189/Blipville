@@ -273,7 +273,7 @@ $("hearts").textContent = "💖 " + hearts; if (SAVE) $("saveTag").textContent =
 // ---------- the new wild areas (one behind each tunnel) ----------
 let area = null;
 const AREAS = [
-  { id: "cavern", name: "Glowcap Cavern", icon: "💎", tunnel: 0, ox: 1500, bg: 0x120a22, zMin: -30, back: { x: -35, z: -8 }, wild: ["Slime", "Yeti", "Cosmora", "Zillara"] },
+  { id: "cavern", name: "Glowcap Cavern", icon: "💎", tunnel: 0, ox: 1500, bg: 0x120a22, zMin: -30, bx: 19.5, zLim: -23.5, back: { x: -35, z: -8 }, wild: ["Slime", "Yeti", "Cosmora", "Zillara"] },
   { id: "dunes", name: "Sunbaked Dunes", icon: "🌵", tunnel: 1, ox: 2000, bg: 0xffd9a0, zMin: -30, back: { x: 35, z: -8 }, wild: ["Dodoom", "Golden Blip", "Bun", "Zillara"] },
   { id: "shore", name: "Driftwood Shore", icon: "🏖️", tunnel: 2, ox: 2500, bg: 0x8fdcff, zMin: -16, back: { x: 0, z: 37 }, wild: ["Sprout", "Bun", "Slime", "Pegasus"] },
 ].map(a => Object.assign(a, { wild: a.wild.filter(k => D.kinds[k]), g: new TH.Group(), obs: [], anim: [] }));
@@ -515,7 +515,7 @@ const _enterArea = enterArea, _leaveArea = leaveArea;
 enterArea = function (a) { _enterArea(a); if (a.hub) hubEnter(); };
 leaveArea = function () { const a = area; _leaveArea(); if (a && a.hub) hubLeave(); };
 function updateArea(t, dt) {
-  const a = area; me.position.x = Math.max(a.ox - 23, Math.min(a.ox + 23, me.position.x)); me.position.z = Math.max(a.zMin, Math.min(11, me.position.z));
+  const a = area, bx = a.bx || 23; me.position.x = Math.max(a.ox - bx, Math.min(a.ox + bx, me.position.x)); me.position.z = Math.max(a.zLim != null ? a.zLim : a.zMin, Math.min(11, me.position.z));   // the cave walls are rocks: stay in front of them
   for (const o of a.obs) { const dx = me.position.x - o.x, dz = me.position.z - o.z, d = Math.hypot(dx, dz), R = o.r + 0.7; if (d < R && d > 0.001) { me.position.x = o.x + dx / d * R; me.position.z = o.z + dz / d * R; } }
   a.exitGlow.material.emissiveIntensity = 0.5 + 0.4 * Math.sin(t * 3);
   a.anim.forEach((c, i) => { if (c.userData.bub !== undefined) { c.position.y += dt * 0.8; if (c.position.y > 7) c.position.y = 0; } else if (c.userData.sw !== undefined) c.rotation.z = Math.sin(t * 1.5 + c.userData.sw) * 0.12; else if (c.material.emissiveIntensity !== undefined) c.material.emissiveIntensity = 0.7 + 0.3 * Math.sin(t * 2 + i); });

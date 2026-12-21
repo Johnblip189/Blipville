@@ -274,7 +274,7 @@ $("hearts").textContent = "💖 " + hearts; if (SAVE) $("saveTag").textContent =
 let area = null;
 const AREAS = [
   { id: "cavern", name: "Glowcap Cavern", icon: "💎", tunnel: 0, ox: 1500, bg: 0x120a22, zMin: -30, bx: 19.5, zLim: -23.5, back: { x: -35, z: -8 }, wild: ["Slime", "Yeti", "Cosmora", "Zillara"] },
-  { id: "dunes", name: "Sunbaked Dunes", icon: "🌵", tunnel: 1, ox: 2000, bg: 0xffd9a0, zMin: -30, back: { x: 35, z: -8 }, wild: ["Dodoom", "Golden Blip", "Bun", "Zillara"] },
+  { id: "dunes", name: "Sunbaked Dunes", icon: "🌵", tunnel: 1, ox: 2000, bg: 0xffd9a0, zMin: -30, bx: 20, zLim: -24.5, back: { x: 35, z: -8 }, wild: ["Dodoom", "Golden Blip", "Bun", "Zillara"] },
   { id: "shore", name: "Driftwood Shore", icon: "🏖️", tunnel: 2, ox: 2500, bg: 0x8fdcff, zMin: -16, back: { x: 0, z: 37 }, wild: ["Sprout", "Bun", "Slime", "Pegasus"] },
 ].map(a => Object.assign(a, { wild: a.wild.filter(k => D.kinds[k]), g: new TH.Group(), obs: [], anim: [] }));
 AREAS.forEach(a => {
@@ -298,7 +298,7 @@ AREAS.forEach(a => {
     const l1 = new TH.PointLight(0x66e0ff, 0.9, 30); l1.position.set(X - 8, 3, -10); g.add(l1); const l2 = new TH.PointLight(0xff7ae0, 0.8, 30); l2.position.set(X + 9, 3, -16); g.add(l2);
   }
   if (a.id === "dunes") {
-    for (let i = 0; i < 12; i++) { const s = 4 + R(i) * 5, d = new TH.Mesh(new TH.SphereGeometry(s, 10, 6), tmat(T.path, 0xf2c374, 3, 3)); d.scale.set(1.6, 0.35, 1); d.position.set(X + (R(i + 3) - 0.5) * 60, -0.4, a.zMin - 2 - R(i + 9) * 3); d.receiveShadow = true; g.add(d); }
+    for (let i = 0; i < 12; i++) { const s = 4 + R(i) * 5, d = new TH.Mesh(new TH.SphereGeometry(s, 10, 6), tmat(T.path, 0xf2c374, 3, 3)); d.scale.set(1.6, 0.62, 1); d.position.set(X + (R(i + 3) - 0.5) * 60, -0.6, a.zMin - 2 - R(i + 9) * 3); d.receiveShadow = true; g.add(d); }
     for (let i = 0; i < 12; i++) { const s = 3.5 + R(i + 20) * 3, rk = new TH.Mesh(new TH.DodecahedronGeometry(s, 0), tmat(T.stone, 0xc98a50, 2, 2)); rk.position.set(X + (i < 6 ? -26 - R(i) * 3 : 26 + R(i) * 3), s * 0.5, -26 + (i % 6) * 6.5); g.add(rk); }
     for (let i = 0; i < 12; i++) { const p = tryPos(i, 3.5); if (!p) continue; const c = new TH.Group(); c.position.set(X + p[0], 0, p[1]); const gm = mat(0x4aa860); const tr = new TH.Mesh(new TH.CylinderGeometry(0.35, 0.4, 2.6, 8), gm); tr.position.y = 1.3; tr.castShadow = true; c.add(tr); for (const sx of [-1, 1]) { const ar = new TH.Mesh(new TH.CylinderGeometry(0.22, 0.25, 1, 6), gm); ar.position.set(sx * 0.7, 1.6 + sx * 0.2, 0); c.add(ar); const up = new TH.Mesh(new TH.CylinderGeometry(0.22, 0.22, 0.9, 6), gm); up.position.set(sx * 0.95, 2.1 + sx * 0.2, 0); c.add(up); } const fl2 = new TH.Mesh(new TH.SphereGeometry(0.18, 6, 5), mat(0xff7aa8)); fl2.position.set(0, 2.7, 0); c.add(fl2); c.scale.setScalar(0.8 + R(i) * 0.7); c.rotation.y = R(i + 4) * 6; g.add(c); ob(p[0], p[1], 0.8); }
     for (let i = 0; i < 9; i++) { const p = tryPos(i + 40, 2.5); if (!p) continue; const rk = new TH.Mesh(new TH.DodecahedronGeometry(0.8 + R(i) * 0.7, 0), tmat(T.stone, 0xb08a60, 1, 1)); rk.position.set(X + p[0], 0.4, p[1]); rk.castShadow = true; g.add(rk); ob(p[0], p[1], 0.9); }

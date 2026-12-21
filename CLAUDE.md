@@ -84,6 +84,9 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
   (first hit each fight does 8 less). Steel Wolf, Steel Hammerhead, Steel Alligator built, plus code-only "Dark" skins. Unlock = find soul orbs on the
   **Floating Island** (drawn scene `go/island.png`, tappable search spots) and wake the statues (each statue has its own requirement; flying Blip needed to get
   there; requirements and the ride are placeholders). Plan and open questions: `docs/island-plan.md`.
+- **Steel Crew in Frontiers** (dev, branch `steel-frontiers`, NOT live, 2026-12-21): `go/frontiers/steel.js` adds the 3 Steel Blips to the data for Frontiers only (2D untouched), Hardened works in Frontiers battles,
+  and a "Floating Island" button in the village opens a sky island: 12 sparkle spots (3 hold soul orbs), 3 stone statues in a temple; each statue has a placeholder requirement
+  (Wolf: 2+ Blips, Hammerhead: 50 hearts, Alligator: 5+ Blips). Woken Blips are saved in localStorage `blipville-frontiers-steel`, NOT in the 2D save (the 2D game does not know them yet). Waits for "ship it".
 - **Ancient Crew** (not built): passive "Relic Power" (+5% damage per turn in the fight, up to +25%); the owner has 5 Blips for it.
 - Frontiers ("Blipville: New Frontiers", `go/frontiers/index.html`, live but unlinked): playtest planned May 17, 2027. Announcement + teaser are up.
 - Scrapped: Amir, Roblox edition, capsule shop for now (`capsule-dev`).

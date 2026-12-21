@@ -369,7 +369,8 @@ function netStart() {
 function netStop() { if (!net) return; try { net.es.close(); } catch (x) {} try { net.chat && net.chat.es.close(); } catch (x) {} $("chatLog").innerHTML = ""; if (net.room) try { fetch(`${HUB_DB}/hub/rooms/${net.room}/players/${net.id}.json`, { method: "DELETE", keepalive: true }); } catch (x) {} const a = HUB; for (const o of Object.values(net.objs)) a.g.remove(o); net = null; HUB.bots.forEach(b => b.visible = true); }
 addEventListener("pagehide", () => { if (net) netStop(); });
 // coming back to the page (back button, or a phone/tab that was asleep): if the hub lost its connection, join again
-const hubWake = () => { if (document.visibilityState === "hidden" || area !== HUB) return; if (!net || net.dead || (net.es && net.es.readyState === 2)) { if (net) netStop(); hubEnter(); } };
+const hubWake = () => { if (area !== HUB) return; if (document.visibilityState === "hidden") { if (net) netStop(); return; }   // a hidden tab lets go of its connections (browsers only allow ~6 per site)
+   if (!net || net.dead || (net.es && net.es.readyState === 2)) { if (net) netStop(); hubEnter(); } };
 addEventListener("pageshow", hubWake); document.addEventListener("visibilitychange", hubWake);
 function netTick(t, dt) {
   const a = HUB, X = a.ox, now = performance.now(); if (!net) return false;

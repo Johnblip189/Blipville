@@ -82,7 +82,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - Frontiers ("Blipville: New Frontiers", `go/frontiers/index.html`, live but unlinked): playtest planned May 17, 2027. Announcement + teaser are up.
 - Scrapped: Amir, Roblox edition, capsule shop for now (`capsule-dev`).
 - Later / Chapter 2: the MetalBlip rival and army ("leave it till we get there").
-- Open items: dev page cannot be rebuilt (owner has the dev password), Steel Crew release plan, Apex unlock method, Splice cost/ingredients,
+- Open items: dev page cannot be rebuilt until the owner supplies the dev password, Steel Crew release plan, Apex unlock method, Splice cost/ingredients,
   Chimerix passive, robo build costs, lab unlock, Oxycrab forms 2-3 art, "The big b" test announcement still live, desktop catch-up.
 
 ## How the owner likes to work

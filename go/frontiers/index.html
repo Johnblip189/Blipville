@@ -378,7 +378,17 @@ function netStart() {
 function netStop() { if (!net) return; try { net.es.close(); } catch (x) {} try { net.chat && net.chat.es.close(); } catch (x) {} $("chatLog").innerHTML = ""; if (net.room) try { fetch(`${HUB_DB}/hub/rooms/${net.room}/players/${net.id}.json`, { method: "DELETE", keepalive: true }); } catch (x) {} const a = HUB; for (const o of Object.values(net.objs)) a.g.remove(o); net = null; HUB.bots.forEach(b => b.visible = true); }
 addEventListener("pagehide", () => { if (net) netStop(); });
 // coming back to the page (back button, or a phone/tab that was asleep): if the hub lost its connection, join again
-const hubWake = () => { if (area !== HUB) return; if (document.visibilityState === "hidden") { if (net) netStop(); return; }   // a hidden tab lets go of its connections (browsers only allow ~6 per site)
+let keepIv = null, keepSince = 0;
+function hubKeep(on) {
+  if (!on) { if (keepIv) { clearInterval(keepIv); keepIv = null; } return; }
+  if (keepIv || !net) return; keepSince = Date.now();
+  keepIv = setInterval(() => { const nn = net; if (!nn || !nn.room || !(area && area.hub)) { hubKeep(false); return; }
+    if (Date.now() - keepSince > 240000) { hubKeep(false); netStop(); return; }          // hidden for 4 minutes: leave the room
+    const body = { n: nn.name, k: D.kinds[LEAD.kind] ? LEAD.kind : "Blip", c: LEAD.color | 0, x: +(me.position.x - HUB.ox).toFixed(2), z: +me.position.z.toFixed(2), r: +me.rotation.y.toFixed(2), t: Date.now() };
+    fetch(`${HUB_DB}/hub/rooms/${nn.room}/players/${nn.id}.json`, { method: "PUT", body: JSON.stringify(body) }).catch(() => {}); }, 4000);
+}
+const hubWake = () => { if (area !== HUB) return; if (document.visibilityState === "hidden") { hubKeep(true); return; }   // a hidden/covered window can't draw, so a small timer keeps you in the room instead
+  hubKeep(false);
    if (!net || net.dead || (net.es && net.es.readyState === 2)) { if (net) netStop(); hubEnter(); } };
 addEventListener("pageshow", hubWake); document.addEventListener("visibilitychange", hubWake);
 function netTick(t, dt) {

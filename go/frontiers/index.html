@@ -683,7 +683,7 @@ function loop() {
   if (area) { const ar = area; updateArea(t, dt); if (ar.hub) { if (area === ar) hubTick(t, dt); } else if (l > 0.05) { stepAcc += l * 7 * dt; if (stepAcc > 1.2) { stepAcc = 0; if (encCool < 0 && rng() < 0.14) startEncounter(); } } else stepAcc = 0; }
   if (!inLab && !area && l > 0.05 && inGrass(me.position.x, me.position.z)) { stepAcc += l * 7 * dt; if (stepAcc > 1.2) { stepAcc = 0; if (encCool < 0 && rng() < 0.12) startEncounter(); } } else stepAcc = 0;
   look += (lookT - look) * Math.min(1, dt * 8); { const el = EL0 - look * (EL0 - 0.1), offY = 13.9 * Math.sin(el), offZ = 13.9 * Math.cos(el);
-    cam.position.x += (me.position.x - cam.position.x) * Math.min(1, dt * 4); cam.position.z += (((inLab || area) ? me.position.z + offZ : Math.min(me.position.z + offZ, 39)) - cam.position.z) * Math.min(1, dt * 4); cam.position.y = offY;
+    cam.position.x += (me.position.x - cam.position.x) * Math.min(1, dt * 4); cam.position.z += (((inLab || area) ? Math.min(me.position.z + offZ, area ? 17 : 1e9) : Math.min(me.position.z + offZ, 39)) - cam.position.z) * Math.min(1, dt * 4); cam.position.y = offY;
     const up = look * 0.75, tx = me.position.x, ty = 1.2 + (cam.position.y + Math.sin(up) * 14 - 1.2) * look, tz = (me.position.z - 1) + ((cam.position.z - Math.cos(up) * 14) - (me.position.z - 1)) * look; cam.lookAt(tx, ty, tz); }
   const lkv = mode === "town" ? "flex" : "none"; if ($("lk").style.display !== lkv) $("lk").style.display = lkv;
   ren.render(scene, cam);

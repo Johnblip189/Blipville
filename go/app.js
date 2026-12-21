@@ -4564,8 +4564,11 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     }
   }
   let evSetIdx = null;
+  const eventOver = () => todayStr() > EVENT.until && !eventPaused();            // the event has ended: only the daily quests are left
   function openEvent() {
     drawQuests();
+    for (const sel of ["#cdHost", "#eventBlurb", ".evHead", ".evTrackWrap", "#evDots", "#eventAdd"]) { const el = document.querySelector("#eventSheet " + sel); if (el) el.style.display = eventOver() ? "none" : ""; }
+    if (eventOver()) { $("eventTitle").textContent = "Daily quests"; $("eventWhen").textContent = `${EVENT.name} is over. Thanks for playing!`; openSheet("eventSheet"); return; }
     const tiers = eventTiers(), total = tiers[tiers.length - 1].at, pts = Math.min(eventPts(), total);
     $("eventTitle").textContent = `${EVENT.icon} ${EVENT.name}`; if (EVENT.blurb) $("eventBlurb").textContent = EVENT.blurb;
     if (eventPaused() && window.CountdownStars && CountdownStars.live()) CountdownStars.mount($("cdHost"));   // while Spiky Week is paused
@@ -4633,7 +4636,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     openSheet("eventSheet");
   }
   $("eventBtn").hidden = false;           // events and daily quests
-  $("eventBtn").textContent = EVENT.icon; $("eventBtn").title = `${EVENT.name} event`; $("eventBtn").setAttribute("aria-label", EVENT.name);
+  $("eventBtn").textContent = eventOver() ? "★" : EVENT.icon; $("eventBtn").title = eventOver() ? "Daily quests" : `${EVENT.name} event`; $("eventBtn").setAttribute("aria-label", eventOver() ? "Daily quests" : EVENT.name);
   $("eventBtn").onclick = openEvent;
   if (window.BlipWorlds) window.BlipWorlds.init({ ctx, W: () => W, H: () => H, ground: () => GROUND, world: () => hereWorld(), save: () => save, persist, toast, sfx, sound: () => !!save.sound, audio,
     hearts: (n) => { save.hearts += n; updateHearts(true); persist(true); }, enterCave: (id) => enterCave(id), inCave: () => cave });                  // 🌱 remastered worlds (worlds.js)

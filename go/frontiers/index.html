@@ -347,13 +347,22 @@ function netApply(path, data, merge) {
   if (parts.length === 1) { if (data === null) delete R[id]; else R[id] = merge ? Object.assign(R[id] || {}, data) : data; }
   else { R[id] = R[id] || {}; if (data === null) delete R[id][parts[1]]; else R[id][parts[1]] = data; }
 }
-function netConnect() {
-  try {
-    const es = new EventSource(`${HUB_DB}/hub/rooms/${net.room}/players.json`); net.es = es;
-    es.addEventListener("put", e => { try { const m = JSON.parse(e.data); netApply(m.path, m.data, false); } catch (x) {} });
-    es.addEventListener("patch", e => { try { const m = JSON.parse(e.data); netApply(m.path, m.data, true); } catch (x) {} });
-    es.onopen = () => { net.ok = true; }; es.onerror = () => { net.ok = false; };
-  } catch (x) { net.dead = true; }
+function netConnect() {      // short polling: ask for the room once a second (simple, and works where live streams get stuck)
+  const nn = net, h = { readyState: 1, close() { h.readyState = 2; } }; nn.es = h; let fails = 0, tick = 0;
+  const go = () => {
+    if (h.readyState === 2 || net !== nn) return;
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 6000);
+    fetch(`${HUB_DB}/hub/rooms/${nn.room}/players.json`, { signal: ac.signal }).then(r => r.json()).then(d => { clearTimeout(to); fails = 0; nn.ok = true; nn.err = ""; netSync(d || {}); })
+      .catch(e => { clearTimeout(to); if (++fails >= 2) { nn.ok = false; nn.err = String(e && e.message || e).slice(0, 50); } })
+      .finally(() => setTimeout(go, 1000));
+  };
+  go();
+}
+function netSync(d) {        // replace what we know with the room's list; "last changed" only moves when a player's own stamp moves
+  const R = net.remote, now = performance.now();
+  for (const id of Object.keys(R)) if (!(id in d) || d[id] === null) { delete R[id]; delete net.change[id]; }
+  for (const [id, v] of Object.entries(d)) { if (!v || typeof v !== "object") continue; const o = R[id]; if (!o || o.t !== v.t || o.e !== v.e) net.change[id] = now; R[id] = v; }
+  net.got = true;
 }
 function netStart() {
   if (net) return; const id = Math.random().toString(36).slice(2, 10), me0 = net = { id, name: netTag(), room: 0, remote: {}, change: {}, objs: {}, ok: false, got: false, pend: false, last: 0, lx: 1e9, lz: 1e9, lr: 0, e: "", n: 0, es: null, dead: false };

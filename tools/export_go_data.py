@@ -14,7 +14,7 @@ bl = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bl)
 
 kinds = {}
-for k in list(bl.KINDS) + list(bl.PROWL_KINDS) + list(bl.AWAKEN_BASE) + list(getattr(bl, "CREATOR_KINDS", [])) + sorted(getattr(bl, "PARKED_NOW", ())) + sorted(getattr(bl, "RETIRED_KINDS", ())):
+for k in list(bl.KINDS) + list(getattr(bl, "SPARKLING_KINDS", [])) + list(bl.PROWL_KINDS) + list(bl.AWAKEN_BASE) + list(getattr(bl, "CREATOR_KINDS", [])) + sorted(getattr(bl, "PARKED_NOW", ())) + sorted(getattr(bl, "RETIRED_KINDS", ())):
     v = bl.VARIANTS[k]
     kinds[k] = {
         "body": v["body"], "alt": v.get("alt"), "eyes": v["eyes"], "mouth": v.get("mouth", True),

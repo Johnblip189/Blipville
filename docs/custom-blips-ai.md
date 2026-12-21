@@ -9,6 +9,11 @@ You don't have to draw pixel by pixel. Ask any AI chat to design your Blip, then
 3. Paste the AI's answer into the box and tap **Fill in the maker**.
 4. Tweak anything you like, tick the guidelines box, and make it. (Anything the AI gets wrong, like a move that hits too hard, is fixed for you.)
 
+## The grey template picture
+
+`docs/blip-template.png` is a greyed-out Blip on a 16x12 grid with every letter explained, `docs/blip-template-clean.png` is the same Blip as a plain 16x12 picture
+(scaled up), and `docs/blip-template.txt` is its rows as text. Give any of them to an AI and say "recolour and redesign this Blip, keep the 16x12 grid and the eyes".
+
 ## The template (for people and AIs)
 
 A custom Blip is one JSON object:

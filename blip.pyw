@@ -9396,6 +9396,22 @@ def _sketch_color(pal):
 for _k in CRYPTIDS:
     if _k in VARIANTS and not any(c.get("name") == "Field Sketch" for c in VARIANTS[_k]["colors"]):
         VARIANTS[_k]["colors"] = list(VARIANTS[_k]["colors"]) + [_sketch_color(VARIANTS[_k]["colors"][0])]
+# 🧪 Playtester skin: a golden version of every Blip's first color. Given by the Frontiers Hub playtest to the Blip you played as (saved as "Kind:Playtester").
+# Added last, after every other color, so nobody's saved color numbers move.
+def _playtester_color(pal):
+    out = dict(pal)
+    for key, gold in (("b", "#f2c64a"), ("B", "#c08a22"), ("l", "#fff1b8"), ("o", "#5e4208")):      # the same gold for everyone; other letters (accents, eyes) stay
+        if isinstance(pal.get(key), str) and pal[key].startswith("#"):
+            out[key] = gold
+    out["name"], out["unlock"] = "Playtester", "playtest"
+    out.pop("event", None)
+    return out
+
+
+for _k in list(VARIANTS):
+    _cols = VARIANTS[_k].get("colors")
+    if _cols and not any(c.get("name") == "Playtester" for c in _cols):
+        VARIANTS[_k]["colors"] = list(_cols) + [_playtester_color(_cols[0])]
 MERCH_SALT, MERCH_ROUNDS = b"blipville-merch-v1", 60000
 MERCH_HASHES = ["0df3bee4df1cd9a88c43525104cdd46fa7b1180a691b5668419bd97746ba359f", "152c819272e07c901ff80ffe7e984d98dbbecd9fa5c07afc3876ac9b79f972fe", "15418cd6606dca58de2eb6fd8024ed5c8f030e14d0503f052c58c4cef3269d65", "177971b3cb9f5af5bb06de96dccbb06fb2a12d7b43f1394a57d8829b39f3d88a", "1ae3cf2d6144e5baf6f6d8161ed3f5a794c8c1f3bbb360eb05e7bdf722b6c75f", "2ad5d9a2018a054860af001f4c63d80d3a52ef26dc742f25ce24a1999e60d465", "2b18b607b91e701d08486e56dd11045ccd9b54ac5d1b19329198236ee127e819", "2e261873ce71beb251f650b62db880a2ce5cb1db61b3717aacd897d251908d8e", "3dd9114aeede159ac7c14b89d399152e09019bb0cd3bc7bc8c99c203fae96fa4", "597690a49f65c00cd824415d15d0088ed56e9652b433ce3c2343afafd571e2b6", "61c54295b6d1baf443eefa1b8acdbde6adfc98a98efb4051f8d5d821ab4eec72", "6634c81c82940d407808af535edaec9ff9dc35218ad1dc070539cd81426e9ea2", "6d40544780becae006562500a6607637ad0edbf34081be4b56bbccc7649a484d", "78dd33665dbdfad7918c086ca1b853dac95d6122e945baef192807400f43b7d7", "80fbe48fdd002c3dff397b15370f6937887208eb998e372127c93f3b7082fee0", "812fe885722cde93674ca5ee87e96d9c6562c11d3a64df97fd959d7d42bc4719", "8392a2883db6cfc75bfe963d98929ffe701022e43cd556bf1a21d874234ebcbc", "8d09b9b0ec7e2b50108a2d48573da24fc54821538f91f843d058a90a60c89cb3", "ad15c72c6ea2adb95c6c8b9d45a1b000ddd609ac9ef68278cef0a3609d13f017", "aedd54b9b3989ca16271d5433872a4a1fa285c9b827ea284f179170e2d57c978", "b4b915609013ac91e35d42ce5e2aa8f20255bc22a6f4a320edc6746f7eba0624", "b681d20fc4673b29d2f8a674707bb2be0232af24ef7e754223ecd50538daa0b4", "c1e7acd4b009b18d252fc186dfb4b9549683f91047192b902ed467f0d91fcd17", "d74f5b1d1d7768d5a4d3705ad745b7af0d52166b15bde3abc62fe1487274507e", "dc5fef5187718ec36a46a066a148cf70ad7259686ed9f5cf87fa4f50ef3fdf9f", "de05f6ae6797716b48d339f4aa0f3ecf6d2c8a40fb1746ddb305de67f4444093", "e38c1fa7e99140bf41b0a74be188891765b7e60290acb3b88b11148728b86e08", "e468e15e6edffb47aab14a91cb08dc25b064c6bfdbc7af9c80077d2ac5721f17", "e93aefa90b2c0078baa0ef076ff789100ad55d781dbf5783bd1fc48919c1f0ae", "ea57ef981a7a6f040624eccbfdc0ab6f0eb027a176977852b97968a6c8149c80"]   # fingerprints shipped with the game (Series 1 figures); more are read from MERCH_CODES_URL
 MERCH_CODES_URL = "https://raw.githubusercontent.com/Johnblip189/Blipville/main/merch-codes.json"

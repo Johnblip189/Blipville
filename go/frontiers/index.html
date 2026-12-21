@@ -33,7 +33,7 @@ canvas{display:block}#hud{position:fixed;left:12px;top:10px;color:#fff;font-weig
 <div id="bat"><div class="box" id="eBox"></div><div class="box" id="pBox"></div><div id="banner"></div><div id="moves"></div></div><button id="editBtn">🛠️ Edit map</button><button id="hubBtn" style="position:fixed;right:12px;top:94px;background:#2aa87a;color:#fff;border:0;border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px;box-shadow:0 3px 0 #1a7050;cursor:pointer">🌐 Hub</button><div id="hubTag" style="position:fixed;left:50%;top:10px;transform:translateX(-50%);background:rgba(20,12,40,.82);color:#fff;border-radius:12px;padding:6px 12px;font-weight:800;font-size:13px;display:none;z-index:6;text-align:center"></div><div id="emo" style="position:fixed;left:0;right:0;bottom:16px;display:none;justify-content:center;gap:10px;z-index:6"></div>
 <div id="ed"><div id="edTop"></div><div id="insp"></div><div id="pal"></div>
 <div id="codeBox"><div style="margin-bottom:6px">Map code: copy it to save or share, or paste one and press Load.</div><textarea id="codeTxt"></textarea><div style="display:flex;gap:6px;margin-top:8px"><button id="codeLoad">Load</button><button class="grey" id="codeCopy">Copy</button><button class="grey" id="codeClose">Close</button></div><div id="codeMsg" style="margin-top:6px;opacity:.8"></div></div></div>
-<div id="flash"></div>
+<div id="chat" style="position:fixed;left:10px;bottom:70px;width:min(340px,70vw);display:none;z-index:7"><div id="chatLog" style="display:flex;flex-direction:column;gap:3px;margin-bottom:6px;font-size:13px;font-weight:700"></div><div style="display:flex;gap:6px"><input id="chatIn" maxlength="80" placeholder="Say something (playtest chat)" autocomplete="off" style="flex:1;min-width:0;border:0;border-radius:10px;padding:8px 10px;font-size:14px;background:rgba(255,255,255,.92)"><button id="chatGo" style="border:0;border-radius:10px;padding:8px 12px;font-weight:800;background:#6a4ad0;color:#fff;cursor:pointer">Send</button></div></div><div id="flash"></div>
 <script src="../data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -365,7 +365,7 @@ function netStart() {
     net.room = pick; netConnect();
   }).catch(() => { if (net === me0) net.dead = true; });
 }
-function netStop() { if (!net) return; try { net.es.close(); } catch (x) {} if (net.room) try { fetch(`${HUB_DB}/hub/rooms/${net.room}/players/${net.id}.json`, { method: "DELETE", keepalive: true }); } catch (x) {} const a = HUB; for (const o of Object.values(net.objs)) a.g.remove(o); net = null; HUB.bots.forEach(b => b.visible = true); }
+function netStop() { if (!net) return; try { net.es.close(); } catch (x) {} try { net.chat && net.chat.es.close(); } catch (x) {} $("chatLog").innerHTML = ""; if (net.room) try { fetch(`${HUB_DB}/hub/rooms/${net.room}/players/${net.id}.json`, { method: "DELETE", keepalive: true }); } catch (x) {} const a = HUB; for (const o of Object.values(net.objs)) a.g.remove(o); net = null; HUB.bots.forEach(b => b.visible = true); }
 addEventListener("pagehide", () => { if (net) netStop(); });
 function netTick(t, dt) {
   const a = HUB, X = a.ox, now = performance.now(); if (!net) return false;
@@ -375,6 +375,7 @@ function netTick(t, dt) {
     net.checked = true; const others = Object.keys(net.remote).filter(id => id !== net.id && net.remote[id] && typeof net.remote[id].t === "number" && Date.now() - net.remote[id].t < 60000).length;
     if (others >= HUB_MAX) { toast(`The room is full (${HUB_MAX}/${HUB_MAX}). Try again in a bit!`); leaveArea(); return false; }
   }
+  if (CHAT_ON && !net.chat) chatStart();
   if (!net.greeted) { net.greeted = true; net.born = now; const gi = Math.floor(Math.random() * 4); hubEmote(me, gi); net.e = gi + String(net.n++ % 10); net.force = true; }     // a random emote (one of ours) when you arrive
   // send my own spot
   const px = me.position.x - X, pz = me.position.z, moved = Math.hypot(px - net.lx, pz - net.lz) > 0.05 || Math.abs(me.rotation.y - net.lr) > 0.1;
@@ -398,6 +399,20 @@ function netTick(t, dt) {
   $("hubTag").innerHTML = `🌐 The Hub · Room ${net.room} · ${count} here · <span style="color:#7aff9a">live</span><br><small style="opacity:.75;font-weight:600">you are ${net.name}</small>`;
   return true;
 }
+// ---- playtest chat (only on links ending in ?playtest). Short messages, a small word filter, gone after ~10 minutes. ----
+const CHAT_ON = /[?&]playtest\b/.test(location.search), BADW = /(fuck|shit|bitch|cunt|dick|cock|pussy|nigg|fag|slut|whore|rape|nazi|porn|sex)/gi;
+const chatClean = t => String(t).replace(/[^\x20-\x7E]/g, "").replace(BADW, m => "*".repeat(m.length)).slice(0, 80);
+function chatShow(n, m, mine) { const log = $("chatLog"), d = document.createElement("div"); d.style.cssText = "background:rgba(20,12,40,.82);color:#fff;border-radius:10px;padding:4px 9px;width:fit-content;max-width:100%;word-break:break-word;transition:opacity 1s"; d.innerHTML = `<span style="color:${mine ? "#ffd23a" : "#9ad8ff"}"></span>: <span></span>`; d.children[0].textContent = chatClean(n).slice(0, 12); d.children[1].textContent = chatClean(m); log.appendChild(d); while (log.children.length > 6) log.removeChild(log.firstChild); setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 1100); }, 25000); }
+function chatStart() {
+  if (!CHAT_ON || !net || !net.room || net.chat) return; net.chat = { seen: new Set(), es: null };
+  try { const es = new EventSource(`${HUB_DB}/hub/rooms/${net.room}/chat.json`); net.chat.es = es; const apply = (path, data) => { const parts = String(path).split("/").filter(Boolean), items = parts.length ? [[parts[0], data]] : Object.entries(data || {});
+      for (const [k, v] of items) { if (!v || typeof v.m !== "string" || net.chat.seen.has(k)) continue; net.chat.seen.add(k); const age = Date.now() - (v.t || 0);
+        if (age > 600000) { try { fetch(`${HUB_DB}/hub/rooms/${net.room}/chat/${k}.json`, { method: "DELETE" }); } catch (x) {} continue; } if (age < 90000) chatShow(v.n || "?", v.m, v.n === net.name); } };
+    es.addEventListener("put", e => { try { const m = JSON.parse(e.data); apply(m.path, m.data); } catch (x) {} }); } catch (x) {}
+}
+function chatSend() { const i = $("chatIn"), txt = chatClean(i.value.trim()); if (!txt || !net || !net.room || !net.chat) return; i.value = ""; if (net.chatLast && Date.now() - net.chatLast < 1500) return; net.chatLast = Date.now();
+  fetch(`${HUB_DB}/hub/rooms/${net.room}/chat.json`, { method: "POST", body: JSON.stringify({ n: net.name, m: txt, t: Date.now() }) }).catch(() => {}); }
+if (CHAT_ON) { for (const ev of ["keydown", "keyup", "keypress"]) $("chatIn").addEventListener(ev, e => { e.stopPropagation(); if (ev === "keydown" && e.key === "Enter") chatSend(); }); $("chatGo").onclick = chatSend; }
 let hubDone = false, hubMine = null;
 function hubTick(t, dt) {
   const a = HUB, X = a.ox;
@@ -414,7 +429,7 @@ function hubEnter() { if (!hubDone) { hubGeo(); hubDone = true; } if (hubMine) m
 function hubLeave() { netStop(); if (hubMine) me.remove(hubMine); $("hubTag").style.display = "none"; }
 EMO_NAMES.forEach((nm, i) => { const b = document.createElement("button"); b.style.cssText = "border:0;border-radius:14px;padding:6px 8px;background:rgba(20,12,40,.82);cursor:pointer;line-height:0"; b.setAttribute("aria-label", nm); b.title = nm; const c = emoCanvas(i, 4).cloneNode(); c.getContext("2d").drawImage(emoCanvas(i, 4), 0, 0); c.style.cssText = "width:44px;height:44px;image-rendering:pixelated"; b.appendChild(c);
   b.onclick = () => { if (area && area.hub) { hubEmote(me, i); if (net) { net.e = i + String(net.n++ % 10); net.force = true; } } }; $("emo").appendChild(b); });
-function hubUI() { const inHub = !!(area && area.hub), vis = mode === "town" && !area && !inLab ? "block" : "none"; if ($("hubBtn").style.display !== vis) $("hubBtn").style.display = vis; const ev = inHub && mode === "town" ? "flex" : "none"; if ($("emo").style.display !== ev) $("emo").style.display = ev; for (const id of ["enc", "editBtn"]) { const el = $(id); if (el) { const v = inHub ? "none" : ""; if (el.style.display !== v) el.style.display = v; } }
+function hubUI() { const inHub = !!(area && area.hub), vis = mode === "town" && !area && !inLab ? "block" : "none"; if ($("hubBtn").style.display !== vis) $("hubBtn").style.display = vis; const ev = inHub && mode === "town" ? "flex" : "none"; if ($("emo").style.display !== ev) $("emo").style.display = ev; const cv = CHAT_ON && inHub && mode === "town" ? "block" : "none"; if ($("chat").style.display !== cv) $("chat").style.display = cv; for (const id of ["enc", "editBtn"]) { const el = $(id); if (el) { const v = inHub ? "none" : ""; if (el.style.display !== v) el.style.display = v; } }
   if (mode !== "town" && $("hubTag").style.display !== "none") $("hubTag").style.visibility = "hidden"; else $("hubTag").style.visibility = "visible"; }
 $("hubBtn").onclick = () => { if (mode === "town" && !area && !inLab) { if (!hubDone) { hubGeo(); hubDone = true; } enterArea(HUB); } };
 function enterArea(a) { area = a; inLab = false; townObjs.forEach(o => o.visible = false); friends.forEach(f => f.visible = false); a.g.visible = true; scene.background = new TH.Color(a.bg); scene.fog.color.set(a.bg); me.position.set(a.ox, 0, 7); cam.position.set(a.ox, 8.5, 18); labCool = 1.5; encCool = 3; toast(`${a.icon} ${a.name}`); }

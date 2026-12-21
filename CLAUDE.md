@@ -57,6 +57,13 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - Hearts gains feed season-pass XP (`passLast`). Anything that gives hearts back (refunds) must set `passLast = save.hearts`.
 - Not yet tested on a real phone: Frontiers, the arcade capsule shop.
 
+## Frontiers Hub (live players)
+- `go/frontiers/index.html`: "🌐 Hub" button -> a plaza. Other players come from a Firebase Realtime Database over plain HTTPS
+  (`HUB_DB` in that file; database `blipvilleservers`, path `hub/players/<id>`; entries: n name, k kind, c colour, x/z, r, t, e emote).
+  Names are shown as "Bun 42" (no free text). If the database can't be reached it shows pretend players.
+- The database rules are set in the Firebase console (Rules tab), not in this repo: only `hub/players` is readable/writable, strict fields. Keep them tight.
+  The database address is public by design; never put the owner's login in the repo.
+
 ## Gotchas we hit
 - A folder named `go/3d/` broke the Pages deploy ("No artifacts named github-pages were found"). Frontiers lives in `go/frontiers/`.
 - Remote branches cannot be deleted from the cloud container (HTTP 403): `amir-dev` is still there, harmless.

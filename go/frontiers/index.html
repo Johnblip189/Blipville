@@ -300,12 +300,44 @@ const hubGeo = () => {
   [["Pixel", "Bun", 0], ["Mochi", "Panda", 0], ["Ember", "Fox", 0], ["Juno", "Penguin", 0], ["Rowan", "Owl", 0], ["Zed", "Frog", 0], ["Nova", "Dragon", 0]].filter(b => D.kinds[b[1]]).forEach(([nm, kd, ci], i) => {
     const m = makeBlip(kd, ci); m.position.set(X + (rng() - 0.5) * 30, 0, -4 - rng() * 16); m.userData = { name: nm, tx: m.position.x, tz: m.position.z, wait: rng() * 3, emo: 4 + rng() * 8, moving: false }; m.add(hubLabel(nm)); g.add(m); a.bots.push(m); });
 };
+// ---- our own pixel emotes (hand-drawn in code, 12 x 12): 0 wave, 1 heart, 2 sparkle, 3 laugh ----
+const EMO_NAMES = ["Wave", "Heart", "Sparkle", "Laugh"];
+function emoGrid(i) {
+  const g = Array.from({ length: 12 }, () => Array(12).fill(null)), put = (x, y, c) => { if (x >= 0 && x < 12 && y >= 0 && y < 12) g[y][x] = c; }, rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c); };
+  if (i === 0) {          // a waving paw: four fingers, a thumb, little motion marks
+    const sk = "#ffd9a0", sh = "#e0a86a";
+    rect(2, 1, 3, 5, sk); rect(4, 0, 5, 5, sk); rect(6, 0, 7, 5, sk); rect(8, 1, 9, 5, sk); rect(2, 5, 9, 9, sk); rect(3, 10, 8, 10, sk); rect(0, 6, 1, 8, sk);
+    for (const x of [3, 5, 7]) rect(x, 2, x, 4, sh); rect(4, 9, 8, 10, sh); put(10, 6, sh);
+  }
+  if (i === 1) {          // a purple heart (the same purple as the first Blip)
+    const half = [".oooo.", "oppppo", "oppppp", "oppppp", ".opppp", "..oppp", "...opp", "....op", ".....o"];
+    half.forEach((r, y) => { for (let x = 0; x < 6; x++) { const c = r[x]; if (c === "p") { put(x, y, "#a86cf0"); put(11 - x, y, "#a86cf0"); } } });
+    put(1, 2, "#e8d0ff"); put(2, 2, "#e8d0ff"); put(1, 3, "#e8d0ff"); for (const y of [3, 4, 5]) put(10 - (y - 3), y, "#7a40c8");
+  }
+  if (i === 2) {          // a four-pointed sparkle with a small one beside it
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) { const dx = Math.abs(x - 5.5), dy = Math.abs(y - 5.5); if (Math.sqrt(dx) + Math.sqrt(dy) <= 2.6) put(x, y, dx + dy < 1.6 ? "#ffffff" : "#ffe066"); }
+    
+  }
+  if (i === 3) {          // a laughing Blip face (happy arches, open mouth)
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) if (Math.hypot(x - 5.5, y - 5.8) <= 5.6) put(x, y, "#a98ae6");
+    for (const [x, y] of [[2, 3], [3, 2], [4, 3], [7, 3], [8, 2], [9, 3]]) put(x, y, "#2a1840");
+    rect(3, 6, 8, 8, "#3a1020"); rect(4, 8, 7, 8, "#ff7a9a"); put(1, 6, "#ff9ab8"); put(10, 6, "#ff9ab8"); rect(3, 5, 8, 5, "#a98ae6");
+  }
+  return g;
+}
+const emoCache = [];
+function emoCanvas(i, sc) {
+  const key = i + ":" + sc; if (emoCache[key]) return emoCache[key]; const g = emoGrid(i), c = document.createElement("canvas"); c.width = c.height = 14 * sc; const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+  const at = (px, py) => px >= 0 && px < 12 && py >= 0 && py < 12 ? g[py][px] : null;
+  for (let py = -1; py <= 12; py++) for (let px = -1; px <= 12; px++) { const col = at(px, py); if (col) { x.fillStyle = col; x.fillRect((px + 1) * sc, (py + 1) * sc, sc, sc); } else if (at(px - 1, py) || at(px + 1, py) || at(px, py - 1) || at(px, py + 1)) { x.fillStyle = "#2a1840"; x.fillRect((px + 1) * sc, (py + 1) * sc, sc, sc); } }
+  return (emoCache[key] = c);
+}
 function hubLabel(txt) { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d"); x.font = "bold 30px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; const w = x.measureText(txt).width + 28; x.fillStyle = "rgba(20,12,40,.85)"; x.beginPath(); x.roundRect ? x.roundRect(128 - w / 2, 8, w, 48, 14) : x.rect(128 - w / 2, 8, w, 48); x.fill(); x.fillStyle = "#fff"; x.fillText(txt, 128, 33);
   const sp = new TH.Sprite(new TH.SpriteMaterial({ map: new TH.CanvasTexture(c), transparent: true, fog: false })); sp.scale.set(3.4, 0.85, 1); sp.position.y = 3.1; sp.userData.label = true; return sp; }
-function hubEmote(m, emo) { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.font = "44px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(emo, 32, 36);
-  const sp = new TH.Sprite(new TH.SpriteMaterial({ map: new TH.CanvasTexture(c), transparent: true, fog: false })); sp.scale.set(1.6, 1.6, 1); sp.position.set(0, 3.9, 0); m.add(sp); HUB.fx.push({ sp, m, t: 0 }); }
+function hubEmote(m, idx) { const src = emoCanvas(idx, 6), tex = new TH.CanvasTexture(src); tex.magFilter = tex.minFilter = TH.NearestFilter; tex.generateMipmaps = false;
+  const sp = new TH.Sprite(new TH.SpriteMaterial({ map: tex, transparent: true, fog: false })); sp.scale.set(1.7, 1.7, 1); sp.position.set(0, 3.9, 0); m.add(sp); HUB.fx.push({ sp, m, t: 0 }); }
 // ---- live players (Firebase Realtime Database over plain HTTPS: no library). Falls back to the pretend players if it can't connect ----
-const HUB_MAX = 10, HUB_DB = "https://blipvilleservers-default-rtdb.firebaseio.com", HUB_EMO = ["👋", "💜", "✨", "😂"];
+const HUB_MAX = 10, HUB_DB = "https://blipvilleservers-default-rtdb.firebaseio.com";
 let net = null;
 const netTag = () => { const kind = D.kinds[LEAD.kind] ? LEAD.kind : "Blip"; return `${kind.slice(0, 9)} ${String(10 + Math.floor(Math.random() * 90))}`; };       // names are "Bun 42", never free text
 function netApply(path, data, merge) {
@@ -353,7 +385,7 @@ function netTick(t, dt) {
     const tx = X + Math.max(-23, Math.min(23, v.x)), tz = Math.max(-30, Math.min(11, v.z)), dx = tx - o.position.x, dz = tz - o.position.z, d = Math.hypot(dx, dz), k = Math.min(1, dt * 8);
     o.position.x += dx * k; o.position.z += dz * k; if (typeof v.r === "number") o.rotation.y += ((v.r - o.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10);
     const mv = d > 0.15; o.position.y = mv ? Math.abs(Math.sin(t * 6)) * 0.2 : 0; animBlip(o, t, mv);
-    if (typeof v.e === "string" && v.e && v.e !== o.userData.le) { o.userData.le = v.e; const em = HUB_EMO[v.e.charCodeAt(0) - 48]; if (em) hubEmote(o, em); } }
+    if (typeof v.e === "string" && v.e && v.e !== o.userData.le) { o.userData.le = v.e; const ei = v.e.charCodeAt(0) - 48; if (ei >= 0 && ei < 4) hubEmote(o, ei); } }
   $("hubTag").innerHTML = `🌐 The Hub · ${count} here · <span style="color:#7aff9a">live</span><br><small style="opacity:.75;font-weight:600">you are ${net.name}</small>`;
   return true;
 }
@@ -366,13 +398,13 @@ function hubTick(t, dt) {
     if (u.wait <= 0 && !u.moving) { u.tx = X + (rng() - 0.5) * 44; u.tz = -28 + rng() * 34; if (a.obs.some(o => Math.hypot(u.tx - o.x, u.tz - o.z) < o.r + 1)) { u.wait = 0.2; } else u.moving = true; }
     if (u.moving) { const dx = u.tx - m.position.x, dz = u.tz - m.position.z, d = Math.hypot(dx, dz); if (d < 0.3) { u.moving = false; u.wait = 1.5 + rng() * 5; } else { const sp = 2.4 * dt, nx = m.position.x + dx / d * sp, nz = m.position.z + dz / d * sp; if (a.obs.some(o => Math.hypot(nx - o.x, nz - o.z) < o.r + 0.6)) { u.moving = false; u.wait = 0.3; } else { m.position.x = nx; m.position.z = nz; m.rotation.y += ((Math.atan2(dx, dz) - m.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10); } } }
     m.position.y = u.moving ? Math.abs(Math.sin(t * 6 + i)) * 0.2 : 0; animBlip(m, t, u.moving);
-    if (u.emo <= 0) { u.emo = 6 + rng() * 10; hubEmote(m, ["👋", "💜", "✨", "😂"][Math.floor(rng() * 4)]); } });
+    if (u.emo <= 0) { u.emo = 6 + rng() * 10; hubEmote(m, Math.floor(rng() * 4)); } });
   a.fx = a.fx.filter(f => { f.t += dt; f.sp.position.y = 3.9 + f.t * 0.5; f.sp.material.opacity = Math.max(0, 1 - Math.max(0, f.t - 1.2) / 0.9); if (f.t > 2.1) { f.m.remove(f.sp); return false; } return true; });
 }
 function hubEnter() { if (!hubDone) { hubGeo(); hubDone = true; } if (hubMine) me.remove(hubMine); netStart(); hubMine = hubLabel(net ? net.name : LEAD.name); me.add(hubMine); $("hubTag").style.display = "block"; $("hubTag").innerHTML = `🌐 The Hub · ${HUB.bots.length + 1} here<br><small style="opacity:.75;font-weight:600">demo: the other players are pretend for now</small>`; }
 function hubLeave() { netStop(); if (hubMine) me.remove(hubMine); $("hubTag").style.display = "none"; }
-$("emo").innerHTML = ["👋", "💜", "✨", "😂"].map(e => `<button style="font-size:26px;border:0;border-radius:14px;padding:6px 12px;background:rgba(20,12,40,.82);cursor:pointer">${e}</button>`).join("");
-[...$("emo").children].forEach((b, i) => b.onclick = () => { if (area && area.hub) { hubEmote(me, b.textContent); if (net) { net.e = i + String(net.n++ % 10); net.force = true; } } });
+EMO_NAMES.forEach((nm, i) => { const b = document.createElement("button"); b.style.cssText = "border:0;border-radius:14px;padding:6px 8px;background:rgba(20,12,40,.82);cursor:pointer;line-height:0"; b.setAttribute("aria-label", nm); b.title = nm; const c = emoCanvas(i, 4).cloneNode(); c.getContext("2d").drawImage(emoCanvas(i, 4), 0, 0); c.style.cssText = "width:44px;height:44px;image-rendering:pixelated"; b.appendChild(c);
+  b.onclick = () => { if (area && area.hub) { hubEmote(me, i); if (net) { net.e = i + String(net.n++ % 10); net.force = true; } } }; $("emo").appendChild(b); });
 function hubUI() { const inHub = !!(area && area.hub), vis = mode === "town" && !area && !inLab ? "block" : "none"; if ($("hubBtn").style.display !== vis) $("hubBtn").style.display = vis; const ev = inHub && mode === "town" ? "flex" : "none"; if ($("emo").style.display !== ev) $("emo").style.display = ev; for (const id of ["enc", "editBtn"]) { const el = $(id); if (el) { const v = inHub ? "none" : ""; if (el.style.display !== v) el.style.display = v; } }
   if (mode !== "town" && $("hubTag").style.display !== "none") $("hubTag").style.visibility = "hidden"; else $("hubTag").style.visibility = "visible"; }
 $("hubBtn").onclick = () => { if (mode === "town" && !area && !inLab) { if (!hubDone) { hubGeo(); hubDone = true; } enterArea(HUB); } };

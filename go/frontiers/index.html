@@ -375,6 +375,7 @@ function netTick(t, dt) {
     net.checked = true; const others = Object.keys(net.remote).filter(id => id !== net.id && net.remote[id] && typeof net.remote[id].t === "number" && Date.now() - net.remote[id].t < 60000).length;
     if (others >= HUB_MAX) { toast(`The room is full (${HUB_MAX}/${HUB_MAX}). Try again in a bit!`); leaveArea(); return false; }
   }
+  if (!net.greeted) { net.greeted = true; net.born = now; const gi = Math.floor(Math.random() * 4); hubEmote(me, gi); net.e = gi + String(net.n++ % 10); net.force = true; }     // a random emote (one of ours) when you arrive
   // send my own spot
   const px = me.position.x - X, pz = me.position.z, moved = Math.hypot(px - net.lx, pz - net.lz) > 0.05 || Math.abs(me.rotation.y - net.lr) > 0.1;
   if (!net.pend && (now - net.last > (moved ? 200 : 4000) || net.force)) {
@@ -389,7 +390,7 @@ function netTick(t, dt) {
   for (const id of Object.keys(net.objs)) if (!net.remote[id] || now - (net.change[id] || 0) > 15000) { a.g.remove(net.objs[id]); delete net.objs[id]; }
   for (const id of ids) { const v = net.remote[id]; if (!v || now - (net.change[id] || 0) > 15000) continue; count++;
     let o = net.objs[id];
-    if (!o) { const kd = D.kinds[v.k] ? v.k : "Blip"; o = makeBlip(kd, v.c | 0); o.position.set(X + Math.max(-23, Math.min(23, v.x)), 0, Math.max(-30, Math.min(11, v.z))); const nm = String(v.n).replace(/[^A-Za-z0-9 ]/g, "").slice(0, 12) || "Blip"; o.add(hubLabel(nm)); o.userData = { le: v.e || "" }; a.g.add(o); net.objs[id] = o; }
+    if (!o) { const kd = D.kinds[v.k] ? v.k : "Blip"; o = makeBlip(kd, v.c | 0); o.position.set(X + Math.max(-23, Math.min(23, v.x)), 0, Math.max(-30, Math.min(11, v.z))); const nm = String(v.n).replace(/[^A-Za-z0-9 ]/g, "").slice(0, 12) || "Blip"; o.add(hubLabel(nm)); o.userData = { le: now - net.born > 1500 ? "" : (v.e || "") }; a.g.add(o); net.objs[id] = o; }
     const tx = X + Math.max(-23, Math.min(23, v.x)), tz = Math.max(-30, Math.min(11, v.z)), dx = tx - o.position.x, dz = tz - o.position.z, d = Math.hypot(dx, dz), k = Math.min(1, dt * 8);
     o.position.x += dx * k; o.position.z += dz * k; if (typeof v.r === "number") o.rotation.y += ((v.r - o.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10);
     const mv = d > 0.15; o.position.y = mv ? Math.abs(Math.sin(t * 6)) * 0.2 : 0; animBlip(o, t, mv);

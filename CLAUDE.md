@@ -59,7 +59,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 
 ## Frontiers Hub (live players)
 - `go/frontiers/index.html`: "🌐 Hub" button -> a plaza. Other players come from a Firebase Realtime Database over plain HTTPS
-  (`HUB_DB` in that file; database `blipvilleservers`, path `hub/players/<id>`; entries: n name, k kind, c colour, x/z, r, t, e emote).
+  (`HUB_DB` in that file; database `blipvilleservers`, path `hub/rooms/<1-5>/players/<id>`, 10 players per room, first room with space; the old `hub/players` path is still allowed for old pages; entries: n name, k kind, c colour, x/z, r, t, e emote). Emotes are our own pixel art (`emoGrid`), a random one plays when you arrive.
   Names are shown as "Bun 42" (no free text). If the database can't be reached it shows pretend players.
 - The database rules are set in the Firebase console (Rules tab), not in this repo: only `hub/players` is readable/writable, strict fields. Keep them tight.
   The database address is public by design; never put the owner's login in the repo.

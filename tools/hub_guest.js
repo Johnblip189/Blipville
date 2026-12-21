@@ -23,7 +23,7 @@ while(Date.now()<end&&!fs.existsSync(stopFile)){
     try{const r=await fetch(`${DB}/hub/rooms/${s.room}/chat.json`);const all=await r.json()||{};
       for(const [k,v] of Object.entries(all).sort((x,y)=>(x[1].t||0)-(y[1].t||0))) if(!seenMsg.has(k)){seenMsg.add(k);if(v.n!==s.name)log(`CHAT ${v.n}: ${v.m}`);}
     }catch(e){}
-    if(fs.existsSync('SAY.txt')){const txt=fs.readFileSync('SAY.txt','utf8').trim().slice(0,80);fs.unlinkSync('SAY.txt');if(txt){try{const r=await fetch(`${DB}/hub/rooms/${s.room}/chat.json`,{method:'POST',body:JSON.stringify({n:s.name,m:txt,t:Date.now()})});const j=await r.json();if(j&&j.name)seenMsg.add(j.name);log('SAID '+txt);}catch(e){log('say failed');}}}
+    if(fs.existsSync('SAY.txt')){const txt=fs.readFileSync('SAY.txt','utf8').trim().slice(0,80);fs.unlinkSync('SAY.txt');if(txt){try{const r=await fetch(`${DB}/hub/rooms/${s.room}/chat.json`,{method:'POST',body:JSON.stringify({n:s.name,m:txt,t:Date.now()})});const j=await r.json();if(j&&j.name){seenMsg.add(j.name);log('SAID '+txt);}else log('SAY FAILED ('+JSON.stringify(j)+'): '+txt);}catch(e){log('say failed');}}}
   }
   if(Date.now()>tEmote){const i=1+Math.floor(Math.random()*4);await p.click(`#emo button:nth-child(${i})`).catch(()=>{});tEmote=Date.now()+(45+Math.random()*60)*1000;}
   if(Date.now()>tShot){await p.screenshot({path:`shot_${Date.now()}.png`});tShot=Date.now()+300000;log('screenshot saved');}

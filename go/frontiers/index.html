@@ -42,7 +42,7 @@ const D = window.BLIP_DATA;
 const SAVE_KEY = "blipville-go-v1";
 const SAVE = (() => { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && Array.isArray(s.pets) && s.pets.length ? s : null; } catch (e) { return null; } })();
 const PETS = SAVE ? SAVE.pets.filter(p => p && typeof p.kind === "string").slice(0, 8).map(p => { const kind = D.kinds[p.kind] ? p.kind : (D.kinds[p.kind.split(":")[0]] ? p.kind.split(":")[0] : "Blip"); return { kind, color: p.color | 0, name: p.name || kind }; }) : [];
-const LEAD = PETS[0] || { kind: "Blip", color: 0, name: "Blip" };
+let LEAD = PETS[0] || { kind: "Blip", color: 0, name: "Blip" };
 const TH = THREE, $ = id => document.getElementById(id);
 // ---- PS1 look: low-res render, wobbly snapped vertices, 15-bit colour with dither, short fog, no smoothing ----
 const PS1 = (() => { try { return localStorage.getItem("nf-ps1") !== "0"; } catch (e) { return true; } })();
@@ -223,7 +223,7 @@ const BX = 1000, stage = new TH.Group(); scene.add(stage); stage.visible = false
   for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28, r = 17 + (i % 3) * 2, l = new TH.Mesh(new TH.SphereGeometry(2.2 + (i % 2), 8, 6), tmat(T.leaf, 0xffffff, 2, 2)); l.position.set(BX + Math.cos(a) * r, 1.5, Math.sin(a) * r - 3); stage.add(l); }
   const cl = []; for (let i = 0; i < 7; i++) { const c = new TH.Mesh(new TH.SphereGeometry(3, 8, 6), mat(0xffffff, { transparent: true, opacity: 0.9 })); c.scale.set(2, 0.7, 1); c.position.set(BX - 40 + i * 14, 16 + (i % 3) * 3, -38 - (i % 2) * 8); stage.add(c); cl.push(c); stage.userData.clouds = cl; } }
 // ---------- player + friends ----------
-const me = makeBlip(LEAD.kind, LEAD.color); me.userData.name = LEAD.name; scene.add(me); me.position.set(0, 0, 14);
+let me = makeBlip(LEAD.kind, LEAD.color); me.userData.name = LEAD.name; scene.add(me); me.position.set(0, 0, 14);
 const friends = [], wild = ["Bun", "Sprout", "Slime", "Dodoom", "Golden Blip", "Yeti", "Pegasus", "Cosmora", "Zillara"].filter(k => D.kinds[k]);
 (PETS.length > 1 ? PETS.slice(1).map(p => [p.kind, p.color, p.name]) : wild.map((k, i) => [k, i, k])).forEach(([k, ci, nm]) => { const m = makeBlip(k, ci); const a = rng() * 6.28, r = 8 + rng() * 14; m.position.set(Math.cos(a) * r, 0, Math.sin(a) * r * 0.8 - 2); m.userData.dir = rng() * 6.28; m.userData.t = rng() * 5; m.userData.name = nm; m.userData.kind = k; scene.add(m); friends.push(m); });
 // ---------- input ----------
@@ -405,7 +405,8 @@ function netTick(t, dt) {
   for (const id of Object.keys(net.objs)) if (!net.remote[id] || now - (net.change[id] || 0) > 15000) { a.g.remove(net.objs[id]); delete net.objs[id]; }
   for (const id of ids) { const v = net.remote[id]; if (!v || now - (net.change[id] || 0) > 15000) continue; count++;
     let o = net.objs[id];
-    if (!o) { const kd = D.kinds[v.k] ? v.k : "Blip"; o = makeBlip(kd, v.c | 0); o.position.set(X + Math.max(-23, Math.min(23, v.x)), 0, Math.max(-30, Math.min(11, v.z))); const nm = String(v.n).replace(/[^A-Za-z0-9 ]/g, "").slice(0, 12) || "Blip"; o.add(hubLabel(nm)); o.userData = { le: now - net.born > 1500 ? "" : (v.e || "") }; a.g.add(o); net.objs[id] = o; }
+    if (o && (o.userData.k !== v.k || o.userData.c !== (v.c | 0))) { a.g.remove(o); delete net.objs[id]; o = null; }     // they switched Blips
+    if (!o) { const kd = D.kinds[v.k] ? v.k : "Blip"; o = makeBlip(kd, v.c | 0); o.position.set(X + Math.max(-23, Math.min(23, v.x)), 0, Math.max(-30, Math.min(11, v.z))); const nm = String(v.n).replace(/[^A-Za-z0-9 ]/g, "").slice(0, 12) || "Blip"; o.add(hubLabel(nm)); o.userData = { k: v.k, c: v.c | 0, le: now - net.born > 1500 ? "" : (v.e || "") }; a.g.add(o); net.objs[id] = o; }
     const tx = X + Math.max(-23, Math.min(23, v.x)), tz = Math.max(-30, Math.min(11, v.z)), dx = tx - o.position.x, dz = tz - o.position.z, d = Math.hypot(dx, dz), k = Math.min(1, dt * 8);
     o.position.x += dx * k; o.position.z += dz * k; if (typeof v.r === "number") o.rotation.y += ((v.r - o.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10);
     const mv = d > 0.15; o.position.y = mv ? Math.abs(Math.sin(t * 6)) * 0.2 : 0; animBlip(o, t, mv);
@@ -444,7 +445,13 @@ function hubEnter() { if (!hubDone) { hubGeo(); hubDone = true; } if (hubMine) m
 function hubLeave() { netStop(); if (hubMine) me.remove(hubMine); $("hubTag").style.display = "none"; }
 EMO_NAMES.forEach((nm, i) => { const b = document.createElement("button"); b.style.cssText = "border:0;border-radius:14px;padding:6px 8px;background:rgba(20,12,40,.82);cursor:pointer;line-height:0"; b.setAttribute("aria-label", nm); b.title = nm; const c = emoCanvas(i, 4).cloneNode(); c.getContext("2d").drawImage(emoCanvas(i, 4), 0, 0); c.style.cssText = "width:44px;height:44px;image-rendering:pixelated"; b.appendChild(c);
   b.onclick = () => { if (area && area.hub) { hubEmote(me, i); if (net) { net.e = i + String(net.n++ % 10); net.force = true; } } }; $("emo").appendChild(b); });
-function hubUI() { const inHub = !!(area && area.hub), vis = mode === "town" && !area && !inLab ? "block" : "none"; if ($("hubBtn").style.display !== vis) $("hubBtn").style.display = vis; const ev = inHub && mode === "town" ? "flex" : "none"; if ($("emo").style.display !== ev) $("emo").style.display = ev; const cv = CHAT_ON && inHub && mode === "town" ? "block" : "none"; if ($("chat").style.display !== cv) $("chat").style.display = cv; for (const id of ["enc", "editBtn"]) { const el = $(id); if (el) { const v = inHub ? "none" : ""; if (el.style.display !== v) el.style.display = v; } }
+// ---- switch which of your Blips you play as in the Hub ----
+const swapBtn = document.createElement("button"); swapBtn.id = "swapBtn"; swapBtn.style.cssText = "position:fixed;right:12px;top:94px;background:#7a4ad8;color:#fff;border:0;border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px;box-shadow:0 3px 0 #4f2c9a;cursor:pointer;display:none;z-index:6"; swapBtn.textContent = "Change Blip"; document.body.appendChild(swapBtn);
+swapBtn.onclick = () => { if (!(area && area.hub) || PETS.length < 2) return; const i = PETS.indexOf(LEAD), p = PETS[(i + 1) % PETS.length], old = me;
+  if (hubMine) old.remove(hubMine); const m = makeBlip(p.kind, p.color); m.userData.name = p.name; m.position.copy(old.position); m.rotation.y = old.rotation.y; scene.remove(old); scene.add(m); me = m; LEAD = p;
+  if (net) { const kd = D.kinds[p.kind] ? p.kind : "Blip"; net.name = kd.slice(0, 9) + " " + (net.name.match(/\d+$/) || ["00"])[0]; net.force = true; }
+  hubMine = hubLabel(net ? net.name : p.name); me.add(hubMine); toast(`You are ${p.name} the ${p.kind} now!`); };
+function hubUI() { const inHub = !!(area && area.hub), vis = mode === "town" && !area && !inLab ? "block" : "none"; if ($("hubBtn").style.display !== vis) $("hubBtn").style.display = vis; { const sv = inHub && mode === "town" && PETS.length > 1 ? "block" : "none"; if (swapBtn.style.display !== sv) swapBtn.style.display = sv; } const ev = inHub && mode === "town" ? "flex" : "none"; if ($("emo").style.display !== ev) $("emo").style.display = ev; const cv = CHAT_ON && inHub && mode === "town" ? "block" : "none"; if ($("chat").style.display !== cv) $("chat").style.display = cv; for (const id of ["enc", "editBtn"]) { const el = $(id); if (el) { const v = inHub ? "none" : ""; if (el.style.display !== v) el.style.display = v; } }
   if (mode !== "town" && $("hubTag").style.display !== "none") $("hubTag").style.visibility = "hidden"; else $("hubTag").style.visibility = "visible"; }
 $("hubBtn").onclick = () => { if (mode === "town" && !area && !inLab) { if (!hubDone) { hubGeo(); hubDone = true; } enterArea(HUB); } };
 function enterArea(a) { area = a; inLab = false; townObjs.forEach(o => o.visible = false); friends.forEach(f => f.visible = false); a.g.visible = true; scene.background = new TH.Color(a.bg); scene.fog.color.set(a.bg); me.position.set(a.ox, 0, 7); cam.position.set(a.ox, 8.5, 18); labCool = 1.5; encCool = 3; toast(`${a.icon} ${a.name}`); }

@@ -305,7 +305,7 @@ function hubLabel(txt) { const c = document.createElement("canvas"); c.width = 2
 function hubEmote(m, emo) { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.font = "44px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(emo, 32, 36);
   const sp = new TH.Sprite(new TH.SpriteMaterial({ map: new TH.CanvasTexture(c), transparent: true, fog: false })); sp.scale.set(1.6, 1.6, 1); sp.position.set(0, 3.9, 0); m.add(sp); HUB.fx.push({ sp, m, t: 0 }); }
 // ---- live players (Firebase Realtime Database over plain HTTPS: no library). Falls back to the pretend players if it can't connect ----
-const HUB_DB = "https://blipvilleservers-default-rtdb.firebaseio.com", HUB_EMO = ["👋", "💜", "✨", "😂"];
+const HUB_MAX = 10, HUB_DB = "https://blipvilleservers-default-rtdb.firebaseio.com", HUB_EMO = ["👋", "💜", "✨", "😂"];
 let net = null;
 const netTag = () => { const kind = D.kinds[LEAD.kind] ? LEAD.kind : "Blip"; return `${kind.slice(0, 9)} ${String(10 + Math.floor(Math.random() * 90))}`; };       // names are "Bun 42", never free text
 function netApply(path, data, merge) {
@@ -331,6 +331,10 @@ function netTick(t, dt) {
   const a = HUB, X = a.ox, now = performance.now(); if (!net) return false;
   const live = net.ok && net.got; a.bots.forEach(b => { b.visible = !live; });
   if (!live) return false;
+  if (!net.checked) {                                         // a full hub turns new players away (10 at a time)
+    net.checked = true; const others = Object.keys(net.remote).filter(id => id !== net.id && net.remote[id] && typeof net.remote[id].t === "number" && Date.now() - net.remote[id].t < 60000).length;
+    if (others >= HUB_MAX) { toast(`🌐 The Hub is full (${HUB_MAX}/${HUB_MAX}). Try again in a bit!`); leaveArea(); return false; }
+  }
   // send my own spot
   const px = me.position.x - X, pz = me.position.z, moved = Math.hypot(px - net.lx, pz - net.lz) > 0.05 || Math.abs(me.rotation.y - net.lr) > 0.1;
   if (!net.pend && (now - net.last > (moved ? 200 : 4000) || net.force)) {

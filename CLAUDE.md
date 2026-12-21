@@ -14,7 +14,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 ## How we ship (the "quiet ship" pattern)
 1. Work in a git worktree with an ABSOLUTE path. Start from `git fetch origin main && git reset --hard origin/main`.
 2. Real game changes: bump the cache in BOTH places together: `go/sw.js` (`CACHE = "blipville-go-vNNN"`) and every `?v=NNN` in
-   `go/index.html` (currently v189; next is v190).
+   `go/index.html` (currently v190; next is v191).
 3. Check: `node --check go/app.js` and `python3 -m py_compile blip.pyw` (plus `node --check` on any other `go/*.js` you touched).
 4. Regenerate data if `blip.pyw` changed: `python3 tools/export_go_data.py` (needs tkinter; where it is missing, stub tkinter/PIL with
    `unittest.mock.MagicMock` first, then `runpy.run_path`).
@@ -55,7 +55,14 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
   (`{hearts, pets:[{kind,color,name}], merchKinds:[...], custom:[...], ...}`). Putting a kind in `merchKinds` unlocks it.
 - WebGL needs `--use-gl=swiftshader --enable-webgl --ignore-gpu-blocklist`.
 - Hearts gains feed season-pass XP (`passLast`). Anything that gives hearts back (refunds) must set `passLast = save.hearts`.
-- Not yet tested on a real phone: Frontiers, the arcade capsule shop.
+- Tested on real devices: the Frontiers Hub (owner + mom, two devices, Dec 2026: worked). Not yet tested on a phone: the arcade capsule shop, the island prototype.
+
+## Frontiers Hub (live players)
+- `go/frontiers/index.html`: "🌐 Hub" button -> a plaza. Other players come from a Firebase Realtime Database over plain HTTPS
+  (`HUB_DB` in that file; database `blipvilleservers`, path `hub/players/<id>`; entries: n name, k kind, c colour, x/z, r, t, e emote).
+  Names are shown as "Bun 42" (no free text). If the database can't be reached it shows pretend players.
+- The database rules are set in the Firebase console (Rules tab), not in this repo: only `hub/players` is readable/writable, strict fields. Keep them tight.
+  The database address is public by design; never put the owner's login in the repo.
 
 ## Gotchas we hit
 - A folder named `go/3d/` broke the Pages deploy ("No artifacts named github-pages were found"). Frontiers lives in `go/frontiers/`.
@@ -63,16 +70,20 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - Containers are ephemeral: worktrees, scratch files and anything gitignored (`tools/private/`) vanish. The MetalBlip villain art and its
   import code were lost this way and the old Frontiers source too. Commit things worth keeping.
 
-## Where we are (2026-12-18)
-- Site is open (maintenance off). Pirate Pass ended Dec 15; the RELOAD Pass started Dec 16.
-- Done and live recently: passives for every Blip (web), Blipshop/community Blips, creator 2x-encounters button, Blipmaker's
-  "i told you we needed more blips." line, sell-a-custom-Blip button.
-- Parked: **Frontiers** ("Blipville: New Frontiers", 3D spin-off at `go/frontiers/index.html`, live but unlinked). Ideas for it: restart small and
-  carefully, "toys to life" figures that swap who you play as.
-- Scrapped: Amir (fennec prince Blip), Roblox edition, capsule shop for now.
-- Later / Chapter 2: the MetalBlip rival and army ("leave it till we get there"); art was lost, redo from the grid in `docs/` if/when it comes back.
-- Open items: Apex unlock method, Splice cost/ingredients, Chimerix passive, robo build costs, lab unlock, RELOAD teaser date, Oxycrab forms 2-3 art,
-  dashboard artifact refresh, "The big b" test announcement still live, desktop catch-up (no type passives, no 2x encounters, no lab).
+## Where we are (2026-12-21)
+- Site is open (maintenance off). RELOAD Pass runs to Jan 14. Cache v190.
+- Live: sell-a-custom-Blip button, the Steel Crew pre-launch code (secret code box; saves the three "Dark" skins for Steel Wolf,
+  Steel Hammerhead and Steel Alligator; they unlock when those Blips exist; only the hash is in `go/app.js`), the Frontiers Hub (live players).
+- **Steel Crew** (dev, branch `steel-dev`, NOT live): crew = Blips that share ONE mechanic (replaces rarity tiers). Steel Crew passive "Hardened"
+  (first hit each fight does 8 less). Steel Wolf, Steel Hammerhead, Steel Alligator built, plus code-only "Dark" skins. Unlock = find soul orbs on the
+  **Floating Island** (drawn scene `go/island.png`, tappable search spots) and wake the statues (each statue has its own requirement; flying Blip needed to get
+  there; requirements and the ride are placeholders). Plan and open questions: `docs/island-plan.md`.
+- **Ancient Crew** (not built): passive "Relic Power" (+5% damage per turn in the fight, up to +25%); the owner has 5 Blips for it.
+- Frontiers ("Blipville: New Frontiers", `go/frontiers/index.html`, live but unlinked): playtest planned May 17, 2027. Announcement + teaser are up.
+- Scrapped: Amir, Roblox edition, capsule shop for now (`capsule-dev`).
+- Later / Chapter 2: the MetalBlip rival and army ("leave it till we get there").
+- Open items: dev page cannot be rebuilt until the owner supplies the dev password, Steel Crew release plan, Apex unlock method, Splice cost/ingredients,
+  Chimerix passive, robo build costs, lab unlock, Oxycrab forms 2-3 art, "The big b" test announcement still live, desktop catch-up.
 
 ## How the owner likes to work
 - Short, plain answers. Ask only when it really changes the result; otherwise pick a sensible default and say so.

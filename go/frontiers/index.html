@@ -139,10 +139,11 @@ function makeBlip(kind, idx, o) {
   const cx = (W - 1) / 2 + (k.dx || 0) * 0;
   for (const [kk, c] of vox) { const [vx, vy, vz] = kk.split(",").map(Number); for (const [nrm, quad] of FACES) { if (vox.has(key(vx + nrm[0], vy - nrm[1], vz + nrm[2]))) continue; const base = pos.length / 3; for (const q of quad) { pos.push((vx + q[0] - cx - 0.5) * CS, (H - vy - 1 + q[1] + (feetRow ? 0 : 0)) * CS + (feetRow ? CS : 0), (vz + q[2]) * CS); nor.push(nrm[0], nrm[1], nrm[2]); colr.push(c.r, c.g, c.b); } idxs.push(base, base + 1, base + 2, base, base + 2, base + 3); } }
   const geo = new TH.BufferGeometry(); geo.setAttribute("position", new TH.Float32BufferAttribute(pos, 3)); geo.setAttribute("normal", new TH.Float32BufferAttribute(nor, 3)); geo.setAttribute("color", new TH.Float32BufferAttribute(colr, 3)); geo.setIndex(idxs);
-  const body = new TH.Mesh(geo, new TH.MeshLambertMaterial({ vertexColors: true })); body.castShadow = true; body.receiveShadow = false;
-  const g = new TH.Group(); g.add(body); g.userData.anim = { ears: [], body }; return g;
+  const body = new TH.Mesh(geo, new TH.MeshLambertMaterial(k.ghost ? { vertexColors: true, transparent: true, opacity: 0.8, emissive: new TH.Color(pal.b), emissiveIntensity: 0.3 } : { vertexColors: true })); body.castShadow = !k.ghost; body.receiveShadow = false;   // ghosts are see-through and glow a little
+  const g = new TH.Group(); g.add(body); g.userData.anim = { ears: [], body, hover: k.move === "float" || !!k.ghost }; return g;
 }
-function animBlip(g, t, moving) { const a = g.userData.anim; if (!a) return; for (const [e, sx, tilt] of a.ears) e.rotation.z = -sx * (tilt + 0.1 * Math.sin(t * (moving ? 10 : 2) + sx)); if (a.wing) for (const [w, sx] of a.wing) w.rotation.z = sx * (0.4 + 0.35 * Math.sin(t * (moving ? 12 : 3))); if (a.star) { a.star.rotation.y = t * 2; a.star.position.y = 2.25 + Math.sin(t * 3) * 0.06; } a.body.scale.y = (a.body.userData.sy || (a.body.userData.sy = a.body.scale.y)) * (1 + 0.04 * Math.sin(t * (moving ? 10 : 2.4))); }
+function animBlip(g, t, moving) { const a = g.userData.anim; if (!a) return; if (a.hover && a.body) a.body.position.y = 0.32 + 0.1 * Math.sin(t * 2.4 + g.id);   // floaty Blips hover and bob
+  for (const [e, sx, tilt] of a.ears) e.rotation.z = -sx * (tilt + 0.1 * Math.sin(t * (moving ? 10 : 2) + sx)); if (a.wing) for (const [w, sx] of a.wing) w.rotation.z = sx * (0.4 + 0.35 * Math.sin(t * (moving ? 12 : 3))); if (a.star) { a.star.rotation.y = t * 2; a.star.position.y = 2.25 + Math.sin(t * 3) * 0.06; } a.body.scale.y = (a.body.userData.sy || (a.body.userData.sy = a.body.scale.y)) * (1 + 0.04 * Math.sin(t * (moving ? 10 : 2.4))); }
 // ---------- town ----------
 const gnd = new TH.Mesh(new TH.PlaneGeometry(200, 200), new TH.MeshLambertMaterial({ map: T.grass })); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true; scene.add(gnd);
 // ---------- the editable world (houses, trees, paths, grass... all data-driven) ----------

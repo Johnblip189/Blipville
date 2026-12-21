@@ -400,7 +400,7 @@ function netTick(t, dt) {
   return true;
 }
 // ---- playtest chat (only on links ending in ?playtest). Short messages, a small word filter, gone after ~10 minutes. ----
-const CHAT_ON = /[?&]playtest\b/.test(location.search), BADW = /(fuck|shit|bitch|cunt|dick|cock|pussy|nigg|fag|slut|whore|rape|nazi|porn|sex)/gi;
+const CHAT_ON = true, BADW = /(fuck|shit|bitch|cunt|dick|cock|pussy|nigg|fag|slut|whore|rape|nazi|porn|sex)/gi;
 const chatClean = t => String(t).replace(/[^\x20-\x7E]/g, "").replace(BADW, m => "*".repeat(m.length)).slice(0, 80);
 function chatShow(n, m, mine) { const log = $("chatLog"), d = document.createElement("div"); d.style.cssText = "background:rgba(20,12,40,.82);color:#fff;border-radius:10px;padding:4px 9px;width:fit-content;max-width:100%;word-break:break-word;transition:opacity 1s"; d.innerHTML = `<span style="color:${mine ? "#ffd23a" : "#9ad8ff"}"></span>: <span></span>`; d.children[0].textContent = chatClean(n).slice(0, 12); d.children[1].textContent = chatClean(m); log.appendChild(d); while (log.children.length > 6) log.removeChild(log.firstChild); setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 1100); }, 25000); }
 function chatStart() {

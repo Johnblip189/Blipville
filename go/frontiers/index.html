@@ -421,6 +421,7 @@ function hubTick(t, dt) {
   const a = HUB, X = a.ox;
   a.fount.material.opacity = 0.82 + 0.1 * Math.sin(t * 2);
   const live = netTick(t, dt);
+  if (!live) { const why = !net ? "not started" : net.dead ? "can't reach the server" : !net.room ? "finding a room..." : !net.ok ? "connecting to room " + net.room + "..." : "waiting for the room...", txt = `🌐 The Hub · ${a.bots.length + 1} here<br><small style="opacity:.75;font-weight:600">demo: the other players are pretend (${why})</small>`; if (a.lastWhy !== txt) { a.lastWhy = txt; $("hubTag").innerHTML = txt; } }
   if (!live) a.bots.forEach((m, i) => { const u = m.userData; u.wait -= dt; u.emo -= dt;
     if (u.wait <= 0 && !u.moving) { u.tx = X + (rng() - 0.5) * 44; u.tz = -28 + rng() * 34; if (a.obs.some(o => Math.hypot(u.tx - o.x, u.tz - o.z) < o.r + 1)) { u.wait = 0.2; } else u.moving = true; }
     if (u.moving) { const dx = u.tx - m.position.x, dz = u.tz - m.position.z, d = Math.hypot(dx, dz); if (d < 0.3) { u.moving = false; u.wait = 1.5 + rng() * 5; } else { const sp = 2.4 * dt, nx = m.position.x + dx / d * sp, nz = m.position.z + dz / d * sp; if (a.obs.some(o => Math.hypot(nx - o.x, nz - o.z) < o.r + 0.6)) { u.moving = false; u.wait = 0.3; } else { m.position.x = nx; m.position.z = nz; m.rotation.y += ((Math.atan2(dx, dz) - m.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10); } } }

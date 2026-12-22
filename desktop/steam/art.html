@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>Steam art (open with ?m=grid|wide|hero|logo)</title>
+<style>
+html,body{margin:0;overflow:hidden;background:transparent}
+#s{position:relative;overflow:hidden;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff}
+#bg{position:absolute;inset:0;background:url(_bg.png) center/cover;filter:saturate(1.15)}
+#sh{position:absolute;inset:0}
+.t{position:absolute;left:0;right:0;text-align:center;font-weight:900;letter-spacing:.02em;text-shadow:0 4px 0 #3a1a6e,0 -3px 0 #3a1a6e,3px 0 0 #3a1a6e,-3px 0 0 #3a1a6e,3px 3px 0 #3a1a6e,-3px 3px 0 #3a1a6e,3px -3px 0 #3a1a6e,-3px -3px 0 #3a1a6e,0 10px 18px rgba(0,0,0,.5)}
+.t b{color:#ffd23a}.t small{display:block;font-size:.42em;color:#fff;letter-spacing:.18em;margin-top:.1em}
+.row{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:flex-end}
+.row canvas{image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.st{position:absolute;color:#ffd23a;text-shadow:0 0 10px #ffd23a;font-size:40px}
+</style>
+<div id="s"><div id="bg"></div><div id="sh"></div></div>
+<script src="../../go/data.js"></script><script src="../../frontiers/steel.js"></script>
+<script>
+const D=BLIP_DATA,K=D.kinds,m=new URLSearchParams(location.search).get("m")||"wide";
+const SZ={grid:[600,900],wide:[920,430],hero:[1920,620],logo:[1280,720]}[m];
+const s=document.getElementById("s");s.style.width=SZ[0]+"px";s.style.height=SZ[1]+"px";
+function pxColor(pal,ch){if(pal[ch])return pal[ch];const lo=ch.toLowerCase();if(ch==="*")return pal.b||pal.o;return ch!==lo&&pal[lo]?pal[lo]:pal.o}
+function blip(kind,scale,ci){const k=K[kind],cols=k.colors,pal=Object.assign({},cols[(ci==null?(k.default||0):ci)%cols.length],k.extra||{});
+ const cv=document.createElement("canvas");cv.width=16;cv.height=13;cv.style.width=16*scale+"px";cv.style.height=13*scale+"px";const x=cv.getContext("2d");
+ const put=(px,py,c)=>{if(px<0||px>15||py<0||py>12)return;x.fillStyle=c;x.fillRect(px,py,1,1)};
+ (pal.art||k.body).forEach((row,y)=>[...row].forEach((ch,px)=>{if(ch!==".")put(px,y,pxColor(pal,ch))}));
+ if(k.feet)[...k.feet.stand].forEach((ch,px)=>{if(ch!==".")put(px+(k.dx||0),12,pal.f||pal.o)});
+ if(!k.noeyes){const e=pal.e||"#000",dy=(k.eyes||5)-5,dx=k.dx||0,p2=(px,py,c)=>put(px+dx,py+dy,c),lum=.299*parseInt(e.slice(1,3),16)+.587*parseInt(e.slice(3,5),16)+.114*parseInt(e.slice(5,7),16),sh=lum>150?pal.o:"#fff";
+  if(k.xeyes){for(const ex of [4,9])for(const[a,b]of[[0,0],[2,0],[1,1],[0,2],[2,2]])p2(ex+a,4+b,e)}else for(const ex of [4,10]){for(let a=0;a<2;a++)for(let b=0;b<2;b++)p2(ex+a,5+b,e);p2(ex,5,sh)}
+  if(k.mouth){p2(7,9,e);p2(8,9,e)}}
+ return cv}
+function row(top,kinds,scale){const r=document.createElement("div");r.className="row";r.style.top=top+"px";r.style.gap=scale*2+"px";for(const[k,sc]of kinds)r.appendChild(blip(k,scale*(sc||1)));s.appendChild(r)}
+function title(top,size,sub){const t=document.createElement("div");t.className="t";t.style.top=top+"px";t.style.fontSize=size+"px";t.innerHTML="<span>Blipville</span><br><b>New Frontiers</b>"+(sub?"<small>"+sub+"</small>":"");s.appendChild(t)}
+function star(x,y,sz){const e=document.createElement("div");e.className="st";e.textContent="✦";e.style.left=x+"px";e.style.top=y+"px";e.style.fontSize=sz+"px";s.appendChild(e)}
+if(m==="logo"){document.getElementById("bg").style.display="none";title(130,150);}
+if(m==="hero"){title(30,138);row(440,[["Bun"],["Zillara",1.3],["Sparkling Bun"],["Steel Wolf",1.2],["Fuzz"]],9);star(300,150,46);star(1560,120,60);star(1700,330,38)}
+if(m==="wide"){title(28,100);row(285,[["Bun"],["Steel Wolf",1.15],["Zillara",1.2],["Sparkling Bun"],["Boo"]],5);star(60,60,40);star(840,50,48)}
+if(m==="grid"){title(40,104,"A 3D Blip adventure");row(530,[["Zillara",1.1]],17);row(790,[["Bun"],["Sparkling Bun"],["Steel Wolf",1.15]],6);star(70,420,56);star(500,330,44);star(480,640,36)}
+</script>

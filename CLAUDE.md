@@ -27,6 +27,9 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 7. Commit trailers: `Co-Authored-By: Claude ... <noreply@anthropic.com>` and the `Claude-Session:` link. No model names in commits.
    Do not open pull requests unless the owner asks.
 
+## Discord
+- Server invite is in README. `.github/workflows/discord.yml` posts new `RELEASE_NOTES.md` lines to a Discord webhook when they land on main (`tools/discord_post.py`; `DRY_RUN=1` to test; lines mentioning Frontiers / Steel Crew / Floating Island are never posted). The webhook URL is the GitHub repo secret `DISCORD_WEBHOOK_URL` (never in the repo; without it the job skips). Hand-written posts: Actions tab > Post to Discord > Run workflow.
+
 ## Dev-only features ("ship it" rule)
 - New or risky features go on a dev branch and stay OFF `main` until the owner says **"ship it"**. Dev-gated code can still sit on
   `main` behind `window.__BLIP_DEV` (for example Bliplabs), which only the dev page sets.

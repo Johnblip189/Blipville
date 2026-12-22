@@ -1,0 +1,37 @@
+name: Post to Discord
+
+# Posts new Update-log lines (RELEASE_NOTES.md) to the Blipville Discord when they land on main.
+# Needs the repo secret DISCORD_WEBHOOK_URL (Settings > Secrets and variables > Actions). Without it the job just skips.
+# Hand-written post: Actions tab > "Post to Discord" > Run workflow > type the message.
+on:
+  push:
+    branches: [main]
+    paths: ["RELEASE_NOTES.md"]
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "Message to post (leave empty to post nothing)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Post
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          MSG: ${{ github.event.inputs.message }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            [ -n "$MSG" ] && python3 tools/discord_post.py --text "$MSG" || echo "no message given"
+          else
+            python3 tools/discord_post.py "$BEFORE" "$AFTER"
+          fi

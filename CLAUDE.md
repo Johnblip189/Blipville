@@ -91,7 +91,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - **Steel Crew in Frontiers** (LIVE since 2026-12-22, Frontiers only; the 2D game does not have them): `frontiers/steel.js` adds the 3 Steel Blips to the data, Hardened works in Frontiers battles,
   and a "Floating Island" button in the village opens a sky island: 12 sparkle spots (3 hold soul orbs), 3 stone statues in a temple; each statue has a placeholder requirement
   (Wolf: 2+ Blips, Hammerhead: 50 hearts, Alligator: 5+ Blips). Woken Blips are saved in localStorage `blipville-frontiers-steel`, NOT in the 2D save. Island has no wild Blips.
-- **Desktop app for Frontiers** (`desktop/`, workflow `build-desktop.yml`, 2026-12-22): Electron shell, portable `Blipville-Frontiers.exe` published as release `frontiers-v<version>` (bump `desktop/package.json`).
+- **Desktop app for Frontiers** (`desktop/`, workflow `build-desktop.yml`, 2026-12-22): Electron shell, portable `Blipville-Frontiers.exe` saved as a DRAFT release `frontiers-v<version>` (hidden until the May 17, 2027 playtest: click "Publish release" then; bump `desktop/package.json` for a new one).
   Opens the live site, falls back to a bundled offline copy (`blip://app/`). `--fullscreen` for Steam (add the exe as a Non-Steam Game); `--smoke=DIR` is the CI test. Not code-signed (SmartScreen warning). See `desktop/README.md`.
 - **Ancient Crew** (not built): passive "Relic Power" (+5% damage per turn in the fight, up to +25%); the owner has 5 Blips for it.
 - Frontiers ("Blipville: New Frontiers", `frontiers/index.html`, live but unlinked): playtest planned May 17, 2027. Announcement + teaser are up.

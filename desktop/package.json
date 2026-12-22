@@ -1,0 +1,27 @@
+{
+  "name": "blipville-frontiers",
+  "productName": "Blipville Frontiers",
+  "version": "1.0.0",
+  "description": "Blipville: New Frontiers as a desktop app",
+  "main": "main.js",
+  "author": "Blipville",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "three": "0.128.0"
+  },
+  "build": {
+    "appId": "com.blipville.frontiers",
+    "productName": "Blipville Frontiers",
+    "artifactName": "Blipville-Frontiers.${ext}",
+    "files": ["main.js", "package.json", "web/**/*"],
+    "directories": { "buildResources": "build", "output": "dist" },
+    "win": { "icon": "build/icon.png", "target": ["portable"] },
+    "portable": { "artifactName": "Blipville-Frontiers.exe" }
+  }
+}

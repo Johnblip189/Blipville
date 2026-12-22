@@ -35,14 +35,19 @@ canvas{display:block}#hud{position:fixed;left:12px;top:10px;color:#fff;font-weig
 <div id="codeBox"><div style="margin-bottom:6px">Map code: copy it to save or share, or paste one and press Load.</div><textarea id="codeTxt"></textarea><div style="display:flex;gap:6px;margin-top:8px"><button id="codeLoad">Load</button><button class="grey" id="codeCopy">Copy</button><button class="grey" id="codeClose">Close</button></div><div id="codeMsg" style="margin-top:6px;opacity:.8"></div></div></div>
 <div id="chat" style="position:fixed;left:10px;bottom:70px;width:min(340px,70vw);display:none;z-index:7"><div id="chatLog" style="display:flex;flex-direction:column;gap:3px;margin-bottom:6px;font-size:13px;font-weight:700"></div><div style="display:flex;gap:6px"><input id="chatIn" maxlength="80" placeholder="Say something (playtest chat)" autocomplete="off" style="flex:1;min-width:0;border:0;border-radius:10px;padding:8px 10px;font-size:14px;background:rgba(255,255,255,.92)"><button id="chatGo" style="border:0;border-radius:10px;padding:8px 12px;font-weight:800;background:#6a4ad0;color:#fff;cursor:pointer">Send</button></div></div><div id="flash"></div>
 <script src="../data.js"></script>
+<script src="steel.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const D = window.BLIP_DATA;
 // ---- real Blipville save (only readable when this page is served from the same site as the game) ----
 const SAVE_KEY = "blipville-go-v1";
 const SAVE = (() => { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && Array.isArray(s.pets) && s.pets.length ? s : null; } catch (e) { return null; } })();
+const STEEL_KEY = "blipville-frontiers-steel", STEEL_KINDS = ["Steel Wolf", "Steel Hammerhead", "Steel Alligator"];
+const STEEL = (() => { try { const s = JSON.parse(localStorage.getItem(STEEL_KEY)); if (s && Array.isArray(s.found) && Array.isArray(s.woke)) return s; } catch (e) {} return { found: [], woke: [] }; })();
+const steelSave = () => { try { localStorage.setItem(STEEL_KEY, JSON.stringify(STEEL)); } catch (e) {} };
 const PETS = SAVE ? SAVE.pets.filter(p => p && typeof p.kind === "string").slice(0, 8).map(p => { const kind = D.kinds[p.kind] ? p.kind : (D.kinds[p.kind.split(":")[0]] ? p.kind.split(":")[0] : "Blip"); return { kind, color: p.color | 0, name: p.name || kind }; }) : [];
 ((SAVE && SAVE.merchKinds) || []).forEach(k => { if (D.sparklingOf && D.sparklingOf[k] && D.kinds[k] && !PETS.some(p => p.kind === k)) PETS.push({ kind: k, color: 0, name: k }); });   // ✨ Sparkling Blips you own
+STEEL.woke.forEach(k => { if (D.kinds[k] && !PETS.some(p => p.kind === k)) PETS.push({ kind: k, color: 0, name: k }); });   // Steel Crew you woke on the Floating Island (kept apart from the 2D save)
 let LEAD = PETS[0] || { kind: "Blip", color: 0, name: "Blip" };
 const TH = THREE, $ = id => document.getElementById(id);
 // ---- PS1 look: low-res render, wobbly snapped vertices, 15-bit colour with dither, short fog, no smoothing ----
@@ -510,7 +515,7 @@ swapBtn.onclick = () => { if (!(area && area.hub) || PETS.length < 2) return; co
   if (hubMine) old.remove(hubMine); const m = makeBlip(p.kind, p.color); m.userData.name = p.name; m.position.copy(old.position); m.rotation.y = old.rotation.y; scene.remove(old); scene.add(m); me = m; LEAD = p;
   if (net) { const kd = D.kinds[p.kind] ? p.kind : "Blip"; net.name = kd.slice(0, 9) + " " + (net.name.match(/\d+$/) || ["00"])[0]; net.force = true; }
   goal("swap"); ptGrant(LEAD.kind); hubMine = hubLabel(net ? net.name : p.name); me.add(hubMine); toast(`You are ${p.name} the ${p.kind} now!`); };
-function hubUI() { const inHub = !!(area && area.hub); { const gv = inHub && mode === "town" && !goalHide ? "block" : "none"; if (goalCard.style.display !== gv) goalCard.style.display = gv; if (inHub && Math.hypot(me.position.x - HUB.ox, me.position.z - 7) > 4) goalMoved = true; if (inHub && net && goalMoved && !goalDone.meet) for (const o of Object.values(net.objs)) if (Math.hypot(o.position.x - me.position.x, o.position.z - me.position.z) < 2.5) { goal("meet"); break; } } const vis = mode === "town" && !area && !inLab ? "block" : "none"; if ($("hubBtn").style.display !== vis) $("hubBtn").style.display = vis; { const sv = inHub && mode === "town" && PETS.length > 1 ? "block" : "none"; if (swapBtn.style.display !== sv) swapBtn.style.display = sv; } const ev = inHub && mode === "town" ? "flex" : "none"; if ($("emo").style.display !== ev) $("emo").style.display = ev; const cv = CHAT_ON && inHub && mode === "town" ? "block" : "none"; if ($("chat").style.display !== cv) $("chat").style.display = cv; for (const id of ["enc", "editBtn"]) { const el = $(id); if (el) { const v = inHub ? "none" : ""; if (el.style.display !== v) el.style.display = v; } }
+function hubUI() { const inHub = !!(area && area.hub); { const gv = inHub && mode === "town" && !goalHide ? "block" : "none"; if (goalCard.style.display !== gv) goalCard.style.display = gv; if (inHub && Math.hypot(me.position.x - HUB.ox, me.position.z - 7) > 4) goalMoved = true; if (inHub && net && goalMoved && !goalDone.meet) for (const o of Object.values(net.objs)) if (Math.hypot(o.position.x - me.position.x, o.position.z - me.position.z) < 2.5) { goal("meet"); break; } } const vis = mode === "town" && !area && !inLab ? "block" : "none"; if ($("hubBtn").style.display !== vis) $("hubBtn").style.display = vis; if (isleBtn.style.display !== vis) isleBtn.style.display = vis; { const sv = inHub && mode === "town" && PETS.length > 1 ? "block" : "none"; if (swapBtn.style.display !== sv) swapBtn.style.display = sv; } const ev = inHub && mode === "town" ? "flex" : "none"; if ($("emo").style.display !== ev) $("emo").style.display = ev; const cv = CHAT_ON && inHub && mode === "town" ? "block" : "none"; if ($("chat").style.display !== cv) $("chat").style.display = cv; for (const id of ["enc", "editBtn"]) { const el = $(id); if (el) { const v = inHub ? "none" : ""; if (el.style.display !== v) el.style.display = v; } }
   if (mode !== "town" && $("hubTag").style.display !== "none") $("hubTag").style.visibility = "hidden"; else $("hubTag").style.visibility = "visible"; }
 $("hubBtn").onclick = () => { if (mode === "town" && !area && !inLab) { if (!hubDone) { hubGeo(); hubDone = true; } enterArea(HUB); } };
 function enterArea(a) { area = a; inLab = false; townObjs.forEach(o => o.visible = false); friends.forEach(f => f.visible = false); a.g.visible = true; scene.background = new TH.Color(a.bg); scene.fog.color.set(a.bg); me.position.set(a.ox, 0, 7); cam.position.set(a.ox, 8.5, 18); labCool = 1.5; encCool = 3; toast(`${a.icon} ${a.name}`); }
@@ -521,6 +526,48 @@ const veil = (() => { const v = document.createElement("div"); v.style.cssText =
   return txt => { clearTimeout(t); v.textContent = txt; v.style.transition = "none"; v.style.opacity = "1"; void v.offsetWidth; t = setTimeout(() => { v.style.transition = "opacity .6s"; v.style.opacity = "0"; }, 450); }; })();
 enterArea = function (a) { veil(a.name); _enterArea(a); if (a.hub) hubEnter(); };
 leaveArea = function () { const a = area; veil("Back to Blipville"); _leaveArea(); if (a && a.hub) hubLeave(); };
+// ---------- Steel Crew + the Floating Island (dev) ----------
+// Find soul orbs on the island, then wake the statues. Each statue has its own requirement (placeholders). Woken Blips are saved
+// in their own key (STEEL_KEY), not in the 2D save, because the 2D game does not know the Steel Crew yet.
+const ISLE = { id: "isle", isle: true, name: "Floating Island", icon: "☁️", ox: 3500, bg: 0x9fd8ff, zMin: -24, zLim: -22.5, bx: 19, out: { x: 0, z: 14 }, wild: [], g: new TH.Group(), obs: [], anim: [] };
+const SPOTS = [[-14, 4], [-9, -2], [-15, -8], [-5, -6], [4, -1], [11, 3], [14, -6], [8, -9], [-2, -12], [-12, -14], [13, -14], [1, 5]], ORBS = [2, 7, 9];
+const STATUES = [{ x: -8, kind: STEEL_KINDS[0], need: "needs 2 or more Blips in your party", ok: () => PETS.filter(p => !STEEL_KINDS.includes(p.kind)).length >= 2 },
+  { x: 0, kind: STEEL_KINDS[1], need: "costs 50 hearts", ok: () => hearts >= 50, pay: () => setHearts(-50) },
+  { x: 8, kind: STEEL_KINDS[2], need: "needs 5 or more Blips in your party", ok: () => PETS.filter(p => !STEEL_KINDS.includes(p.kind)).length >= 5 }];
+let isleDone = false, isleSpots = [], isleStat = [], isleClouds = [], isleNear = -1;
+const orbsFree = () => STEEL.found.filter(i => ORBS.includes(i)).length - STEEL.woke.length;
+const statueModel = (st, awake) => { const m = makeBlip(st.kind, 0); if (!awake) m.traverse(o => { if (o.isMesh) o.material = mat(0x8b909c); }); m.scale.setScalar(1.4); m.position.set(ISLE.ox + st.x, 1.3, -19); m.rotation.y = 0; ISLE.g.add(m); return m; };
+function isleGeo() {
+  const a = ISLE, g = a.g, X = a.ox; g.visible = false; scene.add(g);
+  const bx = (w, h, d, c, x, y, z, o, m) => box(w, h, d, c, X + x, y, z, o, m, g), ob = (x, z, r) => a.obs.push({ x: X + x, z, r });
+  bx(44, 1.2, 40, 0x6cc070, 0, -0.6, -7); bx(5, 0.05, 24, 0xe8dcc0, 0, 0.03, 0);
+  for (let j = 0; j < 5; j++) bx(40 - j * 7, 3, 36 - j * 6.5, j % 2 ? 0x6a4a2c : 0x7a5a3a, 0, -2.7 - j * 2.7, -7);
+  bx(4, 0.06, 3, 0xffffff, 0, 0.05, 10.2, { emissive: new TH.Color(0xffe08a), emissiveIntensity: 0.6 }); a.exitGlow = g.children[g.children.length - 1];
+  bx(0.9, 4, 0.9, 0xffffff, -2.6, 2, 11.5, null, T.stone); bx(0.9, 4, 0.9, 0xffffff, 2.6, 2, 11.5, null, T.stone); bx(6.2, 0.9, 0.9, 0xffffff, 0, 4.2, 11.5, null, T.stone); ob(-2.6, 11.5, 0.9); ob(2.6, 11.5, 0.9);
+  // the temple: a stone floor, a roof on columns, and three pedestals
+  bx(34, 0.5, 9, 0xcfc8d8, 0, 0.25, -19.5, null, T.stone); bx(34, 0.9, 2.2, 0x9a93a8, 0, 7.2, -22.4, null, T.stone);
+  for (const cx of [-15, -4, 4, 15]) { bx(1, 6.6, 1, 0xe6e0f0, cx, 3.8, -22.4, null, T.stone); ob(cx, -22.4, 0.8); }
+  STATUES.forEach(st => { bx(2.2, 0.8, 2.2, 0xbab4c8, st.x, 0.9, -19, null, T.stone); ob(st.x, -19, 1.5); });
+  for (let i = 0; i < 9; i++) { const tx = (i % 2 ? 1 : -1) * (17 + (i % 3) * 0.8), tz = -14 + i * 2.6, tr = new TH.Mesh(new TH.CylinderGeometry(0.3, 0.45, 2.4, 6), mat(0x7a5230)); tr.position.set(X + tx, 1.2, tz); g.add(tr); const lf = new TH.Mesh(new TH.ConeGeometry(2, 4.2, 6), mat(0x3aa04a)); lf.position.set(X + tx, 4.2, tz); g.add(lf); ob(tx, tz, 0.9); }
+  SPOTS.forEach((p, i) => { const sp = new TH.Mesh(new TH.OctahedronGeometry(0.35, 0), mat(0xffe27a, { emissive: new TH.Color(0xffd23a), emissiveIntensity: 0.9 })); sp.position.set(X + p[0], 0.9, p[1]); g.add(sp); sp.visible = !STEEL.found.includes(i); isleSpots.push(sp); });
+  for (let i = 0; i < 10; i++) { const c = new TH.Group(); for (let k = 0; k < 4; k++) { const b = new TH.Mesh(new TH.SphereGeometry(2 + (k % 2), 8, 6), mat(0xffffff, { transparent: true, opacity: 0.92 })); b.position.set(k * 2.4 - 3, (k % 2) * 0.8, 0); c.add(b); } c.position.set(X + (i % 2 ? 1 : -1) * (30 + (i * 7) % 18), -6 + (i * 5) % 14 - (i % 3) * 5, -4 - i * 4); g.add(c); isleClouds.push(c); }
+  STATUES.forEach(st => isleStat.push(statueModel(st, STEEL.woke.includes(st.kind))));
+}
+function isleWake(i) { const st = STATUES[i]; if (st.pay) st.pay(); STEEL.woke.push(st.kind); steelSave(); PETS.push({ kind: st.kind, color: 0, name: st.kind });
+  ISLE.g.remove(isleStat[i]); isleStat[i] = statueModel(st, true); const m = makeBlip(st.kind, 0); const a = rng() * 6.28, r = 8 + rng() * 10; m.position.set(Math.cos(a) * r, 0, Math.sin(a) * r * 0.8 - 2); m.userData.dir = rng() * 6.28; m.userData.t = rng() * 5; m.userData.name = st.kind; m.userData.kind = st.kind; m.visible = false; scene.add(m); friends.push(m);
+  toast(`🔩 ${st.kind} woke up and joined your party!`); }
+function isleTick(t, dt) {
+  isleSpots.forEach((sp, i) => { if (!sp.visible) return; sp.rotation.y += dt * 2; sp.position.y = 0.9 + Math.sin(t * 2.5 + i) * 0.18; sp.material.emissiveIntensity = 0.7 + 0.3 * Math.sin(t * 4 + i);
+    if (Math.hypot(me.position.x - sp.position.x, me.position.z - sp.position.z) < 1.4) { sp.visible = false; STEEL.found.push(i); steelSave(); toast(ORBS.includes(i) ? `🔮 A soul orb! (${STEEL.found.filter(j => ORBS.includes(j)).length} of 3)` : "…just dust and a feather. Keep looking!"); } });
+  isleClouds.forEach((c, i) => { c.position.x += dt * (0.3 + (i % 3) * 0.15); if (c.position.x > ISLE.ox + 60) c.position.x = ISLE.ox - 60; });
+  isleStat.forEach((m, i) => { if (STEEL.woke.includes(STATUES[i].kind)) m.position.y = 1.3 + Math.abs(Math.sin(t * 2 + i)) * 0.25; });
+  let near = -1; STATUES.forEach((st, i) => { if (Math.hypot(me.position.x - (ISLE.ox + st.x), me.position.z + 19) < 2.8) near = i; });
+  if (near !== isleNear) { isleNear = near; if (near >= 0) { const st = STATUES[near]; if (STEEL.woke.includes(st.kind)) toast(`${st.kind} is awake. 🔩 Hardened: the first hit each fight does 8 less.`);
+    else if (orbsFree() <= 0) toast("A cold stone statue. It needs a soul orb. Search the island! ✨");
+    else if (!st.ok()) toast(`The orb glows, but this statue ${st.need}.`); else isleWake(near); } }
+}
+const isleBtn = document.createElement("button"); isleBtn.id = "isleBtn"; isleBtn.style.cssText = "position:fixed;right:12px;top:136px;background:#5a7ae0;color:#fff;border:0;border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px;box-shadow:0 3px 0 #3a54a8;cursor:pointer;display:none;z-index:6"; isleBtn.textContent = "☁️ Floating Island"; document.body.appendChild(isleBtn);
+isleBtn.onclick = () => { if (mode === "town" && !area && !inLab) { if (!isleDone) { isleGeo(); isleDone = true; } enterArea(ISLE); } };
 function updateArea(t, dt) {
   const a = area, bx = a.bx || 23; me.position.x = Math.max(a.ox - bx, Math.min(a.ox + bx, me.position.x)); me.position.z = Math.max(a.zLim != null ? a.zLim : a.zMin, Math.min(11, me.position.z));   // the cave walls are rocks: stay in front of them
   for (const o of a.obs) { const dx = me.position.x - o.x, dz = me.position.z - o.z, d = Math.hypot(dx, dz), R = o.r + 0.7; if (d < R && d > 0.001) { me.position.x = o.x + dx / d * R; me.position.z = o.z + dz / d * R; } }
@@ -560,7 +607,8 @@ async function useMove(att, def, m, isPlayer) {
   if (m.heal) { const g = Math.round(att.max * m.heal); att.hp = Math.min(att.max, att.hp + g); att.snack = true; say(`${att.name} had a snack! 🍪`, 1100); floatDmg(att.mesh, "+" + g, "#9ad8a8"); for (let i = 0; i < 20; i++) { att.mesh.position.y = Math.abs(Math.sin(i / 3)) * 0.5; await wait(24); } att.mesh.position.y = 0; }
   else { say(`${att.name} used <span style="color:#ffd23a">${m.name}</span>!`, 1200); await wait(350); const s = await lunge(att.mesh, def.mesh); await wait(40);
     if (Math.random() > m.acc) { say("…but it missed!", 900); floatDmg(def.mesh, "miss", "#ffffff"); await back(att.mesh, s); await wait(500); return; }
-    const mu = mult(m.type, def.st), crit = Math.random() < 0.1, dmg = Math.max(1, Math.round(att.atk * m.power * (0.9 + Math.random() * 0.2) * mu * (crit ? 1.5 : 1)));
+    let mu = mult(m.type, def.st), crit = Math.random() < 0.1, dmg = Math.max(1, Math.round(att.atk * m.power * (0.9 + Math.random() * 0.2) * mu * (crit ? 1.5 : 1)));
+    if (def.st.passive === "hardened" && !def.hardUsed) { def.hardUsed = true; dmg = Math.max(1, dmg - 8); floatDmg(def.mesh, "🔩 Hardened", "#9ab8d8"); }   // Steel Crew: the first hit each fight does 8 less
     def.hp = Math.max(0, def.hp - dmg); flash(mu > 1 ? "rgba(255,230,120,.6)" : "rgba(255,255,255,.4)", 260); const px0 = def.mesh.position.x; for (let i = 0; i < 14; i++) { def.mesh.position.x = px0 + Math.sin(i * 2.4) * 0.35 * (1 - i / 14); def.mesh.visible = i % 4 < 3 || def.hp > 0; await wait(22); } def.mesh.position.x = px0; def.mesh.visible = true;
     floatDmg(def.mesh, "-" + dmg, crit ? "#ffd23a" : "#ff5a7a"); if (mu > 1 || mu < 1 || crit) say(crit ? "Critical hit!" : mu > 1 ? "It's super effective!" : "Not very effective…", 1000); await back(att.mesh, s); }
   fillBox($("pBox"), B.pf); fillBox($("eBox"), B.ef); await wait(500);
@@ -608,7 +656,7 @@ function tickRoamers(t, dt) {
     m.position.y = Math.abs(Math.sin(t * 5 + i)) * (r.go ? 0.22 : 0.04); animBlip(m, t, r.go);
     if (dh < 1.7 && encCool < 0) { roamers.splice(roamers.indexOf(r), 1); scene.remove(m); startEncounter(r.kind); return; } } }
 $("enc").onclick = () => { if (mode === "town" && !inLab) startEncounter(); };
-window.__nf = { roamers, spawnRoamer, battle: () => B, PETS, hubNet: () => net, setLook: x => { lookT = x; }, setTod: x => { tod = x; }, tod: () => tod, mk: makeBlip, scene, enterArea: i => enterArea(AREAS[i]), area: () => area && area.id, edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, hearts: () => hearts, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };
+window.__nf = { isle: () => ISLE, STEEL, enterIsle: () => isleBtn.onclick(), meNow: () => me, roamers, spawnRoamer, battle: () => B, PETS, hubNet: () => net, setLook: x => { lookT = x; }, setTod: x => { tod = x; }, tod: () => tod, mk: makeBlip, scene, enterArea: i => enterArea(AREAS[i]), area: () => area && area.id, edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, hearts: () => hearts, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };
 // solid things: walls, houses, fences, trees, rocks and lamps push the player back out
 function collide(p) { const R = 0.7;
   for (const it of items) { let hx = 0, hz = 0, cr = 0; const sc = it.s || 1;
@@ -722,7 +770,7 @@ function loop() {
     const tn = TUNNELS.find(q => Math.hypot(me.position.x - q.x * 0.97, me.position.z - q.z * (q.z > 20 ? 0.97 : 1)) < 3.2 && (Math.abs(me.position.x) > WALL.x - 0.5 || me.position.z > WALL.zMax - 0.5));
     if (tn && labCool < 0) { const a = AREAS[TUNNELS.indexOf(tn)]; if (a) enterArea(a); } }
   labCool -= dt; encCool -= dt;
-  if (area) { const ar = area; updateArea(t, dt); if (ar.hub) { if (area === ar) hubTick(t, dt); } }
+  if (area) { const ar = area; updateArea(t, dt); if (ar.hub) { if (area === ar) hubTick(t, dt); } else if (ar.isle) { if (area === ar) isleTick(t, dt); } }
   tickRoamers(t, dt);
   look += (lookT - look) * Math.min(1, dt * 8); { const el = EL0 - look * (EL0 - 0.1), offY = 13.9 * Math.sin(el), offZ = 13.9 * Math.cos(el);
     cam.position.x += (me.position.x - cam.position.x) * Math.min(1, dt * 4); cam.position.z += (((inLab || area) ? Math.min(me.position.z + offZ, area ? 17 : 1e9) : Math.min(me.position.z + offZ, 39)) - cam.position.z) * Math.min(1, dt * 4); cam.position.y = offY;

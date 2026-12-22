@@ -84,9 +84,12 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
   (first hit each fight does 8 less). Steel Wolf, Steel Hammerhead, Steel Alligator built, plus code-only "Dark" skins. Unlock = find soul orbs on the
   **Floating Island** (drawn scene `go/island.png`, tappable search spots) and wake the statues (each statue has its own requirement; flying Blip needed to get
   there; requirements and the ride are placeholders). Plan and open questions: `docs/island-plan.md`.
-- **Sparkling** (dev, branch `rare-dev`, NOT live, 2026-12-22): a subspecies of a Blip, its own kind ("Sparkling Bun"), made in `blip.pyw` (`SPARKLING_BASES`, 12 starters; add a name to give a Blip a Sparkling form,
-  then re-run the export). Same type as its base, ~8% stronger, flipped colours + sparkle pixels. Zoo tab "Sparkling ✨" with a buy button (`SPARKLING_COST` 800 hearts, tap twice).
-  In Frontiers a wild Blip is Sparkling about 1 in 20 (`SPARKLING_CHANCE`); beating it adds it to `save.merchKinds` (so the Zoo shows it). Real ship = bump the cache (v193) + `?v=` together. Waits for "ship it".
+- **Sparkling** (LIVE since 2026-12-22, cache v193/v194): a subspecies of a Blip, its own kind ("Sparkling Bun"), made in `blip.pyw` (`SPARKLING_BASES`, 12 starters; add a name to give a Blip a Sparkling form,
+  then re-run the export). Same type as its base, ~8% stronger, flipped colours; the sparkle is an animated effect (2D `sparkleFx`, Frontiers stars), not sprite pixels. Zoo tab "Sparkling ✨" with a buy button (`SPARKLING_COST` 800 hearts, tap twice).
+  In Frontiers a wild Blip is Sparkling about 1 in 20 (`SPARKLING_CHANCE`); beating it adds it to `save.merchKinds` (so the Zoo shows it).
+- **Steel Crew in Frontiers** (LIVE since 2026-12-22, Frontiers only; the 2D game does not have them): `go/frontiers/steel.js` adds the 3 Steel Blips to the data, Hardened works in Frontiers battles,
+  and a "Floating Island" button in the village opens a sky island: 12 sparkle spots (3 hold soul orbs), 3 stone statues in a temple; each statue has a placeholder requirement
+  (Wolf: 2+ Blips, Hammerhead: 50 hearts, Alligator: 5+ Blips). Woken Blips are saved in localStorage `blipville-frontiers-steel`, NOT in the 2D save. Island has no wild Blips.
 - **Ancient Crew** (not built): passive "Relic Power" (+5% damage per turn in the fight, up to +25%); the owner has 5 Blips for it.
 - Frontiers ("Blipville: New Frontiers", `go/frontiers/index.html`, live but unlinked): playtest planned May 17, 2027. Announcement + teaser are up.
 - Scrapped: Amir, Roblox edition, capsule shop for now (`capsule-dev`).

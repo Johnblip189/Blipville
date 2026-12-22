@@ -9444,6 +9444,8 @@ for _b in SPARKLING_BASES:
         _v["lines"] = ["*sparkles quietly*"] + list(_v.get("lines", []))[:4]
         VARIANTS[_n] = _v; SPARKLING_OF[_n] = _b
 SPARKLING_KINDS = list(SPARKLING_OF)
+SPARKLING_COST = 800          # 💖 hearts to buy one in the 2D shop
+SPARKLING_CHANCE = 0.05       # a wild Blip in Frontiers is Sparkling about 1 time in 20
 SECRET_KINDS |= set(SPARKLING_KINDS)                                         # found, not hatched
 TAB_GROUPS.append(("Sparkling ✨", list(SPARKLING_KINDS)))
 MERCH_SALT, MERCH_ROUNDS = b"blipville-merch-v1", 60000

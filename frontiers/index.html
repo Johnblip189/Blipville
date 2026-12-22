@@ -569,6 +569,38 @@ function isleTick(t, dt) {
 }
 const isleBtn = document.createElement("button"); isleBtn.id = "isleBtn"; isleBtn.style.cssText = "position:fixed;right:12px;top:136px;background:#5a7ae0;color:#fff;border:0;border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px;box-shadow:0 3px 0 #3a54a8;cursor:pointer;display:none;z-index:6"; isleBtn.textContent = "☁️ Floating Island"; document.body.appendChild(isleBtn);
 isleBtn.onclick = () => { if (mode === "town" && !area && !inLab) { if (!isleDone) { isleGeo(); isleDone = true; } enterArea(ISLE); } };
+// 🪙 The village well: one coin-toss wish a day for a small prize, and a typed wish (an idea for a Blip or anything) that goes to the team
+const WELL_KEY = "blipville-frontiers-well";
+const wellState = () => { try { return JSON.parse(localStorage.getItem(WELL_KEY)) || {}; } catch (e) { return {}; } };
+const wellPut = o => { try { localStorage.setItem(WELL_KEY, JSON.stringify(o)); } catch (e) {} };
+const wellToday = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+const wellBtn = document.createElement("button"); wellBtn.id = "wellBtn"; wellBtn.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:70px;background:#2f8fd8;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:800;font-size:14px;box-shadow:0 3px 0 #1d5f96;cursor:pointer;display:none;z-index:6"; wellBtn.textContent = "🪙 Make a wish"; document.body.appendChild(wellBtn);
+const wellBox = document.createElement("div"); wellBox.style.cssText = "position:fixed;inset:0;background:rgba(10,8,30,.6);display:none;align-items:center;justify-content:center;z-index:30;font-family:system-ui,sans-serif";
+wellBox.innerHTML = '<div style="background:#1f2547;color:#fff;border-radius:18px;padding:18px;width:min(92vw,380px);box-shadow:0 8px 30px rgba(0,0,0,.5);border:2px solid #5a7ae0"><h3 style="margin:0 0 6px">🪙 The Wishing Well</h3><p id="wellMsg" style="margin:0 0 12px;color:#c9d2ff;font-size:14px">Toss a coin and make a wish!</p><button id="wellToss" style="width:100%;background:#ffd23a;color:#3a2a00;border:0;border-radius:12px;padding:10px;font-weight:800;font-size:15px;cursor:pointer">🪙 Toss a coin (one free wish a day)</button><hr style="border:0;border-top:1px solid #3a4378;margin:14px 0"><p style="margin:0 0 6px;font-size:13px;color:#c9d2ff">✍️ Or wish for something you would like in Blipville (a new Blip, an idea). The team reads every wish.</p><textarea id="wellText" maxlength="120" rows="3" placeholder="I wish for…" style="width:100%;box-sizing:border-box;border-radius:10px;border:0;padding:8px;font:inherit;resize:none"></textarea><button id="wellSend" style="width:100%;margin-top:8px;background:#5a7ae0;color:#fff;border:0;border-radius:12px;padding:10px;font-weight:800;font-size:15px;cursor:pointer">✨ Send my wish</button><button id="wellClose" style="width:100%;margin-top:8px;background:transparent;color:#c9d2ff;border:0;padding:6px;cursor:pointer">Close</button></div>';
+document.body.appendChild(wellBox);
+const wellEl = id => wellBox.querySelector("#" + id);
+["keydown", "keyup", "keypress"].forEach(ev => wellEl("wellText").addEventListener(ev, e => e.stopPropagation()));
+function wellRefresh() { const st = wellState(), day = wellToday(), tossed = st.tossDay === day, sent = st.wishDay === day;
+  wellEl("wellToss").disabled = tossed; wellEl("wellToss").style.opacity = tossed ? 0.5 : 1; wellEl("wellToss").textContent = tossed ? "🪙 Your wish is on its way. Come back tomorrow!" : "🪙 Toss a coin (one free wish a day)";
+  wellEl("wellSend").disabled = sent; wellEl("wellSend").style.opacity = sent ? 0.5 : 1; wellEl("wellSend").textContent = sent ? "✨ Thanks! One idea a day, come back tomorrow" : "✨ Send my wish"; }
+function wellOpen() { wellEl("wellMsg").textContent = "Toss a coin and make a wish!"; wellRefresh(); wellBox.style.display = "flex"; }
+wellBtn.onclick = wellOpen; wellEl("wellClose").onclick = () => { wellBox.style.display = "none"; };
+wellEl("wellToss").onclick = () => { const st = wellState(), day = wellToday(); if (st.tossDay === day) return;
+  const r = Math.random(), n = r < 0.55 ? 5 : r < 0.8 ? 10 : r < 0.93 ? 15 : r < 0.99 ? 30 : 100;
+  st.tossDay = day; wellPut(st); setHearts(n);
+  wellEl("wellMsg").textContent = n >= 100 ? "✨ The well glows gold! A JACKPOT! +" + n + " 💖" : "The coin sinks… and your wish comes true! +" + n + " 💖"; toast("🪙 Wish granted: +" + n + " 💖"); wellRefresh(); };
+async function wellPost(w) { const r = await fetch(HUB_DB + "/hub/wishes.json", { method: "POST", body: JSON.stringify(w) }); if (!r.ok) throw new Error("wish " + r.status); }
+async function wellFlush() { const st = wellState(); if (!st.pending || !st.pending.length) return; const left = []; for (const w of st.pending) { try { await wellPost(w); } catch (e) { left.push(w); } } const s2 = wellState(); s2.pending = left; wellPut(s2); }
+wellEl("wellSend").onclick = async () => { const st = wellState(), day = wellToday(); if (st.wishDay === day) return;
+  const m = wellEl("wellText").value.replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120); if (m.length < 3) { wellEl("wellMsg").textContent = "Write a few words first. ✍️"; return; }
+  const w = { n: String((typeof net !== "undefined" && net && net.name) || "Player").slice(0, 12), m, t: Date.now() };
+  st.wishDay = day; wellPut(st); wellEl("wellText").value = "";
+  try { await wellPost(w); wellEl("wellMsg").textContent = "✨ Your wish floats down the well. The team will read it. Thank you!"; }
+  catch (e) { const s2 = wellState(); (s2.pending = s2.pending || []).push(w); wellPut(s2); wellEl("wellMsg").textContent = "The well is quiet right now. Your wish is saved and will be sent next time."; }
+  wellRefresh(); };
+function wellUI() { let show = false; if (mode === "town" && !area && !inLab && me) { const wl = items.find(q => q.t === "well"); if (wl) show = Math.hypot(me.position.x - wl.x, me.position.z - wl.z) < 4.6; }
+  const v = show ? "block" : "none"; if (wellBtn.style.display !== v) wellBtn.style.display = v; }
+setTimeout(wellFlush, 6000);
 function updateArea(t, dt) {
   const a = area, bx = a.bx || 23; me.position.x = Math.max(a.ox - bx, Math.min(a.ox + bx, me.position.x)); me.position.z = Math.max(a.zLim != null ? a.zLim : a.zMin, Math.min(11, me.position.z));   // the cave walls are rocks: stay in front of them
   for (const o of a.obs) { const dx = me.position.x - o.x, dz = me.position.z - o.z, d = Math.hypot(dx, dz), R = o.r + 0.7; if (d < R && d > 0.001) { me.position.x = o.x + dx / d * R; me.position.z = o.z + dz / d * R; } }
@@ -657,7 +689,7 @@ function tickRoamers(t, dt) {
     m.position.y = Math.abs(Math.sin(t * 5 + i)) * (r.go ? 0.22 : 0.04); animBlip(m, t, r.go);
     if (dh < 1.7 && encCool < 0) { roamers.splice(roamers.indexOf(r), 1); scene.remove(m); startEncounter(r.kind); return; } } }
 $("enc").onclick = () => { if (mode === "town" && !inLab) startEncounter(); };
-window.__nf = { isle: () => ISLE, STEEL, enterIsle: () => isleBtn.onclick(), meNow: () => me, roamers, spawnRoamer, battle: () => B, PETS, hubNet: () => net, setLook: x => { lookT = x; }, setTod: x => { tod = x; }, tod: () => tod, mk: makeBlip, scene, enterArea: i => enterArea(AREAS[i]), area: () => area && area.id, edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, hearts: () => hearts, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };
+window.__nf = { wellOpen, wellState, isle: () => ISLE, STEEL, enterIsle: () => isleBtn.onclick(), meNow: () => me, roamers, spawnRoamer, battle: () => B, PETS, hubNet: () => net, setLook: x => { lookT = x; }, setTod: x => { tod = x; }, tod: () => tod, mk: makeBlip, scene, enterArea: i => enterArea(AREAS[i]), area: () => area && area.id, edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, hearts: () => hearts, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };
 // solid things: walls, houses, fences, trees, rocks and lamps push the player back out
 function collide(p) { const R = 0.7;
   for (const it of items) { let hx = 0, hz = 0, cr = 0; const sc = it.s || 1;
@@ -750,7 +782,7 @@ function updateDay(dt) {
 }
 clockEl.onclick = () => { REAL = !REAL; try { localStorage.setItem("nf-realtime", REAL ? "1" : "0"); } catch (e) {} toast(REAL ? "🕒 Using your real clock" : "⏩ Fast day (6 min)"); };
 function loop() {
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime; requestAnimationFrame(loop); updateDay(dt); hubUI();
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime; requestAnimationFrame(loop); updateDay(dt); hubUI(); wellUI();
   if (mode === "battle" && B) { const e = (performance.now() - B.t0) / 1000; cam.position.set(BX - 6.5 + Math.sin(e * 0.3) * 0.8, 5.6, 9); cam.lookAt(BX + 0.8, -0.9, -1.2); animBlip(B.pf.mesh, t, false); animBlip(B.ef.mesh, t, false); stage.userData.clouds.forEach((c, i) => c.position.x += dt * (0.4 + i * 0.05)); ren.render(scene, cam); return; }
   if (mode === "edit") { const sp = 26 * dt; ex += ((keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0)) * sp; ez += ((keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0)) * sp; ex = Math.max(-48, Math.min(48, ex)); ez = Math.max(-50, Math.min(50, ez));
     cam.position.x += (ex - cam.position.x) * Math.min(1, dt * 10); cam.position.y += (eh - cam.position.y) * Math.min(1, dt * 8); cam.position.z += (ez + eh * 0.62 - cam.position.z) * Math.min(1, dt * 10); cam.lookAt(cam.position.x, 0, cam.position.z - eh * 0.62);

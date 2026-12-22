@@ -6080,7 +6080,8 @@ class Blip:
                                       command=lambda: app.save.update(cursor_play=app.cursor_play.get()) or write_save(app.save))
         upd = tk.Menu(self.menu, tearoff=0)
         upd.add_command(label="🔄 Check for updates now", command=lambda: app.updater.check(quiet=False))
-        upd.add_checkbutton(label="Update automatically (asks first)", variable=app.updater.auto, command=app.updater.set_auto)
+        upd.add_checkbutton(label="Check for updates automatically", variable=app.updater.auto, command=app.updater.set_auto)
+        upd.add_checkbutton(label="Install updates without asking", variable=app.updater.auto_install, command=app.updater.set_auto_install)
         upd.add_command(label=f"You have {version_label()}", state="disabled")
         self.menu.add_cascade(label="🔄 Updates", menu=upd)
         self.menu.add_command(label=f"{EVENT['icon']} {EVENT['name']}…", command=lambda: EventWindow(app))
@@ -7484,7 +7485,7 @@ def load_custom_blips():
 SAVE_LISTS = ("awakened", "bad_dreams", "merch", "merch_kinds", "redeemed", "cryptids", "event_kinds", "ghosts", "gifts", "gods", "hatched", "hats_owned", "kaiju", "legends", "peeked",
               "rivals_beaten", "skins", "trophies", "unlocked", "worlds", "gizmos", "apex_cores")
 SAVE_COUNTS = ("hearts", "nights_won")
-SAVE_FLAGS = ("auto_update", "climb", "cursor_play", "sound", "voices", "weather", "slot2")
+SAVE_FLAGS = ("auto_update", "auto_install", "climb", "cursor_play", "sound", "voices", "weather", "slot2")
 SAVE_INT_LISTS = ("advent",)
 SAVE_DICTS = ("awaken_level", "event_points", "stats", "quests", "gizmo_quests", "grudge", "inventory", "founder_placed", "founder_got")
 SAVE_NOTES = []                     # what happened while loading, shown to the player once
@@ -9126,6 +9127,8 @@ class Updater:
         self.busy = False
         self.offered = None          # don't nag twice about the same file in one run
         self.auto = tk.BooleanVar(master=app.root, value=bool(app.save.get("auto_update", True)))
+        self.auto_install = tk.BooleanVar(master=app.root, value=bool(app.save.get("auto_install", True)))   # install new versions without asking
+        self.silent = False          # True while an automatic update is running (no pop-up boxes)
         import queue
         self.inbox = queue.Queue()   # background threads leave results here; tkinter must only be touched on the main thread
 
@@ -9147,6 +9150,10 @@ class Updater:
 
     def set_auto(self):
         self.app.save["auto_update"] = self.auto.get()
+        write_save(self.app.save)
+
+    def set_auto_install(self):
+        self.app.save["auto_install"] = self.auto_install.get()
         write_save(self.app.save)
 
     def check(self, quiet=False):
@@ -9191,6 +9198,17 @@ class Updater:
         if self.app.pets:
             self.app.pets[0].say("ooh, a Blipville update is ready! ✨", 5)
         same = tag == APP_VERSION
+        # Automatic update: a background check found a newer version and the player allows it, so install it without asking.
+        # Each file is only tried automatically once, so a broken update can never turn into a restart loop.
+        key = f"{tag}|{asset.get('updated_at')}"
+        if (quiet and getattr(sys, "frozen", False) and self.auto_install.get() and self.app.save.get("auto_tried") != key):
+            self.app.save["auto_tried"] = key
+            write_save(self.app.save)
+            self.silent = True
+            if self.app.pets:
+                self.app.pets[0].say("updating Blipville… back in a moment! ✨", 8)
+            self.download(asset)
+            return
         text = (f"A fresh build of {APP_NAME} {tag} is ready!" if same else f"{APP_NAME} {tag} is out! (You have {APP_VERSION}.)")
         if not getattr(sys, "frozen", False):
             if messagebox.askyesno("Update Blipville", text + "\n\nOpen the download page?", parent=self.app.root):
@@ -9228,6 +9246,9 @@ class Updater:
                 pass
             if self.app.pets:
                 self.app.pets[0].say("the update didn't download :( try later!", 4)
+            if self.silent:
+                self.silent = False
+                return
             messagebox.showinfo("Update Blipville", "The download didn't finish. Check your internet and try again "
                                 "(right-click a pet → Check for updates), or grab it from the releases page.", parent=self.app.root)
             return
@@ -13978,7 +13999,7 @@ class App:
 
     def load_save_data(self, new):
         """Replace this town with one from a save code (keeping this PC's own settings)."""
-        keep = {k: self.save[k] for k in ("auto_update", "climb", "cursor_play", "weather", "sound", "voices", "notice_seen", "arena_name",
+        keep = {k: self.save[k] for k in ("auto_update", "auto_install", "auto_tried", "climb", "cursor_play", "weather", "sound", "voices", "notice_seen", "arena_name",
                                           "last_day") if k in self.save}
         for p in list(self.pets):
             self.pets.remove(p)

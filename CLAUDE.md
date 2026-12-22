@@ -8,7 +8,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - `frontiers/`: Blipville: New Frontiers (3D). Own URL `/Blipville/frontiers/`; it uses the shared `go/data.js`. `pages.yml` lists the folders it publishes: add new top-level folders there.
 - `go/`: the web version ("Blipville Go"): `index.html`, `app.js`, `data.js`, `arcade.js`, `bliplabs.js`, `worlds*.js`, ...
 - `go/data.js` is GENERATED from `blip.pyw` by `tools/export_go_data.py`. Never hand-edit it. (546 normal Blip kinds + 344 Sparkling subspecies; colours and skins are extra.)
-- `VERSION` is the app version (v2.0.0, 2026-12-22; changing it publishes a Windows release). The web version is versioned by its cache number.
+- `VERSION` is the app version (v2.0.2, 2026-12-22; the Windows app installs new versions by itself, switch in right-click > Updates; changing it publishes a Windows release). The web version is versioned by its cache number.
 - Live branches: `main` and `release-1.0`. GitHub Pages deploys the site from them. The repo moved to `Johnblip189/Blipville`
   (pushes through the old `connormroczka-prog/blipville` name still work).
 

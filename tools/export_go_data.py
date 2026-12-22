@@ -14,7 +14,7 @@ bl = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bl)
 
 kinds = {}
-for k in list(bl.KINDS) + list(bl.PROWL_KINDS) + list(bl.AWAKEN_BASE) + list(getattr(bl, "CREATOR_KINDS", [])) + sorted(getattr(bl, "PARKED_NOW", ())) + sorted(getattr(bl, "RETIRED_KINDS", ())):
+for k in list(bl.KINDS) + list(getattr(bl, "SPARKLING_KINDS", [])) + list(bl.PROWL_KINDS) + list(bl.AWAKEN_BASE) + list(getattr(bl, "CREATOR_KINDS", [])) + sorted(getattr(bl, "PARKED_NOW", ())) + sorted(getattr(bl, "RETIRED_KINDS", ())):
     v = bl.VARIANTS[k]
     kinds[k] = {
         "body": v["body"], "alt": v.get("alt"), "eyes": v["eyes"], "mouth": v.get("mouth", True),
@@ -80,6 +80,7 @@ data = {
     "cakeDay": bl.CAKE_DAY,
     "gizmoQuests": bl.GIZMO_QUESTS,
     "secretKinds": sorted(bl.SECRET_KINDS),
+    "sparklingOf": bl.SPARKLING_OF, "sparklingCost": bl.SPARKLING_COST, "sparklingChance": bl.SPARKLING_CHANCE,
     "skyGods": bl.SKY_GODS,
     "questBoard": bl.QUEST_BOARD,
     "month1": bl.MONTH_ONE,

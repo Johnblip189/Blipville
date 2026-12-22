@@ -9412,6 +9412,42 @@ for _k in list(VARIANTS):
     _cols = VARIANTS[_k].get("colors")
     if _cols and not any(c.get("name") == "Playtester" for c in _cols):
         VARIANTS[_k]["colors"] = list(_cols) + [_playtester_color(_cols[0])]
+# ✨ SPARKLING: a subspecies of a Blip. It is its own kind ("Sparkling Bun") with its own Zoo number, the same shape and type as its base, a flipped colour scheme and a few sparkle pixels.
+# Not hatched and not a skin: you buy one in the shop or meet one in the wild (Frontiers). Add a Blip to SPARKLING_BASES to give it a Sparkling form.
+SPARKLING_BASES = ["Blip", "Bun", "Fox", "Panda", "Slime", "Dragon", "Owl", "Penguin", "Frog", "Yeti", "Pegasus", "Golden Blip"]
+SPARKLING_OF = {}
+def _sparkle_pal(pal):
+    import colorsys
+    def hx(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    out = dict(pal)
+    pale = colorsys.rgb_to_hls(*hx(pal.get("b", "#808080")))[2] < 0.22       # white, grey and black Blips would not change at all, so they get a dreamy pink instead
+    for key, v in pal.items():
+        if key in ("o", "k", "w", "e", "name", "unlock", "event") or not (isinstance(v, str) and v.startswith("#")): continue
+        h, l, sa = colorsys.rgb_to_hls(*hx(v))
+        h, sa = (0.86, 0.55) if pale else ((h + 0.5) % 1, min(1.0, sa * 1.15 + 0.1))
+        r, g, b = colorsys.hls_to_rgb(h, min(0.95, l * 1.05 + 0.02), sa)
+        out[key] = "#%02x%02x%02x" % (int(r * 255), int(g * 255), int(b * 255))
+    out.setdefault("w", "#ffffff")
+    out["name"] = "Sparkling"; out.pop("unlock", None); out.pop("event", None)
+    return out
+import copy as _copy
+for _b in SPARKLING_BASES:
+    if _b in VARIANTS and ("Sparkling " + _b) not in VARIANTS:
+        _v = _copy.deepcopy(VARIANTS[_b]); _n = "Sparkling " + _b
+        _base_w = sum(r.count("w") for r in _v["body"])
+        _body = list(_v["body"]); _added = 0
+        for x, y in ((0, 1), (15, 1), (1, 0), (14, 0), (0, 10), (15, 10), (0, 3), (15, 3)):
+            if _added < 3 and y < len(_body) and x < len(_body[y]) and _body[y][x] == ".":
+                _body[y] = _body[y][:x] + "w" + _body[y][x + 1:]; _added += 1
+        _v["body"] = _body
+        _v["colors"] = [_sparkle_pal(_v["colors"][_v.get("default", 0) % len(_v["colors"])])]; _v["default"] = 0
+        _v["lines"] = ["*sparkles quietly*"] + list(_v.get("lines", []))[:4]
+        VARIANTS[_n] = _v; SPARKLING_OF[_n] = _b
+SPARKLING_KINDS = list(SPARKLING_OF)
+SPARKLING_COST = 800          # 💖 hearts to buy one in the 2D shop
+SPARKLING_CHANCE = 0.05       # a wild Blip in Frontiers is Sparkling about 1 time in 20
+SECRET_KINDS |= set(SPARKLING_KINDS)                                         # found, not hatched
+TAB_GROUPS.append(("Sparkling ✨", list(SPARKLING_KINDS)))
 MERCH_SALT, MERCH_ROUNDS = b"blipville-merch-v1", 60000
 MERCH_HASHES = ["0df3bee4df1cd9a88c43525104cdd46fa7b1180a691b5668419bd97746ba359f", "152c819272e07c901ff80ffe7e984d98dbbecd9fa5c07afc3876ac9b79f972fe", "15418cd6606dca58de2eb6fd8024ed5c8f030e14d0503f052c58c4cef3269d65", "177971b3cb9f5af5bb06de96dccbb06fb2a12d7b43f1394a57d8829b39f3d88a", "1ae3cf2d6144e5baf6f6d8161ed3f5a794c8c1f3bbb360eb05e7bdf722b6c75f", "2ad5d9a2018a054860af001f4c63d80d3a52ef26dc742f25ce24a1999e60d465", "2b18b607b91e701d08486e56dd11045ccd9b54ac5d1b19329198236ee127e819", "2e261873ce71beb251f650b62db880a2ce5cb1db61b3717aacd897d251908d8e", "3dd9114aeede159ac7c14b89d399152e09019bb0cd3bc7bc8c99c203fae96fa4", "597690a49f65c00cd824415d15d0088ed56e9652b433ce3c2343afafd571e2b6", "61c54295b6d1baf443eefa1b8acdbde6adfc98a98efb4051f8d5d821ab4eec72", "6634c81c82940d407808af535edaec9ff9dc35218ad1dc070539cd81426e9ea2", "6d40544780becae006562500a6607637ad0edbf34081be4b56bbccc7649a484d", "78dd33665dbdfad7918c086ca1b853dac95d6122e945baef192807400f43b7d7", "80fbe48fdd002c3dff397b15370f6937887208eb998e372127c93f3b7082fee0", "812fe885722cde93674ca5ee87e96d9c6562c11d3a64df97fd959d7d42bc4719", "8392a2883db6cfc75bfe963d98929ffe701022e43cd556bf1a21d874234ebcbc", "8d09b9b0ec7e2b50108a2d48573da24fc54821538f91f843d058a90a60c89cb3", "ad15c72c6ea2adb95c6c8b9d45a1b000ddd609ac9ef68278cef0a3609d13f017", "aedd54b9b3989ca16271d5433872a4a1fa285c9b827ea284f179170e2d57c978", "b4b915609013ac91e35d42ce5e2aa8f20255bc22a6f4a320edc6746f7eba0624", "b681d20fc4673b29d2f8a674707bb2be0232af24ef7e754223ecd50538daa0b4", "c1e7acd4b009b18d252fc186dfb4b9549683f91047192b902ed467f0d91fcd17", "d74f5b1d1d7768d5a4d3705ad745b7af0d52166b15bde3abc62fe1487274507e", "dc5fef5187718ec36a46a066a148cf70ad7259686ed9f5cf87fa4f50ef3fdf9f", "de05f6ae6797716b48d339f4aa0f3ecf6d2c8a40fb1746ddb305de67f4444093", "e38c1fa7e99140bf41b0a74be188891765b7e60290acb3b88b11148728b86e08", "e468e15e6edffb47aab14a91cb08dc25b064c6bfdbc7af9c80077d2ac5721f17", "e93aefa90b2c0078baa0ef076ff789100ad55d781dbf5783bd1fc48919c1f0ae", "ea57ef981a7a6f040624eccbfdc0ab6f0eb027a176977852b97968a6c8149c80"]   # fingerprints shipped with the game (Series 1 figures); more are read from MERCH_CODES_URL
 MERCH_CODES_URL = "https://raw.githubusercontent.com/Johnblip189/Blipville/main/merch-codes.json"
@@ -10361,7 +10397,7 @@ _HAND_TYPE_OF = {k: t for t, ks in _HAND_TYPES.items() for k in ks}
 
 
 def _arena_stats(kind):
-    base = AWAKEN_BASE.get(kind, kind)
+    base = AWAKEN_BASE.get(kind) or SPARKLING_OF.get(kind, kind)
     h = _fnv(base)
     tab = next((n for n, ks in TAB_GROUPS if base in ks), "")
     kind_type = TYPE_OF.get(base) or (DUAL_TYPES[base][0] if base in DUAL_TYPES else None) or _NEW_TYPE_OF.get(base) or _HAND_TYPE_OF.get(base) or ("spark" if base in _SPARK else "splash" if base in _SPLASH or tab.startswith("Ocean") else
@@ -10371,6 +10407,8 @@ def _arena_stats(kind):
     lv = 2 if tier >= 1.15 else 1 if tier > 1.0 else 0
     if kind in AWAKEN_BASE:
         tier *= 1.25 * 1.18 ** (awaken_stage(kind) - 1)
+    if kind in SPARKLING_OF:
+        tier *= 1.08                                                  # a Sparkling is a little stronger than its base
     v = VARIANTS[base]
     return {"lv": lv, "type": kind_type, **({"type2": DUAL_TYPES[base][1]} if base in DUAL_TYPES else {}), "hp": round((70 + h % 41) * tier), "atk": round((15 + (h >> 8) % 9) * tier),
             "spd": round((6 + (h >> 16) % 10) * v.get("speed", 1.0) * (1.1 if kind in AWAKEN_BASE else 1)),

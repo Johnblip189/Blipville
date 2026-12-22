@@ -5,17 +5,10 @@
     "redux": false,
     "web": false
   },
-  "message": "Blipville 1.10: Meet Zillara! 🦎",
+  "message": "Blipville 2.0: The Christmas Update! 🎄",
   "link": "",
   "link_text": "",
   "announcements": [
-    {
-      "id": "a1797242461",
-      "type": "event",
-      "title": "The big b",
-      "text": "its me",
-      "from": "2026-12-14T10:01:01Z"
-    },
     {
       "id": "a1797243027",
       "type": "event",

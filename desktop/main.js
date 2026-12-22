@@ -7,7 +7,7 @@ const path = require("path");
 const fs = require("fs");
 const { pathToFileURL } = require("url");
 
-const LIVE_FRONTIERS = "https://johnblip189.github.io/Blipville/go/frontiers/";
+const LIVE_FRONTIERS = "https://johnblip189.github.io/Blipville/frontiers/";
 const LIVE_2D = "https://johnblip189.github.io/Blipville/go/index.html";
 const WEB = path.join(__dirname, "web");
 const THREE_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";

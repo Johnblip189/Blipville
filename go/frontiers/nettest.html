@@ -1,13 +1,8 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hub connection test</title>
-<body style="font:16px system-ui;background:#1a1530;color:#fff;padding:16px"><h2>Hub connection test</h2><p>Wait about 15 seconds, then screenshot this page.</p><pre id="o" style="white-space:pre-wrap;font-size:15px"></pre>
-<script>
-const DB="https://blipvilleservers-default-rtdb.firebaseio.com",o=document.getElementById("o"),log=m=>{o.textContent+=m+"\n"},t0=performance.now(),ms=()=>Math.round(performance.now()-t0)+"ms";
-log("page: "+location.href+"\nbrowser: "+navigator.userAgent.slice(0,90)+"\nonline: "+navigator.onLine);
-async function f(name,url,opt){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000),r=await fetch(url,Object.assign({signal:c.signal},opt||{}));clearTimeout(t);const x=await r.text();log("OK   "+name+": HTTP "+r.status+", "+x.length+" bytes ("+ms()+")")}catch(e){log("FAIL "+name+": "+(e.message||e)+" ("+ms()+")")}}
-(async()=>{
-await f("1 small read (room 1)",DB+"/hub/rooms/1/players.json");
-await f("2 room list",DB+"/hub/rooms.json");
-await f("3 other site (github api)","https://api.github.com/zen");
-try{const es=new EventSource(DB+"/hub/rooms/1/players.json");let got=false;es.onopen=()=>log("OK   4 live stream opened ("+ms()+")");es.addEventListener("put",()=>{if(!got){got=true;log("OK   4 live stream sent data ("+ms()+")")}});es.onerror=()=>log("ERR  4 live stream error ("+ms()+")");setTimeout(()=>{if(!got)log("FAIL 4 live stream gave no data in 8s");es.close();log("done")},8000)}catch(e){log("FAIL 4 "+e.message)}
-})();
-</script>
+<!doctype html>
+<meta charset="utf-8">
+<title>Blipville: New Frontiers</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Frontiers moved to its own part of the site: /Blipville/frontiers/. This page only forwards old links (and keeps ?query and #hash). -->
+<script>location.replace("../../frontiers/" + location.pathname.split("/").pop().replace(/^index\.html$/, "") + location.search + location.hash);</script>
+<noscript><a href="../../frontiers/">Blipville: New Frontiers has moved here</a></noscript>
+<p style="font:16px system-ui;color:#fff;background:#140c26;margin:0;padding:24px">Taking you to <a style="color:#ffd23a" href="../../frontiers/">Blipville: New Frontiers</a>…</p>

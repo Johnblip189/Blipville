@@ -20,7 +20,7 @@ F11 fullscreen (Esc leaves it), F5 reload, the **Game** menu (Alt) switches betw
 Note: saves live inside the app (like a separate browser), so the app starts without your browser save; the 2D game inside the app shares the app's save with Frontiers.
 
 ## How it is built
-`desktop/` = `main.js` (the window), `prepare.js` (copies `go/` into `web/` and adds three.js), `package.json` (electron-builder config).
+`desktop/` = `main.js` (the window), `prepare.js` (copies `go/` and `frontiers/` into `web/` and adds three.js), `package.json` (electron-builder config).
 GitHub Actions (`.github/workflows/build-desktop.yml`) builds the exe on a Windows machine, runs a smoke test (`--smoke=DIR`: opens the bundled game, saves a screenshot),
 and a push to main that changes `desktop/` publishes the release `frontiers-v<version>`. Bump `version` in `desktop/package.json` for a new release name.
 Run it yourself: `cd desktop && npm install && node prepare.js && npx electron .` (add `--no-sandbox` on Linux as root).

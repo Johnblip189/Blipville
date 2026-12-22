@@ -1578,6 +1578,16 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     return full ? g : addGrin(g);
   }
   const AFTERIMAGE = new Set(["Knight of Destruction"]);                      // 👁️ Blips that leave afterimages
+  function sparkleFx(left, top, t) {
+    const cx = left + 8 * S, cy = top + 6 * S;
+    for (let i = 0; i < 8; i++) {
+      const tw = Math.sin(t * 2.6 + i * 1.9), a = Math.max(0, tw); if (a < 0.05) continue;
+      const ang = i * 2.4 + t * 0.35, x = Math.round(cx + Math.cos(ang) * 9.5 * S), y = Math.round(cy + Math.sin(ang * 1.3) * 7.5 * S), arm = Math.max(2, Math.round((2 + a * 3) * S / 4)), th = Math.max(2, Math.round(S / 3));
+      ctx.globalAlpha = a; ctx.fillStyle = i % 2 ? "#fff4a8" : "#ffffff";
+      ctx.fillRect(x - th / 2, y - arm, th, arm * 2); ctx.fillRect(x - arm, y - th / 2, arm * 2, th);
+    }
+    ctx.globalAlpha = 1;
+  }
   function drawPet(p, t) {
     const l = lift(p, t);
     const slip = t < (p.mimicUntil || 0);      // 🕳️ the disguise: a Blip wearing the Mimic's smile (it flickers into the Mimic now and then)
@@ -1599,6 +1609,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
              soul, soul ? ghostAlpha(t, p.x * 0.01) * 0.75 : 1);
     ctx.globalAlpha = 1;
     const shiftH = (p.state === "sleep" || t < p.squashUntil) ? 1 : 0;
+    if ((D.sparklingOf || {})[p.kind]) sparkleFx(left, top, t);                    // ✨ Sparkling: twinkling stars drift around it
     drawEyeGlow(p, t, left, top, shiftH); drawRoboLight(p, t, left, top, shiftH, look, face, t < p.blinkUntil);
     const hatTop = Math.min(0, ...worn(p).map(([n, tint]) => drawHat(ctx, p.kind, n, left, top, S, shiftH, tint)));
     // particles

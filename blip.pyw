@@ -9412,7 +9412,7 @@ for _k in list(VARIANTS):
     _cols = VARIANTS[_k].get("colors")
     if _cols and not any(c.get("name") == "Playtester" for c in _cols):
         VARIANTS[_k]["colors"] = list(_cols) + [_playtester_color(_cols[0])]
-# ✨ SPARKLING: a subspecies of a Blip. It is its own kind ("Sparkling Bun") with its own Zoo number, the same shape and type as its base, a flipped colour scheme and a few sparkle pixels.
+# ✨ SPARKLING: a subspecies of a Blip. It is its own kind ("Sparkling Bun") with its own Zoo number, the same shape and type as its base, a flipped colour scheme. The sprite itself stays clean; the game draws a twinkling sparkle effect around it (go/app.js drawPet, go/frontiers addSparks).
 # Not hatched and not a skin: you buy one in the shop or meet one in the wild (Frontiers). Add a Blip to SPARKLING_BASES to give it a Sparkling form.
 SPARKLING_BASES = ["Blip", "Bun", "Fox", "Panda", "Slime", "Dragon", "Owl", "Penguin", "Frog", "Yeti", "Pegasus", "Golden Blip"]
 SPARKLING_OF = {}
@@ -9434,12 +9434,6 @@ import copy as _copy
 for _b in SPARKLING_BASES:
     if _b in VARIANTS and ("Sparkling " + _b) not in VARIANTS:
         _v = _copy.deepcopy(VARIANTS[_b]); _n = "Sparkling " + _b
-        _base_w = sum(r.count("w") for r in _v["body"])
-        _body = list(_v["body"]); _added = 0
-        for x, y in ((0, 1), (15, 1), (1, 0), (14, 0), (0, 10), (15, 10), (0, 3), (15, 3)):
-            if _added < 3 and y < len(_body) and x < len(_body[y]) and _body[y][x] == ".":
-                _body[y] = _body[y][:x] + "w" + _body[y][x + 1:]; _added += 1
-        _v["body"] = _body
         _v["colors"] = [_sparkle_pal(_v["colors"][_v.get("default", 0) % len(_v["colors"])])]; _v["default"] = 0
         _v["lines"] = ["*sparkles quietly*"] + list(_v.get("lines", []))[:4]
         VARIANTS[_n] = _v; SPARKLING_OF[_n] = _b

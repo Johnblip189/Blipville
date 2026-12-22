@@ -147,7 +147,7 @@ function makeFoxfire(idx, o) {
   return g;
 }
 // ---------- voxel Blips: the real pixel sprites, extruded into little cubes ----------
-function makeBlip(kind, idx, o) {
+function makeBlipBase(kind, idx, o) {
   if (kind === "Foxfire Spirit") return makeFoxfire(idx, o);
   const k = D.kinds[kind]; if (!k || !k.body || !k.colors) return makeToyBlip(kind, idx, o);
   o = o || {}; const pal = o.pal || k.colors[(idx || 0) % k.colors.length], CS = 0.17, rows = k.body, H = rows.length, W = Math.max(...rows.map(r => r.length));
@@ -176,8 +176,11 @@ function makeBlip(kind, idx, o) {
   const body = new TH.Mesh(geo, new TH.MeshLambertMaterial(k.ghost ? { vertexColors: true, transparent: true, opacity: 0.8, emissive: new TH.Color(pal.b), emissiveIntensity: 0.3 } : { vertexColors: true })); body.castShadow = !k.ghost; body.receiveShadow = false;   // ghosts are see-through and glow a little
   const g = new TH.Group(); g.add(body); g.userData.anim = { ears: [], body, hover: k.move === "float" || !!k.ghost }; return g;
 }
-function animBlip(g, t, moving) { const a = g.userData.anim; if (!a) return; if (a.fx) a.fx(t, moving); if (a.hover && a.body) a.body.position.y = 0.32 + 0.1 * Math.sin(t * 2.4 + g.id);   // floaty Blips hover and bob
+function animBlipBase(g, t, moving) { const a = g.userData.anim; if (!a) return; if (a.fx) a.fx(t, moving); if (a.hover && a.body) a.body.position.y = 0.32 + 0.1 * Math.sin(t * 2.4 + g.id);   // floaty Blips hover and bob
   for (const [e, sx, tilt] of a.ears) e.rotation.z = -sx * (tilt + 0.1 * Math.sin(t * (moving ? 10 : 2) + sx)); if (a.wing) for (const [w, sx] of a.wing) w.rotation.z = sx * (0.4 + 0.35 * Math.sin(t * (moving ? 12 : 3))); if (a.star) { a.star.rotation.y = t * 2; a.star.position.y = 2.25 + Math.sin(t * 3) * 0.06; } a.body.scale.y = (a.body.userData.sy || (a.body.userData.sy = a.body.scale.y)) * (1 + 0.04 * Math.sin(t * (moving ? 10 : 2.4))); }
+// ✨ Sparkling Blips: the model stays clean; twinkling gold stars circle it (every Sparkling in town, hub, battle and the wild gets them)
+function animBlip(g, t, moving) { animBlipBase(g, t, moving); const sp = g.userData.sparks; if (sp) { sp.rotation.y = t * 2.2; sp.children.forEach((o, k) => { o.position.y = 1.1 + Math.sin(t * 3 + k * 1.7) * 0.3; o.rotation.y = t * 3; o.scale.setScalar(0.6 + 0.5 * Math.max(0, Math.sin(t * 4 + k * 2.1))); }); } }
+function makeBlip(kind, idx, o) { const m = makeBlipBase(kind, idx, o); if (D.sparklingOf && D.sparklingOf[kind]) { const sp = new TH.Group(); for (let i = 0; i < 5; i++) { const q = new TH.Mesh(new TH.OctahedronGeometry(0.26, 0), mat(0xffe27a, { emissive: new TH.Color(0xffd23a), emissiveIntensity: 1 })); q.position.set(Math.cos(i * 1.2566) * 1.15, 1.1, Math.sin(i * 1.2566) * 1.15); sp.add(q); } m.add(sp); m.userData.sparks = sp; } return m; }
 // ---------- town ----------
 const gnd = new TH.Mesh(new TH.PlaneGeometry(200, 200), new TH.MeshLambertMaterial({ map: T.grass })); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true; scene.add(gnd);
 // ---------- the editable world (houses, trees, paths, grass... all data-driven) ----------
@@ -587,7 +590,6 @@ function roamSpot(ar) {
   return null; }
 function spawnRoamer(ar) {
   const p = roamSpot(ar); if (!p) return false; const [kind, idx] = roamKind(ar), m = makeBlip(kind, idx); m.position.set(p[0], 0, p[1]); m.rotation.y = rng() * 6.28; scene.add(m);
-  if (D.sparklingOf && D.sparklingOf[kind]) { const sp = new TH.Group(); for (let i = 0; i < 4; i++) { const o = new TH.Mesh(new TH.OctahedronGeometry(0.16, 0), mat(0xffe27a, { emissive: new TH.Color(0xffd23a), emissiveIntensity: 1 })); o.position.set(Math.cos(i * 1.57) * 0.95, 1.1, Math.sin(i * 1.57) * 0.95); sp.add(o); } m.add(sp); m.userData.sparks = sp; }
   roamers.push({ m, kind, area: ar, t: 0, dir: rng() * 6.28, go: false }); return true; }
 function tickRoamers(t, dt) {
   const live = mode === "town" && !inLab;
@@ -604,7 +606,6 @@ function tickRoamers(t, dt) {
       const ok = area ? (Math.abs(nx - area.ox) < (area.bx || 23) - 3 && nz < 6 && nz > (area.zLim != null ? area.zLim : area.zMin) + 3 && !area.obs.some(o => Math.hypot(nx - o.x, nz - o.z) < o.r + 0.9)) : inGrass(nx, nz);
       if (ok) { m.position.x = nx; m.position.z = nz; m.rotation.y = r.dir; } else r.t = 0; }
     m.position.y = Math.abs(Math.sin(t * 5 + i)) * (r.go ? 0.22 : 0.04); animBlip(m, t, r.go);
-    if (m.userData.sparks) { m.userData.sparks.rotation.y = t * 2.2; m.userData.sparks.children.forEach((o, k) => { o.position.y = 1.1 + Math.sin(t * 3 + k) * 0.25; o.rotation.y = t * 3; }); }
     if (dh < 1.7 && encCool < 0) { roamers.splice(roamers.indexOf(r), 1); scene.remove(m); startEncounter(r.kind); return; } } }
 $("enc").onclick = () => { if (mode === "town" && !inLab) startEncounter(); };
 window.__nf = { roamers, spawnRoamer, battle: () => B, PETS, hubNet: () => net, setLook: x => { lookT = x; }, setTod: x => { tod = x; }, tod: () => tod, mk: makeBlip, scene, enterArea: i => enterArea(AREAS[i]), area: () => area && area.id, edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, hearts: () => hearts, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };

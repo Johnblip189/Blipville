@@ -269,7 +269,7 @@ const BX = 1000, stage = new TH.Group(); scene.add(stage); stage.visible = false
 // ---------- player + friends ----------
 let me = makeBlip(LEAD.kind, LEAD.color); me.userData.name = LEAD.name; scene.add(me); me.position.set(0, 0, 14);
 const friends = [], wild = ["Bun", "Sprout", "Slime", "Dodoom", "Golden Blip", "Yeti", "Pegasus", "Cosmora", "Zillara"].filter(k => D.kinds[k]);
-(PETS.length > 1 ? PETS.slice(1).map(p => [p.kind, p.color, p.name]) : wild.map((k, i) => [k, i, k])).forEach(([k, ci, nm]) => { const m = makeBlip(k, ci); const a = rng() * 6.28, r = 8 + rng() * 14; m.position.set(Math.cos(a) * r, 0, Math.sin(a) * r * 0.8 - 2); m.userData.dir = rng() * 6.28; m.userData.t = rng() * 5; m.userData.name = nm; m.userData.kind = k; scene.add(m); friends.push(m); });
+(PETS.length > 1 ? PETS.slice(1).map(p => [p.kind, p.color, p.name]) : wild.map((k, i) => [k, i, k])).forEach(([k, ci, nm]) => { const m = makeBlip(k, ci); const a = rng() * 6.28, r = 8 + rng() * 14; m.position.set(Math.cos(a) * r, 0, Math.sin(a) * r * 0.8 - 2); m.userData.dir = rng() * 6.28; m.userData.t = rng() * 5; m.userData.name = nm; m.userData.kind = k; friendMark(m, nm); scene.add(m); friends.push(m); });
 // ---------- input ----------
 let look = 0, lookT = 0; const EL0 = Math.atan2(8.5, 11);
 const keys = {}; addEventListener("keydown", e => { keys[e.key.toLowerCase()] = 1; if (e.key === " ") e.preventDefault(); }); addEventListener("keyup", e => keys[e.key.toLowerCase()] = 0);
@@ -380,6 +380,12 @@ const PT_UNTIL = "2026-12-23", ptOn = () => { const d = new Date(), t = `${d.get
 function hubLabel(txt) { const tag = ptOn(), c = document.createElement("canvas"); c.width = 256; c.height = tag ? 84 : 64; const x = c.getContext("2d"); x.font = "bold 30px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; const w = Math.max(x.measureText(txt).width + 28, tag ? 150 : 0), ph = tag ? 72 : 48; x.fillStyle = "rgba(20,12,40,.85)"; x.beginPath(); x.roundRect ? x.roundRect(128 - w / 2, 6, w, ph, 14) : x.rect(128 - w / 2, 6, w, ph); x.fill(); x.fillStyle = "#fff"; x.fillText(txt, 128, 30);
   if (tag) { x.font = "bold 19px sans-serif"; x.fillStyle = "#f2c64a"; x.fillText("PLAYTESTER", 128, 60); }
   const sp = new TH.Sprite(new TH.SpriteMaterial({ map: new TH.CanvasTexture(c), transparent: true, fog: false })); sp.scale.set(3.4, tag ? 1.12 : 0.85, 1); sp.position.y = tag ? 3.25 : 3.1; sp.userData.label = true; return sp; }
+// 🏷️ Tell Blips apart: your friends (townsfolk) get a green name tag, wild Blips you can fight get a red "WILD" tag and a pulsing red ring
+function tagSprite(txt, bg, fg) { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d"); x.font = "bold 28px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; const w = Math.min(244, x.measureText(txt).width + 30);
+  x.fillStyle = bg; x.beginPath(); x.roundRect ? x.roundRect(128 - w / 2, 8, w, 48, 14) : x.rect(128 - w / 2, 8, w, 48); x.fill(); x.fillStyle = fg; x.fillText(txt, 128, 33);
+  const sp = new TH.Sprite(new TH.SpriteMaterial({ map: new TH.CanvasTexture(c), transparent: true, fog: false, depthTest: false })); sp.scale.set(3.6, 0.9, 1); sp.position.y = 2.9; sp.renderOrder = 5; return sp; }
+function wildMark(m) { const ring = new TH.Mesh(new TH.RingGeometry(0.85, 1.1, 28), new TH.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0.75, side: TH.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.45; m.add(ring); m.userData.ring = ring; m.add(tagSprite("⚔️ WILD", "rgba(170,20,30,.9)", "#fff")); }
+function friendMark(m, nm) { m.add(tagSprite("💚 " + String(nm || "Friend").slice(0, 12), "rgba(20,110,60,.88)", "#fff")); }
 // the Playtester skin: whichever Blip you play as in the Hub during the playtest gets a gold "Playtester" colour saved to your Blipville save
 function ptGrant(kind) { try { if (!ptOn() || !SAVE || !D.kinds[kind]) return; const raw = localStorage.getItem(SAVE_KEY), sv = JSON.parse(raw), key = `${kind}:Playtester`; if (!sv || !Array.isArray(sv.pets)) return; sv.skins = Array.isArray(sv.skins) ? sv.skins : []; if (sv.skins.includes(key)) return; if (!D.kinds[kind].colors.some(c => c.name === "Playtester")) return; sv.skins.push(key); localStorage.setItem(SAVE_KEY, JSON.stringify(sv)); toast(`Playtester skin earned for your ${kind}!`); } catch (e) {} }
 function hubEmote(m, idx) { const src = emoCanvas(idx, 6), tex = new TH.CanvasTexture(src); tex.magFilter = tex.minFilter = TH.NearestFilter; tex.generateMipmaps = false;
@@ -688,7 +694,7 @@ function roamSpot(ar) {
     if (Math.hypot(x - me.position.x, z - me.position.z) < 8) continue; return [x, z]; }
   return null; }
 function spawnRoamer(ar) {
-  const p = roamSpot(ar); if (!p) return false; const [kind, idx] = roamKind(ar), m = makeBlip(kind, idx); m.position.set(p[0], 0, p[1]); m.rotation.y = rng() * 6.28; scene.add(m);
+  const p = roamSpot(ar); if (!p) return false; const [kind, idx] = roamKind(ar), m = makeBlip(kind, idx); m.position.set(p[0], 0, p[1]); m.rotation.y = rng() * 6.28; wildMark(m); scene.add(m);
   roamers.push({ m, kind, area: ar, t: 0, dir: rng() * 6.28, go: false }); return true; }
 function tickRoamers(t, dt) {
   const live = mode === "town" && !inLab;
@@ -704,7 +710,7 @@ function tickRoamers(t, dt) {
     if (r.go) { const nx = m.position.x + Math.sin(r.dir) * 0.9 * dt, nz = m.position.z + Math.cos(r.dir) * 0.9 * dt;
       const ok = area ? (Math.abs(nx - area.ox) < (area.bx || 23) - 3 && nz < 6 && nz > (area.zLim != null ? area.zLim : area.zMin) + 3 && !area.obs.some(o => Math.hypot(nx - o.x, nz - o.z) < o.r + 0.9)) : inGrass(nx, nz);
       if (ok) { m.position.x = nx; m.position.z = nz; m.rotation.y = r.dir; } else r.t = 0; }
-    m.position.y = Math.abs(Math.sin(t * 5 + i)) * (r.go ? 0.22 : 0.04); animBlip(m, t, r.go);
+    m.position.y = Math.abs(Math.sin(t * 5 + i)) * (r.go ? 0.22 : 0.04); animBlip(m, t, r.go); if (m.userData.ring) { const q = 1 + 0.18 * Math.sin(t * 6); m.userData.ring.scale.set(q, q, q); }
     if (dh < 1.7 && encCool < 0) { roamers.splice(roamers.indexOf(r), 1); scene.remove(m); startEncounter(r.kind); return; } } }
 $("enc").onclick = () => { if (mode === "town" && !inLab) startEncounter(); };
 window.__nf = { wellOpen, wellState, wellGifts, letterShow, isle: () => ISLE, STEEL, enterIsle: () => isleBtn.onclick(), meNow: () => me, roamers, spawnRoamer, battle: () => B, PETS, hubNet: () => net, setLook: x => { lookT = x; }, setTod: x => { tod = x; }, tod: () => tod, mk: makeBlip, scene, enterArea: i => enterArea(AREAS[i]), area: () => area && area.id, edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, hearts: () => hearts, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };

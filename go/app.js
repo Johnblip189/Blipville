@@ -3561,7 +3561,7 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
                     ...(isCreator() || isMod() || (save.apexNexusCores || []).length ? [["Nexus ⚡ (wake the Cores)", D.groups.nexus || []]] : []),
                     ["Bad Dreams 🧸 (tap a Puppet Master 5 times… then fend them off)", [...DREAMS]]];
     let found = 0, total = 0, armed = null;     // armed = the locked Blip waiting for a second tap (spoiler check)
-    const how = (k) => ((D.sparklingOf || {})[k] ? `✨ buy it in the Sparkling tab for ${D.sparklingCost || 800} 💖, or meet one wild in Frontiers` : FOUNDERS.includes(k) ? (k === "Firstlight" ? "🟡 a secret… somewhere dark" : "🏚️ earn its stone, then find its hidden statue in the Manor") : SECRET.has(k) ? (PASSK.has(k) ? passInfo(k) : k === "Protoblip" ? "⏳ a shy something in the Time Hub" : k === "Strawbeel" ? "🌙 tap the moon at night... then dive" : SKYG[k] ? "🌌 a secret... try looking up" : (QB.quests || []).some((q) => q.kind === k) ? "📋 check the Quest Board" : "🕳️ a secret... keep looking") : NEXUS_ID[k] ? "⚡ wake its Core" : EGYPT.has(k) ? "🏺 dig it up in Egypt World" : GHOST.has(k) ? "👻 meet it at night" : LEG.has(k) ? `✨ find it in ${LEGEND_WORLD[k]}` : WORLD_OF[k] ? `🌍 unlock ${WORLD_OF[k]}` : GIFTS.has(k) ? "🎁 a limited-time gift" : EVENTK.has(k) ? `🎖️ earn it in ${EVENT.name} (free when it ends)` : RARE.has(k) ? "🥚 hatch from an egg" : KAIJU.has(k) ? "🦖 catch it in the city" : CRYPT.has(k) ? "👣 spot it in town" : `🌙 survive Night ${D.unlocks[k]}`);
+    const how = (k) => ((D.sparklingOf || {})[k] ? `✨ buy it here for ${sparkPrice(k)} 💖, or meet one wild in Frontiers` : FOUNDERS.includes(k) ? (k === "Firstlight" ? "🟡 a secret… somewhere dark" : "🏚️ earn its stone, then find its hidden statue in the Manor") : SECRET.has(k) ? (PASSK.has(k) ? passInfo(k) : k === "Protoblip" ? "⏳ a shy something in the Time Hub" : k === "Strawbeel" ? "🌙 tap the moon at night... then dive" : SKYG[k] ? "🌌 a secret... try looking up" : (QB.quests || []).some((q) => q.kind === k) ? "📋 check the Quest Board" : "🕳️ a secret... keep looking") : NEXUS_ID[k] ? "⚡ wake its Core" : EGYPT.has(k) ? "🏺 dig it up in Egypt World" : GHOST.has(k) ? "👻 meet it at night" : LEG.has(k) ? `✨ find it in ${LEGEND_WORLD[k]}` : WORLD_OF[k] ? `🌍 unlock ${WORLD_OF[k]}` : GIFTS.has(k) ? "🎁 a limited-time gift" : EVENTK.has(k) ? `🎖️ earn it in ${EVENT.name} (free when it ends)` : RARE.has(k) ? "🥚 hatch from an egg" : KAIJU.has(k) ? "🦖 catch it in the city" : CRYPT.has(k) ? "👣 spot it in town" : `🌙 survive Night ${D.unlocks[k]}`);
     const dropAt = (k) => (SKYG[k] && SKYG[k].at) || ((QB.quests || []).some((q) => q.kind === k) ? QB.at : "");
     const skyLocked = (k) => { const at = dropAt(k); return !!at && Date.now() < Date.parse(at) && !isUnlocked(k); };        // not dropped yet: a shadow only, and it can't be peeked
     for (const [title, kinds] of groups) {
@@ -3576,12 +3576,6 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
         u.onclick = () => unlockWorld(world, u); u.classList.add("zooExtra");
         sec.appendChild(u);
       }
-      if (title.startsWith("Sparkling")) {                       // ✨ a subspecies of a Blip: buy it here
-        for (const k of Object.keys(D.sparklingOf || {})) if (!isUnlocked(k) && D.kinds[k]) {
-          const b = document.createElement("button"); b.className = "peekAll lure worldBtn zooExtra"; b.textContent = `✨ Buy ${k} · ${D.sparklingCost || 800} 💖`;
-          b.onclick = () => buySparkling(k, b); sec.appendChild(b);
-        }
-      }
       if (title.startsWith("Custom")) {
         const mb = document.createElement("button"); mb.className = "peekAll lure worldBtn"; mb.textContent = `🎨 Make a Blip · from ${MAKER_COST} 💖`; mb.onclick = () => openMaker(); mb.classList.add("zooExtra"); sec.appendChild(mb);
         { const cb = document.createElement("button"); cb.className = "peekAll lure worldBtn"; cb.textContent = "🛍️ Blipshop"; cb.onclick = () => openCommunity(); cb.classList.add("zooExtra"); sec.appendChild(cb); }
@@ -3593,8 +3587,8 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
       for (const k of kinds) {
         if (PARKED.has(k)) continue;
         if (FOUNDERS.includes(k) && !isUnlocked(k) && !isCreator() && !isMod()) continue;         // 🗿 the Founders stay hidden (like the Nexus) until you've found them
-        total++;
-        const open = isUnlocked(k), peek = !open && (save.peeked.includes(k) || !!WORLD_OF[k]); if (open) found++;
+        const isSp = !!(D.sparklingOf || {})[k]; if (!isSp) total++;
+        const open = isUnlocked(k), peek = !open && (isSp || save.peeked.includes(k) || !!WORLD_OF[k]); if (open && !isSp) found++;
         const b = document.createElement("button");
         b.className = open ? "" : peek ? "locked peeked" : "locked";
         b.dataset.no = String(dexNo(k)); b.dataset.own = open ? "1" : "0"; b.dataset.name = open || peek ? k.toLowerCase() : "";
@@ -3602,9 +3596,12 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
         b.appendChild(thumb(k, KINDS[k].default || 0, !open && !peek, 4));
         const label = document.createElement("span"); label.textContent = open || peek ? k : "???"; b.appendChild(label);
         if (open && KINDS[k].customTier) { const tag = document.createElement("small"); const t = mkTier(KINDS[k].customTier); tag.textContent = `${t[1]} ${t[0]} · 🎨 made by you`; b.appendChild(tag); }
-        if (!open) { const tag = document.createElement("small"); tag.textContent = skyLocked(k) ? "…" : peek ? `🔒 ${how(k)}` : "tap to peek 👀"; b.appendChild(tag); }
+        if (!open) { const tag = document.createElement("small"); tag.textContent = skyLocked(k) ? "…" : isSp ? `✨ ${sparkPrice(k)} 💖 · tap to buy` : peek ? `🔒 ${how(k)}` : "tap to peek 👀"; b.appendChild(tag); }
         b.onclick = () => {
           if (skyLocked(k)) return;
+          if (!open && isSp) { const cost = sparkPrice(k); if (save.hearts < cost) { toast(`${k} costs ${cost} 💖. You have ${save.hearts}.`, 3.5); return; }
+            if (armed !== b) { if (armed) armed.reset(); armed = b; b.classList.add("armed"); b.lastChild.textContent = `✨ ${cost} 💖? tap again`; b.reset = () => { b.classList.remove("armed"); b.lastChild.textContent = `✨ ${cost} 💖 · tap to buy`; }; return; }
+            const fake = document.createElement("button"); fake.classList.add("armed"); if (buySparkling(k, fake)) openZoo(swapPet); return; }
           if (!open && peek) { toast(`${k}: ${how(k)} to unlock it!`); return; }
           if (!open) {
             if (armed !== b) {                       // first tap: spoiler warning
@@ -3777,15 +3774,16 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
   };
 
   // worlds: unlock with hearts, then visit any time
+  const sparkPrice = (k) => (D.sparklingPrice || {})[k] || D.sparklingCost || 800;
   function buySparkling(kind, btn) {                           // ✨ Sparkling: a subspecies you buy with hearts (tap twice)
-    const cost = D.sparklingCost || 800;
+    const cost = sparkPrice(kind);
     if (isUnlocked(kind)) { toast(`You already have ${kind}!`, 3); return false; }
     if (save.hearts < cost) { toast(`${kind} costs ${cost} 💖. You have ${save.hearts}. Care for your Blips to earn more!`, 4); return false; }
     if (!btn.classList.contains("armed")) { btn.classList.add("armed"); btn.textContent = `Buy ${kind} for ${cost} 💖? Tap again`; return false; }
     save.hearts -= cost; passLast = save.hearts; save.merchKinds = save.merchKinds || []; if (!save.merchKinds.includes(kind)) save.merchKinds.push(kind);
     updateHearts(true); sfx("fanfare"); persist(true);
     const p = addPet(kind, { quiet: true }); if (p) { say(p, "ooh, sparkly!", 3.5); burst(p, "heart", 8); }
-    toast(`✨ ${kind} is yours!`, 4); btn.remove();
+    toast(`✨ ${kind} is yours!`, 4);
     return true;
   }
   function unlockWorld(w, btn) {

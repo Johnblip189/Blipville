@@ -15,7 +15,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 ## How we ship (the "quiet ship" pattern)
 1. Work in a git worktree with an ABSOLUTE path. Start from `git fetch origin main && git reset --hard origin/main`.
 2. Real game changes: bump the cache in BOTH places together: `go/sw.js` (`CACHE = "blipville-go-vNNN"`) and every `?v=NNN` in
-   `go/index.html` (currently v197; next is v198).
+   `go/index.html` (currently v198; next is v199).
 2b. UPDATE LOG: every player-facing change gets a line at the top of `RELEASE_NOTES.md` (use `**Dec 22 (web):**`), then `python3 tools/build_updates.py` rebuilds `updates/index.html`. Do not mention Frontiers details until the May 17 playtest. This was forgotten for a week once.
 3. Check: `node --check go/app.js` and `python3 -m py_compile blip.pyw` (plus `node --check` on any other `go/*.js` you touched).
 4. Regenerate data if `blip.pyw` changed: `python3 tools/export_go_data.py` (needs tkinter; where it is missing, stub tkinter/PIL with
@@ -82,7 +82,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
   import code were lost this way and the old Frontiers source too. Commit things worth keeping.
 
 ## Where we are (2026-12-21)
-- Site is open (maintenance off). **Christmas Pass** (id `xmas`, Dec 22 to Jan 14) REPLACED the RELOAD Pass (ended Dec 21; earned Blips are kept). Six Christmas Blips built by `tools/xmas_apply.py` (art in `tools/xmas_art.py`): Snowpuff, Gingerbit, Rednose, Jingleo, Yulefir, Kringlet. Version 2.0.0. Cache v197. Prowl Week is over (button shows Daily quests).
+- Site is open (maintenance off). **Christmas Pass** (id `xmas`, Dec 22 to Jan 14) REPLACED the RELOAD Pass (ended Dec 21; earned Blips are kept). Six Christmas Blips built by `tools/xmas_apply.py` (art in `tools/xmas_art.py`): Snowpuff, Gingerbit, Rednose, Jingleo, Yulefir, Kringlet. Version 2.0.0. Cache v198. New pass Blips MUST be added to the PARK_BASE pass list near the top of `go/app.js` (line ~17), or the Zoo hides them (that bug hit the Christmas six). Prowl Week is over (button shows Daily quests).
 - Live: sell-a-custom-Blip button, the Steel Crew pre-launch code (secret code box; saves the three "Dark" skins for Steel Wolf,
   Steel Hammerhead and Steel Alligator; they unlock when those Blips exist; only the hash is in `go/app.js`), the Frontiers Hub (live players).
 - **Steel Crew** (dev, branch `steel-dev`, NOT live): crew = Blips that share ONE mechanic (replaces rarity tiers). Steel Crew passive "Hardened"

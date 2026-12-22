@@ -1,5 +1,7 @@
 ## 🎄 Blipville 2.0: The Christmas Update
 
+> **2.0.1:** 🎄 Fixed: the six Christmas Pass Blips can now be found and added in the Zoo once you've earned them. 🔧
+>
 > **2.0.0:** 🎄 The Christmas Pass is here, and it replaces the RELOAD Pass. 🎁
 >
 > - 🎄 Six new Christmas Blips to earn on the pass: Snowpuff and Gingerbit (tier 1), Rednose and Jingleo (tier 50), Yulefir and Kringlet (tier 100). Free track and premium track, like before.

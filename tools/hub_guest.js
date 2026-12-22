@@ -1,7 +1,7 @@
 // Usage: NODE_PATH=$(npm root -g) node tools/hub_guest.js <minutes> <url>   (touch STOP in the cwd to leave; SAY.txt = a chat line to send)
 // Claude's guest Blip for the playtest: joins the Hub (room picked by the game, normally Room 1), waves at newcomers, wanders, logs who comes and goes.
 const {chromium}=require('playwright');const fs=require('fs');
-const MINUTES=+process.argv[2]||75, URL=process.argv[3]||'https://johnblip189.github.io/Blipville/go/frontiers/';
+const MINUTES=+process.argv[2]||75, URL=process.argv[3]||'https://johnblip189.github.io/Blipville/frontiers/';
 const log=(m)=>{const l=new Date().toISOString().slice(11,19)+' '+m;console.log(l);fs.appendFileSync('guest.log',l+'\n');};
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 const ctx=await b.newContext({viewport:{width:640,height:400}});await ctx.addInitScript(()=>{try{localStorage.setItem('blipville-go-v1',JSON.stringify({hearts:0,pets:[{kind:'Byte',color:0,name:'Byte'}],merchKinds:[],custom:[]}))}catch(e){}});const p=await ctx.newPage();p.on('pageerror',e=>log('page error: '+e.message));

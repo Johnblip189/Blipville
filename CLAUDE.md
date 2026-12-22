@@ -5,6 +5,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 
 ## What this is
 - `blip.pyw`: the desktop app (tkinter), one big file. Windows `.exe` builds come from `.github/workflows/build-exe.yml`.
+- `frontiers/`: Blipville: New Frontiers (3D). Own URL `/Blipville/frontiers/`; it uses the shared `go/data.js`. `pages.yml` lists the folders it publishes: add new top-level folders there.
 - `go/`: the web version ("Blipville Go"): `index.html`, `app.js`, `data.js`, `arcade.js`, `bliplabs.js`, `worlds*.js`, ...
 - `go/data.js` is GENERATED from `blip.pyw` by `tools/export_go_data.py`. Never hand-edit it. (546 normal Blip kinds + 344 Sparkling subspecies; colours and skins are extra.)
 - `VERSION` is the desktop version (v1.10.10). The web version is versioned by its cache number.
@@ -58,7 +59,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - Tested on real devices: the Frontiers Hub (owner + mom, two devices, Dec 2026: worked). Not yet tested on a phone: the arcade capsule shop, the island prototype.
 
 ## Frontiers Hub (live players)
-- `go/frontiers/index.html`: "🌐 Hub" button -> a plaza. Other players come from a Firebase Realtime Database over plain HTTPS
+- `frontiers/index.html`: "🌐 Hub" button -> a plaza. Other players come from a Firebase Realtime Database over plain HTTPS
   (`HUB_DB` in that file; database `blipvilleservers`, path `hub/rooms/<1-5>/players/<id>`, 10 players per room, first room with space; the old `hub/players` path is still allowed for old pages; entries: n name, k kind, c colour, x/z, r, t, e emote). Emotes are our own pixel art (`emoGrid`), a random one plays when you arrive.
   Names are shown as "Bun 42" (no free text). If the database can't be reached it shows pretend players.
 - The database rules are set in the Firebase console (Rules tab), not in this repo: only `hub/players` is readable/writable, strict fields. Keep them tight.
@@ -66,12 +67,12 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 
 ## Hub updates (2026-12-21 playtest prep)
 - The hub now POLLS its room once a second (no live stream), with a 6 s limit on the room list (falls back to room 1). Banner says why it is in demo mode.
-- Chat is ON (`CHAT_ON` in `go/frontiers/index.html`; rules for `hub/rooms/$room/chat` are published). "Change Blip" button cycles your town's Blips in the plaza. Hidden tabs drop their connections and rejoin when shown.
-- `go/frontiers/nettest.html` is a connection test page (OK/FAIL lines). One device could not reach firebaseio.com from the page (plain reads hung) while a private window worked: tell testers to use a private window / another browser.
+- Chat is ON (`CHAT_ON` in `frontiers/index.html`; rules for `hub/rooms/$room/chat` are published). "Change Blip" button cycles your town's Blips in the plaza. Hidden tabs drop their connections and rejoin when shown.
+- `frontiers/nettest.html` is a connection test page (OK/FAIL lines). One device could not reach firebaseio.com from the page (plain reads hung) while a private window worked: tell testers to use a private window / another browser.
 - The Firebase rules MUST include the chat path (`hub/rooms/$room/chat/$msg`: n 1-12, m 1-80, t number, no other fields), or chat silently fails with "Permission denied". The guest script (Claude joining as "Byte" for playtests) is `tools/hub_guest.js` (needs Playwright).
 
 ## Gotchas we hit
-- A folder named `go/3d/` broke the Pages deploy ("No artifacts named github-pages were found"). Frontiers lives in `go/frontiers/`.
+- A folder named `go/3d/` broke the Pages deploy ("No artifacts named github-pages were found"). Frontiers lives in `frontiers/` (top level, its own part of the site; `go/frontiers/` is only redirect stubs for old links).
 - Remote branches cannot be deleted from the cloud container (HTTP 403): `amir-dev` is still there, harmless.
 - Containers are ephemeral: worktrees, scratch files and anything gitignored (`tools/private/`) vanish. The MetalBlip villain art and its
   import code were lost this way and the old Frontiers source too. Commit things worth keeping.
@@ -87,13 +88,13 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - **Sparkling** (LIVE since 2026-12-22, cache v193/v194): a subspecies of a Blip, its own kind ("Sparkling Bun"), made in `blip.pyw` (`SPARKLING_BASES`: all 344 normal Blips; pass/event/secret/gift/Gizmo/god Blips have none; `SPARKLING_PRICE` 800 / 1200 / 1600 / 2400 by rarity,
   then re-run the export). Same type as its base, ~8% stronger, flipped colours; the sparkle is an animated effect (2D `sparkleFx`, Frontiers stars), not sprite pixels. Zoo tab "Sparkling ✨": each card shows its price, tap twice to buy; they are not counted in the Zoo total.
   In Frontiers a wild Blip is Sparkling about 1 in 20 (`SPARKLING_CHANCE`); beating it adds it to `save.merchKinds` (so the Zoo shows it).
-- **Steel Crew in Frontiers** (LIVE since 2026-12-22, Frontiers only; the 2D game does not have them): `go/frontiers/steel.js` adds the 3 Steel Blips to the data, Hardened works in Frontiers battles,
+- **Steel Crew in Frontiers** (LIVE since 2026-12-22, Frontiers only; the 2D game does not have them): `frontiers/steel.js` adds the 3 Steel Blips to the data, Hardened works in Frontiers battles,
   and a "Floating Island" button in the village opens a sky island: 12 sparkle spots (3 hold soul orbs), 3 stone statues in a temple; each statue has a placeholder requirement
   (Wolf: 2+ Blips, Hammerhead: 50 hearts, Alligator: 5+ Blips). Woken Blips are saved in localStorage `blipville-frontiers-steel`, NOT in the 2D save. Island has no wild Blips.
 - **Desktop app for Frontiers** (`desktop/`, workflow `build-desktop.yml`, 2026-12-22): Electron shell, portable `Blipville-Frontiers.exe` published as release `frontiers-v<version>` (bump `desktop/package.json`).
   Opens the live site, falls back to a bundled offline copy (`blip://app/`). `--fullscreen` for Steam (add the exe as a Non-Steam Game); `--smoke=DIR` is the CI test. Not code-signed (SmartScreen warning). See `desktop/README.md`.
 - **Ancient Crew** (not built): passive "Relic Power" (+5% damage per turn in the fight, up to +25%); the owner has 5 Blips for it.
-- Frontiers ("Blipville: New Frontiers", `go/frontiers/index.html`, live but unlinked): playtest planned May 17, 2027. Announcement + teaser are up.
+- Frontiers ("Blipville: New Frontiers", `frontiers/index.html`, live but unlinked): playtest planned May 17, 2027. Announcement + teaser are up.
 - Scrapped: Amir, Roblox edition, capsule shop for now (`capsule-dev`).
 - Later / Chapter 2: the MetalBlip rival and army ("leave it till we get there").
 - Open items: dev page cannot be rebuilt until the owner supplies the dev password, Steel Crew release plan, Apex unlock method, Splice cost/ingredients,

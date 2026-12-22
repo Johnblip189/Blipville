@@ -19,3 +19,12 @@ Firebase console > Realtime Database > **Rules**. Inside the existing `"hub": { 
 - Nobody can READ wishes from the game (`.read: false`); you read them in the console: Realtime Database > **Data** > `hub` > `wishes`.
 - Anyone can add a wish (name up to 12 characters, text 3 to 120 characters) but cannot change or delete one.
 - Each player can send one typed wish a day (the game enforces that on their device).
+
+## Gifts (answering a wish)
+Each wish has `p`, a private id of the player's device, and `n` like "Bun 42". To give a gift, in the console Data tab add under `hub` > `gifts` > `<p of the wish>` a new child (any name, e.g. `g1`) with:
+`h` (number of hearts, optional), `k` (Blip name like `Sparkling Bun`, optional), `m` (short message the player sees, optional).
+The player gets it the next time they open the game or the well, once. Rules to add inside `"hub"`, and add `"p"` to the wishes fields:
+```json
+"gifts": { "$pid": { ".read": true, ".write": false } }
+```
+and in `wishes`: `"p": { ".validate": "newData.isString() && newData.val().length <= 20" },`

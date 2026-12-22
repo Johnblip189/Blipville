@@ -4675,9 +4675,12 @@ My idea for the Blip: ` + "(describe your Blip here, e.g. a sleepy storm cloud w
     { id: "pirates", px: "pass", name: "Pirate Pass", icon: "🏴‍☠️", start: "2026-12-05", until: "2026-12-15", untilText: "Dec 15", tiers: 100, xpPer: 20, price: 1500,
       styles: { f5: "fire", p1: "ghost" },
       blips: { f1: "Prismate", f50: "Deckhand", f100: "Cannonball", p50: "Parrotail", p100: "Inkbeard" } },
-    { id: "reload", px: "pass_reload", name: "RELOAD Pass", icon: "🔥", start: "2026-12-16", until: "2027-01-14", untilText: "Jan 14", tiers: 100, xpPer: 20, price: 1500,
+    { id: "reload", px: "pass_reload", name: "RELOAD Pass", icon: "🔥", start: "2026-12-16", until: "2026-12-21", untilText: "Dec 21", tiers: 100, xpPer: 20, price: 1500,
       styles: {},
       blips: { f1: "Pyrodan", p1: "Vexblade", f50: "Briarjaw", p50: "Cosmora", f100: "Glacimo", p100: "Oxycrab" } },
+    { id: "xmas", px: "pass_xmas", name: "Christmas Pass", icon: "🎄", start: "2026-12-22", until: "2027-01-14", untilText: "Jan 14", tiers: 100, xpPer: 20, price: 1500,
+      styles: {},
+      blips: { f1: "Snowpuff", p1: "Gingerbit", f50: "Rednose", p50: "Jingleo", f100: "Yulefir", p100: "Kringlet" } },
   ];
   // the pass that is on today; between seasons, the last one that ran. (The dev page always shows the newest.)
   const PASS = (() => { const t = todayStr(); return (window.__BLIP_DEV || isCreator()) ? PASSES[PASSES.length - 1] : (PASSES.find((p) => p.start <= t && t <= p.until) || PASSES.filter((p) => p.until < t).pop() || PASSES[0]); })();

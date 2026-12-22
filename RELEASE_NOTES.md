@@ -1,3 +1,13 @@
+## 🎄 Blipville 2.0: The Christmas Update
+
+> **2.0.0:** 🎄 The Christmas Pass is here, and it replaces the RELOAD Pass. 🎁
+>
+> - 🎄 Six new Christmas Blips to earn on the pass: Snowpuff and Gingerbit (tier 1), Rednose and Jingleo (tier 50), Yulefir and Kringlet (tier 100). Free track and premium track, like before.
+> - 🔥 The RELOAD Pass ended early. Every RELOAD Blip you already earned is yours to keep.
+> - 📖 The wiki now shows a secret Blip's real page once you own it.
+> - ✨ Sparkling Blips: every regular Blip has a Sparkling form you can buy in the Zoo.
+> - 📜 The update log is caught up.
+
 ## 🌍 Blipville 1.9: The Remaster
 
 > **Dec 22 (web):** 📖 The wiki now shows a secret Blip's real page once you own it (it stayed "???" before). 🔓

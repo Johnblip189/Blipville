@@ -75,6 +75,10 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - The database rules are set in the Firebase console (Rules tab), not in this repo: only `hub/players` is readable/writable, strict fields. Keep them tight.
   The database address is public by design; never put the owner's login in the repo.
 
+## Wishing well (Frontiers, 2026-12-22; the owner's mom suggested it)
+- Stand by the village well (the `well` item) and a "🪙 Make a wish" button shows: one coin toss a day for 5 to 100 hearts (into the real save), plus one typed wish a day (3 to 120 characters) POSTed to Firebase `hub/wishes`. State in localStorage `blipville-frontiers-well`.
+- The database rule for `hub/wishes` must be published in the Firebase console first: see `docs/firebase-rules-wishes.md`. The owner reads wishes in the console (Data > hub > wishes). Unsent wishes are kept and retried.
+
 ## Hub updates (2026-12-21 playtest prep)
 - The hub now POLLS its room once a second (no live stream), with a 6 s limit on the room list (falls back to room 1). Banner says why it is in demo mode.
 - Chat is ON (`CHAT_ON` in `frontiers/index.html`; rules for `hub/rooms/$room/chat` are published). "Change Blip" button cycles your town's Blips in the plaza. Hidden tabs drop their connections and rejoin when shown.

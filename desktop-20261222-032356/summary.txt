@@ -1,0 +1,2 @@
+desktop v1.0.2, commit e9f83fdf262911e3fe645c6808aa65455e8b63ab, ref refs/heads/release-1.0, publish false
+result: success

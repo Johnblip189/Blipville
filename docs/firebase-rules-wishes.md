@@ -28,3 +28,5 @@ The player gets it the next time they open the game or the well, once. Rules to 
 "gifts": { "$pid": { ".read": true, ".write": false } }
 ```
 and in `wishes`: `"p": { ".validate": "newData.isString() && newData.val().length <= 20" },`
+
+Gift field `l` = a LETTER (up to 700 characters) shown in a paper pop-up; players can reread letters with "💌 My letters" in the well. A gift can be just a letter.

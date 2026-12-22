@@ -80,7 +80,7 @@ data = {
     "cakeDay": bl.CAKE_DAY,
     "gizmoQuests": bl.GIZMO_QUESTS,
     "secretKinds": sorted(bl.SECRET_KINDS),
-    "sparklingOf": bl.SPARKLING_OF, "sparklingCost": bl.SPARKLING_COST, "sparklingChance": bl.SPARKLING_CHANCE,
+    "sparklingOf": bl.SPARKLING_OF, "sparklingCost": bl.SPARKLING_COST, "sparklingPrice": bl.SPARKLING_PRICE, "sparklingChance": bl.SPARKLING_CHANCE,
     "skyGods": bl.SKY_GODS,
     "questBoard": bl.QUEST_BOARD,
     "month1": bl.MONTH_ONE,

@@ -9414,8 +9414,18 @@ for _k in list(VARIANTS):
         VARIANTS[_k]["colors"] = list(_cols) + [_playtester_color(_cols[0])]
 # ✨ SPARKLING: a subspecies of a Blip. It is its own kind ("Sparkling Bun") with its own Zoo number, the same shape and type as its base, a flipped colour scheme. The sprite itself stays clean; the game draws a twinkling sparkle effect around it (go/app.js drawPet, go/frontiers addSparks).
 # Not hatched and not a skin: you buy one in the shop or meet one in the wild (Frontiers). Add a Blip to SPARKLING_BASES to give it a Sparkling form.
-SPARKLING_BASES = ["Blip", "Bun", "Fox", "Panda", "Slime", "Dragon", "Owl", "Penguin", "Frog", "Yeti", "Pegasus", "Golden Blip"]
+_SPARKLING_FIRST = ["Blip", "Bun", "Fox", "Panda", "Slime", "Dragon", "Owl", "Penguin", "Frog", "Yeti", "Pegasus", "Golden Blip"]       # the first 12 (their Zoo numbers were handed out first)
 SPARKLING_OF = {}
+SPARKLING_PRICE = {}                                                                                  # 💖 by how special the base Blip is
+SPARKLING_COST = 800
+_spark_pools = [(list(CRITTERS) + list(ANIMAL_KINDS), 800), (list(RARE_KINDS) + list(NIGHT_SHIFT), 1200), (list(CRYPTID_KINDS) + list(GHOST_KINDS) + list(LEGEND_KINDS), 1600), (list(KAIJU_KINDS), 2400)]
+_spark_pools.insert(1, ([_k for _n, _ks in TAB_GROUPS if not _n.startswith(("Egypt", "Nexus", "Warped", "Steel", "Sparkling")) for _k in _ks], 800))      # the World tabs (Dinos, Ocean, Sweets, Space, Plants...)
+SPARKLING_BASES = list(_SPARKLING_FIRST)
+_spark_cost = {_k: SPARKLING_COST for _k in _SPARKLING_FIRST}
+for _pool, _cost in _spark_pools:
+    for _k in _pool:
+        if _k in VARIANTS and _k not in AWAKEN_BASE and _k not in SECRET_KINDS and not _k.startswith("Sparkling ") and _k not in _spark_cost and VARIANTS[_k].get("colors") and VARIANTS[_k].get("body"):
+            SPARKLING_BASES.append(_k); _spark_cost[_k] = _cost
 def _sparkle_pal(pal):
     import colorsys
     def hx(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
@@ -9438,7 +9448,7 @@ for _b in SPARKLING_BASES:
         _v["lines"] = ["*sparkles quietly*"] + list(_v.get("lines", []))[:4]
         VARIANTS[_n] = _v; SPARKLING_OF[_n] = _b
 SPARKLING_KINDS = list(SPARKLING_OF)
-SPARKLING_COST = 800          # 💖 hearts to buy one in the 2D shop
+SPARKLING_PRICE = {_n: _spark_cost[_b] for _n, _b in SPARKLING_OF.items()}
 SPARKLING_CHANCE = 0.05       # a wild Blip in Frontiers is Sparkling about 1 time in 20
 SECRET_KINDS |= set(SPARKLING_KINDS)                                         # found, not hatched
 TAB_GROUPS.append(("Sparkling ✨", list(SPARKLING_KINDS)))

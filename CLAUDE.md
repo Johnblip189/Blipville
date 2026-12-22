@@ -14,7 +14,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 ## How we ship (the "quiet ship" pattern)
 1. Work in a git worktree with an ABSOLUTE path. Start from `git fetch origin main && git reset --hard origin/main`.
 2. Real game changes: bump the cache in BOTH places together: `go/sw.js` (`CACHE = "blipville-go-vNNN"`) and every `?v=NNN` in
-   `go/index.html` (currently v191; next is v192).
+   `go/index.html` (currently v193; next is v194).
 3. Check: `node --check go/app.js` and `python3 -m py_compile blip.pyw` (plus `node --check` on any other `go/*.js` you touched).
 4. Regenerate data if `blip.pyw` changed: `python3 tools/export_go_data.py` (needs tkinter; where it is missing, stub tkinter/PIL with
    `unittest.mock.MagicMock` first, then `runpy.run_path`).
@@ -77,7 +77,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
   import code were lost this way and the old Frontiers source too. Commit things worth keeping.
 
 ## Where we are (2026-12-21)
-- Site is open (maintenance off). RELOAD Pass runs to Jan 14. Cache v191. Prowl Week is over (button shows Daily quests).
+- Site is open (maintenance off). RELOAD Pass runs to Jan 14. Cache v193. Prowl Week is over (button shows Daily quests).
 - Live: sell-a-custom-Blip button, the Steel Crew pre-launch code (secret code box; saves the three "Dark" skins for Steel Wolf,
   Steel Hammerhead and Steel Alligator; they unlock when those Blips exist; only the hash is in `go/app.js`), the Frontiers Hub (live players).
 - **Steel Crew** (dev, branch `steel-dev`, NOT live): crew = Blips that share ONE mechanic (replaces rarity tiers). Steel Crew passive "Hardened"

@@ -30,6 +30,10 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 ## Discord
 - Server invite is in README. `.github/workflows/discord.yml` posts new `RELEASE_NOTES.md` lines to a Discord webhook when they land on main (`tools/discord_post.py`; `DRY_RUN=1` to test; lines mentioning Frontiers / Steel Crew / Floating Island are never posted). The webhook URL is the GitHub repo secret `DISCORD_WEBHOOK_URL` (never in the repo; without it the job skips). Hand-written posts: Actions tab > Post to Discord > Run workflow.
 
+## Main page (`index.html`) upkeep
+- On every version bump update: `docs/banner.png` (pixel text: pet count and version; edit the gold glyphs, unit = 3px, 6x8 units per digit), the `Download for Windows` badge, the `What's new in X?` link, the meta/og descriptions and the `#new` section. README headline too. This was missed for the 2.0.0 release.
+- The download button uses `releases/latest/download/Blipville.exe`: when the Frontiers desktop release is published on May 17, tick "Set as a pre-release" (not "latest"), or that button breaks.
+
 ## Dev-only features ("ship it" rule)
 - New or risky features go on a dev branch and stay OFF `main` until the owner says **"ship it"**. Dev-gated code can still sit on
   `main` behind `window.__BLIP_DEV` (for example Bliplabs), which only the dev page sets.

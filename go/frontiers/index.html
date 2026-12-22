@@ -538,7 +538,7 @@ function floatDmg(obj, txt, col) { const v = new TH.Vector3(); obj.getWorldPosit
 async function startEncounter(kind) {
   if (mode !== "town" || inLab) return; mode = "intro"; lastTownPos.copy(me.position); const forced = !!kind;
   kind = kind || (area ? (rng() < 0.12 ? area.wild[area.wild.length - 1] : area.wild[Math.floor(rng() * (area.wild.length - 1))]) : (rng() < 0.12 ? "Zillara" : wild[Math.floor(rng() * (wild.length - 1))]));
-  const sparkly = !forced && D.sparklingOf && D.kinds["Sparkling " + kind] && rng() < (D.sparklingChance || 0.05); if (sparkly) kind = "Sparkling " + kind;   // ✨ about 1 in 20 wild Blips is a Sparkling
+  let sparkly = !forced && D.sparklingOf && D.kinds["Sparkling " + kind] && rng() < (D.sparklingChance || 0.05); if (sparkly) kind = "Sparkling " + kind; sparkly = !!(D.sparklingOf && D.sparklingOf[kind]);   // ✨ about 1 in 20 wild Blips is a Sparkling
   toast(sparkly ? `✨ A wild ${kind} appears!` : area ? "❗ A wild Blip appears!" : "🌿 The grass rustles…"); const alert = document.createElement("div"); alert.textContent = "!"; if (sparkly) alert.textContent = "✨!"; alert.style.cssText = "position:fixed;left:50%;top:34%;transform:translate(-50%,0);font-size:80px;font-weight:900;color:#ffd23a;text-shadow:0 4px 0 #b85a1a,0 0 20px #fff";$("bat").parentNode.appendChild(alert); await wait(650); alert.remove();
   for (let i = 0; i < 3; i++) { await flash("#fff", 180); await wait(140); }
   // swap to the battle stage
@@ -573,10 +573,41 @@ function sparkGrant(kind) {                                  // ✨ beat a Spark
   try { const sv = JSON.parse(localStorage.getItem(SAVE_KEY)); if (sv && Array.isArray(sv.pets)) { sv.merchKinds = sv.merchKinds || []; if (!sv.merchKinds.includes(kind)) { sv.merchKinds.push(kind); localStorage.setItem(SAVE_KEY, JSON.stringify(sv)); } } } catch (e) {}
   setTimeout(() => toast(`✨ ${kind} joined you! Pick it in the Zoo in Blipville.`), 1800);
 }
-async function endBattle(how) { if (!B) return; $("moves").innerHTML = ""; B.busy = true; await flash("#fff", 500); scene.remove(B.pf.mesh, B.ef.mesh); B = null; $("bat").style.display = "none"; stage.visible = false; townObjs.forEach(o => o.visible = !area); friends.forEach(f => f.visible = !area); if (area) area.g.visible = true; me.visible = true; scene.background = new TH.Color(area ? area.bg : skyNow()); scene.fog.color.set(area ? area.bg : skyNow()); me.position.copy(lastTownPos); me.position.x += 1; mode = "town"; encCool = 20; toast(how === "ran" ? "🏃 Got away safely!" : how === "won" ? (area ? "✨ All quiet again." : "✨ The grass goes quiet.") : "💤 You wake up back on the path."); }
+async function endBattle(how) { if (!B) return; $("moves").innerHTML = ""; B.busy = true; await flash("#fff", 500); scene.remove(B.pf.mesh, B.ef.mesh); B = null; $("bat").style.display = "none"; stage.visible = false; townObjs.forEach(o => o.visible = !area); friends.forEach(f => f.visible = !area); if (area) area.g.visible = true; me.visible = true; scene.background = new TH.Color(area ? area.bg : skyNow()); scene.fog.color.set(area ? area.bg : skyNow()); me.position.copy(lastTownPos); me.position.x += 1; mode = "town"; encCool = 3; toast(how === "ran" ? "🏃 Got away safely!" : how === "won" ? (area ? "✨ All quiet again." : "✨ The grass goes quiet.") : "💤 You wake up back on the path."); }
 $("ps1b").textContent = "📺 PS1 look: " + (PS1 ? "on" : "off"); $("ps1b").onclick = () => { try { localStorage.setItem("nf-ps1", PS1 ? "0" : "1"); } catch (e) {} location.reload(); };
+// ---------- wild Blips you can SEE (like Let's Go): they wander the grass and you touch one to start the fight ----------
+const roamers = []; let roamT = 1.5; const ROAM_MAX = 4;
+function roamKind(ar) { let k = ar ? (rng() < 0.12 ? ar.wild[ar.wild.length - 1] : ar.wild[Math.floor(rng() * (ar.wild.length - 1))]) : (rng() < 0.12 ? "Zillara" : wild[Math.floor(rng() * (wild.length - 1))]);
+  const idx = Math.max(0, wild.indexOf(k)); if (D.sparklingOf && D.kinds["Sparkling " + k] && rng() < (D.sparklingChance || 0.05)) k = "Sparkling " + k; return [k, idx]; }
+function roamSpot(ar) {
+  for (let n = 0; n < 14; n++) { let x, z;
+    if (ar) { const bxx = (ar.bx || 23) - 4; x = ar.ox + (rng() * 2 - 1) * bxx; z = (ar.zLim != null ? ar.zLim : ar.zMin) + 4 + rng() * (5 - ((ar.zLim != null ? ar.zLim : ar.zMin) + 4)); if (ar.obs.some(o => Math.hypot(x - o.x, z - o.z) < o.r + 1.6)) continue; }
+    else { const gs = items.filter(q => q.t === "grass"); if (!gs.length) return null; const q = gs[Math.floor(rng() * gs.length)], lx = (rng() - 0.5) * q.w * 0.8, lz = (rng() - 0.5) * q.d * 0.8, c = Math.cos(q.r || 0), sn = Math.sin(q.r || 0); x = q.x + lx * c + lz * sn; z = q.z - lx * sn + lz * c; if (!inGrass(x, z)) continue; }
+    if (Math.hypot(x - me.position.x, z - me.position.z) < 8) continue; return [x, z]; }
+  return null; }
+function spawnRoamer(ar) {
+  const p = roamSpot(ar); if (!p) return false; const [kind, idx] = roamKind(ar), m = makeBlip(kind, idx); m.position.set(p[0], 0, p[1]); m.rotation.y = rng() * 6.28; scene.add(m);
+  if (D.sparklingOf && D.sparklingOf[kind]) { const sp = new TH.Group(); for (let i = 0; i < 4; i++) { const o = new TH.Mesh(new TH.OctahedronGeometry(0.16, 0), mat(0xffe27a, { emissive: new TH.Color(0xffd23a), emissiveIntensity: 1 })); o.position.set(Math.cos(i * 1.57) * 0.95, 1.1, Math.sin(i * 1.57) * 0.95); sp.add(o); } m.add(sp); m.userData.sparks = sp; }
+  roamers.push({ m, kind, area: ar, t: 0, dir: rng() * 6.28, go: false }); return true; }
+function tickRoamers(t, dt) {
+  const live = mode === "town" && !inLab;
+  for (const r of roamers) r.m.visible = live && r.area === area;
+  if (!live || (area && (area.hub || area.isle || !area.wild.length))) return;
+  const mine = roamers.filter(r => r.area === area);
+  if (mine.length < 2) roamT = Math.min(roamT, 0.3);   // fill up quickly when there are only a couple
+  roamT -= dt; if (roamT < 0 && mine.length < ROAM_MAX) roamT = spawnRoamer(area) ? 3 + rng() * 4 : 0.4;
+  for (let i = mine.length - 1; i >= 0; i--) { const r = mine[i], m = r.m;
+    r.t -= dt; if (r.t < 0) { r.t = 1.5 + rng() * 3; r.dir = rng() * 6.28; r.go = rng() < 0.65; }
+    const dh = Math.hypot(m.position.x - me.position.x, m.position.z - me.position.z);
+    if (!area && dh > 48) { scene.remove(m); roamers.splice(roamers.indexOf(r), 1); continue; }
+    if (r.go) { const nx = m.position.x + Math.sin(r.dir) * 0.9 * dt, nz = m.position.z + Math.cos(r.dir) * 0.9 * dt;
+      const ok = area ? (Math.abs(nx - area.ox) < (area.bx || 23) - 3 && nz < 6 && nz > (area.zLim != null ? area.zLim : area.zMin) + 3 && !area.obs.some(o => Math.hypot(nx - o.x, nz - o.z) < o.r + 0.9)) : inGrass(nx, nz);
+      if (ok) { m.position.x = nx; m.position.z = nz; m.rotation.y = r.dir; } else r.t = 0; }
+    m.position.y = Math.abs(Math.sin(t * 5 + i)) * (r.go ? 0.22 : 0.04); animBlip(m, t, r.go);
+    if (m.userData.sparks) { m.userData.sparks.rotation.y = t * 2.2; m.userData.sparks.children.forEach((o, k) => { o.position.y = 1.1 + Math.sin(t * 3 + k) * 0.25; o.rotation.y = t * 3; }); }
+    if (dh < 1.7 && encCool < 0) { roamers.splice(roamers.indexOf(r), 1); scene.remove(m); startEncounter(r.kind); return; } } }
 $("enc").onclick = () => { if (mode === "town" && !inLab) startEncounter(); };
-window.__nf = { battle: () => B, PETS, hubNet: () => net, setLook: x => { lookT = x; }, setTod: x => { tod = x; }, tod: () => tod, mk: makeBlip, scene, enterArea: i => enterArea(AREAS[i]), area: () => area && area.id, edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, hearts: () => hearts, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };
+window.__nf = { roamers, spawnRoamer, battle: () => B, PETS, hubNet: () => net, setLook: x => { lookT = x; }, setTod: x => { tod = x; }, tod: () => tod, mk: makeBlip, scene, enterArea: i => enterArea(AREAS[i]), area: () => area && area.id, edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, hearts: () => hearts, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };
 // solid things: walls, houses, fences, trees, rocks and lamps push the player back out
 function collide(p) { const R = 0.7;
   for (const it of items) { let hx = 0, hz = 0, cr = 0; const sc = it.s || 1;
@@ -690,8 +721,8 @@ function loop() {
     const tn = TUNNELS.find(q => Math.hypot(me.position.x - q.x * 0.97, me.position.z - q.z * (q.z > 20 ? 0.97 : 1)) < 3.2 && (Math.abs(me.position.x) > WALL.x - 0.5 || me.position.z > WALL.zMax - 0.5));
     if (tn && labCool < 0) { const a = AREAS[TUNNELS.indexOf(tn)]; if (a) enterArea(a); } }
   labCool -= dt; encCool -= dt;
-  if (area) { const ar = area; updateArea(t, dt); if (ar.hub) { if (area === ar) hubTick(t, dt); } else if (l > 0.05) { stepAcc += l * 7 * dt; if (stepAcc > 1.2) { stepAcc = 0; if (encCool < 0 && rng() < 0.14) startEncounter(); } } else stepAcc = 0; }
-  if (!inLab && !area && l > 0.05 && inGrass(me.position.x, me.position.z)) { stepAcc += l * 7 * dt; if (stepAcc > 1.2) { stepAcc = 0; if (encCool < 0 && rng() < 0.06) startEncounter(); } } else stepAcc = 0;
+  if (area) { const ar = area; updateArea(t, dt); if (ar.hub) { if (area === ar) hubTick(t, dt); } }
+  tickRoamers(t, dt);
   look += (lookT - look) * Math.min(1, dt * 8); { const el = EL0 - look * (EL0 - 0.1), offY = 13.9 * Math.sin(el), offZ = 13.9 * Math.cos(el);
     cam.position.x += (me.position.x - cam.position.x) * Math.min(1, dt * 4); cam.position.z += (((inLab || area) ? Math.min(me.position.z + offZ, area ? 17 : 1e9) : Math.min(me.position.z + offZ, 39)) - cam.position.z) * Math.min(1, dt * 4); cam.position.y = offY;
     const up = look * 0.75, tx = me.position.x, ty = 1.2 + (cam.position.y + Math.sin(up) * 14 - 1.2) * look, tz = (me.position.z - 1) + ((cam.position.z - Math.cos(up) * 14) - (me.position.z - 1)) * look; cam.lookAt(tx, ty, tz); }

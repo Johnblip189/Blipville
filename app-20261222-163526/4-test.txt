@@ -1,0 +1,3 @@
+still running after start-up: True (exit code )
+clicking a pet at 696,694
+still running at the end: False

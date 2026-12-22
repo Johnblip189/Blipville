@@ -1,0 +1,7 @@
+[2026-12-22 16:34:56] v2.0.2 2026-12-22T16:34:22Z | started on win32, Python 3.12.10
+[2026-12-22 16:35:09] v2.0.2 2026-12-22T16:34:22Z | selftest: pet Blip state=idle click_at=696,694 layered=True frames_shown=239 failed=False
+[2026-12-22 16:35:09] v2.0.2 2026-12-22T16:34:22Z | selftest: pet Capricorn state=idle click_at=290,694 layered=True frames_shown=239 failed=False
+[2026-12-22 16:35:09] v2.0.2 2026-12-22T16:34:22Z | selftest: pressed Blip at 110,154
+[2026-12-22 16:35:10] v2.0.2 2026-12-22T16:34:22Z | trophy: First Friend
+[2026-12-22 16:35:10] v2.0.2 2026-12-22T16:34:22Z | selftest: menu for Blip
+[2026-12-22 16:35:17] v2.0.0 2026-12-22T03:21:50Z | started on win32, Python 3.12.10

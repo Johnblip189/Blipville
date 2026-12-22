@@ -80,7 +80,11 @@ th{color:var(--mut);font-weight:500}
 "use strict";
 const D = window.BLIP_DATA, K = D.kinds, AR = D.arena || {stats:{},types:{},beats:{}};
 const $ = (id) => document.getElementById(id);
-const secret = new Set(D.secretKinds || []), retired = new Set(D.retiredKinds || []);
+const retired = new Set(D.retiredKinds || []);
+// a secret Blip shows its real page once you own it (the wiki lives on the same site, so it can read the game save)
+const owned = new Set();
+try { const sv = JSON.parse(localStorage.getItem("blipville-go-v1") || "{}"); for (const k of [].concat(sv.merchKinds || [], sv.eventKinds || [], (sv.pets || []).map((p) => p && p.kind))) if (k) owned.add(k); } catch (e) {}
+const secret = new Set((D.secretKinds || []).filter((k) => !owned.has(k)));
 // categories (same buckets the game uses; the "tabs" are the Worlds)
 const CATS = [["critters","Critters"],["animals","Animals"],["rare","Rare"],["nightShift","Night Shift"],["cryptids","Cryptids"],["kaiju","Kaiju"],["ghosts","Ghosts"],["legends","Legends"],["gizmos","Gizmos"]];
 const catOf = {};

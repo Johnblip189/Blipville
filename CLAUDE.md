@@ -16,6 +16,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 1. Work in a git worktree with an ABSOLUTE path. Start from `git fetch origin main && git reset --hard origin/main`.
 2. Real game changes: bump the cache in BOTH places together: `go/sw.js` (`CACHE = "blipville-go-vNNN"`) and every `?v=NNN` in
    `go/index.html` (currently v195; next is v196).
+2b. UPDATE LOG: every player-facing change gets a line at the top of `RELEASE_NOTES.md` (use `**Dec 22 (web):**`), then `python3 tools/build_updates.py` rebuilds `updates/index.html`. Do not mention Frontiers details until the May 17 playtest. This was forgotten for a week once.
 3. Check: `node --check go/app.js` and `python3 -m py_compile blip.pyw` (plus `node --check` on any other `go/*.js` you touched).
 4. Regenerate data if `blip.pyw` changed: `python3 tools/export_go_data.py` (needs tkinter; where it is missing, stub tkinter/PIL with
    `unittest.mock.MagicMock` first, then `runpy.run_path`).

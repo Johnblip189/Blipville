@@ -46,7 +46,8 @@ const STEEL_KEY = "blipville-frontiers-steel", STEEL_KINDS = ["Steel Wolf", "Ste
 const STEEL = (() => { try { const s = JSON.parse(localStorage.getItem(STEEL_KEY)); if (s && Array.isArray(s.found) && Array.isArray(s.woke)) return s; } catch (e) {} return { found: [], woke: [] }; })();
 const steelSave = () => { try { localStorage.setItem(STEEL_KEY, JSON.stringify(STEEL)); } catch (e) {} };
 const PETS = SAVE ? SAVE.pets.filter(p => p && typeof p.kind === "string").slice(0, 8).map(p => { const kind = D.kinds[p.kind] ? p.kind : (D.kinds[p.kind.split(":")[0]] ? p.kind.split(":")[0] : "Blip"); return { kind, color: p.color | 0, name: p.name || kind }; }) : [];
-((SAVE && SAVE.merchKinds) || []).forEach(k => { if (D.sparklingOf && D.sparklingOf[k] && D.kinds[k] && !PETS.some(p => p.kind === k)) PETS.push({ kind: k, color: 0, name: k }); });   // ✨ Sparkling Blips you own
+const PASS_KINDS = ["Snowpuff", "Gingerbit", "Rednose", "Jingleo", "Yulefir", "Kringlet", "Pyrodan", "Vexblade", "Briarjaw", "Cosmora", "Glacimo", "Oxycrab"];   // 🎄 Christmas Pass + 🔥 RELOAD Pass rewards
+((SAVE && SAVE.merchKinds) || []).forEach(k => { if (((D.sparklingOf && D.sparklingOf[k]) || PASS_KINDS.includes(k)) && D.kinds[k] && !PETS.some(p => p.kind === k)) PETS.push({ kind: k, color: 0, name: k }); });   // ✨ Sparkling and 🎄 pass Blips you own
 STEEL.woke.forEach(k => { if (D.kinds[k] && !PETS.some(p => p.kind === k)) PETS.push({ kind: k, color: 0, name: k }); });   // Steel Crew you woke on the Floating Island (kept apart from the 2D save)
 let LEAD = PETS[0] || { kind: "Blip", color: 0, name: "Blip" };
 const TH = THREE, $ = id => document.getElementById(id);

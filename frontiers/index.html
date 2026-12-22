@@ -573,6 +573,7 @@ isleBtn.onclick = () => { if (mode === "town" && !area && !inLab) { if (!isleDon
 const WELL_KEY = "blipville-frontiers-well";
 const wellState = () => { try { return JSON.parse(localStorage.getItem(WELL_KEY)) || {}; } catch (e) { return {}; } };
 const wellPut = o => { try { localStorage.setItem(WELL_KEY, JSON.stringify(o)); } catch (e) {} };
+if (/[?&]wishreset=1/.test(location.search)) { const st = wellState(); delete st.tossDay; delete st.wishDay; wellPut(st); try { history.replaceState(null, "", location.pathname); } catch (e) {} }   // ?wishreset=1 gives today's wishes back
 const wellPid = () => { const st = wellState(); if (!st.pid) { st.pid = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6); wellPut(st); } return st.pid; };
 const wellName = () => { const st = wellState(), pid = wellPid(); return (((LEAD && LEAD.kind) || "Blip").replace(/[^A-Za-z ]/g, "").slice(0, 8).trim() || "Blip") + " " + (parseInt(pid.slice(0, 3), 36) % 90 + 10); };
 const wellToday = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };

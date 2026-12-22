@@ -1,5 +1,7 @@
 ## 🎄 Blipville 2.0: The Christmas Update
 
+> **Dec 22 (web):** 🎄 The website is decorated for Christmas: snow, twinkling lights and Santa hats on the banner Blips (on the main page, the wiki and the update log, until Jan 6). 🎅
+>
 > **2.0.1:** 🎄 Fixed: the six Christmas Pass Blips can now be found and added in the Zoo once you've earned them. 🔧
 >
 > **2.0.0:** 🎄 The Christmas Pass is here, and it replaces the RELOAD Pass. 🎁

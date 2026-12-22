@@ -32,6 +32,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 
 ## Main page (`index.html`) upkeep
 - On every version bump update: `docs/banner.png` (pixel text: pet count and version; edit the gold glyphs, unit = 3px, 6x8 units per digit), the `Download for Windows` badge, the `What's new in X?` link, the meta/og descriptions and the `#new` section. README headline too. This was missed for the 2.0.0 release.
+- Seasonal decorations: `assets/xmas.js` (snow, lights, Christmas Pass bar, `docs/banner-christmas.png` made by `tools/make_xmas_banner.py`) switches itself on Dec 1 to Jan 6 on index.html, updates/ and go/wiki/. `?xmas=1` previews it any time, `?xmas=0` hides it. Re-run the banner tool whenever `docs/banner.png` changes.
 - The old "Redraw sneaks in" script (swapped Blips in the page pictures on every visit) was removed on 2026-12-22; its final drawings are baked into `docs/banner.png` and `docs/animals.png`.
 - The download button uses `releases/latest/download/Blipville.exe`: when the Frontiers desktop release is published on May 17, tick "Set as a pre-release" (not "latest"), or that button breaks.
 

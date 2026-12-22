@@ -32,7 +32,7 @@ def hat(cx, top, u=6):
 dark = lambda p: p[0] < 75 and p[1] < 75 and p[2] < 85
 def top_of(a, b):
     return min(y for x in range(a, b) for y in range(280, 556) if dark(im.getpixel((x, y))))
-for (a, b), drop in [((612, 770), 12), ((786, 884), 5), ((892, 1090), 20), ((1106, 1272), 8)]:     # drop: how far the hat sits below the highest outline pixel (ears, horns)
+for (a, b), drop in [((612, 770), 12), ((786, 930), 6), ((946, 1124), 16), ((1128, 1272), 12)]:     # drop: how far the hat sits below the highest outline pixel (ears, horns)
     hat((a + b) // 2 - 10, top_of(a, b) + drop)
 # string of lights along the top
 import math

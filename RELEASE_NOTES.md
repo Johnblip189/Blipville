@@ -1,5 +1,13 @@
 ## 🌍 Blipville 1.9: The Remaster
 
+> **Dec 22 (web):** 📖 The wiki now shows a secret Blip's real page once you own it (it stayed "???" before). 🔓
+>
+> **Dec 22 (web):** ✨ Sparkling Blips: every regular Blip now has a Sparkling form, a subspecies with flipped colours, a twinkle effect and a bit more punch. Buy them from the Zoo's Sparkling ✨ tab (tap a card twice). 🛒
+>
+> **Dec 21 (web):** 🗓️ Prowl Week is over, so its button is now the Daily quests button. 📅
+>
+> **Dec 17 (web):** 🦎 The Zoo can buy back a custom Blip you made: it frees a slot and refunds half the tier cost. 🎨
+>
 > **1.10.10:** 🛍️ The Blipshop has a new name and a close-up preview: tap any Blip to see it big, with its moves and price, before you add it. 🔍
 > **1.10.9:** 🛍️ The Blipshop comes to the desktop app too! Right-click a pet and pick 🛍️ Blipshop… to add a friend's Blip with a code, or one the mods approved. 🎨
 > **1.10.8:** 🛍️ The Blipshop! On the website you can now add a friend's custom Blip with a code, and browse Blips other players drew that the mods approved. 🎨

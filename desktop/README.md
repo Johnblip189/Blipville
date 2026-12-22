@@ -4,7 +4,7 @@ A small Windows app (Electron) around "Blipville: New Frontiers". It opens the l
 With no internet it opens the copy that is built into the app (the hub and chat need internet either way).
 
 ## Get it
-GitHub > Releases > **Blipville Frontiers (desktop)** > download `Blipville-Frontiers.exe`. It is portable: no installer, just run it.
+GitHub > Releases > **Blipville Frontiers (desktop)** > download `Blipville-Frontiers.exe`. (Until the May 17, 2027 playtest the releases are DRAFTS: only the repo owner sees them. To make one public: open it and click **Publish release**.) It is portable: no installer, just run it.
 Windows may say "Windows protected your PC" because the app is not code-signed: click **More info**, then **Run anyway**.
 
 ## Play it from Steam (for fun)

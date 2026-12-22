@@ -1,7 +1,7 @@
 name: Build desktop app (Frontiers)
 
 # Builds "Blipville-Frontiers.exe" (a portable Windows app: no installer, just run it) from desktop/.
-# A push to main that touches desktop/ publishes it as a GitHub Release called "frontiers-v<version>" (version = desktop/package.json).
+# A push to main that touches desktop/ saves it as a DRAFT GitHub Release called "frontiers-v<version>" (version = desktop/package.json); drafts are only visible to people who can edit the repo.
 # Pushes to a release-* branch only build and test it (logs and the smoke-test screenshot go to the ci-logs branch).
 # You can also run it by hand: Actions tab -> "Build desktop app (Frontiers)" -> Run workflow.
 on:
@@ -69,10 +69,20 @@ jobs:
           name: Blipville-Frontiers-exe
           path: desktop/dist/Blipville-Frontiers.exe
 
-      - name: Publish a release
+      # Frontiers stays unlinked until the playtest (May 17, 2027), so its releases are DRAFTS: only people who can edit the repo see them.
+      # On the playtest day: Releases page > open the draft > "Publish release" (or delete `draft: true` below).
+      - name: Hide the older Frontiers releases (drafts)
+        if: steps.ver.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          foreach ($t in "frontiers-v1.0.0", "frontiers-v1.0.1") { gh release edit $t --draft 2>&1 | Tee-Object -FilePath logs/6-hide-$t.txt | Write-Host }
+
+      - name: Save a draft release
         if: steps.ver.outputs.publish == 'true'
         uses: softprops/action-gh-release@v2.2.1
         with:
+          draft: true
           tag_name: frontiers-v${{ steps.ver.outputs.version }}
           name: Blipville Frontiers (desktop) v${{ steps.ver.outputs.version }}
           files: desktop/dist/Blipville-Frontiers.exe

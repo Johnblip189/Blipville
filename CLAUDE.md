@@ -71,6 +71,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 ## Blipville: Defense (3D tower defense, dev branch `defense`, 2026-12-23, NOT live until the owner says ship it)
 - `defense/index.html` (+ `defense/voxel.js`, a copy of Frontiers' voxel Blip builder; uses `../go/data.js`). TDS-style: walk around, place 5 chosen Blips out of 9 (Unicorn is a support booster), upgrade to level 5, 20 waves, 3 maps (`MAPS`), Easy/Normal/Hard, hidden "Shadow" enemies, bosses with a health bar, "Hug Burst" ability on Space. Balance check: a greedy bot should win Normal and lose Hard at the final boss. Not connected to the save (no hearts), nothing links to it. `pages.yml` already lists the folder.
 - It starts in a walk-around **lobby** (the owner asked for it): portals start a map after 3 s, difficulty pads, a camp that opens the team picker, scoreboard. Setup saved in localStorage `blipville-defense-setup`.
+- **Medals and shop**: matches pay medals (`PAY`), the lobby shop unlocks Owl, Jellyfish, Robo Bear, Unicorn (`PRICE`); starters are `STARTERS`. Saved in localStorage `blipville-defense-meta`, separate from the 2D save.
 - The owner asked for it as a separate Blipville project. A first 2D try (`go/td.html`, branch `towers`) was not what they meant.
 
 ## Frontiers Hub (live players)

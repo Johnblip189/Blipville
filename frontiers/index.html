@@ -36,12 +36,15 @@ canvas{display:block}#hud{position:fixed;left:12px;top:10px;color:#fff;font-weig
 <div id="chat" style="position:fixed;left:10px;bottom:70px;width:min(340px,70vw);display:none;z-index:7"><div id="chatLog" style="display:flex;flex-direction:column;gap:3px;margin-bottom:6px;font-size:13px;font-weight:700"></div><div style="display:flex;gap:6px"><input id="chatIn" maxlength="80" placeholder="Say something (playtest chat)" autocomplete="off" style="flex:1;min-width:0;border:0;border-radius:10px;padding:8px 10px;font-size:14px;background:rgba(255,255,255,.92)"><button id="chatGo" style="border:0;border-radius:10px;padding:8px 12px;font-weight:800;background:#6a4ad0;color:#fff;cursor:pointer">Send</button></div></div><div id="flash"></div>
 <script src="../go/data.js"></script>
 <script src="steel.js"></script>
+<script src="aurora.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const D = window.BLIP_DATA;
 // ---- real Blipville save (only readable when this page is served from the same site as the game) ----
 const SAVE_KEY = "blipville-go-v1";
 const SAVE = (() => { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && Array.isArray(s.pets) && s.pets.length ? s : null; } catch (e) { return null; } })();
+const XMAS = (() => { const q = location.search.match(/[?&]xmas=(\d)/); if (q) return q[1] === "1"; const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); })();   // 🎄 Dec 1 to Jan 6 (?xmas=1 to preview, ?xmas=0 to hide)
+const OWN_KEY = "blipville-frontiers-own", OWN = (() => { try { const s = JSON.parse(localStorage.getItem(OWN_KEY)); if (Array.isArray(s)) return s; } catch (e) {} return []; })();   // Frontiers-only Blips you won (kept apart from the 2D save)
 const STEEL_KEY = "blipville-frontiers-steel", STEEL_KINDS = ["Steel Wolf", "Steel Hammerhead", "Steel Alligator"];
 const STEEL = (() => { try { const s = JSON.parse(localStorage.getItem(STEEL_KEY)); if (s && Array.isArray(s.found) && Array.isArray(s.woke)) return s; } catch (e) {} return { found: [], woke: [] }; })();
 const steelSave = () => { try { localStorage.setItem(STEEL_KEY, JSON.stringify(STEEL)); } catch (e) {} };
@@ -49,6 +52,7 @@ const PETS = SAVE ? SAVE.pets.filter(p => p && typeof p.kind === "string").slice
 const PASS_KINDS = ["Snowpuff", "Gingerbit", "Rednose", "Jingleo", "Yulefir", "Kringlet", "Pyrodan", "Vexblade", "Briarjaw", "Cosmora", "Glacimo", "Oxycrab"];   // 🎄 Christmas Pass + 🔥 RELOAD Pass rewards
 ((SAVE && SAVE.merchKinds) || []).forEach(k => { if (((D.sparklingOf && D.sparklingOf[k]) || PASS_KINDS.includes(k)) && D.kinds[k] && !PETS.some(p => p.kind === k)) PETS.push({ kind: k, color: 0, name: k }); });   // ✨ Sparkling and 🎄 pass Blips you own
 STEEL.woke.forEach(k => { if (D.kinds[k] && !PETS.some(p => p.kind === k)) PETS.push({ kind: k, color: 0, name: k }); });   // Steel Crew you woke on the Floating Island (kept apart from the 2D save)
+OWN.forEach(k => { if (D.kinds[k] && !PETS.some(p => p.kind === k)) PETS.push({ kind: k, color: 0, name: k }); });
 let LEAD = PETS[0] || { kind: "Blip", color: 0, name: "Blip" };
 const TH = THREE, $ = id => document.getElementById(id);
 // ---- PS1 look: low-res render, wobbly snapped vertices, 15-bit colour with dither, short fog, no smoothing ----
@@ -86,6 +90,21 @@ const T = {
 Object.values(T).forEach(t => { t.minFilter = t.magFilter = TH.NearestFilter; t.generateMipmaps = false; });
 const mat = (c, o) => new TH.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
 function tmat(map, c, rx, ry, o) { const t = map.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return mat(c, Object.assign({ map: t }, o || {})); }
+// ---------- 🎄 Christmas bits + snow (shared) ----------
+function makeSnow(n, w, h, d) { const pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * w; pos[i * 3 + 1] = Math.random() * h; pos[i * 3 + 2] = (Math.random() - 0.5) * d; }
+  const geo = new TH.BufferGeometry(); geo.setAttribute("position", new TH.BufferAttribute(pos, 3)); const pt = new TH.Points(geo, new TH.PointsMaterial({ color: 0xffffff, size: 0.22, transparent: true, opacity: 0.9, depthWrite: false })); pt.frustumCulled = false; pt.userData = { h, w, d }; return pt; }
+function snowFall(pt, dt, t) { const a = pt.geometry.attributes.position, { h, w } = pt.userData; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (1.1 + (i % 5) * 0.22); if (y < 0) y += h; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t * 0.7 + i) * dt * 0.25); } a.needsUpdate = true; }
+const XL_COLS = [0xff4040, 0xffd23a, 0x3acf5a, 0x4a9aff], XL_MATS = XL_COLS.map(c => new TH.MeshBasicMaterial({ color: c })), XL_GEO = new TH.SphereGeometry(0.11, 6, 5);
+function xmasLights(it, g) { if (!XMAS) return; let n = 0; for (let k = -2.4; k <= 2.41; k += 0.8) for (const [x, z] of [[k, 2.6], [k, -2.6], [2.6, k], [-2.6, k]]) { const l = new TH.Mesh(XL_GEO, XL_MATS[n++ % 4]); l.position.set(x, 3.72, z); g.add(l); } }
+function santaHat(m) { if (!XMAS || m.userData.hat) return; const b = new TH.Box3().setFromObject(m), sc = m.scale.x || 1, w = (b.max.x - b.min.x) / sc, top = (b.max.y - m.position.y) / sc, hat = new TH.Group();
+  const hh = w * 0.36, cone = new TH.Mesh(new TH.ConeGeometry(w * 0.21, hh, 8), mat(0xd62a2a)); cone.position.y = hh / 2; hat.add(cone);
+  const brim = new TH.Mesh(new TH.TorusGeometry(w * 0.21, w * 0.05, 6, 12), mat(0xffffff)); brim.rotation.x = Math.PI / 2; hat.add(brim);
+  const pom = new TH.Mesh(new TH.SphereGeometry(w * 0.06, 8, 6), mat(0xffffff)); pom.position.set(0, hh, 0); hat.add(pom);
+  hat.position.set((b.min.x + b.max.x) / 2 / sc - m.position.x / sc, top - w * 0.1, 0); m.add(hat); m.userData.hat = hat; }
+let xSnow = null;
+function xmasTick(dt, t) { if (!XMAS) return; XL_MATS.forEach((mm, i) => mm.color.setHex(XL_COLS[(i + Math.floor(t * 1.4)) % 4]));
+  if (!xSnow) { xSnow = makeSnow(700, 60, 20, 60); scene.add(xSnow); }
+  xSnow.visible = mode === "town" && !area && !inLab; if (xSnow.visible) { xSnow.position.set(me.position.x, 0, me.position.z); snowFall(xSnow, dt, t); } }
 const box = (w, h, d, c, x, y, z, o, map, parent) => { const mm = map ? tmat(map, c, Math.max(1, Math.max(w, d) / 2.5), Math.max(1, h / 2.5), o) : mat(c, o); const m = new TH.Mesh(new TH.BoxGeometry(w, h, d), mm); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (parent || scene).add(m); return m; };
 // ---------- cool 3D Blip models ----------
 const dk = (c, f) => "#" + new TH.Color(c).multiplyScalar(f).getHexString(), lt = (c, f) => "#" + new TH.Color(c).lerp(new TH.Color("#ffffff"), f).getHexString();
@@ -236,7 +255,7 @@ function defaultItemsOld() {
 }
 let items = [], undoStack = [];
 const ser = () => JSON.stringify(items.map(it => { const r = {}; for (const k in it) if (k[0] !== "_") r[k] = it[k]; return r; }));
-function buildItem(it) { if (it._o) world.remove(it._o); const g = new TH.Group(); g.position.set(it.x, 0, it.z); g.rotation.y = it.r || 0; const s = it.s || 1; if (!["path", "grass", "farm", "plaza"].includes(it.t)) g.scale.setScalar(s); BUILD[it.t](it, g); g.userData.item = it; it._o = g; world.add(g); }
+function buildItem(it) { if (it._o) world.remove(it._o); const g = new TH.Group(); g.position.set(it.x, 0, it.z); g.rotation.y = it.r || 0; const s = it.s || 1; if (!["path", "grass", "farm", "plaza"].includes(it.t)) g.scale.setScalar(s); BUILD[it.t](it, g); if (it.t === "house") xmasLights(it, g); g.userData.item = it; it._o = g; world.add(g); }
 function rebuildAll() { while (world.children.length) world.remove(world.children[0]); items.forEach((it, i) => { it._i = i; buildItem(it); }); }
 const MAPKEY = "nf-map-v3";
 function loadMap() { try { const s = localStorage.getItem(MAPKEY); if (s) { const a = JSON.parse(s); if (Array.isArray(a) && a.length) return a; } } catch (e) {} return null; }
@@ -245,7 +264,7 @@ items = loadMap() || defaultItems(); rebuildAll();
 const inGrass = (x, z) => items.some(it => { if (it.t !== "grass") return false; const dx = x - it.x, dz = z - it.z, c = Math.cos(it.r || 0), s = Math.sin(it.r || 0), lx = dx * c - dz * s, lz = dx * s + dz * c; return Math.abs(lx) < it.w / 2 && Math.abs(lz) < it.d / 2 && !blocked(x, z); });
 // ---------- forest wall + tunnels ----------
 const WALL = { x: 39.5, zMin: -42, zMax: 42.5 };
-const TUNNELS = [{ x: -41, z: -8, ry: Math.PI / 2, name: "West tunnel" }, { x: 41, z: -8, ry: -Math.PI / 2, name: "East tunnel" }, { x: 0, z: 44, ry: Math.PI, name: "South tunnel" }];
+const TUNNELS = [{ x: -41, z: -8, ry: Math.PI / 2, name: "West tunnel" }, { x: 41, z: -8, ry: -Math.PI / 2, name: "East tunnel" }, { x: 0, z: 44, ry: Math.PI, name: "South tunnel" }, { x: -41, z: 22, ry: Math.PI / 2, name: "Frost tunnel" }];
 { const fr = [];
   for (let gx = -80; gx <= 80; gx += 2.7) for (let gz = -86; gz <= 82; gz += 2.7) { const x = gx + (rng() - 0.5) * 2.2, z = gz + (rng() - 0.5) * 2.2; if (Math.abs(x) < 41.5 && z > -43.5 && z < 44) continue; if (TUNNELS.some(t => Math.hypot(x - t.x * 1.15, z - t.z * (t.z > 20 ? 1.05 : 1)) < 12)) continue; fr.push([x, z, 0.8 + rng() * 0.9]); }
   const trunk = new TH.InstancedMesh(new TH.BoxGeometry(0.8, 3, 0.8), tmat(T.bark, 0xffffff, 1, 1), fr.length), can = new TH.InstancedMesh(new TH.SphereGeometry(2, 8, 6), tmat(T.leaf, 0xffffff, 2, 2), fr.length * 2), o = new TH.Object3D();
@@ -267,9 +286,9 @@ const BX = 1000, stage = new TH.Group(); scene.add(stage); stage.visible = false
   for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28, r = 17 + (i % 3) * 2, l = new TH.Mesh(new TH.SphereGeometry(2.2 + (i % 2), 8, 6), tmat(T.leaf, 0xffffff, 2, 2)); l.position.set(BX + Math.cos(a) * r, 1.5, Math.sin(a) * r - 3); stage.add(l); }
   const cl = []; for (let i = 0; i < 7; i++) { const c = new TH.Mesh(new TH.SphereGeometry(3, 8, 6), mat(0xffffff, { transparent: true, opacity: 0.9 })); c.scale.set(2, 0.7, 1); c.position.set(BX - 40 + i * 14, 16 + (i % 3) * 3, -38 - (i % 2) * 8); stage.add(c); cl.push(c); stage.userData.clouds = cl; } }
 // ---------- player + friends ----------
-let me = makeBlip(LEAD.kind, LEAD.color); me.userData.name = LEAD.name; scene.add(me); me.position.set(0, 0, 14);
+let me = makeBlip(LEAD.kind, LEAD.color); me.userData.name = LEAD.name; scene.add(me); me.position.set(0, 0, 14); santaHat(me);
 const friends = [], wild = ["Bun", "Sprout", "Slime", "Dodoom", "Golden Blip", "Yeti", "Pegasus", "Cosmora", "Zillara"].filter(k => D.kinds[k]);
-(PETS.length > 1 ? PETS.slice(1).map(p => [p.kind, p.color, p.name]) : wild.map((k, i) => [k, i, k])).forEach(([k, ci, nm]) => { const m = makeBlip(k, ci); const a = rng() * 6.28, r = 8 + rng() * 14; m.position.set(Math.cos(a) * r, 0, Math.sin(a) * r * 0.8 - 2); m.userData.dir = rng() * 6.28; m.userData.t = rng() * 5; m.userData.name = nm; m.userData.kind = k; friendMark(m, nm); scene.add(m); friends.push(m); });
+(PETS.length > 1 ? PETS.slice(1).map(p => [p.kind, p.color, p.name]) : wild.map((k, i) => [k, i, k])).forEach(([k, ci, nm]) => { const m = makeBlip(k, ci); const a = rng() * 6.28, r = 8 + rng() * 14; m.position.set(Math.cos(a) * r, 0, Math.sin(a) * r * 0.8 - 2); m.userData.dir = rng() * 6.28; m.userData.t = rng() * 5; m.userData.name = nm; m.userData.kind = k; friendMark(m, nm); santaHat(m); scene.add(m); friends.push(m); });
 // ---------- input ----------
 let look = 0, lookT = 0; const EL0 = Math.atan2(8.5, 11);
 const keys = {}; addEventListener("keydown", e => { keys[e.key.toLowerCase()] = 1; if (e.key === " ") e.preventDefault(); }); addEventListener("keyup", e => keys[e.key.toLowerCase()] = 0);
@@ -286,13 +305,14 @@ const AREAS = [
   { id: "cavern", name: "Glowcap Cavern", icon: "💎", tunnel: 0, ox: 1500, bg: 0x120a22, zMin: -30, bx: 19.5, zLim: -23.5, back: { x: -35, z: -8 }, wild: ["Slime", "Yeti", "Cosmora", "Zillara"] },
   { id: "dunes", name: "Sunbaked Dunes", icon: "🌵", tunnel: 1, ox: 2000, bg: 0xffd9a0, zMin: -30, bx: 20, zLim: -24.5, back: { x: 35, z: -8 }, wild: ["Dodoom", "Golden Blip", "Bun", "Zillara"] },
   { id: "shore", name: "Driftwood Shore", icon: "🏖️", tunnel: 2, ox: 2500, bg: 0x8fdcff, zMin: -16, back: { x: 0, z: 37 }, wild: ["Sprout", "Bun", "Slime", "Pegasus"] },
+  { id: "frost", name: "Frostwood Hollow", icon: "❄️", tunnel: 3, ox: 4000, bg: 0x0a1630, zMin: -30, bx: 20, zLim: -24.5, back: { x: -35, z: 22 }, wild: ["Yeti", "Bun", "Slime", "Aurorafox"] },
 ].map(a => Object.assign(a, { wild: a.wild.filter(k => D.kinds[k]), g: new TH.Group(), obs: [], anim: [] }));
 AREAS.forEach(a => {
   const g = a.g, X = a.ox; g.visible = false; scene.add(g);
   const bx = (w, h, d, c, x, y, z, o, m) => box(w, h, d, c, X + x, y, z, o, m, g);
   const ob = (x, z, r) => a.obs.push({ x: X + x, z, r });
-  const gc = { cavern: [0x6a5a90, T.stone], dunes: [0xf0c878, T.path], shore: [0xf4dca0, T.path] }[a.id];
-  const fl = new TH.Mesh(new TH.PlaneGeometry(64, 56), tmat(gc[1], gc[0], 26, 22)); fl.rotation.x = -Math.PI / 2; fl.position.set(X, 0.02, -10); fl.receiveShadow = true; g.add(fl);
+  const gc = { cavern: [0x6a5a90, T.stone], dunes: [0xf0c878, T.path], shore: [0xf4dca0, T.path], frost: [0xe6f1ff, T.path] }[a.id];
+  const fl = new TH.Mesh(new TH.PlaneGeometry(64, 56), tmat(gc[1], gc[0], 26, 22)); fl.rotation.x = -Math.PI / 2; fl.position.set(X, 0.02, -10); fl.receiveShadow = true; g.add(fl); if (a.id === "frost") fl.material = mat(0xeef6ff);
   // the way back: a little glowing arch at the south end
   bx(0.9, 4, 0.9, 0xffffff, -2.6, 2, 11.5, null, T.stone); bx(0.9, 4, 0.9, 0xffffff, 2.6, 2, 11.5, null, T.stone); bx(6.2, 0.9, 0.9, 0xffffff, 0, 4.2, 11.5, null, T.stone);
   a.exitGlow = bx(4, 0.06, 3, 0xffffff, 0, 0.05, 10.2, { emissive: new TH.Color(0xffe08a), emissiveIntensity: 0.6 }); ob(-2.6, 11.5, 0.9); ob(2.6, 11.5, 0.9);
@@ -321,6 +341,20 @@ AREAS.forEach(a => {
     for (let i = 0; i < 12; i++) { const p = tryPos(i + 30, 2.2); if (!p) continue; if (i % 3 === 0) { const lg = new TH.Mesh(new TH.CylinderGeometry(0.25, 0.3, 3, 6), tmat(T.bark, 0xd8c09a, 1, 1)); lg.rotation.z = Math.PI / 2; lg.rotation.y = R(i) * 3; lg.position.set(X + p[0], 0.3, p[1]); lg.castShadow = true; g.add(lg); ob(p[0], p[1], 1.1); } else { const sh = new TH.Mesh(new TH.SphereGeometry(0.4, 6, 5), mat(i % 2 ? 0xffb0c8 : 0xfff0d8)); sh.scale.set(1, 0.5, 0.8); sh.position.set(X + p[0], 0.15, p[1]); g.add(sh); } }
     for (let i = 0; i < 7; i++) { const p = tryPos(i + 60, 2.5); if (!p) continue; const rk = new TH.Mesh(new TH.DodecahedronGeometry(0.9 + R(i) * 0.9, 0), tmat(T.stone, 0x8a8f98, 1, 1)); rk.position.set(X + p[0], 0.5, p[1]); rk.castShadow = true; g.add(rk); ob(p[0], p[1], 1.1); }
     for (const sx of [-1, 1]) for (let i = 0; i < 8; i++) { const s = 2.5 + R(i + sx * 5) * 2, rk = new TH.Mesh(new TH.DodecahedronGeometry(s, 0), tmat(T.stone, 0x8a8f98, 2, 2)); rk.position.set(X + sx * (25 + R(i + 11) * 2), s * 0.5, -14 + i * 3.4); g.add(rk); }
+  }
+  if (a.id === "frost") {
+    const pine = (x, z, sc) => { const t = new TH.Group(); t.position.set(X + x, 0, z); const tr = new TH.Mesh(new TH.CylinderGeometry(0.3, 0.4, 1.6 * sc, 6), mat(0x6a4a2c)); tr.position.y = 0.8 * sc; t.add(tr);
+      for (let k = 0; k < 3; k++) { const c = new TH.Mesh(new TH.ConeGeometry((2.1 - k * 0.5) * sc, 2.2 * sc, 7), mat(0x1f5a46)); c.position.y = (2.2 + k * 1.3) * sc; c.castShadow = true; t.add(c); const sn = new TH.Mesh(new TH.ConeGeometry((1.45 - k * 0.35) * sc, 1.2 * sc, 7), mat(0xf4f9ff)); sn.position.y = (2.75 + k * 1.3) * sc; t.add(sn); } g.add(t); };
+    for (let i = 0; i < 16; i++) pine(-31 + i * 4.1 + R(i) * 1.5, a.zMin - 1 - R(i + 40) * 2, 1.5 + R(i + 5) * 0.9);
+    for (const sx of [-1, 1]) for (let i = 0; i < 7; i++) pine(sx * (26 + R(i + sx * 9) * 3), -26 + i * 5, 1.4 + R(i + 77) * 0.8);
+    for (let i = 0; i < 14; i++) { const p = tryPos(i, 3.2); if (!p) continue; pine(p[0], p[1], 0.9 + R(i + 5) * 0.7); ob(p[0], p[1], 1.2); }
+    const pond = new TH.Mesh(new TH.CircleGeometry(5.5, 24), mat(0xbfeaff, { transparent: true, opacity: 0.85 })); pond.rotation.x = -Math.PI / 2; pond.position.set(X + 9, 0.05, -13); g.add(pond);
+    const ring = new TH.Mesh(new TH.RingGeometry(5.5, 6.2, 24), mat(0xffffff)); ring.rotation.x = -Math.PI / 2; ring.position.set(X + 9, 0.06, -13); g.add(ring);
+    for (let i = 0; i < 2; i++) { const p = tryPos(i + 120, 3); if (!p) continue; const sm = new TH.Group(); sm.position.set(X + p[0], 0, p[1]); const wm = mat(0xffffff); for (const [r, y] of [[0.9, 0.9], [0.65, 2.0], [0.45, 2.85]]) { const b = new TH.Mesh(new TH.SphereGeometry(r, 10, 8), wm); b.position.y = y; sm.add(b); }
+      const nz = new TH.Mesh(new TH.ConeGeometry(0.09, 0.5, 5), mat(0xf08a24)); nz.rotation.x = Math.PI / 2; nz.position.set(0, 2.85, 0.5); sm.add(nz); for (const ex of [-0.17, 0.17]) { const e = new TH.Mesh(new TH.SphereGeometry(0.06, 5, 4), mat(0x222222)); e.position.set(ex, 2.95, 0.4); sm.add(e); } sm.rotation.y = R(i) * 6; g.add(sm); ob(p[0], p[1], 1); }
+    a.aur = [[0x5affc0, -22, 10], [0x7a8aff, 0, 12], [0xc070ff, 24, 9]].map(([c, x, h], i) => { const rb = new TH.Mesh(new TH.PlaneGeometry(30, h), mat(c, { transparent: true, opacity: 0.32, side: TH.DoubleSide, depthWrite: false, emissive: new TH.Color(c), emissiveIntensity: 0.8 })); rb.position.set(X + x, 12 + i * 1.5, a.zMin - 6 - i); rb.rotation.x = -0.25; g.add(rb); return rb; });
+    a.snow = makeSnow(500, 46, 16, 36); a.snow.position.set(X, 0, -12); g.add(a.snow);
+    const l1 = new TH.PointLight(0x5affc0, 1.1, 40); l1.position.set(X - 8, 6, -14); g.add(l1); const l2 = new TH.PointLight(0xc070ff, 0.9, 40); l2.position.set(X + 10, 6, -18); g.add(l2);
   }
 });
 // ---------- 🌐 the Hub (prototype): a small plaza where players meet. For now the other players are PRETEND ones; a database will replace them ----------
@@ -519,7 +553,7 @@ if (CHAT_ON) { const fb = document.createElement("button"); fb.textContent = "Fe
 // ---- switch which of your Blips you play as in the Hub ----
 const swapBtn = document.createElement("button"); swapBtn.id = "swapBtn"; swapBtn.style.cssText = "position:fixed;right:12px;top:94px;background:#7a4ad8;color:#fff;border:0;border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px;box-shadow:0 3px 0 #4f2c9a;cursor:pointer;display:none;z-index:6"; swapBtn.textContent = "Change Blip"; document.body.appendChild(swapBtn);
 swapBtn.onclick = () => { if (!(area && area.hub) || PETS.length < 2) return; const i = PETS.indexOf(LEAD), p = PETS[(i + 1) % PETS.length], old = me;
-  if (hubMine) old.remove(hubMine); const m = makeBlip(p.kind, p.color); m.userData.name = p.name; m.position.copy(old.position); m.rotation.y = old.rotation.y; scene.remove(old); scene.add(m); me = m; LEAD = p;
+  if (hubMine) old.remove(hubMine); const m = makeBlip(p.kind, p.color); m.userData.name = p.name; m.position.copy(old.position); m.rotation.y = old.rotation.y; santaHat(m); scene.remove(old); scene.add(m); me = m; LEAD = p;
   if (net) { const kd = D.kinds[p.kind] ? p.kind : "Blip"; net.name = kd.slice(0, 9) + " " + (net.name.match(/\d+$/) || ["00"])[0]; net.force = true; }
   goal("swap"); ptGrant(LEAD.kind); hubMine = hubLabel(net ? net.name : p.name); me.add(hubMine); toast(`You are ${p.name} the ${p.kind} now!`); };
 function hubUI() { const inHub = !!(area && area.hub); { const gv = inHub && mode === "town" && !goalHide ? "block" : "none"; if (goalCard.style.display !== gv) goalCard.style.display = gv; if (inHub && Math.hypot(me.position.x - HUB.ox, me.position.z - 7) > 4) goalMoved = true; if (inHub && net && goalMoved && !goalDone.meet) for (const o of Object.values(net.objs)) if (Math.hypot(o.position.x - me.position.x, o.position.z - me.position.z) < 2.5) { goal("meet"); break; } } const vis = mode === "town" && !area && !inLab ? "block" : "none"; if ($("hubBtn").style.display !== vis) $("hubBtn").style.display = vis; if (isleBtn.style.display !== vis) isleBtn.style.display = vis; { const sv = inHub && mode === "town" && PETS.length > 1 ? "block" : "none"; if (swapBtn.style.display !== sv) swapBtn.style.display = sv; } const ev = inHub && mode === "town" ? "flex" : "none"; if ($("emo").style.display !== ev) $("emo").style.display = ev; const cv = CHAT_ON && inHub && mode === "town" ? "block" : "none"; if ($("chat").style.display !== cv) $("chat").style.display = cv; for (const id of ["enc", "editBtn"]) { const el = $(id); if (el) { const v = inHub ? "none" : ""; if (el.style.display !== v) el.style.display = v; } }
@@ -629,6 +663,7 @@ function updateArea(t, dt) {
   const a = area, bx = a.bx || 23; me.position.x = Math.max(a.ox - bx, Math.min(a.ox + bx, me.position.x)); me.position.z = Math.max(a.zLim != null ? a.zLim : a.zMin, Math.min(11, me.position.z));   // the cave walls are rocks: stay in front of them
   for (const o of a.obs) { const dx = me.position.x - o.x, dz = me.position.z - o.z, d = Math.hypot(dx, dz), R = o.r + 0.7; if (d < R && d > 0.001) { me.position.x = o.x + dx / d * R; me.position.z = o.z + dz / d * R; } }
   a.exitGlow.material.emissiveIntensity = 0.5 + 0.4 * Math.sin(t * 3);
+  if (a.aur) { a.aur.forEach((rb, i) => { rb.material.opacity = 0.24 + 0.14 * Math.sin(t * 0.7 + i * 2); rb.position.x = a.ox + [-22, 0, 24][i] + Math.sin(t * 0.3 + i) * 3; }); } if (a.snow) snowFall(a.snow, dt, t);
   a.anim.forEach((c, i) => { if (c.userData.bub !== undefined) { c.position.y += dt * 0.8; if (c.position.y > 7) c.position.y = 0; } else if (c.userData.sw !== undefined) c.rotation.z = Math.sin(t * 1.5 + c.userData.sw) * 0.12; else if (c.material.emissiveIntensity !== undefined) c.material.emissiveIntensity = 0.7 + 0.3 * Math.sin(t * 2 + i); });
   if (a.water) { a.water.position.y = 0.05 + Math.sin(t * 1.2) * 0.03; a.foam.position.z = -17.5 + Math.sin(t * 0.9) * 0.5; }
   if (labCool < 0 && me.position.z > 9.4 && Math.abs(me.position.x - a.ox) < 3) leaveArea();
@@ -672,10 +707,11 @@ async function useMove(att, def, m, isPlayer) {
 }
 async function turn(i) { if (!B || B.busy) return; B.busy = true; $("moves").querySelectorAll("button").forEach(b => b.disabled = true);
   await useMove(B.pf, B.ef, B.pf.st.moves[i], true);
-  if (B.ef.hp <= 0) { say(`${B.ef.name} was defeated! 🎉`, 0); for (let k = 0; k < 20; k++) { B.ef.mesh.scale.setScalar(Math.max(0.01, 1 - k / 18)); B.ef.mesh.rotation.y += 0.4; await wait(30); } const g = 8 + Math.round(B.ef.lv * 2); setHearts(g); say(`Victory! +${g} 💖`, 0); if (D.sparklingOf && D.sparklingOf[B.ef.kind]) sparkGrant(B.ef.kind); await wait(1800); return endBattle("won"); }
+  if (B.ef.hp <= 0) { say(`${B.ef.name} was defeated! 🎉`, 0); for (let k = 0; k < 20; k++) { B.ef.mesh.scale.setScalar(Math.max(0.01, 1 - k / 18)); B.ef.mesh.rotation.y += 0.4; await wait(30); } const g = 8 + Math.round(B.ef.lv * 2); setHearts(g); say(`Victory! +${g} 💖`, 0); if (D.sparklingOf && D.sparklingOf[B.ef.kind]) sparkGrant(B.ef.kind); if (B.ef.kind === "Aurorafox") ownGrant("Aurorafox"); await wait(1800); return endBattle("won"); }
   const ms = B.ef.st.moves.filter(m => !(m.heal && B.ef.snack)), em2 = ms[Math.floor(Math.random() * ms.length)]; await useMove(B.ef, B.pf, em2, false);
   if (B.pf.hp <= 0) { say(`${B.pf.name} is too tired… 💤`, 0); await wait(1600); B.pf.hp = Math.ceil(B.pf.max * 0.3); return endBattle("lost"); }
   B.busy = false; menu(); }
+function ownGrant(kind) { if (OWN.includes(kind)) return; OWN.push(kind); try { localStorage.setItem(OWN_KEY, JSON.stringify(OWN)); } catch (e) {} if (!PETS.some(p => p.kind === kind)) PETS.push({ kind, color: 0, name: kind }); setTimeout(() => toast(`❄️ ${kind} joined you! Pick it with "Change Blip" in the Hub.`), 1800); }
 function sparkGrant(kind) {                                  // ✨ beat a Sparkling: it is yours now (saved as an unlocked Blip in your Blipville save; find it in the 2D Zoo)
   if (!PETS.some(p => p.kind === kind)) PETS.push({ kind, color: 0, name: kind });
   try { const sv = JSON.parse(localStorage.getItem(SAVE_KEY)); if (sv && Array.isArray(sv.pets)) { sv.merchKinds = sv.merchKinds || []; if (!sv.merchKinds.includes(kind)) { sv.merchKinds.push(kind); localStorage.setItem(SAVE_KEY, JSON.stringify(sv)); } } } catch (e) {}
@@ -713,7 +749,7 @@ function tickRoamers(t, dt) {
     m.position.y = Math.abs(Math.sin(t * 5 + i)) * (r.go ? 0.22 : 0.04); animBlip(m, t, r.go); if (m.userData.ring) { const q = 1 + 0.18 * Math.sin(t * 6); m.userData.ring.scale.set(q, q, q); }
     if (dh < 1.7 && encCool < 0) { roamers.splice(roamers.indexOf(r), 1); scene.remove(m); startEncounter(r.kind); return; } } }
 $("enc").onclick = () => { if (mode === "town" && !inLab) startEncounter(); };
-window.__nf = { wellOpen, wellState, wellGifts, letterShow, isle: () => ISLE, STEEL, enterIsle: () => isleBtn.onclick(), meNow: () => me, roamers, spawnRoamer, battle: () => B, PETS, hubNet: () => net, setLook: x => { lookT = x; }, setTod: x => { tod = x; }, tod: () => tod, mk: makeBlip, scene, enterArea: i => enterArea(AREAS[i]), area: () => area && area.id, edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, hearts: () => hearts, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };
+window.__nf = { enterArea, AREAS, ownGrant, OWN, XMAS, wellOpen, wellState, wellGifts, letterShow, isle: () => ISLE, STEEL, enterIsle: () => isleBtn.onclick(), meNow: () => me, roamers, spawnRoamer, battle: () => B, PETS, hubNet: () => net, setLook: x => { lookT = x; }, setTod: x => { tod = x; }, tod: () => tod, mk: makeBlip, scene, enterArea: i => enterArea(AREAS[i]), area: () => area && area.id, edit: { sel: () => sel && [sel.t, sel.x, sel.z], enter: enterEdit, exit: exitEdit, items: () => items, add: (t, x, z) => { items.push(Object.assign({ t, x, z }, JSON.parse(JSON.stringify(DEF[t])))); items[items.length - 1]._i = items.length - 1; buildItem(items[items.length - 1]); return items.length; }, tool: t => { tool = t; buildTools(); } }, me, friends, cam, hearts: () => hearts, startEncounter, state: () => mode + (B ? ":" + B.pf.hp + "/" + B.ef.hp : ""), tp: (x, z) => me.position.set(x, 0, z), turn: i => turn(i) };
 // solid things: walls, houses, fences, trees, rocks and lamps push the player back out
 function collide(p) { const R = 0.7;
   for (const it of items) { let hx = 0, hz = 0, cr = 0; const sc = it.s || 1;
@@ -806,7 +842,7 @@ function updateDay(dt) {
 }
 clockEl.onclick = () => { REAL = !REAL; try { localStorage.setItem("nf-realtime", REAL ? "1" : "0"); } catch (e) {} toast(REAL ? "🕒 Using your real clock" : "⏩ Fast day (6 min)"); };
 function loop() {
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime; requestAnimationFrame(loop); updateDay(dt); hubUI(); wellUI();
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime; requestAnimationFrame(loop); updateDay(dt); hubUI(); wellUI(); xmasTick(dt, t);
   if (mode === "battle" && B) { const e = (performance.now() - B.t0) / 1000; cam.position.set(BX - 6.5 + Math.sin(e * 0.3) * 0.8, 5.6, 9); cam.lookAt(BX + 0.8, -0.9, -1.2); animBlip(B.pf.mesh, t, false); animBlip(B.ef.mesh, t, false); stage.userData.clouds.forEach((c, i) => c.position.x += dt * (0.4 + i * 0.05)); ren.render(scene, cam); return; }
   if (mode === "edit") { const sp = 26 * dt; ex += ((keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0)) * sp; ez += ((keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0)) * sp; ex = Math.max(-48, Math.min(48, ex)); ez = Math.max(-50, Math.min(50, ez));
     cam.position.x += (ex - cam.position.x) * Math.min(1, dt * 10); cam.position.y += (eh - cam.position.y) * Math.min(1, dt * 8); cam.position.z += (ez + eh * 0.62 - cam.position.z) * Math.min(1, dt * 10); cam.lookAt(cam.position.x, 0, cam.position.z - eh * 0.62);

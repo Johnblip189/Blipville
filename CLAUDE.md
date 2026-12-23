@@ -81,6 +81,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 
 ## Frostwood Hollow + Christmas in Frontiers (dev branch `frost`, 2026-12-23, NOT live until the owner says ship it)
 - 4th wild area behind a new West-wall tunnel at z=22 (`TUNNELS[3]`, `AREAS[3]`, id `frost`, ox 4000): snowy pines, frozen pond, snowmen, aurora ribbons, falling snow. Wild list ends with **Aurorafox** (rare spawn, last in the list). Aurorafox is Frontiers-only: defined in `frontiers/aurora.js` (like steel.js), beating it saves it to localStorage `blipville-frontiers-own` (`OWN`, `ownGrant`).
+- **Abandoned cabin** in the Hollow (`a.cabin`, the door is the trigger): walk into the door to enter the interior (`CABIN`, ox 4500, `enterCabin`/`leaveCabin`; not part of `AREAS`). Inside live **PumpkinHare** and **WitchSheep** (owner-designed, Epic; `frontiers/cabin.js` adds them plus two new Frontiers-only types, Malice and Hex, with a small type chart; `BEATS.light` beats both). Beating one adds it to `OWN` (`OWNABLE`). The owner's data had a `def` stat and a damage+heal move (Lullaby Tape): Frontiers has no def, and heal moves are heal-only, so the heal was dropped.
 - Christmas (`XMAS`, Dec 1 to Jan 6 by date; `?xmas=1` / `?xmas=0` override): falling snow in the village, blinking lights on houses, Santa hats on your Blip and the friends. Never mention in public notes (Frontiers is unlinked).
 
 ## Hub updates (2026-12-21 playtest prep)

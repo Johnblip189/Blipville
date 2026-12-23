@@ -69,7 +69,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - Tested on real devices: the Frontiers Hub (owner + mom, two devices, Dec 2026: worked). Not yet tested on a phone: the arcade capsule shop, the island prototype.
 
 ## Blipville: Defense (3D tower defense, dev branch `defense`, 2026-12-23, NOT live until the owner says ship it)
-- `defense/index.html` (+ `defense/voxel.js`, a copy of Frontiers' voxel Blip builder; uses `../go/data.js`). TDS-style: walk around, place 5 chosen Blips out of 8, upgrade to level 5, 20 waves, Easy/Normal/Hard, hidden "Shadow" enemies, bosses. Not connected to the save (no hearts), nothing links to it. `pages.yml` already lists the folder.
+- `defense/index.html` (+ `defense/voxel.js`, a copy of Frontiers' voxel Blip builder; uses `../go/data.js`). TDS-style: walk around, place 5 chosen Blips out of 9 (Unicorn is a support booster), upgrade to level 5, 20 waves, 3 maps (`MAPS`), Easy/Normal/Hard, hidden "Shadow" enemies, bosses with a health bar, "Hug Burst" ability on Space. Balance check: a greedy bot should win Normal and lose Hard at the final boss. Not connected to the save (no hearts), nothing links to it. `pages.yml` already lists the folder.
 - The owner asked for it as a separate Blipville project. A first 2D try (`go/td.html`, branch `towers`) was not what they meant.
 
 ## Frontiers Hub (live players)

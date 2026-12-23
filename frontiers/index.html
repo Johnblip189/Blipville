@@ -317,7 +317,7 @@ AREAS.forEach(a => {
   bx(0.9, 4, 0.9, 0xffffff, -2.6, 2, 11.5, null, T.stone); bx(0.9, 4, 0.9, 0xffffff, 2.6, 2, 11.5, null, T.stone); bx(6.2, 0.9, 0.9, 0xffffff, 0, 4.2, 11.5, null, T.stone);
   a.exitGlow = bx(4, 0.06, 3, 0xffffff, 0, 0.05, 10.2, { emissive: new TH.Color(0xffe08a), emissiveIntensity: 0.6 }); ob(-2.6, 11.5, 0.9); ob(2.6, 11.5, 0.9);
   const R = (i) => Math.abs(Math.sin(i * 91.7 + a.ox) * 43758.5) % 1;
-  const tryPos = (i, minR) => { for (let k = 0; k < 20; k++) { const x = (R(i * 7 + k) - 0.5) * 44, z = a.zMin + 2 + R(i * 13 + k * 3) * (10 - a.zMin - 6); if (Math.abs(x) < 4.5 && z > 4) continue; if (a.obs.some(o => Math.hypot(X + x - o.x, z - o.z) < minR)) continue; return [x, z]; } return null; };
+  const tryPos = (i, minR) => { for (let k = 0; k < 20; k++) { const x = (R(i * 7 + k) - 0.5) * 44, z = a.zMin + 2 + R(i * 13 + k * 3) * (10 - a.zMin - 6); if (Math.abs(x) < 4.5 && z > 4) continue; if (a.id === "frost" && (Math.hypot(x + 9, z + 15) < 8 || (x > -14 && x < 2 && z > -15 && z < 2))) continue; if (a.obs.some(o => Math.hypot(X + x - o.x, z - o.z) < minR)) continue; return [x, z]; } return null; };
   if (a.id === "cavern") {
     for (let i = 0; i < 22; i++) { const x = -31 + i * 2.9, s = 3 + R(i) * 3; const rk = new TH.Mesh(new TH.DodecahedronGeometry(s, 0), tmat(T.stone, 0x4a3f66, 2, 2)); rk.position.set(X + x, s * 0.5, a.zMin - 1 + R(i + 40) * 2); rk.castShadow = true; g.add(rk); }
     for (const sx of [-1, 1]) for (let i = 0; i < 9; i++) { const s = 3 + R(i + sx * 9) * 2.5, rk = new TH.Mesh(new TH.DodecahedronGeometry(s, 0), tmat(T.stone, 0x4a3f66, 2, 2)); rk.position.set(X + sx * (25 + R(i + 77) * 2), s * 0.5, -28 + i * 4.6); g.add(rk); }
@@ -345,6 +345,20 @@ AREAS.forEach(a => {
   if (a.id === "frost") {
     const pine = (x, z, sc) => { const t = new TH.Group(); t.position.set(X + x, 0, z); const tr = new TH.Mesh(new TH.CylinderGeometry(0.3, 0.4, 1.6 * sc, 6), mat(0x6a4a2c)); tr.position.y = 0.8 * sc; t.add(tr);
       for (let k = 0; k < 3; k++) { const c = new TH.Mesh(new TH.ConeGeometry((2.1 - k * 0.5) * sc, 2.2 * sc, 7), mat(0x1f5a46)); c.position.y = (2.2 + k * 1.3) * sc; c.castShadow = true; t.add(c); const sn = new TH.Mesh(new TH.ConeGeometry((1.45 - k * 0.35) * sc, 1.2 * sc, 7), mat(0xf4f9ff)); sn.position.y = (2.75 + k * 1.3) * sc; t.add(sn); } g.add(t); };
+    // 🏚️ the abandoned cabin (the owner's idea): half buried in snow, boarded up, one window that still glows
+    { const hg = new TH.Group(); hg.position.set(X - 9, 0, -15); hg.rotation.y = 0.2; g.add(hg); const wood = 0x6b5848;
+      box(6, 3.2, 5, wood, 0, 1.6, 0, null, T.planks, hg);
+      for (const sx of [-1, 1]) { const sl = box(4.0, 0.3, 5.8, 0x3b3530, sx * 1.55, 4.2, 0, null, null, hg); sl.rotation.z = -sx * 0.588; const sn = box(3.7, 0.24, 5.3, 0xf4f9ff, sx * 1.6, 4.4, 0.1, null, null, hg); sn.rotation.z = -sx * 0.588; }
+      box(0.5, 0.3, 5.8, 0xf4f9ff, 0, 5.3, 0, null, null, hg);
+      const ch = box(0.8, 2.2, 0.8, 0x6a6a72, 1.9, 4.9, -1.3, null, null, hg); ch.rotation.z = 0.12; box(1.0, 0.2, 1.0, 0xf4f9ff, 1.95, 6.05, -1.3, null, null, hg);
+      box(1.3, 2.3, 0.15, 0x2a1f18, 0, 1.15, 2.55, null, null, hg); for (const sg of [-1, 1]) { const bd = box(1.9, 0.22, 0.18, 0x8a7254, 0, 1.2, 2.68, null, null, hg); bd.rotation.z = sg * 0.7; }
+      box(1.2, 1.1, 0.12, 0x0b0e18, -2, 2, 2.55, null, null, hg); box(1.5, 0.2, 0.16, 0x8a7254, -2, 2.15, 2.62, null, null, hg); box(1.5, 0.2, 0.16, 0x8a7254, -2, 1.8, 2.62, null, null, hg);
+      a.houseGlow = box(1.2, 1.1, 0.12, 0x66e0ff, 2, 2, 2.55, { emissive: new TH.Color(0x66e0ff), emissiveIntensity: 0.6 }, null, hg); box(1.5, 0.2, 0.16, 0x8a7254, 2, 2.0, 2.62, null, null, hg);
+      box(3.2, 0.25, 1.4, 0x5a4a3a, 0, 0.12, 3.4, null, null, hg); box(0.25, 1.6, 0.25, 0x5a4a3a, -1.5, 0.9, 3.9, null, null, hg); const pst = box(0.25, 1.2, 0.25, 0x5a4a3a, 1.5, 0.6, 3.9, null, null, hg); pst.rotation.z = 0.5;
+      for (const [x, z, r] of [[-3.4, 1.5, 1.3], [3.3, -0.5, 1.6], [-1.2, 3.9, 1.0], [2.8, 3.6, 1.2], [-3.2, -2.6, 1.5]]) { const dr = new TH.Mesh(new TH.SphereGeometry(r, 8, 6), mat(0xf4f9ff)); dr.scale.y = 0.4; dr.position.set(x, 0.1, z); hg.add(dr); }
+      for (let i = 0; i < 3; i++) { const fp = box(0.2, 1.1, 0.2, 0x7a6650, -6 + i * 0.9, 0.5, 4.8 + i * 0.3, null, null, hg); fp.rotation.z = (i - 1) * 0.5; }
+      const sgn = tagSprite("KEEP OUT 🦊", "rgba(60,40,20,.92)", "#ffe0a0"); sgn.scale.set(3.2, 0.8, 1); sgn.position.set(-3.8, 2.4, 5.2); hg.add(sgn);
+      ob(-9, -15, 3.7); a.cabin = { x: X - 9 + Math.sin(0.2) * 3.4, z: -15 + Math.cos(0.2) * 3.4, t: 0, said: 0 }; }
     for (let i = 0; i < 16; i++) pine(-31 + i * 4.1 + R(i) * 1.5, a.zMin - 1 - R(i + 40) * 2, 1.5 + R(i + 5) * 0.9);
     for (const sx of [-1, 1]) for (let i = 0; i < 7; i++) pine(sx * (26 + R(i + sx * 9) * 3), -26 + i * 5, 1.4 + R(i + 77) * 0.8);
     for (let i = 0; i < 14; i++) { const p = tryPos(i, 3.2); if (!p) continue; pine(p[0], p[1], 0.9 + R(i + 5) * 0.7); ob(p[0], p[1], 1.2); }
@@ -663,6 +677,8 @@ function updateArea(t, dt) {
   const a = area, bx = a.bx || 23; me.position.x = Math.max(a.ox - bx, Math.min(a.ox + bx, me.position.x)); me.position.z = Math.max(a.zLim != null ? a.zLim : a.zMin, Math.min(11, me.position.z));   // the cave walls are rocks: stay in front of them
   for (const o of a.obs) { const dx = me.position.x - o.x, dz = me.position.z - o.z, d = Math.hypot(dx, dz), R = o.r + 0.7; if (d < R && d > 0.001) { me.position.x = o.x + dx / d * R; me.position.z = o.z + dz / d * R; } }
   a.exitGlow.material.emissiveIntensity = 0.5 + 0.4 * Math.sin(t * 3);
+  if (a.houseGlow) a.houseGlow.material.emissiveIntensity = 0.45 + 0.35 * Math.sin(t * 2.3) * Math.sin(t * 5.1 + 1);
+  if (a.cabin) { const c = a.cabin; c.t -= dt; if (Math.hypot(me.position.x - c.x, me.position.z - c.z) < 3.2) { if (c.t < 0) { c.t = 9; toast(["🏚️ An old cabin, half buried in snow. The door is frozen shut.", "✏️ Scratched into the door: \"the lights keep coming back…\"", "👀 A blue glow flickers in one window. Something lives here.", "🦊 Fresh little paw prints lead around the cabin…"][c.said++ % 4]); } } }
   if (a.aur) { a.aur.forEach((rb, i) => { rb.material.opacity = 0.24 + 0.14 * Math.sin(t * 0.7 + i * 2); rb.position.x = a.ox + [-22, 0, 24][i] + Math.sin(t * 0.3 + i) * 3; }); } if (a.snow) snowFall(a.snow, dt, t);
   a.anim.forEach((c, i) => { if (c.userData.bub !== undefined) { c.position.y += dt * 0.8; if (c.position.y > 7) c.position.y = 0; } else if (c.userData.sw !== undefined) c.rotation.z = Math.sin(t * 1.5 + c.userData.sw) * 0.12; else if (c.material.emissiveIntensity !== undefined) c.material.emissiveIntensity = 0.7 + 0.3 * Math.sin(t * 2 + i); });
   if (a.water) { a.water.position.y = 0.05 + Math.sin(t * 1.2) * 0.03; a.foam.position.z = -17.5 + Math.sin(t * 0.9) * 0.5; }

@@ -31,6 +31,9 @@
   #panel div{display:flex;justify-content:space-between;margin:2px 0}
   #panel button{width:100%;margin-top:6px}
   #tip{position:fixed;left:50%;bottom:122px;transform:translateX(-50%);padding:6px 12px;font-size:13px;white-space:nowrap;max-width:96vw;overflow:hidden}
+  #lobtop{position:fixed;left:50%;top:8px;transform:translateX(-50%);padding:8px 14px;font-weight:800;white-space:nowrap;max-width:96vw;overflow:hidden}
+  #count{position:fixed;left:50%;top:30%;transform:translateX(-50%);padding:14px 26px;font-size:24px;font-weight:800;white-space:nowrap;display:none}
+  #lobtip{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);padding:6px 12px;font-size:13px;text-align:center;width:max-content;max-width:94vw}
   #stick{position:fixed;left:18px;bottom:130px;width:110px;height:110px;border-radius:55px;background:rgba(255,255,255,.12);display:none;touch-action:none}
   #knob{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.4)}
   .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(13,10,24,.9);z-index:5;text-align:center;padding:14px;overflow:auto}
@@ -45,22 +48,20 @@
   <div id="top" class="box"><span>🏠</span><div id="hpbar"><i></i></div><span id="hp"></span><span id="cash"></span><span id="wave"></span></div>
   <div id="boss" class="box"><span></span><div><i></i></div></div>
   <div id="next" class="box"></div>
-  <div id="side"><button id="skip" class="go">Start</button><button id="burst">💥 Hug Burst</button><button id="spd">▶ x1</button><button id="cam">🎥 Top view</button></div>
+  <div id="side"><button id="skip" class="go">Start</button><button id="burst">💥 Hug Burst</button><button id="spd">▶ x1</button><button id="cam">🎥 Top view</button><button id="leave">🚪 Lobby</button></div>
   <div id="panel" class="box"></div>
   <div id="tip" class="box"></div>
-  <div id="stick"><div id="knob"></div></div>
   <div id="bar" class="box"></div>
 </div>
-<div id="menu" class="screen">
-  <h1>🛡️ Blipville: Defense</h1>
-  <div>Pick 5 Blips for your team</div>
+<div id="lob"><div id="lobtop" class="box"></div><div id="count" class="box"></div><div id="lobtip" class="box"></div></div>
+<div id="stick"><div id="knob"></div></div>
+<div id="menu" class="screen" style="display:none">
+  <h1>🎒 Your team</h1>
+  <div>Pick 5 Blips to take into battle</div>
   <div id="pick"></div>
-  <div id="maps"></div>
-  <div id="diffs"></div>
-  <button id="play" class="go">Play</button>
-  <div id="bestline" style="opacity:.7;font-size:13px"></div>
+  <button id="play" class="go">Done</button>
 </div>
-<div id="end" class="screen" style="display:none"><h1 id="endT"></h1><div id="endS"></div><button id="again" class="go">Back to menu</button></div>
+<div id="end" class="screen" style="display:none"><h1 id="endT"></h1><div id="endS"></div><button id="again" class="go">Back to lobby</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../go/data.js"></script>
@@ -110,7 +111,7 @@ const M = (c, o) => new TH.MeshLambertMaterial({ color: c, ...o });
 function box(w, h, d, c, x, y, z, parent) { const m = new TH.Mesh(new TH.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; (parent || scene).add(m); return m; }
 const mapGroup = new TH.Group(); scene.add(mapGroup);
 function buildMap(name) {
-  mapName = name; const T = MAPS[name]; while (mapGroup.children.length) mapGroup.remove(mapGroup.children[0]);
+  mapName = name; mapGroup.visible = true; const T = MAPS[name]; while (mapGroup.children.length) mapGroup.remove(mapGroup.children[0]);
   const way = T.way.map(([x, z]) => new TH.Vector3(x, 0, z)); SEG = []; TOTAL = 0; for (let i = 0; i < way.length - 1; i++) { const len = way[i].distanceTo(way[i + 1]); SEG.push({ a: way[i], b: way[i + 1], len, at: TOTAL }); TOTAL += len; }
   scene.background.set(T.sky); scene.fog.color.set(T.sky); hemi.intensity = T.light; sun.intensity = T.sun;
   const add = (m) => (mapGroup.add(m), m), bx = (w, h, d, c, x, y, z) => box(w, h, d, c, x, y, z, mapGroup);
@@ -156,7 +157,7 @@ const world = new TH.Group(); scene.add(world);
 function newGame() {
   while (world.children.length) world.remove(world.children[0]); $("next").dataset.w = "";
   S = { cash: DIFF[diff].cash, hp: 100, wave: 0, towers: [], foes: [], shots: [], fx: [], queue: [], spawnT: 0, running: false, next: 0, over: false, kills: 0, burst: 0 };
-  speed = 1; $("spd").textContent = "▶ x1"; select(null); setPlacing(null); me.position.set(8, 0, 2); $("menu").style.display = $("end").style.display = "none"; $("hud").style.display = ""; if (touch) $("stick").style.display = "block"; drawBar(); hud();
+  speed = 1; $("spd").textContent = "▶ x1"; select(null); setPlacing(null); me.position.set(8, 0, 2); camAt.copy(me.position); $("menu").style.display = $("end").style.display = $("lob").style.display = "none"; $("hud").style.display = ""; drawBar(); hud();
 }
 function stats(t) { const d = TOWERS[t.kind], atk = ST[t.kind].atk, L = t.lv - 1, mult = [1, 1.6, 2.5, 3.8, 5.8][L]; return { dmg: atk * d.dmg * mult * boost(t), range: d.range * (1 + 0.08 * L), rate: d.rate / (1 + 0.12 * L), detect: t.kind === "Owl" || t.lv >= 3 }; }
 const cheer = (t) => 0.2 + 0.07 * (t.lv - 1);   // does not stack: only the best one counts
@@ -315,12 +316,12 @@ function walk(dt, time) {
   let x = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), z = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0); if (joy) { x = joy.x; z = joy.y; }
   if (keys.q) yaw += dt * 1.8; if (keys.r) yaw -= dt * 1.8;
   const l = Math.hypot(x, z), moving = l > 0.1;
-  if (moving) { const nx = (x * Math.cos(yaw) + z * Math.sin(yaw)) / Math.max(1, l), nz = (-x * Math.sin(yaw) + z * Math.cos(yaw)) / Math.max(1, l); me.position.x = Math.max(-BOUND.x, Math.min(BOUND.x, me.position.x + nx * 13 * dt)); me.position.z = Math.max(-BOUND.z, Math.min(BOUND.z, me.position.z + nz * 13 * dt)); me.rotation.y = Math.atan2(nx, nz); }
+  if (moving) { const nx = (x * Math.cos(yaw) + z * Math.sin(yaw)) / Math.max(1, l), nz = (-x * Math.sin(yaw) + z * Math.cos(yaw)) / Math.max(1, l); const B = inLobby ? LOB : BOUND; me.position.x = Math.max(-B.x, Math.min(B.x, me.position.x + nx * 13 * dt)); me.position.z = Math.max(-B.z, Math.min(B.z, me.position.z + nz * 13 * dt)); me.rotation.y = Math.atan2(nx, nz); }
   me.position.y = moving ? Math.abs(Math.sin(time * 11)) * 0.35 : 0; me.userData.tag.rotation.y = time * 2;
 }
 const camAt = new TH.Vector3(8, 0, 2);
 function aim(dt) {
-  camAt.lerp(topView ? new TH.Vector3(0, 0, 1) : me.position, Math.min(1, dt * 8)); const p = topView ? 1.5 : pitch, r = topView ? Math.max(50, 62 / Math.min(1.7, camera.aspect)) : dist;
+  camAt.lerp(topView ? new TH.Vector3(0, 0, 1) : inLobby ? me.position.clone().add(new TH.Vector3(0, 0, -5)) : me.position, Math.min(1, dt * 8)); const p = topView ? 1.5 : pitch, r = topView ? Math.max(50, 62 / Math.min(1.7, camera.aspect)) : inLobby ? dist * Math.max(1.3, 1.9 / camera.aspect) : dist;
   camera.position.set(camAt.x + Math.sin(topView ? 0 : yaw) * Math.cos(p) * r, Math.sin(p) * r, camAt.z + Math.cos(topView ? 0 : yaw) * Math.cos(p) * r); camera.lookAt(camAt.x, 0, camAt.z);
 }
 $("cam").onclick = () => { topView = !topView; $("cam").textContent = topView ? "🎥 Follow me" : "🎥 Top view"; };
@@ -328,22 +329,97 @@ $("skip").onclick = startWave; $("burst").onclick = () => hugBurst();
 document.addEventListener("click", (e) => { if (e.target.tagName === "BUTTON") e.target.blur(); });
 $("spd").onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 3 : speed === 3 ? 0 : 1; $("spd").textContent = speed ? "▶ x" + speed : "⏸ Paused"; };
 
-// ---------- menu ----------
+// ---------- team picker (opened from the camp in the lobby) ----------
+const SETUP = "blipville-defense-setup";
+try { const v = JSON.parse(localStorage.getItem(SETUP)); if (v && v.loadout.length === 5 && v.loadout.every((k) => TOWERS[k])) loadout = v.loadout; if (v && DIFF[v.diff]) diff = v.diff; } catch (e) {}
+const saveSetup = () => { if (loadout.length === 5) try { localStorage.setItem(SETUP, JSON.stringify({ loadout, diff })); } catch (e) {} };
 function drawMenu() {
   const p = $("pick"); p.innerHTML = ""; for (const k in TOWERS) { const d = TOWERS[k], el = document.createElement("div"); el.className = "slot" + (loadout.includes(k) ? " sel" : ""); el.innerHTML = `<b>${k}</b>${d.name}<br><span style="opacity:.7">${d.d}</span>`; el.prepend(icon(k)); el.onclick = () => { if (loadout.includes(k)) loadout = loadout.filter((x) => x !== k); else if (loadout.length < 5) loadout.push(k); drawMenu(); }; p.appendChild(el); }
-  const mp = $("maps"); mp.innerHTML = ""; for (const k in MAPS) { const b = document.createElement("button"); b.textContent = MAPS[k].icon + " " + k; b.className = k === mapName ? "sel" : ""; b.onclick = () => { buildMap(k); drawMenu(); }; mp.appendChild(b); }
-  const df = $("diffs"); df.innerHTML = ""; for (const k in DIFF) { const b = document.createElement("button"); b.textContent = k; b.className = k === diff ? "sel" : ""; b.onclick = () => { diff = k; drawMenu(); }; df.appendChild(b); }
-  $("play").disabled = loadout.length !== 5; $("play").textContent = loadout.length === 5 ? "Play" : "Pick " + (5 - loadout.length) + " more";
-  const b = JSON.parse(localStorage.getItem(BEST) || "{}"); $("bestline").textContent = "Best waves on " + mapName + " · " + Object.keys(DIFF).map((k) => k + " " + (b[mapName + "|" + k] || 0)).join(" · ");
+  $("play").disabled = loadout.length !== 5; $("play").textContent = loadout.length === 5 ? "Done" : "Pick " + (5 - loadout.length) + " more";
 }
-$("play").onclick = () => { newGame(); tip(touch ? "Move with the stick, drag to turn the camera. Place your Blips, then press Start." : "WASD to walk · drag to turn · scroll to zoom · 1-5 to pick a Blip · then press Start", 9); };
-$("again").onclick = () => { $("end").style.display = "none"; $("hud").style.display = "none"; $("menu").style.display = "flex"; setPlacing(null); select(null); while (world.children.length) world.remove(world.children[0]); S = null; drawMenu(); };
+function openTeam() { drawMenu(); for (const k in keys) keys[k] = false; joy = null; $("menu").style.display = "flex"; }
+$("play").onclick = () => { $("menu").style.display = "none"; saveSetup(); showTeam(); lobbyHud(); };
+
+// ---------- the lobby: walk around, pick a difficulty, step into a map's portal ----------
+let inLobby = true, onPad = null, waited = 0, atCamp = false;
+const LOB = { x: 25, z: 17 }, lobby = new TH.Group(); scene.add(lobby);
+function label(lines, color, w) {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 64 * lines.length + 24; const x = c.getContext("2d");
+  x.fillStyle = "rgba(18,10,36,.85)"; x.fillRect(0, 0, c.width, c.height); x.textAlign = "center"; x.textBaseline = "middle";
+  lines.forEach((l, i) => { x.fillStyle = i ? "#ffffff" : color || "#ffd23a"; x.font = "bold " + (i ? 36 : 50) + "px system-ui, sans-serif"; x.fillText(l, 256, 44 + i * 64, 490); });
+  const sp = new TH.Sprite(new TH.SpriteMaterial({ map: new TH.CanvasTexture(c), transparent: true })); sp.scale.set(w, w * c.height / c.width, 1); return sp;
+}
+const pads = [], wanderers = [], campTeam = new TH.Group(); let board = null;
+(function buildLobby() {
+  const bx = (w, h, d, c, x, y, z) => box(w, h, d, c, x, y, z, lobby), add = (m) => (lobby.add(m), m);
+  const gnd = add(new TH.Mesh(new TH.PlaneGeometry(260, 260), M(0x4f9a46))); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true;
+  for (let x = -24; x < 26; x += 4) for (let z = -16; z < 18; z += 4) bx(3.96, 0.1, 3.96, (x + z) % 8 ? 0xcfc4d8 : 0xbdb0ca, x, 0.02, z);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 150; i++) { const x = rnd() * 90 - 45, z = rnd() * 66 - 33; if (Math.abs(x) < LOB.x + 3 && Math.abs(z) < LOB.z + 3) continue; const h = 2 + rnd() * 2.5; bx(0.7, 1.4, 0.7, 0x7a5230, x, 0.7, z); bx(2.4, h, 2.4, rnd() < 0.5 ? 0x2f7a3a : 0x3c8f45, x, 1.4 + h / 2, z); }
+  // a fountain in the middle
+  for (const [rad, h, c, y] of [[2.6, 0.7, 0x9a92a8, 0.35], [2.2, 0.2, 0x6ac8ff, 0.72], [0.5, 2.2, 0x9a92a8, 1.6], [1, 0.3, 0x6ac8ff, 2.8]]) { const m = add(new TH.Mesh(new TH.CylinderGeometry(rad, rad, h, 16), M(c))); m.position.set(0, y, -2); m.castShadow = true; }
+  const pad = (type, key, x, z, rad, color) => { const d = add(new TH.Mesh(new TH.CylinderGeometry(rad, rad, 0.24, 28), M(color))); d.position.set(x, 0.12, z); d.receiveShadow = true; const p = { type, key, x, z, r: rad, disc: d }; pads.push(p); return p; };
+  // the portals: one for each map
+  Object.keys(MAPS).forEach((k, i) => { const T = MAPS[k], x = (i - 1) * 13, z = -12; for (const dx of [-2.6, 2.6]) bx(1, 5.4, 1, 0x4a3470, x + dx, 2.7, z - 2); bx(6.2, 1, 1, 0x4a3470, x, 5.9, z - 2);
+    const door = add(new TH.Mesh(new TH.PlaneGeometry(4.2, 5.4), new TH.MeshBasicMaterial({ color: T.sky === 0x1a1440 ? 0x4a3aa0 : T.sky, transparent: true, opacity: 0.85, side: TH.DoubleSide }))); door.position.set(x, 2.7, z - 2);
+    const l = add(label([T.icon + " " + k, "stand here to play"], "#ffd23a", 7.5)); l.position.set(x, 7.6, z - 2); pad("map", k, x, z + 0.6, 2.6, 0x8a5ad8); });
+  // difficulty pads
+  Object.keys(DIFF).forEach((k, i) => { const x = (i - 1) * 7.5, z = 10; pad("diff", k, x, z, 2.1, [0x4ac86a, 0xffc22a, 0xe85050][i]); const l = add(label([k], "#ffffff", 4.6)); l.position.set(x, 2.6, z + 2); });
+  // the camp: change your team here
+  const tent = add(new TH.Mesh(new TH.ConeGeometry(3.4, 4, 4), M(0xd8603a))); tent.position.set(-21, 2, -1); tent.rotation.y = Math.PI / 4; tent.castShadow = true;
+  const tl = add(label(["🎒 Your team", "walk in to change it"], "#ffd23a", 6.5)); tl.position.set(-18.5, 6.2, -1); pad("camp", "camp", -17.5, -1, 2.4, 0x3ab0c8); lobby.add(campTeam);
+  // the scoreboard
+  for (const dz of [-2.8, 2.8]) bx(0.5, 3, 0.5, 0x7a5230, 18.5, 1.5, -1 + dz);
+  // other Blips hanging about
+  for (const [kind, col] of [["Cat", 1], ["Frog", 0], ["Chick", 2], ["Pig", 0], ["Penguin", 3]]) { if (!D.kinds[kind]) continue; const m = makeBlipBase(kind, col, {}); m.scale.setScalar(0.62); m.position.set(rnd() * 30 - 15, 0, rnd() * 8 - 1); lobby.add(m); wanderers.push({ m, tx: m.position.x, tz: m.position.z, wait: rnd() * 3 }); }
+})();
+function showTeam() {
+  while (campTeam.children.length) campTeam.remove(campTeam.children[0]);
+  loadout.forEach((k, i) => { const m = model(k); m.scale.setScalar(0.55); m.position.set(-20.5 + (i % 2) * 1.6, 0, 2.6 + i * 2.1); m.rotation.y = Math.PI / 2.6; campTeam.add(m); });
+}
+function showBoard() {
+  if (board) lobby.remove(board); const b = JSON.parse(localStorage.getItem(BEST) || "{}");
+  board = label(["🏆 Best waves", ...Object.keys(MAPS).map((m) => m + ":  " + Object.keys(DIFF).map((k) => b[m + "|" + k] || 0).join(" / ")), "Easy / Normal / Hard"], "#ffd23a", 8); board.position.set(18.5, 4.4, -1); lobby.add(board);
+}
+function lobbyHud() {
+  $("lobtop").textContent = "🛡️ Lobby · " + diff + " · team " + loadout.length + "/5";
+  $("lobtip").textContent = touch ? "Stick to walk, drag to look around. Stand on a portal to play." : "WASD to walk, drag to look around. Stand on a portal to play.";
+}
+function lobbyTick(dt, time) {
+  let here = null; for (const p of pads) if (Math.hypot(me.position.x - p.x, me.position.z - p.z) < p.r) here = p;
+  for (const p of pads) p.disc.position.y = p.type === "diff" && p.key === diff ? 0.35 + Math.sin(time * 4) * 0.06 : p === here ? 0.2 : 0.12;
+  if (here !== onPad) { onPad = here; waited = 0; $("count").style.display = "none"; }
+  if (!here || here.type !== "camp") atCamp = false;
+  if (here && here.type === "camp" && !atCamp) { atCamp = true; openTeam(); }
+  if (here && here.type === "diff" && diff !== here.key) { diff = here.key; saveSetup(); beep(520, 0.12); lobbyHud(); }
+  if (here && here.type === "map") {
+    const c = $("count"); c.style.display = "block"; if (loadout.length !== 5) { c.textContent = "Pick 5 Blips at the camp first"; return; }
+    const before = Math.ceil(3 - waited); waited += dt; const left = Math.ceil(3 - waited); if (left !== before && left > 0) beep(440, 0.1);
+    c.textContent = here.key + " (" + diff + ") in " + Math.max(1, left) + "…"; if (waited >= 3) enterGame(here.key);
+  }
+  for (const w of wanderers) { const dx = w.tx - w.m.position.x, dz = w.tz - w.m.position.z, d = Math.hypot(dx, dz);
+    if (d < 0.3) { w.wait -= dt; w.m.position.y = 0; if (w.wait <= 0) { w.tx = Math.random() * 30 - 15; w.tz = 1 + Math.random() * 5; w.wait = 1 + Math.random() * 4; } }
+    else { w.m.position.x += dx / d * 3 * dt; w.m.position.z += dz / d * 3 * dt; w.m.rotation.y = Math.atan2(dx, dz); w.m.position.y = Math.abs(Math.sin(time * 9 + w.tz)) * 0.25; } }
+}
+function enterGame(map) {
+  inLobby = false; lobby.visible = false; onPad = null; $("count").style.display = "none"; buildMap(map); newGame(); beep(660, 0.15); beep(990, 0.3);
+  tip(touch ? "Place your Blips, then press Start." : "1-5 picks a Blip · click to place · Space for Hug Burst · then press Start", 9);
+}
+function toLobby() {
+  setPlacing(null); select(null); while (world.children.length) world.remove(world.children[0]); S = null;
+  inLobby = true; lobby.visible = true; mapGroup.visible = false; scene.background.set(0x9ad4ff); scene.fog.color.set(0x9ad4ff); hemi.intensity = 0.75; sun.intensity = 0.7;
+  topView = false; $("cam").textContent = "🎥 Top view"; yaw = 0; me.position.set(0, 0, 4); camAt.set(0, 0, -1); onPad = null; atCamp = false;
+  $("hud").style.display = $("end").style.display = $("menu").style.display = $("count").style.display = "none"; $("lob").style.display = ""; showTeam(); showBoard(); lobbyHud();
+}
+$("again").onclick = toLobby;
+$("leave").onclick = () => { if (!S || S.wave === 0 || confirm("Leave this battle and go back to the lobby?")) toLobby(); };
 
 // ---------- loop ----------
 let last = 0;
 function frame(ms) {
   requestAnimationFrame(frame); const dt = Math.min(0.05, (ms - last) / 1000 || 0), time = ms / 1000; last = ms;
-  if (S && !S.over) {
+  if (inLobby) { if ($("menu").style.display === "none") { walk(dt, time); lobbyTick(dt, time); } }
+  else if (S && !S.over) {
     walk(dt, time); for (let i = 0; i < speed && !S.over; i++) tick(dt, time);
     for (const f of S.foes) { f.m.position.set(f.pos.x, Math.abs(Math.sin(f.d * 2.2)) * 0.25, f.pos.z); const n = pathPos(f.d + 0.5, new TH.Vector3()); if (n.distanceTo(f.pos) > 0.01) f.m.rotation.y = Math.atan2(n.x - f.pos.x, n.z - f.pos.z);
       f.m.rotation.z = f.slowT > 0 ? 0 : Math.sin(f.d * 2.2) * 0.07; f.bar.position.set(f.pos.x, 3.2 * f.F.sc + 0.6, f.pos.z); f.bar.quaternion.copy(camera.quaternion); const q = Math.max(0.001, f.hp / f.max); f.fg.scale.x = q; f.fg.position.x = -(1 - q); }
@@ -352,6 +428,7 @@ function frame(ms) {
   }
   aim(dt); renderer.render(scene, camera);
 }
-drawMenu(); requestAnimationFrame(frame);
-window.__road = roadDist; window.__bd = { buildMap, hugBurst, get me() { return me; }, get S() { return S; }, newGame, startWave, setPlacing, place, upgrade, tick, setSpeed: (n) => { speed = n; }, toScreen(x, z) { const v = new TH.Vector3(x, 0, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
+if (touch) $("stick").style.display = "block";
+toLobby(); requestAnimationFrame(frame);
+window.__road = roadDist; window.__bd = { enterGame, toLobby, get inLobby() { return inLobby; }, get diff() { return diff; }, buildMap, hugBurst, get me() { return me; }, get S() { return S; }, newGame, startWave, setPlacing, place, upgrade, tick, setSpeed: (n) => { speed = n; }, toScreen(x, z) { const v = new TH.Vector3(x, 0, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
 </script></body></html>

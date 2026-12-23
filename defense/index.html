@@ -36,8 +36,9 @@
   #lobtip{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);padding:6px 12px;font-size:13px;text-align:center;width:max-content;max-width:94vw}
   #stick{position:fixed;left:18px;bottom:130px;width:110px;height:110px;border-radius:55px;background:rgba(255,255,255,.12);display:none;touch-action:none}
   #knob{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.4)}
-  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(13,10,24,.9);z-index:5;text-align:center;padding:14px;overflow:auto}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;background:rgba(13,10,24,.9);z-index:5;text-align:center;padding:14px;overflow:auto}
   .screen h1{margin:0;font-size:34px}
+  .head{flex:0 0 100%;font-weight:800;opacity:.85;margin-top:4px}
   #pick,#diffs,#maps{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:620px}
   #diffs button.sel,#maps button.sel{background:#ffd23a;color:#241400}
   #play{font-size:20px;padding:12px 34px}
@@ -64,8 +65,8 @@
 <div id="shop" class="screen" style="display:none">
   <h1>🛒 Shop</h1>
   <div id="purse" style="font-size:20px;font-weight:800"></div>
-  <div style="opacity:.75;font-size:13px">Win medals by playing. Harder matches pay more.</div>
-  <div id="wares" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:620px"></div>
+  <div style="opacity:.75;font-size:13px">Playing earns medals and Season 1 XP. Harder matches pay more.</div>
+  <div id="wares" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:660px"></div>
   <button id="shopdone" class="go">Done</button>
 </div>
 <div id="end" class="screen" style="display:none"><h1 id="endT"></h1><div id="endS"></div><button id="again" class="go">Back to lobby</button></div>
@@ -84,18 +85,34 @@ const TOWERS = {
   "Slime": { name: "Poison", cost: 250, range: 8.5, rate: 0.9, dmg: 0.4, fx: "poison", color: 0x7aff5a, d: "Burns over time" },
   "Yeti": { name: "Frost", cost: 300, range: 8, rate: 1.0, dmg: 0.5, fx: "slow", color: 0x7ad8ff, d: "Slows enemies" },
   "Blip": { name: "Splash", cost: 350, range: 8.5, rate: 1.2, dmg: 1.0, fx: "splash", color: 0xff8a3a, d: "Hits groups" },
-  "Owl": { name: "Sniper", cost: 400, range: 17, rate: 1.8, dmg: 3.4, fx: "dart", color: 0xffffff, d: "Long range, sees Shadows" },
+  "Owl": { name: "Sniper", cost: 400, range: 17, rate: 1.8, dmg: 3.4, fx: "dart", color: 0xffffff, sees: true, d: "Long range, sees Shadows" },
   "Jellyfish": { name: "Chain Zap", cost: 450, range: 9, rate: 1.0, dmg: 0.8, fx: "chain", color: 0xc88aff, d: "Zaps up to 3" },
   "Robo Bear": { name: "Heavy Hit", cost: 500, range: 7, rate: 1.1, dmg: 2.8, fx: "dart", color: 0x8ae8e8, d: "Hits very hard" },
   "Unicorn": { name: "Cheerleader", cost: 600, range: 9, rate: 0, dmg: 0, fx: "cheer", color: 0xffb0f0, d: "Boosts Blips nearby" },
   "Panda": { name: "Hug Bank", cost: 300, range: 0, rate: 0, dmg: 0, fx: "eco", color: 0xff9ad8, d: "Pays you every wave" },
+  // Season 1 (the Pirate Pass Blips): unlocked with season XP
+  "Deckhand": { name: "Harpoon", cost: 350, range: 12, rate: 1.2, dmg: 2.2, fx: "dart", color: 0x8ac8ff, d: "Strong, long throw" },
+  "Parrotail": { name: "Lookout", cost: 450, range: 11, rate: 0.45, dmg: 0.75, fx: "dart", color: 0xff5a5a, sees: true, d: "Fast, sees Shadows" },
+  "Cannonball": { name: "Cannon", cost: 600, range: 10, rate: 2.0, dmg: 3.0, fx: "splash", radius: 4.5, color: 0x333344, d: "Huge blasts" },
+  "Inkbeard": { name: "Ink Cloud", cost: 600, range: 8.5, rate: 1.4, dmg: 1.1, fx: "splash", ink: true, color: 0x3a2a7a, d: "Splash that slows" },
+  "Prismate": { name: "Prism Beam", cost: 750, range: 10, rate: 1.0, dmg: 0.95, fx: "chain", links: 4, color: 0x8affd0, d: "Beam hits up to 5" },
+  // Christmas (in the shop from December 1 to January 14, yours for good once bought)
+  "Snowpuff": { name: "Snowball", cost: 250, range: 9, rate: 0.8, dmg: 0.4, fx: "slow", color: 0xe8f8ff, d: "Cheap fast slow" },
+  "Gingerbit": { name: "Gumdrops", cost: 400, range: 8.5, rate: 0.28, dmg: 0.5, fx: "dart", color: 0xd8803a, d: "Super fast" },
+  "Jingleo": { name: "Jingle Bells", cost: 450, range: 9.5, rate: 0.8, dmg: 0.7, fx: "chain", color: 0xffd23a, d: "Ringing chain hits" },
+  "Rednose": { name: "Red Beacon", cost: 500, range: 13, rate: 1.0, dmg: 1.5, fx: "dart", color: 0xff3030, sees: true, lantern: true, d: "Lets nearby Blips see Shadows" },
+  "Yulefir": { name: "Tree Lights", cost: 550, range: 9, rate: 1.0, dmg: 0.7, fx: "splash", burn: true, color: 0x4aff7a, d: "Splash that keeps burning" },
+  "Kringlet": { name: "Gift Toss", cost: 700, range: 9, rate: 1.3, dmg: 1.3, fx: "splash", pays: 70, color: 0xff6a6a, d: "Splash, pays each wave" },
 };
-const STARTERS = ["Bun", "Slime", "Yeti", "Blip", "Panda"], PRICE = { "Owl": 150, "Jellyfish": 250, "Robo Bear": 400, "Unicorn": 500 };
+const STARTERS = ["Bun", "Slime", "Yeti", "Blip", "Panda"], SHOP = { "Owl": 150, "Jellyfish": 250, "Robo Bear": 400, "Unicorn": 500 };
+const XMAS = { "Snowpuff": 200, "Gingerbit": 300, "Jingleo": 350, "Rednose": 450, "Yulefir": 450, "Kringlet": 600 }, PRICE = { ...SHOP, ...XMAS };
+const SEASON1 = { "Deckhand": 150, "Parrotail": 450, "Cannonball": 900, "Inkbeard": 1500, "Prismate": 2200 };   // season XP needed (XP = the medals you earn)
+const xmasOpen = () => { const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 14); };
 const PAY = { Easy: 0.6, Normal: 1, Hard: 1.8 };   // medals per match are multiplied by this
-const META = "blipville-defense-meta", meta = { medals: 0, own: [] };
-try { const v = JSON.parse(localStorage.getItem(META)); if (v) { meta.medals = Math.max(0, v.medals | 0); meta.own = (v.own || []).filter((k) => PRICE[k]); } } catch (e) {}
+const META = "blipville-defense-meta", meta = { medals: 0, own: [], xp: 0 };
+try { const v = JSON.parse(localStorage.getItem(META)); if (v) { meta.medals = Math.max(0, v.medals | 0); meta.xp = Math.max(0, v.xp | 0); meta.own = (v.own || []).filter((k) => PRICE[k]); } } catch (e) {}
 const saveMeta = () => { try { localStorage.setItem(META, JSON.stringify(meta)); } catch (e) {} };
-const owned = (k) => STARTERS.includes(k) || meta.own.includes(k);
+const owned = (k) => STARTERS.includes(k) || meta.own.includes(k) || (k in SEASON1 && meta.xp >= SEASON1[k]);
 const DIFF = { Easy: { hp: 0.7, cash: 600 }, Normal: { hp: 1, cash: 500 }, Hard: { hp: 1.4, cash: 450 } };
 const FOES = {
   walker: { kind: "Fuzz", hp: 1, sp: 3.0, leak: 4, pay: 14, sc: 0.74 }, runner: { kind: "Lemming", hp: 0.55, sp: 5.4, leak: 3, pay: 11, sc: 0.64 }, tank: { kind: "Elephant", hp: 3.4, sp: 2.0, leak: 10, pay: 40, sc: 1.0 },
@@ -172,7 +189,7 @@ function newGame() {
   S = { cash: DIFF[diff].cash, hp: 100, wave: 0, towers: [], foes: [], shots: [], fx: [], queue: [], spawnT: 0, running: false, next: 0, over: false, kills: 0, burst: 0 };
   speed = 1; $("spd").textContent = "▶ x1"; select(null); setPlacing(null); me.position.set(8, 0, 2); camAt.copy(me.position); $("menu").style.display = $("end").style.display = $("lob").style.display = "none"; $("hud").style.display = ""; drawBar(); hud();
 }
-function stats(t) { const d = TOWERS[t.kind], atk = ST[t.kind].atk, L = t.lv - 1, mult = [1, 1.6, 2.5, 3.8, 5.8][L]; return { dmg: atk * d.dmg * mult * boost(t), range: d.range * (1 + 0.08 * L), rate: d.rate / (1 + 0.12 * L), detect: t.kind === "Owl" || t.lv >= 3 }; }
+function stats(t) { const d = TOWERS[t.kind], atk = ST[t.kind].atk, L = t.lv - 1, mult = [1, 1.6, 2.5, 3.8, 5.8][L]; return { dmg: atk * d.dmg * mult * boost(t), range: d.range * (1 + 0.08 * L), rate: d.rate / (1 + 0.12 * L), detect: !!d.sees || t.lv >= 3 || S.towers.some((u) => TOWERS[u.kind].lantern && Math.hypot(u.x - t.x, u.z - t.z) <= TOWERS[u.kind].range) }; }
 const cheer = (t) => 0.2 + 0.07 * (t.lv - 1);   // does not stack: only the best one counts
 function boost(t) { if (t.kind === "Unicorn" || t.kind === "Panda") return 1; let b = 0; for (const u of S.towers) if (u.kind === "Unicorn" && Math.hypot(u.x - t.x, u.z - t.z) <= TOWERS.Unicorn.range * (1 + 0.08 * (u.lv - 1))) b = Math.max(b, cheer(u)); return 1 + b; }
 const upCost = (t) => Math.round(TOWERS[t.kind].cost * [0.7, 1.2, 2.2, 3.6][t.lv - 1] / 10) * 10;
@@ -204,13 +221,13 @@ function beam(a, b, color) { const g = new TH.BufferGeometry().setFromPoints([a,
 function puff(x, z, r, color) { const m = new TH.Mesh(new TH.SphereGeometry(r, 12, 8), new TH.MeshBasicMaterial({ color, transparent: true, opacity: 0.45, depthWrite: false })); m.position.set(x, 0.6, z); world.add(m); S.fx.push({ t: 0.22, o: m, grow: true }); }
 function shoot(t, st, f) {
   const d = TOWERS[t.kind], from = new TH.Vector3(t.x, 2, t.z), at = (e) => new TH.Vector3(e.pos.x, 1, e.pos.z);
-  if (d.fx === "chain") { const hits = [f, ...S.foes.filter((o) => o !== f && o.hp > 0 && (st.detect || !o.F.hidden) && flat(o.pos, f.pos) < 5).slice(0, t.lv >= 4 ? 4 : 2)]; let p = from; for (const h of hits) { beam(p, at(h), d.color); p = at(h); hurt(h, st.dmg); } return; }
-  const m = new TH.Mesh(new TH.SphereGeometry(d.fx === "splash" ? 0.42 : 0.24, 8, 6), new TH.MeshBasicMaterial({ color: d.color })); m.position.copy(from); world.add(m);
-  S.shots.push({ m, f, st, fx: d.fx, lv: t.lv, color: d.color });
+  if (d.fx === "chain") { const hits = [f, ...S.foes.filter((o) => o !== f && o.hp > 0 && (st.detect || !o.F.hidden) && flat(o.pos, f.pos) < 5).slice(0, (d.links || 2) + (t.lv >= 4 ? 2 : 0))]; let p = from; for (const h of hits) { beam(p, at(h), d.color); p = at(h); hurt(h, st.dmg); } return; }
+  const m = new TH.Mesh(new TH.SphereGeometry(d.fx === "splash" ? (d.radius ? 0.6 : 0.42) : 0.24, 8, 6), new TH.MeshBasicMaterial({ color: d.color })); m.position.copy(from); world.add(m);
+  S.shots.push({ m, f, st, d, fx: d.fx, lv: t.lv, color: d.color });
 }
 function land(s) {
   const f = s.f;
-  if (s.fx === "splash") { puff(f.pos.x, f.pos.z, 3.2, s.color); for (const o of S.foes) if (flat(o.pos, f.pos) < 3.2) hurt(o, s.st.dmg * (o === f ? 1 : 0.7)); return; }
+  if (s.fx === "splash") { const R = s.d.radius || 3.2; puff(f.pos.x, f.pos.z, R, s.color); for (const o of S.foes) if (flat(o.pos, f.pos) < R) { hurt(o, s.st.dmg * (o === f ? 1 : 0.7)); if (s.d.ink) { o.slowT = 1.6; o.slowF = o.k === "boss" || o.k === "king" ? 0.8 : 0.55; } if (s.d.burn) { o.pois = Math.max(o.poisT > 0 ? o.pois : 0, s.st.dmg * 0.6); o.poisT = 2.5; } } return; }
   hurt(f, s.st.dmg);
   if (s.fx === "slow") { f.slowT = 1.4 + 0.3 * s.lv; f.slowF = Math.max(0.3, 0.62 - 0.07 * s.lv) + (f.k === "boss" || f.k === "king" ? 0.2 : 0); }
   if (s.fx === "poison") { f.pois = s.st.dmg * 1.4; f.poisT = 3.2; }
@@ -238,15 +255,15 @@ function tick(dt, time) {
   S.fx = S.fx.filter((e) => { e.t -= dt; if (e.grow) e.o.scale.multiplyScalar(1 + dt * 2.5); if (e.t > 0) return true; world.remove(e.o); e.o.geometry.dispose(); e.o.material.dispose(); return false; });
   if (S.hp <= 0) return finish(false);
   if (S.running && !S.queue.length && !S.foes.length) {   // wave cleared: bonus, banks pay out, next wave counts down
-    S.running = false; let pay = 80 + S.wave * 20; for (const t of S.towers) if (t.kind === "Panda") pay += income(t); S.cash += pay; beep(660, 0.12); beep(880, 0.2); tip("Wave " + S.wave + " cleared! +" + pay + " 🪙", 3);
+    S.running = false; let pay = 80 + S.wave * 20; for (const t of S.towers) { if (t.kind === "Panda") pay += income(t); else if (TOWERS[t.kind].pays) pay += TOWERS[t.kind].pays * t.lv; } S.cash += pay; beep(660, 0.12); beep(880, 0.2); tip("Wave " + S.wave + " cleared! +" + pay + " 🪙", 3);
     if (S.wave >= WAVES) return finish(true); S.next = 10;
   }
   if (!S.running && S.next > 0) { S.next -= dt; if (S.next <= 0) startWave(); }
 }
 function finish(won) {
   S.over = true; const got = won ? WAVES : S.wave - 1; const b = JSON.parse(localStorage.getItem(BEST) || "{}"); b[mapName + "|" + diff] = Math.max(b[mapName + "|" + diff] || 0, got); try { localStorage.setItem(BEST, JSON.stringify(b)); } catch (e) {}
-  const pay = Math.round((got * 10 + (won ? 100 : 0)) * PAY[diff]); meta.medals += pay; saveMeta();
-  $("endT").textContent = won ? "🏆 VICTORY!" : "💔 Your house fell"; $("endS").textContent = (won ? "All " + WAVES + " waves beaten" : "You got through " + got + " of " + WAVES + " waves") + " on " + mapName + " (" + diff + ") · " + S.kills + " corrupted Blips cleared · 🏅 +" + pay + " medals"; $("end").style.display = "flex";
+  const pay = Math.round((got * 10 + (won ? 100 : 0)) * PAY[diff]); const newly = Object.keys(SEASON1).filter((k) => meta.xp < SEASON1[k] && meta.xp + pay >= SEASON1[k]); meta.medals += pay; meta.xp += pay; saveMeta();
+  $("endT").textContent = won ? "🏆 VICTORY!" : "💔 Your house fell"; $("endS").textContent = (won ? "All " + WAVES + " waves beaten" : "You got through " + got + " of " + WAVES + " waves") + " on " + mapName + " (" + diff + ") · " + S.kills + " corrupted Blips cleared · 🏅 +" + pay + " medals and season XP" + (newly.length ? " · 🔓 NEW: " + newly.join(", ") + "!" : ""); $("end").style.display = "flex";
 }
 
 // ---------- towers: place, upgrade, sell ----------
@@ -268,7 +285,7 @@ function setPlacing(k) {
 function select(t) {
   selected = t; const p = $("panel"); if (!t) { p.style.display = "none"; if (!placing) ring.visible = disc.visible = false; return; }
   const d = TOWERS[t.kind], st = stats(t), max = t.lv >= MAXLV; showRange(t.x, t.z, st.range);
-  const rows = t.kind === "Panda" ? [["Pays each wave", income(t) + " 🪙"]] : t.kind === "Unicorn" ? [["Damage boost", "+" + Math.round(cheer(t) * 100) + "%"], ["Range", st.range.toFixed(1)]] : [["Damage", Math.round(st.dmg)], ["Every", st.rate.toFixed(2) + " s"], ["Range", st.range.toFixed(1)], ["Sees Shadows", st.detect ? "yes" : "at level 3"], ...(boost(t) > 1 ? [["Cheered", "+" + Math.round((boost(t) - 1) * 100) + "%"]] : [])];
+  const rows = t.kind === "Panda" ? [["Pays each wave", income(t) + " 🪙"]] : t.kind === "Unicorn" ? [["Damage boost", "+" + Math.round(cheer(t) * 100) + "%"], ["Range", st.range.toFixed(1)]] : [["Damage", Math.round(st.dmg)], ["Every", st.rate.toFixed(2) + " s"], ["Range", st.range.toFixed(1)], ["Sees Shadows", st.detect ? "yes" : "at level 3"], ...(d.pays ? [["Pays each wave", d.pays * t.lv + " 🪙"]] : []), ...(boost(t) > 1 ? [["Cheered", "+" + Math.round((boost(t) - 1) * 100) + "%"]] : [])];
   p.innerHTML = `<h3>${t.kind}</h3><div><span>${d.name}</span><b>Level ${t.lv}/${MAXLV}</b></div>` + rows.map((r) => `<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
   const up = document.createElement("button"); up.className = "go"; up.id = "up"; up.textContent = max ? "Max level" : "⬆ Upgrade (E) 🪙 " + upCost(t); up.disabled = max || S.cash < upCost(t); up.onclick = () => upgrade(t); p.appendChild(up);
   if (t.kind !== "Panda" && t.kind !== "Unicorn") { const md = document.createElement("button"); md.textContent = "🎯 Target: " + t.mode; md.onclick = () => { t.mode = t.mode === "First" ? "Strongest" : t.mode === "Strongest" ? "Closest" : "First"; select(t); }; p.appendChild(md); }
@@ -348,7 +365,7 @@ const SETUP = "blipville-defense-setup";
 try { const v = JSON.parse(localStorage.getItem(SETUP)); if (v && v.loadout.length === 5 && v.loadout.every((k) => TOWERS[k] && owned(k))) loadout = v.loadout; if (v && DIFF[v.diff]) diff = v.diff; } catch (e) {}
 const saveSetup = () => { if (loadout.length === 5) try { localStorage.setItem(SETUP, JSON.stringify({ loadout, diff })); } catch (e) {} };
 function drawMenu() {
-  const p = $("pick"); p.innerHTML = ""; for (const k in TOWERS) { const d = TOWERS[k], el = document.createElement("div"); el.className = "slot" + (loadout.includes(k) ? " sel" : "") + (owned(k) ? "" : " no"); el.innerHTML = `<b>${k}</b>${d.name}<br><span style="opacity:.7">${owned(k) ? d.d : "🔒 buy in the shop"}</span>`; el.prepend(icon(k)); el.onclick = () => { if (!owned(k)) return; if (loadout.includes(k)) loadout = loadout.filter((x) => x !== k); else if (loadout.length < 5) loadout.push(k); drawMenu(); }; p.appendChild(el); }
+  const p = $("pick"); p.innerHTML = ""; let sec = ""; for (const k in TOWERS) { const group = k in SEASON1 ? "🏴‍☠️ Season 1" : k in XMAS ? "🎄 Christmas" : "Blips"; if (group !== sec) { sec = group; const h = document.createElement("div"); h.className = "head"; h.textContent = group; p.appendChild(h); } const d = TOWERS[k], el = document.createElement("div"); el.className = "slot" + (loadout.includes(k) ? " sel" : "") + (owned(k) ? "" : " no"); el.innerHTML = `<b>${k}</b>${d.name}<br><span style="opacity:.7">${owned(k) ? d.d : (k in SEASON1 ? "🔒 " + SEASON1[k] + " season XP" : k in XMAS ? "🔒 Christmas shop" : "🔒 buy in the shop")}</span>`; el.prepend(icon(k)); el.onclick = () => { if (!owned(k)) return; if (loadout.includes(k)) loadout = loadout.filter((x) => x !== k); else if (loadout.length < 5) loadout.push(k); drawMenu(); }; p.appendChild(el); }
   $("play").disabled = loadout.length !== 5; $("play").textContent = loadout.length === 5 ? "Done" : "Pick " + (5 - loadout.length) + " more";
 }
 function openTeam() { drawMenu(); for (const k in keys) keys[k] = false; joy = null; $("menu").style.display = "flex"; }
@@ -357,9 +374,15 @@ $("play").onclick = () => { $("menu").style.display = "none"; saveSetup(); showT
 // ---------- the shop: spend medals on new Blips ----------
 function drawShop() {
   $("purse").textContent = "🏅 " + meta.medals; const w = $("wares"); w.innerHTML = "";
-  for (const k in PRICE) { const d = TOWERS[k], el = document.createElement("div"), has = owned(k); el.className = "slot" + (has ? " sel" : meta.medals < PRICE[k] ? " no" : ""); el.dataset.k = k;
-    el.innerHTML = `<b>${k}</b>${d.name}<br><span style="opacity:.7">${d.d}</span><br><b>${has ? "✔ Yours" : "🏅 " + PRICE[k]}</b>`; el.prepend(icon(k));
-    el.onclick = () => { if (owned(k) || meta.medals < PRICE[k]) return; if (!confirm("Buy " + k + " for " + PRICE[k] + " medals?")) return; meta.medals -= PRICE[k]; meta.own.push(k); saveMeta(); beep(660, 0.12); beep(990, 0.25); drawShop(); lobbyHud(); }; w.appendChild(el); }
+  const head = (t) => { const h = document.createElement("div"); h.className = "head"; h.textContent = t; w.appendChild(h); };
+  const card = (k, line, cls) => { const d = TOWERS[k], el = document.createElement("div"); el.className = "slot" + cls; el.dataset.k = k; el.innerHTML = `<b>${k}</b>${d.name}<br><span style="opacity:.7">${d.d}</span><br><b>${line}</b>`; el.prepend(icon(k)); w.appendChild(el); return el; };
+  const sale = (k) => { const has = owned(k), open = !(k in XMAS) || xmasOpen(); card(k, has ? "✔ Yours" : open ? "🏅 " + PRICE[k] : "Back in December", has ? " sel" : !open || meta.medals < PRICE[k] ? " no" : "").onclick = () => {
+    if (owned(k) || !open || meta.medals < PRICE[k]) return; if (!confirm("Buy " + k + " for " + PRICE[k] + " medals?")) return; meta.medals -= PRICE[k]; meta.own.push(k); saveMeta(); beep(660, 0.12); beep(990, 0.2); drawShop(); lobbyHud(); }; };
+  const next = Object.values(SEASON1).find((n) => meta.xp < n);
+  head("🏴‍☠️ Season 1 · " + meta.xp + " XP" + (next ? " · next unlock at " + next : " · all unlocked!"));
+  for (const k in SEASON1) card(k, owned(k) ? "✔ Unlocked" : "🔒 " + SEASON1[k] + " XP", owned(k) ? " sel" : " no");
+  head("🎄 Christmas" + (xmasOpen() ? " · until January 14" : " · closed")); for (const k in XMAS) sale(k);
+  head("Always here"); for (const k in SHOP) sale(k);
 }
 function openShop() { drawShop(); for (const k in keys) keys[k] = false; joy = null; $("shop").style.display = "flex"; }
 const menuOpen = () => $("menu").style.display !== "none" || $("shop").style.display !== "none";
@@ -396,7 +419,7 @@ const pads = [], wanderers = [], campTeam = new TH.Group(); let board = null;
   // the shop stall
   { const x = 17.5, z = 8; bx(4.2, 1.3, 1.2, 0x9a6a40, x, 0.65, z + 1.6); for (const dx of [-2, 2]) bx(0.3, 3.6, 0.3, 0x7a5230, x + dx, 1.8, z + 1.6);
     for (let i = 0; i < 6; i++) bx(0.8, 0.3, 2.4, i % 2 ? 0xffffff : 0xe8506a, x - 2 + i * 0.8, 3.7, z + 1.6);
-    const l = add(label(["🛒 Shop", "new Blips"], "#ffd23a", 4.8)); l.position.set(x, 5.3, z + 1.6); pad("shop", "shop", x, z - 0.6, 2, 0xe8506a); }
+    const l = add(label(["🛒 Shop", "Season 1 · Christmas"], "#ffd23a", 4.8)); l.position.set(x, 5.3, z + 1.6); pad("shop", "shop", x, z - 0.6, 2, 0xe8506a); }
   // the scoreboard
   for (const dz of [-2.8, 2.8]) bx(0.5, 3, 0.5, 0x7a5230, 18.5, 1.5, -1 + dz);
   // other Blips hanging about

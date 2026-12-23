@@ -72,6 +72,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - `defense/index.html` (+ `defense/voxel.js`, a copy of Frontiers' voxel Blip builder; uses `../go/data.js`). TDS-style: walk around, place 5 chosen Blips out of 9 (Unicorn is a support booster), upgrade to level 5, 20 waves, 3 maps (`MAPS`), Easy/Normal/Hard, hidden "Shadow" enemies, bosses with a health bar, "Hug Burst" ability on Space. Balance check: a greedy bot should win Normal and lose Hard at the final boss. Not connected to the save (no hearts), nothing links to it.
 - It starts in a walk-around **lobby** (the owner asked for it): portals start a map after 3 s, difficulty pads, a camp that opens the team picker, scoreboard. Setup saved in localStorage `blipville-defense-setup`.
 - **Medals and shop**: matches pay medals (`PAY`), the lobby shop unlocks Owl, Jellyfish, Robo Bear, Unicorn (`PRICE`); starters are `STARTERS`. Saved in localStorage `blipville-defense-meta`, separate from the 2D save.
+- **Season 1 + Christmas towers** (2026-12-23): `SEASON1` = the five Pirate Pass Blips, unlocked by season XP (XP = medals earned); `XMAS` = the six Christmas Blips, sold Dec 1 to Jan 14, kept for good.
 - The owner asked for it as a separate Blipville project. A first 2D try (`go/td.html`, branch `towers`) was not what they meant.
 
 ## Frontiers Hub (live players)

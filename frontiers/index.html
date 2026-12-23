@@ -38,6 +38,7 @@ canvas{display:block}#hud{position:fixed;left:12px;top:10px;color:#fff;font-weig
 <script src="steel.js"></script>
 <script src="aurora.js"></script>
 <script src="cabin.js"></script>
+<script src="music.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const D = window.BLIP_DATA;
@@ -396,8 +397,9 @@ const CABIN = { id: "cabin", name: "The Abandoned Cabin", icon: "🏚️", ox: 4
   a.exitGlow = bx(4, 0.06, 3, 0x6a8ac8, 0, 0.07, 9.6, { emissive: new TH.Color(0x8ab8ff), emissiveIntensity: 0.6 });
   a.snow = makeSnow(160, 16, 6, 20); a.snow.material.size = 0.09; a.snow.material.color.set(0xffe8b0); a.snow.material.opacity = 0.55; a.snow.position.set(X, 0, 0); g.add(a.snow);
 }
-function enterCabin() { const from = area, a = CABIN; veil("🏚️ " + a.name); from.g.visible = false; a.g.visible = true; area = a; scene.background = new TH.Color(a.bg); scene.fog.color.set(a.bg); me.position.set(a.ox, 0, 8); cam.position.set(a.ox, 8.5, 17); labCool = 1.5; encCool = 3; toast("🏚️ Dusty, dark… and something is moving."); }
-function leaveCabin() { const a = area, to = a.toArea; veil("Back outside"); a.g.visible = false; to.g.visible = true; area = to; scene.background = new TH.Color(to.bg); scene.fog.color.set(to.bg); me.position.set(to.cabin.x + 0.6, 0, to.cabin.z + 2.8); cam.position.set(me.position.x, 8.5, me.position.z + 11); labCool = 1.5; encCool = 3; }
+const MUSIC_KINDS = ["PumpkinHare", "WitchSheep"];
+function enterCabin() { const from = area, a = CABIN; if (window.BlipMusic) BlipMusic.play("ambient"); veil("🏚️ " + a.name); from.g.visible = false; a.g.visible = true; area = a; scene.background = new TH.Color(a.bg); scene.fog.color.set(a.bg); me.position.set(a.ox, 0, 8); cam.position.set(a.ox, 8.5, 17); labCool = 1.5; encCool = 3; toast("🏚️ Dusty, dark… and something is moving."); }
+function leaveCabin() { const a = area, to = a.toArea; if (window.BlipMusic) BlipMusic.stop(); veil("Back outside"); a.g.visible = false; to.g.visible = true; area = to; scene.background = new TH.Color(to.bg); scene.fog.color.set(to.bg); me.position.set(to.cabin.x + 0.6, 0, to.cabin.z + 2.8); cam.position.set(me.position.x, 8.5, me.position.z + 11); labCool = 1.5; encCool = 3; }
 // ---------- 🌐 the Hub (prototype): a small plaza where players meet. For now the other players are PRETEND ones; a database will replace them ----------
 const HUB = { id: "hub", hub: true, name: "The Hub", icon: "🌐", ox: 3000, bg: 0x9ad8ff, zMin: -30, out: { x: 0, z: 14 }, wild: [], g: new TH.Group(), obs: [], anim: [], bots: [], fx: [] };
 const hubGeo = () => {
@@ -760,7 +762,7 @@ function sparkGrant(kind) {                                  // ✨ beat a Spark
   try { const sv = JSON.parse(localStorage.getItem(SAVE_KEY)); if (sv && Array.isArray(sv.pets)) { sv.merchKinds = sv.merchKinds || []; if (!sv.merchKinds.includes(kind)) { sv.merchKinds.push(kind); localStorage.setItem(SAVE_KEY, JSON.stringify(sv)); } } } catch (e) {}
   setTimeout(() => toast(`✨ ${kind} joined you! Pick it in the Zoo in Blipville.`), 1800);
 }
-async function endBattle(how) { if (!B) return; $("moves").innerHTML = ""; B.busy = true; await flash("#fff", 500); scene.remove(B.pf.mesh, B.ef.mesh); B = null; $("bat").style.display = "none"; stage.visible = false; townObjs.forEach(o => o.visible = !area); friends.forEach(f => f.visible = !area); if (area) area.g.visible = true; me.visible = true; scene.background = new TH.Color(area ? area.bg : skyNow()); scene.fog.color.set(area ? area.bg : skyNow()); me.position.copy(lastTownPos); me.position.x += 1; mode = "town"; encCool = 3; toast(how === "ran" ? "🏃 Got away safely!" : how === "won" ? (area ? "✨ All quiet again." : "✨ The grass goes quiet.") : "💤 You wake up back on the path."); }
+async function endBattle(how) { if (!B) return; if (window.BlipMusic && BlipMusic.playing()) { if (area === CABIN) BlipMusic.play("ambient"); else BlipMusic.stop(); } $("moves").innerHTML = ""; B.busy = true; await flash("#fff", 500); scene.remove(B.pf.mesh, B.ef.mesh); B = null; $("bat").style.display = "none"; stage.visible = false; townObjs.forEach(o => o.visible = !area); friends.forEach(f => f.visible = !area); if (area) area.g.visible = true; me.visible = true; scene.background = new TH.Color(area ? area.bg : skyNow()); scene.fog.color.set(area ? area.bg : skyNow()); me.position.copy(lastTownPos); me.position.x += 1; mode = "town"; encCool = 3; toast(how === "ran" ? "🏃 Got away safely!" : how === "won" ? (area ? "✨ All quiet again." : "✨ The grass goes quiet.") : "💤 You wake up back on the path."); }
 $("ps1b").textContent = "📺 PS1 look: " + (PS1 ? "on" : "off"); $("ps1b").onclick = () => { try { localStorage.setItem("nf-ps1", PS1 ? "0" : "1"); } catch (e) {} location.reload(); };
 // ---------- wild Blips you can SEE (like Let's Go): they wander the grass and you touch one to start the fight ----------
 const roamers = []; let roamT = 1.5; const ROAM_MAX = 4;
@@ -886,7 +888,7 @@ function updateDay(dt) {
 clockEl.onclick = () => { REAL = !REAL; try { localStorage.setItem("nf-realtime", REAL ? "1" : "0"); } catch (e) {} toast(REAL ? "🕒 Using your real clock" : "⏩ Fast day (6 min)"); };
 function loop() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime; requestAnimationFrame(loop); updateDay(dt); hubUI(); wellUI(); xmasTick(dt, t);
-  if (mode === "battle" && B) { const e = (performance.now() - B.t0) / 1000; cam.position.set(BX - 6.5 + Math.sin(e * 0.3) * 0.8, 5.6, 9); cam.lookAt(BX + 0.8, -0.9, -1.2); animBlip(B.pf.mesh, t, false); animBlip(B.ef.mesh, t, false); stage.userData.clouds.forEach((c, i) => c.position.x += dt * (0.4 + i * 0.05)); ren.render(scene, cam); return; }
+  if (mode === "battle" && B) { if (!B.mus) { B.mus = 1; if (window.BlipMusic && MUSIC_KINDS.includes(B.ef.kind)) BlipMusic.play("battle"); } const e = (performance.now() - B.t0) / 1000; cam.position.set(BX - 6.5 + Math.sin(e * 0.3) * 0.8, 5.6, 9); cam.lookAt(BX + 0.8, -0.9, -1.2); animBlip(B.pf.mesh, t, false); animBlip(B.ef.mesh, t, false); stage.userData.clouds.forEach((c, i) => c.position.x += dt * (0.4 + i * 0.05)); ren.render(scene, cam); return; }
   if (mode === "edit") { const sp = 26 * dt; ex += ((keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0)) * sp; ez += ((keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0)) * sp; ex = Math.max(-48, Math.min(48, ex)); ez = Math.max(-50, Math.min(50, ez));
     cam.position.x += (ex - cam.position.x) * Math.min(1, dt * 10); cam.position.y += (eh - cam.position.y) * Math.min(1, dt * 8); cam.position.z += (ez + eh * 0.62 - cam.position.z) * Math.min(1, dt * 10); cam.lookAt(cam.position.x, 0, cam.position.z - eh * 0.62);
     if (sel && sel._o) { selRing.visible = true; const r = radius(sel) * (["path", "grass", "farm", "plaza"].includes(sel.t) ? 1 : sel.s || 1); selRing.position.set(sel.x, 0.15, sel.z); selRing.scale.set(r, r, r); } else selRing.visible = false; ren.render(scene, cam); return; }

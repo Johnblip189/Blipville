@@ -65,7 +65,7 @@
 <div id="shop" class="screen" style="display:none">
   <h1>🛒 Shop</h1>
   <div id="purse" style="font-size:20px;font-weight:800"></div>
-  <div style="opacity:.75;font-size:13px">Playing earns medals and Season 1 XP. Harder matches pay more.</div>
+  <div style="opacity:.75;font-size:13px">Season and Christmas Blips come in gifts, down in the Season yard.</div>
   <div id="wares" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:660px"></div>
   <button id="shopdone" class="go">Done</button>
 </div>
@@ -110,9 +110,9 @@ const SEASON1 = { "Deckhand": 150, "Parrotail": 450, "Cannonball": 900, "Inkbear
 const xmasOpen = () => { const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 14); };
 const PAY = { Easy: 0.6, Normal: 1, Hard: 1.8 };   // medals per match are multiplied by this
 const META = "blipville-defense-meta", meta = { medals: 0, own: [], xp: 0 };
-try { const v = JSON.parse(localStorage.getItem(META)); if (v) { meta.medals = Math.max(0, v.medals | 0); meta.xp = Math.max(0, v.xp | 0); meta.own = (v.own || []).filter((k) => PRICE[k]); } } catch (e) {}
+try { const v = JSON.parse(localStorage.getItem(META)); if (v) { meta.medals = Math.max(0, v.medals | 0); meta.xp = Math.max(0, v.xp | 0); meta.own = (v.own || []).filter((k) => PRICE[k] || SEASON1[k]); } } catch (e) {}
 const saveMeta = () => { try { localStorage.setItem(META, JSON.stringify(meta)); } catch (e) {} };
-const owned = (k) => STARTERS.includes(k) || meta.own.includes(k) || (k in SEASON1 && meta.xp >= SEASON1[k]);
+const owned = (k) => STARTERS.includes(k) || meta.own.includes(k);
 const DIFF = { Easy: { hp: 0.7, cash: 600 }, Normal: { hp: 1, cash: 500 }, Hard: { hp: 1.4, cash: 450 } };
 const FOES = {
   walker: { kind: "Fuzz", hp: 1, sp: 3.0, leak: 4, pay: 14, sc: 0.74 }, runner: { kind: "Lemming", hp: 0.55, sp: 5.4, leak: 3, pay: 11, sc: 0.64 }, tank: { kind: "Elephant", hp: 3.4, sp: 2.0, leak: 10, pay: 40, sc: 1.0 },
@@ -263,7 +263,7 @@ function tick(dt, time) {
 function finish(won) {
   S.over = true; const got = won ? WAVES : S.wave - 1; const b = JSON.parse(localStorage.getItem(BEST) || "{}"); b[mapName + "|" + diff] = Math.max(b[mapName + "|" + diff] || 0, got); try { localStorage.setItem(BEST, JSON.stringify(b)); } catch (e) {}
   const pay = Math.round((got * 10 + (won ? 100 : 0)) * PAY[diff]); const newly = Object.keys(SEASON1).filter((k) => meta.xp < SEASON1[k] && meta.xp + pay >= SEASON1[k]); meta.medals += pay; meta.xp += pay; saveMeta();
-  $("endT").textContent = won ? "🏆 VICTORY!" : "💔 Your house fell"; $("endS").textContent = (won ? "All " + WAVES + " waves beaten" : "You got through " + got + " of " + WAVES + " waves") + " on " + mapName + " (" + diff + ") · " + S.kills + " corrupted Blips cleared · 🏅 +" + pay + " medals and season XP" + (newly.length ? " · 🔓 NEW: " + newly.join(", ") + "!" : ""); $("end").style.display = "flex";
+  $("endT").textContent = won ? "🏆 VICTORY!" : "💔 Your house fell"; $("endS").textContent = (won ? "All " + WAVES + " waves beaten" : "You got through " + got + " of " + WAVES + " waves") + " on " + mapName + " (" + diff + ") · " + S.kills + " corrupted Blips cleared · 🏅 +" + pay + " medals and season XP" + (newly.length ? " · 🎁 Gift ready in the Season yard: " + newly.join(", ") : ""); $("end").style.display = "flex";
 }
 
 // ---------- towers: place, upgrade, sell ----------
@@ -347,7 +347,7 @@ function walk(dt, time) {
   let x = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), z = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0); if (joy) { x = joy.x; z = joy.y; }
   if (keys.q) yaw += dt * 1.8; if (keys.r) yaw -= dt * 1.8;
   const l = Math.hypot(x, z), moving = l > 0.1;
-  if (moving) { const nx = (x * Math.cos(yaw) + z * Math.sin(yaw)) / Math.max(1, l), nz = (-x * Math.sin(yaw) + z * Math.cos(yaw)) / Math.max(1, l); const B = inLobby ? LOB : BOUND; me.position.x = Math.max(-B.x, Math.min(B.x, me.position.x + nx * 13 * dt)); me.position.z = Math.max(-B.z, Math.min(B.z, me.position.z + nz * 13 * dt)); me.rotation.y = Math.atan2(nx, nz); }
+  if (moving) { const nx = (x * Math.cos(yaw) + z * Math.sin(yaw)) / Math.max(1, l), nz = (-x * Math.sin(yaw) + z * Math.cos(yaw)) / Math.max(1, l); const B = inLobby ? LOB : BOUND; me.position.x = Math.max(-B.x, Math.min(B.x, me.position.x + nx * 13 * dt)); me.position.z = Math.max(B.z0 ?? -B.z, Math.min(B.z, me.position.z + nz * 13 * dt)); me.rotation.y = Math.atan2(nx, nz); }
   me.position.y = moving ? Math.abs(Math.sin(time * 11)) * 0.35 : 0; me.userData.tag.rotation.y = time * 2;
 }
 const camAt = new TH.Vector3(8, 0, 2);
@@ -365,7 +365,7 @@ const SETUP = "blipville-defense-setup";
 try { const v = JSON.parse(localStorage.getItem(SETUP)); if (v && v.loadout.length === 5 && v.loadout.every((k) => TOWERS[k] && owned(k))) loadout = v.loadout; if (v && DIFF[v.diff]) diff = v.diff; } catch (e) {}
 const saveSetup = () => { if (loadout.length === 5) try { localStorage.setItem(SETUP, JSON.stringify({ loadout, diff })); } catch (e) {} };
 function drawMenu() {
-  const p = $("pick"); p.innerHTML = ""; let sec = ""; for (const k in TOWERS) { const group = k in SEASON1 ? "🏴‍☠️ Season 1" : k in XMAS ? "🎄 Christmas" : "Blips"; if (group !== sec) { sec = group; const h = document.createElement("div"); h.className = "head"; h.textContent = group; p.appendChild(h); } const d = TOWERS[k], el = document.createElement("div"); el.className = "slot" + (loadout.includes(k) ? " sel" : "") + (owned(k) ? "" : " no"); el.innerHTML = `<b>${k}</b>${d.name}<br><span style="opacity:.7">${owned(k) ? d.d : (k in SEASON1 ? "🔒 " + SEASON1[k] + " season XP" : k in XMAS ? "🔒 Christmas shop" : "🔒 buy in the shop")}</span>`; el.prepend(icon(k)); el.onclick = () => { if (!owned(k)) return; if (loadout.includes(k)) loadout = loadout.filter((x) => x !== k); else if (loadout.length < 5) loadout.push(k); drawMenu(); }; p.appendChild(el); }
+  const p = $("pick"); p.innerHTML = ""; let sec = ""; for (const k in TOWERS) { const group = k in SEASON1 ? "🏴‍☠️ Season 1" : k in XMAS ? "🎄 Christmas" : "Blips"; if (group !== sec) { sec = group; const h = document.createElement("div"); h.className = "head"; h.textContent = group; p.appendChild(h); } const d = TOWERS[k], el = document.createElement("div"); el.className = "slot" + (loadout.includes(k) ? " sel" : "") + (owned(k) ? "" : " no"); el.innerHTML = `<b>${k}</b>${d.name}<br><span style="opacity:.7">${owned(k) ? d.d : (k in SEASON1 || k in XMAS ? "🎁 Season yard" : "🔒 buy in the shop")}</span>`; el.prepend(icon(k)); el.onclick = () => { if (!owned(k)) return; if (loadout.includes(k)) loadout = loadout.filter((x) => x !== k); else if (loadout.length < 5) loadout.push(k); drawMenu(); }; p.appendChild(el); }
   $("play").disabled = loadout.length !== 5; $("play").textContent = loadout.length === 5 ? "Done" : "Pick " + (5 - loadout.length) + " more";
 }
 function openTeam() { drawMenu(); for (const k in keys) keys[k] = false; joy = null; $("menu").style.display = "flex"; }
@@ -378,19 +378,57 @@ function drawShop() {
   const card = (k, line, cls) => { const d = TOWERS[k], el = document.createElement("div"); el.className = "slot" + cls; el.dataset.k = k; el.innerHTML = `<b>${k}</b>${d.name}<br><span style="opacity:.7">${d.d}</span><br><b>${line}</b>`; el.prepend(icon(k)); w.appendChild(el); return el; };
   const sale = (k) => { const has = owned(k), open = !(k in XMAS) || xmasOpen(); card(k, has ? "✔ Yours" : open ? "🏅 " + PRICE[k] : "Back in December", has ? " sel" : !open || meta.medals < PRICE[k] ? " no" : "").onclick = () => {
     if (owned(k) || !open || meta.medals < PRICE[k]) return; if (!confirm("Buy " + k + " for " + PRICE[k] + " medals?")) return; meta.medals -= PRICE[k]; meta.own.push(k); saveMeta(); beep(660, 0.12); beep(990, 0.2); drawShop(); lobbyHud(); }; };
-  const next = Object.values(SEASON1).find((n) => meta.xp < n);
-  head("🏴‍☠️ Season 1 · " + meta.xp + " XP" + (next ? " · next unlock at " + next : " · all unlocked!"));
-  for (const k in SEASON1) card(k, owned(k) ? "✔ Unlocked" : "🔒 " + SEASON1[k] + " XP", owned(k) ? " sel" : " no");
-  head("🎄 Christmas" + (xmasOpen() ? " · until January 14" : " · closed")); for (const k in XMAS) sale(k);
-  head("Always here"); for (const k in SHOP) sale(k);
+for (const k in SHOP) sale(k);
 }
 function openShop() { drawShop(); for (const k in keys) keys[k] = false; joy = null; $("shop").style.display = "flex"; }
 const menuOpen = () => $("menu").style.display !== "none" || $("shop").style.display !== "none";
 $("shopdone").onclick = () => { $("shop").style.display = "none"; };
 
+// ---------- the Season yard: every season Blip waits in its own gift ----------
+const yard = new TH.Group(), gifts = []; let atGift = "", opening = null;
+function giftInfo(k) {
+  const s1 = k in SEASON1, has = owned(k), open = s1 || xmasOpen(), ready = !has && open && (s1 ? meta.xp >= SEASON1[k] : meta.medals >= XMAS[k]);
+  const line = has ? "✔ yours" : !open ? "back in December" : s1 ? (ready ? "OPEN ME!" : "🔒 " + SEASON1[k] + " XP") : "🏅 " + XMAS[k];
+  return { s1, has, open, ready, line };
+}
+function giftBox(c, ribbon) {
+  const g = new TH.Group(), lid = new TH.Group(); box(2, 1.6, 2, c, 0, 0.8, 0, g); box(2.04, 1.62, 0.4, ribbon, 0, 0.8, 0, g); box(0.4, 1.62, 2.04, ribbon, 0, 0.8, 0, g);
+  box(2.3, 0.4, 2.3, c, 0, 0, 0, lid); box(2.34, 0.42, 0.45, ribbon, 0, 0, 0, lid); box(0.45, 0.42, 2.34, ribbon, 0, 0, 0, lid); for (const dx of [-0.4, 0.4]) { const bow = box(0.7, 0.35, 0.35, ribbon, dx, 0.35, 0, lid); bow.rotation.z = dx > 0 ? 0.5 : -0.5; }
+  lid.position.y = 1.8; g.add(lid); g.userData.lid = lid; return g;
+}
+function buildGifts() {
+  while (yard.children.length) yard.remove(yard.children[0]); gifts.length = 0; opening = null;
+  const list = [...Object.keys(SEASON1).map((k, i) => [k, -20 + i * 4, 0x2a2a3a, 0xd83a3a]), ...Object.keys(XMAS).map((k, i) => [k, 3.5 + i * 3.8, i % 2 ? 0x2f9a4a : 0xd8303a, 0xffd23a])];
+  for (const [i, [k, x, c, rib]] of list.entries()) {
+    const z = 27, info = giftInfo(k), g = { type: "gift", key: k, x, z, r: 1.8, node: new TH.Group() }; g.node.position.set(x, 0, z); yard.add(g.node);
+    box(2.8, 0.3, 2.8, info.ready ? 0xffd23a : 0x8a7aa8, 0, 0.15, 0, g.node);
+    if (info.has) { const m = model(k); m.scale.setScalar(0.72); m.position.y = 0.3; g.node.add(m); g.blip = m; } else { g.box = giftBox(c, rib); g.box.position.y = 0.3; g.node.add(g.box); }
+    const l = label([k, info.line], info.ready ? "#7aff8a" : "#ffd23a", 3.6); l.position.set(0, i % 2 ? 5.4 : 4.3, 0); g.node.add(l); gifts.push(g);
+  }
+}
+function tryGift(g) {
+  const k = g.key, info = giftInfo(k), c = $("count");
+  if (info.has) return; c.style.display = "block";
+  if (!info.open) { c.textContent = "This gift comes back in December"; return; }
+  if (!info.ready) { c.textContent = info.s1 ? "Needs " + SEASON1[k] + " season XP (you have " + meta.xp + ")" : "Needs " + XMAS[k] + " medals (you have " + meta.medals + ")"; return; }
+  if (!info.s1) { for (const q in keys) keys[q] = false; joy = null; if (!confirm("Open this gift for " + XMAS[k] + " medals?")) { c.style.display = "none"; return; } meta.medals -= XMAS[k]; }
+  meta.own.push(k); saveMeta(); lobbyHud(); c.textContent = "🎁 Opening…"; beep(330, 0.2);
+  const confetti = []; for (let i = 0; i < 60; i++) { const q = new TH.Mesh(new TH.BoxGeometry(0.22, 0.22, 0.05), new TH.MeshBasicMaterial({ color: [0xff5a5a, 0xffd23a, 0x5ae8ff, 0x7aff8a, 0xff8ad8][i % 5] })); q.position.set(0, 2, 0); q.visible = false; g.node.add(q); confetti.push({ q, v: new TH.Vector3((Math.random() - 0.5) * 7, 4 + Math.random() * 6, (Math.random() - 0.5) * 7) }); }
+  opening = { g, t: 0, confetti, popped: false };
+}
+function openTick(dt) {
+  const o = opening; if (!o) return; o.t += dt; const b = o.g.box, lid = b.userData.lid;
+  if (o.t < 1) { b.rotation.z = Math.sin(o.t * 38) * 0.14 * o.t; b.position.y = 0.3 + Math.abs(Math.sin(o.t * 19)) * 0.3 * o.t; return; }
+  if (!o.popped) { o.popped = true; b.rotation.z = 0; b.position.y = 0.3; o.blip = model(o.g.key); o.blip.scale.setScalar(0.05); o.blip.position.y = 1; o.g.node.add(o.blip); beep(660, 0.15); beep(990, 0.3); beep(1320, 0.4); $("count").textContent = "✨ You got " + o.g.key + "! ✨"; }
+  lid.position.y += dt * 9; lid.rotation.x += dt * 6; lid.rotation.z += dt * 4;
+  o.blip.scale.setScalar(Math.min(0.9, o.blip.scale.x + dt * 2)); o.blip.position.y = Math.min(2.4, o.blip.position.y + dt * 3); o.blip.rotation.y += dt * 3;
+  for (const c of o.confetti) { c.q.visible = true; c.v.y -= 12 * dt; c.q.position.addScaledVector(c.v, dt); c.q.rotation.x += dt * 8; c.q.rotation.y += dt * 5; }
+  if (o.t > 3.6) { const c = $("count"), text = c.textContent; buildGifts(); showTeam(); c.textContent = text; }
+}
+
 // ---------- the lobby: walk around, pick a difficulty, step into a map's portal ----------
 let inLobby = true, onPad = null, waited = 0, atCamp = false, atShop = false;
-const LOB = { x: 25, z: 17 }, lobby = new TH.Group(); scene.add(lobby);
+const LOB = { x: 25, z: 34, z0: -17 }, lobby = new TH.Group(); scene.add(lobby);
 function label(lines, color, w) {
   const c = document.createElement("canvas"); c.width = 512; c.height = 64 * lines.length + 24; const x = c.getContext("2d");
   x.fillStyle = "rgba(18,10,36,.85)"; x.fillRect(0, 0, c.width, c.height); x.textAlign = "center"; x.textBaseline = "middle";
@@ -403,7 +441,7 @@ const pads = [], wanderers = [], campTeam = new TH.Group(); let board = null;
   const gnd = add(new TH.Mesh(new TH.PlaneGeometry(260, 260), M(0x4f9a46))); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true;
   for (let x = -24; x < 26; x += 4) for (let z = -16; z < 18; z += 4) bx(3.96, 0.1, 3.96, (x + z) % 8 ? 0xcfc4d8 : 0xbdb0ca, x, 0.02, z);
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 150; i++) { const x = rnd() * 90 - 45, z = rnd() * 66 - 33; if (Math.abs(x) < LOB.x + 3 && Math.abs(z) < LOB.z + 3) continue; const h = 2 + rnd() * 2.5; bx(0.7, 1.4, 0.7, 0x7a5230, x, 0.7, z); bx(2.4, h, 2.4, rnd() < 0.5 ? 0x2f7a3a : 0x3c8f45, x, 1.4 + h / 2, z); }
+  for (let i = 0; i < 150; i++) { const x = rnd() * 90 - 45, z = rnd() * 66 - 33; if (Math.abs(x) < LOB.x + 3 && z > LOB.z0 - 3) continue; const h = 2 + rnd() * 2.5; bx(0.7, 1.4, 0.7, 0x7a5230, x, 0.7, z); bx(2.4, h, 2.4, rnd() < 0.5 ? 0x2f7a3a : 0x3c8f45, x, 1.4 + h / 2, z); }
   // a fountain in the middle
   for (const [rad, h, c, y] of [[2.6, 0.7, 0x9a92a8, 0.35], [2.2, 0.2, 0x6ac8ff, 0.72], [0.5, 2.2, 0x9a92a8, 1.6], [1, 0.3, 0x6ac8ff, 2.8]]) { const m = add(new TH.Mesh(new TH.CylinderGeometry(rad, rad, h, 16), M(c))); m.position.set(0, y, -2); m.castShadow = true; }
   const pad = (type, key, x, z, rad, color) => { const d = add(new TH.Mesh(new TH.CylinderGeometry(rad, rad, 0.24, 28), M(color))); d.position.set(x, 0.12, z); d.receiveShadow = true; const p = { type, key, x, z, r: rad, disc: d }; pads.push(p); return p; };
@@ -419,7 +457,18 @@ const pads = [], wanderers = [], campTeam = new TH.Group(); let board = null;
   // the shop stall
   { const x = 17.5, z = 8; bx(4.2, 1.3, 1.2, 0x9a6a40, x, 0.65, z + 1.6); for (const dx of [-2, 2]) bx(0.3, 3.6, 0.3, 0x7a5230, x + dx, 1.8, z + 1.6);
     for (let i = 0; i < 6; i++) bx(0.8, 0.3, 2.4, i % 2 ? 0xffffff : 0xe8506a, x - 2 + i * 0.8, 3.7, z + 1.6);
-    const l = add(label(["🛒 Shop", "Season 1 · Christmas"], "#ffd23a", 4.8)); l.position.set(x, 5.3, z + 1.6); pad("shop", "shop", x, z - 0.6, 2, 0xe8506a); }
+    const l = add(label(["🛒 Shop", "new Blips"], "#ffd23a", 4.8)); l.position.set(x, 5.3, z + 1.6); pad("shop", "shop", x, z - 0.6, 2, 0xe8506a); }
+  // the way down to the Season yard: an arch, a pirate deck for Season 1 and a snowy patch for Christmas
+  for (const dx of [-3, 3]) bx(0.8, 4.4, 0.8, 0x4a3470, dx, 2.2, 17); bx(6.8, 0.8, 0.8, 0x4a3470, 0, 4.6, 17);
+  { const l = add(label(["🎁 Season yard"], "#ffd23a", 5.5)); l.position.set(0, 5.9, 17); }
+  bx(24, 0.12, 14, 0x9a6a40, -12, 0.03, 26); for (let z = 20; z < 33; z += 1.4) bx(24, 0.02, 0.1, 0x6a4628, -12, 0.1, z);
+  bx(24, 0.12, 14, 0xeef6ff, 13, 0.03, 26); bx(3.6, 0.1, 14, 0xcfc4d8, 0, 0.02, 26);
+  bx(0.5, 9, 0.5, 0x6a4628, -23.6, 4.5, 21); bx(3.4, 2.4, 0.15, 0x1a1420, -21.8, 7.4, 21); bx(0.8, 0.8, 0.05, 0xffffff, -21.8, 7.6, 21.1);
+  { const l = add(label(["🏴‍☠️ Season 1"], "#ffffff", 6)); l.position.set(-12, 0.9, 32); }
+  for (let i = 0; i < 4; i++) { const m = add(new TH.Mesh(new TH.ConeGeometry(2.4 - i * 0.45, 1.8, 8), M(0x2f7a3a))); m.position.set(23, 1.4 + i * 1.1, 32); m.castShadow = true; }
+  bx(0.7, 0.7, 0.7, 0xffd23a, 23, 6, 32);
+  { const l = add(label(["🎄 Christmas"], "#ffffff", 6)); l.position.set(13, 0.9, 32); }
+  lobby.add(yard);
   // the scoreboard
   for (const dz of [-2.8, 2.8]) bx(0.5, 3, 0.5, 0x7a5230, 18.5, 1.5, -1 + dz);
   // other Blips hanging about
@@ -439,8 +488,13 @@ function lobbyHud() {
 }
 function lobbyTick(dt, time) {
   let here = null; for (const p of pads) if (Math.hypot(me.position.x - p.x, me.position.z - p.z) < p.r) here = p;
+  for (const g of gifts) if (Math.hypot(me.position.x - g.x, me.position.z - g.z) < g.r) here = g;
   for (const p of pads) p.disc.position.y = p.type === "diff" && p.key === diff ? 0.35 + Math.sin(time * 4) * 0.06 : p === here ? 0.2 : 0.12;
-  if (here !== onPad) { onPad = here; waited = 0; $("count").style.display = "none"; }
+  if (here !== onPad) { onPad = here; waited = 0; if (!opening) $("count").style.display = "none"; }
+  openTick(dt);
+  for (const g of gifts) { if (g.blip) g.blip.rotation.y = Math.sin(time * 1.5 + g.x) * 0.4; else if (g.box && (!opening || opening.g !== g) && giftInfo(g.key).ready) g.box.position.y = 0.3 + Math.abs(Math.sin(time * 4 + g.x)) * 0.35; }
+  if (!here || here.type !== "gift") atGift = "";
+  if (here && here.type === "gift" && atGift !== here.key && !opening) { atGift = here.key; tryGift(here); }
   if (!here || here.type !== "camp") atCamp = false;
   if (!here || here.type !== "shop") atShop = false;
   if (here && here.type === "shop" && !atShop) { atShop = true; openShop(); }
@@ -463,7 +517,7 @@ function toLobby() {
   setPlacing(null); select(null); while (world.children.length) world.remove(world.children[0]); S = null;
   inLobby = true; lobby.visible = true; mapGroup.visible = false; scene.background.set(0x9ad4ff); scene.fog.color.set(0x9ad4ff); hemi.intensity = 0.75; sun.intensity = 0.7;
   topView = false; $("cam").textContent = "🎥 Top view"; yaw = 0; atShop = false; $("shop").style.display = "none"; me.position.set(0, 0, 4); camAt.set(0, 0, -1); onPad = null; atCamp = false;
-  $("hud").style.display = $("end").style.display = $("menu").style.display = $("count").style.display = "none"; $("lob").style.display = ""; showTeam(); showBoard(); lobbyHud();
+  $("hud").style.display = $("end").style.display = $("menu").style.display = $("count").style.display = "none"; $("lob").style.display = ""; atGift = ""; showTeam(); showBoard(); buildGifts(); lobbyHud();
 }
 $("again").onclick = toLobby;
 $("leave").onclick = () => { if (!S || S.wave === 0 || confirm("Leave this battle and go back to the lobby?")) toLobby(); };
@@ -484,5 +538,5 @@ function frame(ms) {
 }
 if (touch) $("stick").style.display = "block";
 toLobby(); requestAnimationFrame(frame);
-window.__road = roadDist; window.__bd = { meta, finish, enterGame, toLobby, get inLobby() { return inLobby; }, get diff() { return diff; }, buildMap, hugBurst, get me() { return me; }, get S() { return S; }, newGame, startWave, setPlacing, place, upgrade, tick, setSpeed: (n) => { speed = n; }, toScreen(x, z) { const v = new TH.Vector3(x, 0, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
+window.__road = roadDist; window.__bd = { get opening() { return opening; }, buildGifts, get gifts() { return gifts; }, meta, finish, enterGame, toLobby, get inLobby() { return inLobby; }, get diff() { return diff; }, buildMap, hugBurst, get me() { return me; }, get S() { return S; }, newGame, startWave, setPlacing, place, upgrade, tick, setSpeed: (n) => { speed = n; }, toScreen(x, z) { const v = new TH.Vector3(x, 0, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
 </script></body></html>

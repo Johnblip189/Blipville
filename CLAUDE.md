@@ -73,6 +73,7 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - It starts in a walk-around **lobby** (the owner asked for it): portals start a map after 3 s, difficulty pads, a camp that opens the team picker, scoreboard. Setup saved in localStorage `blipville-defense-setup`.
 - **Medals and shop**: matches pay medals (`PAY`), the lobby shop unlocks Owl, Jellyfish, Robo Bear, Unicorn (`PRICE`); starters are `STARTERS`. Saved in localStorage `blipville-defense-meta`, separate from the 2D save.
 - **Season 1 + Christmas towers** (2026-12-23): `SEASON1` = the five Pirate Pass Blips, unlocked by season XP (XP = medals earned); `XMAS` = the six Christmas Blips, sold Dec 1 to Jan 14, kept for good.
+- **Season yard** (south end of the lobby, owner asked): each season Blip waits in its own gift; walking up opens it (Season 1 once you have the XP, Christmas by paying medals). Nothing is owned until the gift is opened; the shop sells only the four everyday Blips.
 - The owner asked for it as a separate Blipville project. A first 2D try (`go/td.html`, branch `towers`) was not what they meant.
 
 ## Frontiers Hub (live players)

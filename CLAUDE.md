@@ -79,6 +79,10 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - Stand by the village well (the `well` item) and a "🪙 Make a wish" button shows: one coin toss a day for 5 to 100 hearts (into the real save), plus one typed wish a day (3 to 120 characters) POSTed to Firebase `hub/wishes`. State in localStorage `blipville-frontiers-well`.
 - The database rule for `hub/wishes` must be published in the Firebase console first: see `docs/firebase-rules-wishes.md`. The owner reads wishes in the console (Data > hub > wishes). Unsent wishes are kept and retried.
 
+## Frostwood Hollow + Christmas in Frontiers (dev branch `frost`, 2026-12-23, NOT live until the owner says ship it)
+- 4th wild area behind a new West-wall tunnel at z=22 (`TUNNELS[3]`, `AREAS[3]`, id `frost`, ox 4000): snowy pines, frozen pond, snowmen, aurora ribbons, falling snow. Wild list ends with **Aurorafox** (rare spawn, last in the list). Aurorafox is Frontiers-only: defined in `frontiers/aurora.js` (like steel.js), beating it saves it to localStorage `blipville-frontiers-own` (`OWN`, `ownGrant`).
+- Christmas (`XMAS`, Dec 1 to Jan 6 by date; `?xmas=1` / `?xmas=0` override): falling snow in the village, blinking lights on houses, Santa hats on your Blip and the friends. Never mention in public notes (Frontiers is unlinked).
+
 ## Hub updates (2026-12-21 playtest prep)
 - The hub now POLLS its room once a second (no live stream), with a 6 s limit on the room list (falls back to room 1). Banner says why it is in demo mode.
 - Chat is ON (`CHAT_ON` in `frontiers/index.html`; rules for `hub/rooms/$room/chat` are published). "Change Blip" button cycles your town's Blips in the plaza. Hidden tabs drop their connections and rejoin when shown.

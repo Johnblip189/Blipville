@@ -68,6 +68,10 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - Hearts gains feed season-pass XP (`passLast`). Anything that gives hearts back (refunds) must set `passLast = save.hearts`.
 - Tested on real devices: the Frontiers Hub (owner + mom, two devices, Dec 2026: worked). Not yet tested on a phone: the arcade capsule shop, the island prototype.
 
+## Blipville: Defense (3D tower defense, dev branch `defense`, 2026-12-23, NOT live until the owner says ship it)
+- `defense/index.html` (+ `defense/voxel.js`, a copy of Frontiers' voxel Blip builder; uses `../go/data.js`). TDS-style: walk around, place 5 chosen Blips out of 8, upgrade to level 5, 20 waves, Easy/Normal/Hard, hidden "Shadow" enemies, bosses. Not connected to the save (no hearts), nothing links to it. `pages.yml` already lists the folder.
+- The owner asked for it as a separate Blipville project. A first 2D try (`go/td.html`, branch `towers`) was not what they meant.
+
 ## Frontiers Hub (live players)
 - `frontiers/index.html`: "🌐 Hub" button -> a plaza. Other players come from a Firebase Realtime Database over plain HTTPS
   (`HUB_DB` in that file; database `blipvilleservers`, path `hub/rooms/<1-5>/players/<id>`, 10 players per room, first room with space; the old `hub/players` path is still allowed for old pages; entries: n name, k kind, c colour, x/z, r, t, e emote). Emotes are our own pixel art (`emoGrid`), a random one plays when you arrive.

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Blip Defense</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#15101f;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;user-select:none}
+  #top{width:100%;max-width:980px;display:flex;gap:10px;align-items:center;padding:8px 10px;flex-wrap:wrap}
+  #top b{font-size:18px}
+  #hud{flex:1;display:flex;gap:14px;font-weight:700;flex-wrap:wrap}
+  button{font:inherit;color:#fff;background:#3b2a66;border:0;border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:700}
+  button:disabled{opacity:.4;cursor:default}
+  button.go{background:#2f9e5a}
+  canvas{width:100%;max-width:980px;aspect-ratio:16/9;background:#2a4a2a;border-radius:10px;touch-action:none;display:block}
+  #panel{width:100%;max-width:980px;min-height:44px;padding:6px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+  #shop{width:100%;max-width:980px;display:flex;gap:6px;padding:4px 10px 14px;overflow-x:auto}
+  .card{flex:0 0 auto;width:96px;background:#2a1f45;border:2px solid #2a1f45;border-radius:12px;padding:6px;text-align:center;cursor:pointer;font-size:12px}
+  .card.sel{border-color:#ffd23a;background:#3b2a66}
+  .card.no{opacity:.45}
+  .card canvas{width:48px;height:36px;aspect-ratio:auto;background:none;image-rendering:pixelated;margin:0 auto}
+  .card b{display:block;font-size:13px}
+  #msg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(20,10,40,.94);border:2px solid #ffd23a;border-radius:16px;padding:20px 28px;text-align:center;font-size:20px;display:none;z-index:5}
+  #msg small{display:block;font-size:14px;opacity:.8;margin:6px 0 12px}
+</style></head><body>
+<div id="top"><b>🛡️ Blip Defense</b><div id="hud"></div><button id="spd">▶ x1</button><button id="go" class="go">Start wave 1</button></div>
+<canvas id="c" width="960" height="540"></canvas>
+<div id="panel"></div>
+<div id="shop"></div>
+<div id="msg"></div>
+<script src="data.js"></script>
+<script>
+"use strict";
+const D = window.BLIP_DATA, ST = D.arena.stats, $ = (id) => document.getElementById(id);
+const cv = $("c"), g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+const CELL = 60, COLS = 16, ROWS = 9;
+// ---------- the road: cells the enemies walk through (they enter at the left and leave at the right)
+const WAY = [[-1, 1], [3, 1], [3, 6], [7, 6], [7, 2], [11, 2], [11, 7], [15, 7], [16, 7]];
+const PATH = WAY.map(([x, y]) => [x * CELL + CELL / 2, y * CELL + CELL / 2]);
+const road = new Set();
+for (let i = 0; i < WAY.length - 1; i++) { let [x, y] = WAY[i]; const [tx, ty] = WAY[i + 1], dx = Math.sign(tx - x), dy = Math.sign(ty - y); for (;;) { road.add(x + "," + y); if (x === tx && y === ty) break; x += dx; y += dy; } }
+const segLen = []; let totalLen = 0; for (let i = 0; i < PATH.length - 1; i++) { const l = Math.hypot(PATH[i + 1][0] - PATH[i][0], PATH[i + 1][1] - PATH[i][1]); segLen.push(l); totalLen += l; }
+function pathAt(d) { for (let i = 0; i < segLen.length; i++) { if (d <= segLen[i]) { const f = d / segLen[i]; return [PATH[i][0] + (PATH[i + 1][0] - PATH[i][0]) * f, PATH[i][1] + (PATH[i + 1][1] - PATH[i][1]) * f]; } d -= segLen[i]; } return PATH[PATH.length - 1]; }
+// ---------- pixel art (same letter rules as the rest of Blipville)
+const mix = (c, k, f) => { c = /^#[0-9a-f]{6}$/i.test(c) ? c : "#888888"; return mix2(c, k, f); };
+const mix2 = (c, k, f) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - f) + parseInt(k.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0")).join("");
+const sprCache = {};
+function sprite(kind, over, sc, tag) {
+  const key = kind + "|" + (tag || "") + "|" + sc; if (sprCache[key]) return sprCache[key];
+  const K = D.kinds[kind], col = K.colors[0], P = { o: col.o, b: col.b, l: col.l, p: col.p || col.l, e: col.e || col.o, k: "#1b1424", w: "#ffffff", r: "#d03a3a", n: col.n || col.o, s: col.s || col.b, ...over };
+  P.B = mix(P.b, "#000000", 0.25); P.L = mix(P.l, "#000000", 0.2); P.P = mix(P.p, "#000000", 0.25); P.S = mix(P.s, "#000000", 0.25); P["*"] = P.e;
+  const c = document.createElement("canvas"); c.width = 16 * sc; c.height = 12 * sc; const x = c.getContext("2d");
+  K.body.forEach((row, y) => [...row].forEach((ch, i) => { if (ch === ".") return; x.fillStyle = P[ch] || P.b; x.fillRect(i * sc, y * sc, sc, sc); }));
+  return (sprCache[key] = c);
+}
+const BAD = { o: "#1a0a22", b: "#6a2a7a", l: "#b05ac0", p: "#ff3a5a", e: "#ff3030", n: "#1a0a22", s: "#6a2a7a" };
+// ---------- towers (your Blips). The numbers come from each Blip's own fight stats.
+const TOWERS = [
+  { id: "Bun", name: "Sugar Dart", cost: 50, range: 135, rate: 0.45, dmg: 1.0, fx: "dart", d: "fast and cheap" },
+  { id: "Slime", name: "Poison", cost: 70, range: 125, rate: 0.9, dmg: 0.45, fx: "poison", d: "burns over time" },
+  { id: "Yeti", name: "Frost", cost: 80, range: 120, rate: 1.0, dmg: 0.6, fx: "slow", d: "slows enemies" },
+  { id: "Blip", name: "Splash", cost: 90, range: 125, rate: 1.2, dmg: 1.1, fx: "splash", d: "hits groups" },
+  { id: "Owl", name: "Sniper", cost: 100, range: 270, rate: 1.7, dmg: 3.4, fx: "dart", d: "long range" },
+  { id: "Jellyfish", name: "Chain Zap", cost: 110, range: 135, rate: 1.0, dmg: 0.85, fx: "chain", d: "zaps up to 3" },
+  { id: "Robo Bear", name: "Heavy Hit", cost: 120, range: 105, rate: 1.1, dmg: 2.7, fx: "dart", d: "hits hard" },
+  { id: "Panda", name: "Hug Bank", cost: 75, range: 0, rate: 0, dmg: 0, fx: "eco", d: "+14 coins a wave" },
+];
+const TCOL = { dart: "#ffd23a", poison: "#7aff5a", slow: "#7ad8ff", splash: "#ff8a3a", chain: "#c88aff" };
+// ---------- enemies: corrupted Blips
+const FOES = { walker: { kind: "Fuzz", hp: 1, sp: 56, rw: 5, sc: 2.6 }, runner: { kind: "Lemming", hp: 0.55, sp: 100, rw: 4, sc: 2.2 }, tank: { kind: "Elephant", hp: 3, sp: 38, rw: 12, sc: 3.2 }, boss: { kind: "Twisted Matriarch", hp: 16, sp: 34, rw: 70, sc: 4.4 } };
+const WAVES = 20;
+// ---------- state
+let S, speed = 1, sel = null, hover = null, picked = null, paused = false;
+const BEST = "blipville-td-best";
+function fresh() { S = { coins: 160, lives: 20, wave: 0, running: false, towers: [], foes: [], shots: [], fx: [], queue: [], spawnT: 0, over: false, kills: 0 }; sel = null; picked = null; refresh(); }
+const tdef = (id) => TOWERS.find((t) => t.id === id);
+function stats(t) { const d = tdef(t.id), a = ST[t.id].atk, m = 1 + 0.45 * (t.lv - 1); return { dmg: a * d.dmg * m, range: d.range * (1 + 0.08 * (t.lv - 1)), rate: d.rate / (1 + 0.15 * (t.lv - 1)) }; }
+const upCost = (t) => Math.round(tdef(t.id).cost * (t.lv === 1 ? 0.7 : 1.1));
+const sold = (t) => Math.round(tdef(t.id).cost * 0.6 * (1 + (t.lv - 1) * 0.8));
+function buildQueue(w) {
+  const hp = 55 * Math.pow(1.23, w - 1), q = [], n = 5 + Math.round(w * 1.6);
+  for (let i = 0; i < n; i++) q.push(w >= 3 && i % 3 === 2 ? "runner" : w >= 6 && i % 5 === 4 ? "tank" : "walker");
+  if (w % 5 === 0) q.push("boss");
+  return q.map((k) => ({ k, hp: hp * FOES[k].hp }));
+}
+function startWave() { if (S.running || S.over) return; S.wave++; S.queue = buildQueue(S.wave); S.spawnT = 0; S.running = true; picked = null; refresh(); }
+function spawn(e) { const f = FOES[e.k]; S.foes.push({ k: e.k, hp: e.hp, max: e.hp, d: 0, sp: f.sp * (0.94 + Math.random() * 0.12), slowT: 0, pois: 0, poisT: 0, x: PATH[0][0], y: PATH[0][1], flash: 0 }); }
+function hit(f, dmg) { f.hp -= dmg; f.flash = 0.08; }
+function shoot(t, st, f) {
+  const d = tdef(t.id), col = TCOL[d.fx];
+  if (d.fx === "chain") {
+    const hits = [f, ...S.foes.filter((o) => o !== f && o.hp > 0 && Math.hypot(o.x - f.x, o.y - f.y) < 110).sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y)).slice(0, 2)];
+    let px = t.x, py = t.y; for (const h of hits) { hit(h, st.dmg); S.fx.push({ t: 0.15, l: [px, py, h.x, h.y], c: col }); px = h.x; py = h.y; } return;
+  }
+  S.shots.push({ x: t.x, y: t.y - 8, f, dmg: st.dmg, fx: d.fx, c: col, lv: t.lv });
+}
+function land(s, f) {
+  if (s.fx === "splash") { S.fx.push({ t: 0.25, r: 62, x: f.x, y: f.y, c: s.c }); for (const o of S.foes) if (Math.hypot(o.x - f.x, o.y - f.y) < 62) hit(o, s.dmg * (o === f ? 1 : 0.7)); return; }
+  hit(f, s.dmg);
+  if (s.fx === "slow") { f.slowT = 1.6 + 0.4 * s.lv; f.slowF = Math.max(0.25, 0.55 - 0.08 * s.lv); }
+  if (s.fx === "poison") { f.pois = s.dmg * 1.3; f.poisT = 3.2; }
+}
+function tick(dt) {
+  // spawn
+  if (S.running && S.queue.length) { S.spawnT -= dt; if (S.spawnT <= 0) { spawn(S.queue.shift()); S.spawnT = 0.85; } }
+  // foes
+  for (const f of S.foes) {
+    let sp = f.sp; if (f.slowT > 0) { f.slowT -= dt; sp *= f.slowF || 0.55; }
+    if (f.poisT > 0) { f.poisT -= dt; hit(f, f.pois * dt); }
+    f.flash = Math.max(0, f.flash - dt); f.d += sp * dt; const p = pathAt(f.d); f.x = p[0]; f.y = p[1];
+    if (f.d >= totalLen && f.hp > 0) { f.hp = 0; f.leak = true; S.lives -= f.k === "boss" ? 5 : 1; }
+  }
+  for (const f of S.foes) if (f.hp <= 0 && !f.leak && !f.paid) { f.paid = true; S.coins += FOES[f.k].rw; S.kills++; S.fx.push({ t: 0.5, x: f.x, y: f.y, txt: "+" + FOES[f.k].rw }); }
+  S.foes = S.foes.filter((f) => f.hp > 0);
+  // towers
+  for (const t of S.towers) {
+    const d = tdef(t.id); if (d.fx === "eco") continue; const st = stats(t); t.cd -= dt; if (t.cd > 0) continue;
+    let best = null; for (const f of S.foes) { if (Math.hypot(f.x - t.x, f.y - t.y) <= st.range && (!best || f.d > best.d)) best = f; }
+    if (best) { shoot(t, st, best); t.cd = st.rate; t.kick = 0.12; }
+  }
+  for (const t of S.towers) t.kick = Math.max(0, (t.kick || 0) - dt);
+  // shots
+  for (const s of S.shots) { const f = s.f; if (f.hp <= 0) { s.dead = true; continue; } const dx = f.x - s.x, dy = f.y - s.y, dist = Math.hypot(dx, dy), step = 460 * dt; if (dist <= step + 6) { land(s, f); s.dead = true; } else { s.x += dx / dist * step; s.y += dy / dist * step; } }
+  S.shots = S.shots.filter((s) => !s.dead);
+  for (const e of S.fx) e.t -= dt; S.fx = S.fx.filter((e) => e.t > 0);
+  // wave done?
+  if (S.running && !S.queue.length && !S.foes.length) {
+    S.running = false; const bonus = 20 + S.wave * 3, eco = S.towers.filter((t) => t.id === "Panda").reduce((a, t) => a + 14 * t.lv, 0); S.coins += bonus + eco;
+    if (S.wave >= WAVES) win(); refresh();
+  }
+  if (S.lives <= 0 && !S.over) lose();
+}
+function best() { return +(localStorage.getItem(BEST) || 0); }
+function lose() { S.over = true; S.running = false; S.lives = 0; const b = Math.max(best(), S.wave - 1); try { localStorage.setItem(BEST, b); } catch (e) {} msg("💔 The Blips were overrun", "You got through " + (S.wave - 1) + " of " + WAVES + " waves.", "Try again"); }
+function win() { S.over = true; try { localStorage.setItem(BEST, WAVES); } catch (e) {} msg("🏆 You held the line!", "All " + WAVES + " waves beaten with " + S.lives + " lives left.", "Play again"); }
+function msg(a, b, btn) { const m = $("msg"); m.innerHTML = a + "<small>" + b + "</small><button class='go' id='again'>" + btn + "</button>"; m.style.display = "block"; $("again").onclick = () => { m.style.display = "none"; fresh(); }; }
+// ---------- drawing
+function draw(t) {
+  g.clearRect(0, 0, 960, 540);
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const r = road.has(x + "," + y); g.fillStyle = r ? "#a8885a" : (x + y) % 2 ? "#3f7a3f" : "#4a8a4a"; g.fillRect(x * CELL, y * CELL, CELL, CELL); if (r) { g.fillStyle = "rgba(0,0,0,.07)"; g.fillRect(x * CELL + 6, y * CELL + 6, CELL - 12, CELL - 12); } }
+  g.fillStyle = "#ffd23a"; g.font = "bold 13px system-ui"; g.fillText("IN ▶", 6, 1 * CELL + 36); g.fillText("OUT", 16 * CELL - 40, 7 * CELL + 36);
+  // hover / placing preview
+  if (picked && hover && hover.x >= 0 && hover.x < COLS && hover.y >= 0 && hover.y < ROWS) { const ok = canBuild(hover.x, hover.y), d = tdef(picked); g.fillStyle = ok ? "rgba(255,255,255,.25)" : "rgba(255,60,60,.3)"; g.fillRect(hover.x * CELL, hover.y * CELL, CELL, CELL); if (d.range) { g.strokeStyle = "rgba(255,255,255,.6)"; g.beginPath(); g.arc(hover.x * CELL + 30, hover.y * CELL + 30, d.range, 0, 7); g.stroke(); } }
+  if (sel) { g.strokeStyle = "#ffd23a"; g.lineWidth = 2; g.strokeRect(sel.cx * CELL + 1, sel.cy * CELL + 1, CELL - 2, CELL - 2); const r = stats(sel).range; if (r) { g.beginPath(); g.arc(sel.x, sel.y, r, 0, 7); g.stroke(); } g.lineWidth = 1; }
+  // towers
+  for (const o of S.towers) {
+    const d = tdef(o.id), sc = 3, im = sprite(o.id, null, sc), bob = o.kick ? -3 : Math.sin(t / 400 + o.cx) * 1;
+    g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(o.x, o.y + 18, 20, 7, 0, 0, 7); g.fill();
+    g.drawImage(im, o.x - 24, o.y - 20 + bob);
+    for (let i = 0; i < o.lv; i++) { g.fillStyle = "#ffd23a"; g.fillRect(o.x - 16 + i * 11, o.y + 22, 8, 5); }
+    g.fillStyle = TCOL[d.fx] || "#7aff5a"; g.fillRect(o.x - 24, o.y - 26, 6, 6);
+  }
+  // foes
+  for (const f of S.foes) {
+    const F = FOES[f.k], im = sprite(F.kind, BAD, F.sc, "bad"), w = im.width, h = im.height, wob = Math.sin(t / 120 + f.d / 20) * 2;
+    g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(f.x, f.y + h / 2 - 2, w / 2.4, 5, 0, 0, 7); g.fill();
+    g.globalAlpha = f.flash > 0 ? 0.55 : 1; g.drawImage(im, f.x - w / 2, f.y - h / 2 + wob); g.globalAlpha = 1;
+    if (f.slowT > 0) { g.fillStyle = "rgba(122,216,255,.35)"; g.fillRect(f.x - w / 2, f.y - h / 2 + wob, w, h); }
+    if (f.poisT > 0) { g.fillStyle = "rgba(122,255,90,.3)"; g.fillRect(f.x - w / 2, f.y - h / 2 + wob, w, h); }
+    g.fillStyle = "#300"; g.fillRect(f.x - w / 2, f.y - h / 2 - 7, w, 4); g.fillStyle = "#ff4a5a"; g.fillRect(f.x - w / 2, f.y - h / 2 - 7, w * Math.max(0, f.hp / f.max), 4);
+  }
+  for (const s of S.shots) { g.fillStyle = s.c; g.beginPath(); g.arc(s.x, s.y, s.fx === "splash" ? 7 : 4, 0, 7); g.fill(); }
+  for (const e of S.fx) { if (e.l) { g.strokeStyle = e.c; g.lineWidth = 3; g.beginPath(); g.moveTo(e.l[0], e.l[1]); g.lineTo(e.l[2], e.l[3]); g.stroke(); g.lineWidth = 1; } else if (e.r) { g.fillStyle = "rgba(255,138,58,.35)"; g.beginPath(); g.arc(e.x, e.y, e.r * (1 - e.t / 0.25 * 0.4), 0, 7); g.fill(); } else if (e.txt) { g.fillStyle = "#ffd23a"; g.font = "bold 15px system-ui"; g.fillText(e.txt, e.x - 10, e.y - 20 - (0.5 - e.t) * 30); } }
+}
+// ---------- UI
+function canBuild(cx, cy) { return !road.has(cx + "," + cy) && !S.towers.some((t) => t.cx === cx && t.cy === cy); }
+function refresh() {
+  $("hud").innerHTML = `<span>🪙 ${S.coins}</span><span>❤️ ${S.lives}</span><span>🌊 ${Math.min(S.wave + (S.running ? 0 : 1), WAVES)}/${WAVES}</span><span style="opacity:.6">best ${best()}</span>`;
+  const go = $("go"); go.disabled = S.running || S.over; go.textContent = S.running ? "Wave " + S.wave + "…" : "Start wave " + (S.wave + 1);
+  $("shop").innerHTML = ""; for (const d of TOWERS) { const el = document.createElement("div"); el.className = "card" + (picked === d.id ? " sel" : "") + (S.coins < d.cost ? " no" : ""); el.innerHTML = `<b>${d.id}</b>${d.name}<br>🪙 ${d.cost}<br><span style="opacity:.7">${d.d}</span>`; const im = sprite(d.id, null, 3), c = document.createElement("canvas"); c.width = 48; c.height = 36; c.getContext("2d").drawImage(im, 0, 0); el.prepend(c); el.onclick = () => { picked = picked === d.id ? null : d.id; sel = null; refresh(); }; $("shop").appendChild(el); }
+  const p = $("panel");
+  if (sel) { const d = tdef(sel.id), nxt = sel.lv < 3; p.innerHTML = `<b>${sel.id}</b> · ${d.name} · level ${sel.lv}`; const up = document.createElement("button"); up.textContent = nxt ? "⬆ Upgrade 🪙 " + upCost(sel) : "Max level"; up.disabled = !nxt || S.coins < upCost(sel); up.onclick = () => { S.coins -= upCost(sel); sel.lv++; refresh(); }; const sl = document.createElement("button"); sl.textContent = "Sell 🪙 " + sold(sel); sl.onclick = () => { S.coins += sold(sel); S.towers = S.towers.filter((x) => x !== sel); sel = null; refresh(); }; p.append(up, sl); }
+  else p.innerHTML = picked ? `Tap a green square to place <b>${picked}</b>.` : "Pick a Blip below, then tap the grass. Tap a Blip to upgrade it. Enemies are corrupted Blips: stop them reaching OUT!";
+}
+function cellAt(e) { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 960, y = (e.clientY - r.top) / r.height * 540; return { x: Math.floor(x / CELL), y: Math.floor(y / CELL) }; }
+cv.addEventListener("pointermove", (e) => { hover = cellAt(e); });
+cv.addEventListener("pointerdown", (e) => {
+  if (S.over) return; const c = cellAt(e); hover = c; const here = S.towers.find((t) => t.cx === c.x && t.cy === c.y);
+  if (here) { sel = here; picked = null; refresh(); return; }
+  if (picked && canBuild(c.x, c.y)) { const d = tdef(picked); if (S.coins >= d.cost) { S.coins -= d.cost; S.towers.push({ id: picked, cx: c.x, cy: c.y, x: c.x * CELL + 30, y: c.y * CELL + 30, lv: 1, cd: 0.3 }); if (S.coins < d.cost) picked = null; refresh(); } return; }
+  sel = null; refresh();
+});
+$("go").onclick = startWave;
+$("spd").onclick = () => { speed = speed === 1 ? 2 : speed === 2 ? 3 : speed === 3 ? 0 : 1; $("spd").textContent = speed ? "▶ x" + speed : "⏸ paused"; };
+let last = 0; function loop(ts) { const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts; if (speed) for (let i = 0; i < speed; i++) tick(dt); draw(ts); if (S.coins !== lastCoins) { lastCoins = S.coins; refresh(); } requestAnimationFrame(loop); }
+let lastCoins = -1; fresh(); requestAnimationFrame(loop);
+window.__td = { get S() { return S; }, startWave, fresh, TOWERS, tick };
+</script></body></html>

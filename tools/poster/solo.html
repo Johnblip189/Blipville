@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="900" height="1350"></canvas><script src="../../go/data.js"></script><script>
+// One poster per Night Shift robo: solo.html?0 .. ?3
+const g = c.getContext("2d"), D = window.BLIP_DATA.kinds; g.imageSmoothingEnabled = false;
+const [kind, iris, rim, name, line, back] = [
+  ["Robo Bear", "#4ab8ff", "#8a5cff", "BEAR", "IT HEARD YOU CLOCK IN", "#0f2a6a"],
+  ["Robo Hen", "#ff3a3a", "#ff4ad0", "HEN", "NEVER MISSES A SHIFT", "#5a0f3a"],
+  ["Robo Bunny", "#ff4a5a", "#3ae0a0", "BUNNY", "DON'T LOOK AWAY", "#0c4a3a"],
+  ["Robo Fox", "#ffd23a", "#ff7a2a", "FOX", "ALREADY BEHIND YOU", "#5a2408"]][+location.search.slice(1) || 0];
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const mix = (h, k, f) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - f) + parseInt(k.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0")).join("");
+function glow(x, y, r, col) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, col.slice(0, 7) + "00"); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+g.fillStyle = "#05030c"; g.fillRect(0, 0, 900, 1350); glow(450, 620, 760, back + "ee");
+g.save(); g.globalAlpha = 0.07; g.fillStyle = rim; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(450, -200); g.lineTo(i * 200 - 420, 1350); g.lineTo(i * 200 - 330, 1350); g.fill(); } g.restore();
+const K = D[kind], col = K.colors[0], rows = K.body, s = 48, x0 = 450 - 8 * s, y0 = 930 - rows.length * s;
+const solid = (i, j) => rows[j] && rows[j][i] && rows[j][i] !== ".";
+rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === ".") return; const x = x0 + i * s, y = y0 + j * s; g.fillStyle = mix(col[ch] || col.b, "#05020c", ch === "o" ? 0.88 : 0.5 + 0.3 * j / rows.length); g.fillRect(x, y, s + 1, s + 1);
+  g.fillStyle = rim; if (!solid(i, j - 1)) g.fillRect(x, y, s + 1, s * 0.2); if (!solid(i - 1, j)) g.fillRect(x, y, s * 0.16, s + 1); if (!solid(i + 1, j)) g.fillRect(x + s * 0.84, y, s * 0.16 + 1, s + 1); }));
+for (const ex of [4, 10]) { const x = x0 + ex * s, y = y0 + K.eyes * s; glow(x + s, y + s, s * 3.6, iris + "99");
+  g.fillStyle = "#08030a"; g.fillRect(x - s * 0.18, y - s * 0.18, s * 2.36, s * 2.36); g.fillStyle = iris; g.fillRect(x, y, s * 2, s * 2); g.fillStyle = "#fff"; g.fillRect(x, y, s, s);
+  const a = ex === 4 ? [0.1, 0.85] : [0.85, 0.1]; g.fillStyle = "#05020c"; g.beginPath(); g.moveTo(x - s * 0.3, y - s * 0.35); g.lineTo(x + s * 2.3, y - s * 0.35); g.lineTo(x + s * 2.3, y + s * a[1]); g.lineTo(x - s * 0.3, y + s * a[0]); g.fill(); }
+const PARTS = ["#3a2a6a", "#1f3a5a", "#4a1f4a", "#2a2a44", "#5a3a1a", "#163a3a"];
+for (let i = 0; i < 260; i++) { const x = rnd() * 960 - 30, y = 850 + Math.pow(rnd(), 0.8) * 500, r = 16 + rnd() * 34; g.fillStyle = mix(PARTS[Math.floor(rnd() * 6)], "#05020c", 0.1 + rnd() * 0.3); g.save(); g.translate(x, y); g.rotate(rnd() * 3);
+  if (rnd() < 0.6) { for (let k = 0; k < 8; k++) { g.rotate(Math.PI / 4); g.fillRect(-r * 0.22, -r * 1.28, r * 0.44, r * 0.5); } g.beginPath(); g.arc(0, 0, r, 0, 7); g.arc(0, 0, r * 0.38, 0, 7, true); g.fill(); }
+  else { g.beginPath(); for (let k = 0; k < 6; k++) g.lineTo(Math.cos(k * 1.047) * r, Math.sin(k * 1.047) * r); g.moveTo(r * 0.45, 0); g.arc(0, 0, r * 0.45, 0, 7, true); g.fill(); } g.restore(); }
+const sh = g.createLinearGradient(0, 900, 0, 1350); sh.addColorStop(0, "#05030c00"); sh.addColorStop(0.55, "#05030cee"); g.fillStyle = sh; g.fillRect(0, 900, 900, 450);
+function neon(text, y, size, fill, halo, sp) { let z = size; g.textAlign = "center"; g.textBaseline = "middle"; g.letterSpacing = sp + "px"; const font = () => (g.font = `bold ${z}px 'DejaVu Sans Condensed','DejaVu Sans',sans-serif`); font(); while (g.measureText(text).width > 800) { z -= 2; font(); }
+  g.shadowColor = halo; g.shadowBlur = 36; g.lineJoin = "round"; g.strokeStyle = halo; g.lineWidth = z * 0.07; g.strokeText(text, 450, y); g.fillStyle = fill; g.fillText(text, 450, y); g.shadowBlur = 0; g.letterSpacing = "0px"; }
+neon("THE NIGHT SHIFT", 100, 46, "#c8ffe0", "#1a9a6a", 10);
+neon(name, 1110, 190, "#ffd23a", "#ff5a1f", 6);
+neon(line, 1252, 40, "#ffffff", rim, 6);
+g.strokeStyle = rim; g.lineWidth = 6; g.shadowColor = rim; g.shadowBlur = 26; g.strokeRect(24, 24, 852, 1302);
+</script>

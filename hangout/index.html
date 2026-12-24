@@ -42,7 +42,7 @@ const PICKS = ["Blip", "Bun", "Slime", "Yeti", "Owl", "Jellyfish", "Panda", "Uni
 let myKind = "Bun", myColor = 0;
 try { const s = JSON.parse(localStorage.getItem("blipville-hangout") || "null"); if (s && D.kinds[s.k]) { myKind = s.k; myColor = s.c | 0; } } catch (e) {}
 // ---------- the world ----------
-const scene = new TH.Scene(); scene.background = new TH.Color("#ffb98a"); scene.fog = new TH.Fog("#ffb98a", 46, 90);
+const scene = new TH.Scene(); scene.background = new TH.Color("#ffb98a"); scene.fog = new TH.Fog("#ffb98a", 32, 72);
 const camera = new TH.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 200);
 const renderer = new TH.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true; $("view").appendChild(renderer.domElement);
 addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
@@ -51,7 +51,7 @@ const sun = new TH.DirectionalLight("#ffd9a8", 0.6); sun.position.set(-18, 24, 1
 const mats = {}, M = (c) => mats[c] || (mats[c] = new TH.MeshLambertMaterial({ color: c }));
 function box(w, h, d, c, x, y, z, parent) { const m = new TH.Mesh(new TH.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (parent || scene).add(m); return m; }
 let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-box(120, 1, 120, "#6fbf5a", 0, -0.5, 0);
+box(600, 1, 600, "#6fbf5a", 0, -0.5, 0);
 for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) if (x * x + z * z <= 72) box(1.96, 0.06, 1.96, (x + z) & 1 ? "#e8d8c0" : "#dcc8ac", x * 2, 0.01, z * 2);
 const blocks = [];                                   // round things you can't walk through: [x, z, radius]
 // fountain
@@ -72,7 +72,13 @@ const flames = []; { const x = -8, z = 13; for (let i = 0; i < 8; i++) box(0.45,
   for (const a of [-0.9, 0.9, 3.14]) { const lx = x + Math.sin(a) * 2.8, lz = z + Math.cos(a) * 2.8, g = new TH.Group(); g.position.set(lx, 0, lz); g.rotation.y = a + Math.PI; scene.add(g); box(1.8, 0.55, 0.6, "#7a4e2c", 0, 0.28, 0, g); seats.push([+lx.toFixed(2), +lz.toFixed(2), +(Math.atan2(x - lx, z - lz)).toFixed(2)]); } }
 // lamp posts, trees, little houses, flowers
 for (const [x, z] of [[-13, -12], [13, -12], [-15, 2], [15, 2], [13, 13]]) { box(0.25, 3.4, 0.25, "#3a2a4a", x, 1.7, z); const l = box(0.7, 0.7, 0.7, "#ffe27a", x, 3.6, z); l.material = new TH.MeshBasicMaterial({ color: "#ffe27a" }); blocks.push([x, z, 0.5]); }
-for (let i = 0; i < 70; i++) { const a = rnd() * 6.283, r = 23 + rnd() * 18, x = Math.cos(a) * r, z = Math.sin(a) * r, s = 0.8 + rnd() * 0.7; box(0.6 * s, 2 * s, 0.6 * s, "#6a4628", x, s, z); box(2.4 * s, 2 * s, 2.4 * s, rnd() < 0.5 ? "#3a8a46" : "#4aa052", x, 2.8 * s, z); box(1.4 * s, 1.2 * s, 1.4 * s, "#58b45a", x, 4.2 * s, z); }
+const nearTrees = [];                                // the closest ring: a tree hides when the camera gets into it
+for (let i = 0; i < 70; i++) { const a = rnd() * 6.283, r = 23 + rnd() * 10, s = 0.8 + rnd() * 0.7, g = new TH.Group(); g.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); scene.add(g); nearTrees.push(g);
+  box(0.6 * s, 2 * s, 0.6 * s, "#6a4628", 0, s, 0, g); box(2.4 * s, 2 * s, 2.4 * s, rnd() < 0.5 ? "#3a8a46" : "#4aa052", 0, 2.8 * s, 0, g); box(1.4 * s, 1.2 * s, 1.4 * s, "#58b45a", 0, 4.2 * s, 0, g); }
+// a thick forest all the way round, fading into the sunset, so you never see where the world stops
+{ const N = 1100, leaves = new TH.InstancedMesh(new TH.BoxGeometry(1, 1, 1), new TH.MeshLambertMaterial({ color: "#ffffff" }), N), m = new TH.Matrix4(), col = new TH.Color();
+  for (let i = 0; i < N; i++) { const a = i * 2.39996, r = 36 + 44 * Math.sqrt((i + rnd()) / N), s = 1 + rnd() * 1.3, h = 4.2 * s; m.makeScale(2.8 * s, h, 2.8 * s).setPosition(Math.cos(a) * r, h / 2, Math.sin(a) * r); leaves.setMatrixAt(i, m); leaves.setColorAt(i, col.set(["#2f7a40", "#3a8a46", "#4aa052", "#356f4a"][i % 4])); }
+  scene.add(leaves); }
 for (const [x, z, wall, roof] of [[-17, -15, "#f4e2c0", "#c2483c"], [17, -15, "#d8e8f4", "#4a6ab0"], [0, -22, "#e8d0f0", "#7a48a0"]]) { const g = new TH.Group(); g.position.set(x, 0, z); g.rotation.y = Math.atan2(-x, -z); scene.add(g);
   box(6, 3.4, 4.6, wall, 0, 1.7, 0, g); box(6.8, 0.9, 5.4, roof, 0, 3.8, 0, g); box(5, 0.9, 3.8, roof, 0, 4.7, 0, g); box(3, 0.9, 2.2, roof, 0, 5.6, 0, g); box(1.2, 2, 0.1, "#6a4226", 0, 1, 2.34, g); for (const sx of [-1.9, 1.9]) box(1, 1, 0.1, "#ffe27a", sx, 2, 2.34, g); blocks.push([x, z, 3.6]); }
 for (let i = 0; i < 160; i++) { const a = rnd() * 6.283, r = 18.5 + rnd() * 10; box(0.22, 0.22, 0.22, ["#ff8ab8", "#ffe066", "#ffffff", "#c89aff"][i % 4], Math.cos(a) * r, 0.12, Math.sin(a) * r); }
@@ -182,6 +188,8 @@ let last = performance.now(), lastKick = 0, ballLast = performance.now(), ballLe
 // the ball runs on real time in fixed steps (so slow and fast devices agree); the last kicker also announces where it stopped
 function moveBall() { const now = performance.now(); ballLeft = Math.min(ballLeft + (now - ballLast) / 1000, 3); ballLast = now; let gone = 0; for (; ballLeft >= 1 / 60; ballLeft -= 1 / 60, gone += 1 / 60) stepBall(1 / 60); roll(gone);
   if (mine && !ball.vx && !ball.vz) { mine = false; kickAt = Date.now(); if (room > 0) post(`!b ${ball.x.toFixed(2)} ${ball.z.toFixed(2)} 0 0`).catch(() => {}); } }
+// is this tree standing between the camera and me?
+function between(p, head) { const ax = camera.position.x - head.x, az = camera.position.z - head.z, f = ((p.x - head.x) * ax + (p.z - head.z) * az) / (ax * ax + az * az || 1); return f > 0.1 && f < 1.2 && Math.hypot(head.x + ax * f - p.x, head.z + az * f - p.z) < 3.5; }
 function frame(dt, t) {
   let x = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), z = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0); if (joy) { x = joy.x; z = joy.y; }
   const len = Math.hypot(x, z), moving = len > 0.15;
@@ -201,6 +209,7 @@ function frame(dt, t) {
   flames.forEach((f, i) => { f.scale.setScalar(1 + Math.sin(t * 11 + i * 2) * 0.16); f.rotation.y = t * (1 + i); });
   const seat = sitting || freeSeat(); $("sit").style.display = seat ? "" : "none"; $("sit").textContent = sitting ? "🧍 Stand" : "🪑 Sit";
   const R = 13, head = new TH.Vector3(me.position.x, 1.5, me.position.z); camera.position.set(head.x + Math.sin(yaw) * Math.cos(pitch) * R, head.y + Math.sin(pitch) * R, head.z + Math.cos(yaw) * Math.cos(pitch) * R); camera.lookAt(head);
+  for (const g of nearTrees) g.visible = Math.hypot(g.position.x - camera.position.x, g.position.z - camera.position.z) > 8 && !between(g.position, head);
   send();
   const n = Object.keys(others).length + 1, text = room < 0 ? "🌷 Hangout · every room is full, you are on your own" : online ? `🌷 Hangout · Room ${room - 5} · ${n} here` : Date.now() - born < 7000 ? "Joining…" : "🌷 Hangout · can't reach the server, you are on your own"; if ($("top").textContent !== text) $("top").textContent = text;
 }

@@ -1,0 +1,210 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Blipville: Hangout</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1538;font-family:system-ui,sans-serif;color:#fff}
+#view{position:fixed;inset:0;touch-action:none}
+.box{background:rgba(20,12,40,.82);border-radius:12px;padding:6px 12px;font-weight:700}
+button{border:0;border-radius:12px;padding:10px 14px;font-weight:800;background:#4a2f8a;color:#fff;cursor:pointer;font-size:15px}
+#top{position:fixed;top:10px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:14px}
+#side{position:fixed;right:10px;top:62px;display:flex;flex-direction:column;gap:8px}
+#emo{position:fixed;right:10px;bottom:14px;display:flex;gap:6px}
+#emo button{padding:6px}
+#emo canvas{display:block;width:34px;height:34px;image-rendering:pixelated}
+#act{position:fixed;right:14px;bottom:80px;display:flex;flex-direction:column;gap:8px}
+#chat{position:fixed;left:10px;bottom:150px;width:min(330px,62vw);pointer-events:none;font-size:13px}
+#log div{background:rgba(20,12,40,.82);border-radius:10px;padding:4px 9px;margin-top:4px;width:fit-content;max-width:100%;word-break:break-word;font-weight:700}
+#say{position:fixed;left:136px;bottom:14px;display:flex;gap:6px}
+#say input{width:min(220px,30vw);border:0;border-radius:10px;padding:8px 10px;font-size:15px}
+#stick{position:fixed;left:14px;bottom:14px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.16);touch-action:none}
+#knob{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.75)}
+#pick{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,6,25,.7);z-index:9}
+#pick .box{max-width:min(520px,92vw);max-height:80vh;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px}
+@media (max-width:640px){#emo{bottom:184px;right:6px;flex-direction:column}#act{bottom:76px;right:8px}#say{bottom:14px}#say input{width:26vw}#chat{bottom:140px}}
+</style></head><body>
+<div id="view"></div>
+<div id="top" class="box">Joining…</div>
+<div id="side"><button id="swap">🐾 My Blip</button></div>
+<div id="chat"><div id="log"></div></div>
+<div id="say"><input id="msg" maxlength="80" placeholder="Say something…" autocomplete="off"><button id="send">Say</button></div>
+<div id="act"><button id="sit" style="display:none">🪑 Sit</button><button id="jump">⤴ Hop</button></div>
+<div id="emo"></div>
+<div id="stick"><div id="knob"></div></div>
+<div id="pick"><div class="box"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../go/data.js"></script>
+<script src="../defense/voxel.js"></script>
+<script>
+"use strict";
+const TH = THREE, D = window.BLIP_DATA, $ = (id) => document.getElementById(id);
+// ---------- which Blip am I ----------
+const PICKS = ["Blip", "Bun", "Slime", "Yeti", "Owl", "Jellyfish", "Panda", "Unicorn", "Sprout", "Boo", "Fuzz", "Spike", "Cat", "Capybara", "Axolotl"].filter((k) => D.kinds[k]);
+let myKind = "Bun", myColor = 0;
+try { const s = JSON.parse(localStorage.getItem("blipville-hangout") || "null"); if (s && D.kinds[s.k]) { myKind = s.k; myColor = s.c | 0; } } catch (e) {}
+// ---------- the world ----------
+const scene = new TH.Scene(); scene.background = new TH.Color("#ffb98a"); scene.fog = new TH.Fog("#ffb98a", 46, 90);
+const camera = new TH.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 200);
+const renderer = new TH.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true; $("view").appendChild(renderer.domElement);
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+scene.add(new TH.HemisphereLight("#fff0e0", "#5a6a8a", 0.75));
+const sun = new TH.DirectionalLight("#ffd9a8", 0.6); sun.position.set(-18, 24, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 }); scene.add(sun);
+const mats = {}, M = (c) => mats[c] || (mats[c] = new TH.MeshLambertMaterial({ color: c }));
+function box(w, h, d, c, x, y, z, parent) { const m = new TH.Mesh(new TH.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; (parent || scene).add(m); return m; }
+let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+box(120, 1, 120, "#6fbf5a", 0, -0.5, 0);
+for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) if (x * x + z * z <= 72) box(1.96, 0.06, 1.96, (x + z) & 1 ? "#e8d8c0" : "#dcc8ac", x * 2, 0.01, z * 2);
+const blocks = [];                                   // round things you can't walk through: [x, z, radius]
+// fountain
+box(5, 0.8, 5, "#a8a2c0", 0, 0.4, 0); box(4.2, 0.2, 4.2, "#6ad8ff", 0, 0.82, 0); box(0.8, 2.2, 0.8, "#a8a2c0", 0, 1.6, 0); box(1.8, 0.3, 1.8, "#6ad8ff", 0, 2.8, 0); blocks.push([0, 0, 3.2]);
+const drops = []; for (let i = 0; i < 24; i++) drops.push(box(0.14, 0.14, 0.14, "#bff0ff", 0, 3, 0));
+// benches: each has two seats. seats = [x, z, facing]
+const seats = [];
+for (const [x, z] of [[-9, -5], [9, -5], [-9, 6], [9, 6], [0, -11]]) {
+  const r = Math.atan2(-x, -z), g = new TH.Group(); g.position.set(x, 0, z); g.rotation.y = r; scene.add(g);
+  box(3.2, 0.22, 1, "#a8703c", 0, 0.62, 0, g); box(3.2, 0.9, 0.18, "#8a5a30", 0, 1.15, -0.5, g); for (const sx of [-1.4, 1.4]) box(0.2, 0.6, 0.9, "#5a3a22", sx, 0.3, 0, g);
+  for (const sx of [-0.8, 0.8]) seats.push([+(x + Math.cos(r) * sx).toFixed(2), +(z - Math.sin(r) * sx).toFixed(2), +r.toFixed(2)]);
+  blocks.push([x, z, 1.3]);
+}
+// campfire with log seats
+const flames = []; { const x = -8, z = 13; for (let i = 0; i < 8; i++) box(0.45, 0.3, 0.45, "#8a8498", x + Math.cos(i * 0.785) * 1.1, 0.15, z + Math.sin(i * 0.785) * 1.1);
+  for (const [c, s, y] of [["#ff6a2a", 0.9, 0.5], ["#ffb02a", 0.6, 0.9], ["#ffe066", 0.34, 1.3]]) { const f = box(s, s, s, c, x, y, z); f.material = new TH.MeshBasicMaterial({ color: c }); f.castShadow = false; flames.push(f); }
+  const glow = new TH.PointLight("#ff9a3a", 1.2, 12); glow.position.set(x, 1.6, z); scene.add(glow); blocks.push([x, z, 1.4]);
+  for (const a of [-0.9, 0.9, 3.14]) { const lx = x + Math.sin(a) * 2.8, lz = z + Math.cos(a) * 2.8, g = new TH.Group(); g.position.set(lx, 0, lz); g.rotation.y = a + Math.PI; scene.add(g); box(1.8, 0.55, 0.6, "#7a4e2c", 0, 0.28, 0, g); seats.push([+lx.toFixed(2), +lz.toFixed(2), +(Math.atan2(x - lx, z - lz)).toFixed(2)]); } }
+// lamp posts, trees, little houses, flowers
+for (const [x, z] of [[-13, -12], [13, -12], [-15, 2], [15, 2], [13, 13]]) { box(0.25, 3.4, 0.25, "#3a2a4a", x, 1.7, z); const l = box(0.7, 0.7, 0.7, "#ffe27a", x, 3.6, z); l.material = new TH.MeshBasicMaterial({ color: "#ffe27a" }); blocks.push([x, z, 0.5]); }
+for (let i = 0; i < 70; i++) { const a = rnd() * 6.283, r = 23 + rnd() * 18, x = Math.cos(a) * r, z = Math.sin(a) * r, s = 0.8 + rnd() * 0.7; box(0.6 * s, 2 * s, 0.6 * s, "#6a4628", x, s, z); box(2.4 * s, 2 * s, 2.4 * s, rnd() < 0.5 ? "#3a8a46" : "#4aa052", x, 2.8 * s, z); box(1.4 * s, 1.2 * s, 1.4 * s, "#58b45a", x, 4.2 * s, z); }
+for (const [x, z, wall, roof] of [[-17, -15, "#f4e2c0", "#c2483c"], [17, -15, "#d8e8f4", "#4a6ab0"], [0, -22, "#e8d0f0", "#7a48a0"]]) { const g = new TH.Group(); g.position.set(x, 0, z); g.rotation.y = Math.atan2(-x, -z); scene.add(g);
+  box(6, 3.4, 4.6, wall, 0, 1.7, 0, g); box(6.8, 0.9, 5.4, roof, 0, 3.8, 0, g); box(5, 0.9, 3.8, roof, 0, 4.7, 0, g); box(3, 0.9, 2.2, roof, 0, 5.6, 0, g); box(1.2, 2, 0.1, "#6a4226", 0, 1, 2.34, g); for (const sx of [-1.9, 1.9]) box(1, 1, 0.1, "#ffe27a", sx, 2, 2.34, g); blocks.push([x, z, 3.6]); }
+for (let i = 0; i < 160; i++) { const a = rnd() * 6.283, r = 18.5 + rnd() * 10; box(0.22, 0.22, 0.22, ["#ff8ab8", "#ffe066", "#ffffff", "#c89aff"][i % 4], Math.cos(a) * r, 0.12, Math.sin(a) * r); }
+// ---------- the ball (everyone runs the same little physics from the last kick) ----------
+const LIM = 17.5, BR = 0.75, ball = { x: 6, z: 9, vx: 0, vz: 0 };
+const ballMesh = new TH.Group(); scene.add(ballMesh);
+{ const geo = new TH.IcosahedronGeometry(BR, 1).toNonIndexed(), col = []; const a = new TH.Color("#ff5a7a"), b = new TH.Color("#ffffff"); for (let i = 0; i < geo.attributes.position.count; i++) { const c = Math.floor(i / 3) % 4 < 2 ? a : b; col.push(c.r, c.g, c.b); } geo.setAttribute("color", new TH.Float32BufferAttribute(col, 3)); const m = new TH.Mesh(geo, new TH.MeshLambertMaterial({ vertexColors: true, flatShading: true })); m.castShadow = true; ballMesh.add(m); }
+function stepBall(dt) {
+  ball.x += ball.vx * dt; ball.z += ball.vz * dt; const f = Math.exp(-0.9 * dt); ball.vx *= f; ball.vz *= f; if (Math.hypot(ball.vx, ball.vz) < 0.15) ball.vx = ball.vz = 0;
+  const d = Math.hypot(ball.x, ball.z); if (d > LIM) { const nx = ball.x / d, nz = ball.z / d, v = ball.vx * nx + ball.vz * nz; if (v > 0) { ball.vx -= 2 * v * nx; ball.vz -= 2 * v * nz; } ball.x = nx * LIM; ball.z = nz * LIM; }
+  for (const [x, z, r] of blocks) { const dx = ball.x - x, dz = ball.z - z, dd = Math.hypot(dx, dz), min = r + BR; if (dd < min && dd > 0.001) { const nx = dx / dd, nz = dz / dd, v = ball.vx * nx + ball.vz * nz; if (v < 0) { ball.vx -= 1.8 * v * nx; ball.vz -= 1.8 * v * nz; } ball.x = x + nx * min; ball.z = z + nz * min; } }
+}
+const roll = (dt) => { const v = Math.hypot(ball.vx, ball.vz); if (v > 0.01) ballMesh.rotateOnWorldAxis(new TH.Vector3(ball.vz / v, 0, -ball.vx / v), v * dt / BR); ballMesh.position.set(ball.x, BR, ball.z); };
+// ---------- Blips ----------
+function label(text, color) { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const g = c.getContext("2d"); g.font = "800 34px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 8; g.strokeStyle = "#1b1030"; g.strokeText(text, 128, 32); g.fillStyle = color || "#fff"; g.fillText(text, 128, 32);
+  const s = new TH.Sprite(new TH.SpriteMaterial({ map: new TH.CanvasTexture(c), depthTest: false })); s.scale.set(3, 0.75, 1); s.position.y = 3; return s; }
+function makeBlip(kind, color, name, mine) { const g = new TH.Group(), body = makeBlipBase(D.kinds[kind] ? kind : "Blip", color | 0, {}); body.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.add(body); g.add(label(name, mine ? "#ffd23a" : "#fff")); g.userData = { k: kind, c: color, body }; scene.add(g); return g; }
+function emoGrid(i) {                                // our own 12x12 pixel emotes: wave, heart, sparkle, laugh
+  const g = Array.from({ length: 12 }, () => Array(12).fill(null)), put = (x, y, c) => { if (x >= 0 && x < 12 && y >= 0 && y < 12) g[y][x] = c; }, rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c); };
+  if (i === 0) { const sk = "#ffd9a0", sh = "#e0a86a"; rect(2, 1, 3, 5, sk); rect(4, 0, 5, 5, sk); rect(6, 0, 7, 5, sk); rect(8, 1, 9, 5, sk); rect(2, 5, 9, 9, sk); rect(3, 10, 8, 10, sk); rect(0, 6, 1, 8, sk); for (const x of [3, 5, 7]) rect(x, 2, x, 4, sh); rect(4, 9, 8, 10, sh); }
+  if (i === 1) ["", "..oo....oo..", ".oooo..oooo.", "oooooooooooo", "oooooooooooo", "oooooooooooo", ".oooooooooo.", "..oooooooo..", "...oooooo...", "....oooo....", ".....oo....."].forEach((r, y) => [...r].forEach((c, x) => c === "o" && put(x, y, "#a86cf0")));
+  if (i === 2) for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) { const dx = Math.abs(x - 5.5), dy = Math.abs(y - 5.5); if (Math.sqrt(dx) + Math.sqrt(dy) <= 2.6) put(x, y, dx + dy < 1.6 ? "#ffffff" : "#ffe066"); }
+  if (i === 3) { for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) if (Math.hypot(x - 5.5, y - 5.8) <= 5.6) put(x, y, "#a98ae6"); for (const [x, y] of [[2, 3], [3, 2], [4, 3], [7, 3], [8, 2], [9, 3]]) put(x, y, "#2a1840"); rect(3, 6, 8, 8, "#3a1020"); rect(4, 8, 7, 8, "#ff7a9a"); }
+  return g;
+}
+const emoCanvas = [0, 1, 2, 3].map((i) => { const c = document.createElement("canvas"); c.width = c.height = 48; const g = c.getContext("2d"); emoGrid(i).forEach((r, y) => r.forEach((col, x) => { if (col) { g.fillStyle = col; g.fillRect(x * 4, y * 4, 4, 4); } })); return c; });
+const pops = [];
+function emote(who, i) { const tex = new TH.CanvasTexture(emoCanvas[i]); tex.magFilter = TH.NearestFilter; const s = new TH.Sprite(new TH.SpriteMaterial({ map: tex, depthTest: false })); s.scale.set(1.4, 1.4, 1); s.position.y = 4; who.add(s); pops.push({ s, who, age: 0 }); }
+// ---------- me ----------
+const myName = () => myKind.slice(0, 9) + " " + tag; const tag = 10 + Math.floor(Math.random() * 90);
+let me = makeBlip(myKind, myColor, myName(), true); me.position.set((Math.random() - 0.5) * 6, 0, 7 + Math.random() * 3); me.rotation.y = Math.PI;
+let hopY = 0, hopV = 0, sitting = null, emoteStr = "", emoteN = 0, force = true;
+const hop = () => { if (hopY <= 0) { sitting = null; hopV = 7; } };
+$("jump").onclick = hop;
+$("sit").onclick = () => { if (sitting) { const [x, z, r] = sitting; sitting = null; me.position.set(x + Math.sin(r) * 1.2, 0, z + Math.cos(r) * 1.2); } else { const s = freeSeat(); if (s) { sitting = s; me.position.set(s[0], 0, s[1]); me.rotation.y = s[2]; } } force = true; };
+const freeSeat = () => seats.find((s) => Math.hypot(s[0] - me.position.x, s[1] - me.position.z) < 2.6 && !Object.values(others).some((o) => Math.hypot(o.v.x - s[0], o.v.z - s[1]) < 0.3));
+const doEmote = (i) => { emote(me, i); emoteStr = i + String(emoteN++ % 10); force = true; };
+[0, 1, 2, 3].forEach((i) => { const b = document.createElement("button"); b.title = ["Wave", "Heart", "Sparkle", "Laugh"][i]; b.appendChild(emoCanvas[i].cloneNode()); b.firstChild.getContext("2d").drawImage(emoCanvas[i], 0, 0); b.onclick = () => doEmote(i); $("emo").appendChild(b); });
+$("swap").onclick = () => { const bx = $("pick").firstChild; bx.innerHTML = ""; for (const k of PICKS) { const b = document.createElement("button"); b.textContent = k; b.onclick = () => { if (k === myKind) myColor = (myColor + 1) % D.kinds[k].colors.length; else { myKind = k; myColor = 0; } try { localStorage.setItem("blipville-hangout", JSON.stringify({ k: myKind, c: myColor })); } catch (e) {} const old = me; me = makeBlip(myKind, myColor, myName(), true); me.position.copy(old.position); me.rotation.copy(old.rotation); scene.remove(old); force = true; $("pick").style.display = "none"; }; bx.appendChild(b); }
+  const p = document.createElement("div"); p.style.cssText = "width:100%;text-align:center;font-size:12px;opacity:.75"; p.textContent = "Tap your own Blip again for another colour"; bx.appendChild(p); $("pick").style.display = "grid"; };
+$("pick").onclick = (e) => { if (e.target === $("pick")) $("pick").style.display = "none"; };
+// ---------- other players: the Hub's database, rooms 6 to 9 (the Frontiers Hub uses 1 to 5) ----------
+const DB = "https://blipvilleservers-default-rtdb.firebaseio.com/hub/rooms", ROOMS = [6, 7, 8, 9], MAX = 10, id = Math.random().toString(36).slice(2, 10), others = {}, born = Date.now();
+let room = 0, online = false, busy = false, lastSend = 0, lastPos = "", fails = 0;
+const call = (path, opt) => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 6000); return fetch(DB + path, { ...opt, signal: ac.signal }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).finally(() => clearTimeout(to)); };
+async function join() {
+  for (const r of ROOMS) { const ps = (await call(`/${r}/players.json`)) || {}; if (Object.values(ps).filter((v) => v && Date.now() - v.t < 60000).length < MAX) { room = r; return; } }
+  room = -1;
+}
+async function poll() {
+  try {
+    if (room === 0) await join();
+    if (room > 0) { const [ps, chat] = await Promise.all([call(`/${room}/players.json`), call(`/${room}/chat.json`)]); seePlayers(ps || {}); seeChat(chat || {}); online = true; fails = 0; }
+  } catch (e) { if (++fails >= 2) online = false; }
+  setTimeout(poll, 1000);
+}
+function seePlayers(ps) {
+  const now = performance.now();
+  for (const [pid, v] of Object.entries(ps)) {
+    if (pid === id || !v || typeof v.x !== "number" || typeof v.z !== "number") continue;
+    let o = others[pid];
+    if (!o) { if (Date.now() - v.t > 40000) { call(`/${room}/players/${pid}.json`, { method: "DELETE" }).catch(() => {}); continue; } o = others[pid] = { g: null, v, seen: now, e: v.e || "" }; }
+    if (o.v.t !== v.t) o.seen = now; o.v = v;
+    if (!o.g || o.g.userData.k !== v.k || o.g.userData.c !== (v.c | 0)) { const old = o.g; o.g = makeBlip(v.k, v.c | 0, String(v.n).replace(/[^A-Za-z0-9 ]/g, "").slice(0, 12) || "Blip"); if (old) { o.g.position.copy(old.position); scene.remove(old); } else o.g.position.set(v.x, 0, v.z); }
+    if (v.e && v.e !== o.e) { o.e = v.e; const i = v.e.charCodeAt(0) - 48; if (i >= 0 && i < 4) emote(o.g, i); }
+  }
+  for (const [pid, o] of Object.entries(others)) if (!(pid in ps) || now - o.seen > 20000) { if (o.g) scene.remove(o.g); delete others[pid]; }
+}
+function send() {
+  if (room <= 0 || busy) return; const p = me.position, now = performance.now(), key = p.x.toFixed(1) + p.z.toFixed(1) + me.rotation.y.toFixed(1);
+  if (!force && now - lastSend < (key !== lastPos ? 200 : 4000)) return;
+  busy = true; force = false; lastSend = now; lastPos = key;
+  const body = { n: myName(), k: myKind, c: myColor, x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +me.rotation.y.toFixed(2), t: Date.now() }; if (emoteStr) body.e = emoteStr;
+  call(`/${room}/players/${id}.json`, { method: "PUT", body: JSON.stringify(body) }).catch(() => {}).finally(() => (busy = false));
+}
+// chat and kicks share the chat list: a kick is a message "!b x z vx vz"
+const seen = new Set(), BADW = /(fuck|shit|bitch|cunt|dick|cock|pussy|nigg|fag|slut|whore|rape|nazi|porn|sex)/gi;
+const clean = (t) => String(t).replace(/[^\x20-\x7E]/g, "").replace(BADW, (m) => "*".repeat(m.length)).slice(0, 80);
+function show(n, m, mine) { const d = document.createElement("div"), a = document.createElement("span"); a.style.color = mine ? "#ffd23a" : "#9ad8ff"; a.textContent = clean(n).slice(0, 12) + ": "; d.append(a, clean(m)); $("log").appendChild(d); while ($("log").children.length > 5) $("log").firstChild.remove(); setTimeout(() => d.remove(), 20000); }
+let kickAt = 0;
+function seeChat(all) {
+  const list = Object.entries(all).filter(([, v]) => v && typeof v.m === "string").sort((a, b) => a[1].t - b[1].t);
+  for (const [k, v] of list) {
+    const age = Date.now() - v.t, isKick = v.m.startsWith("!b ");
+    if (age > (isKick ? 60000 : 600000)) { call(`/${room}/chat/${k}.json`, { method: "DELETE" }).catch(() => {}); continue; }
+    if (seen.has(k)) continue; seen.add(k);
+    if (isKick) { if (v.n === myName() || v.t <= kickAt) continue; const a = v.m.slice(3).split(" ").map(Number); if (a.length !== 4 || !a.every((n) => Math.abs(n) <= 40)) continue; kickAt = v.t; mine = false; [ball.x, ball.z, ball.vx, ball.vz] = a; for (let i = Math.min(Math.max(age, 0), 6000) / 1000; i > 0; i -= 1 / 30) stepBall(1 / 60 * 2); }
+    else if (age < 90000 && v.n !== myName()) show(v.n, v.m);
+  }
+}
+const post = (m) => call(`/${room}/chat.json`, { method: "POST", body: JSON.stringify({ n: myName(), m, t: Date.now() }) });
+let said = 0;
+function say() { const t = clean($("msg").value.trim()).replace(/^!+/, ""); if (!t || Date.now() - said < 1500) return; said = Date.now(); $("msg").value = ""; show(myName(), t, true); if (room > 0) post(t).catch(() => {}); }
+$("send").onclick = say;
+addEventListener("pagehide", () => { if (room > 0) fetch(`${DB}/${room}/players/${id}.json`, { method: "DELETE", keepalive: true }); });
+// ---------- controls ----------
+const keys = {}; let yaw = 0, pitch = 0.55, drag = null, joy = null;
+addEventListener("keydown", (e) => { if (e.target === $("msg")) { if (e.key === "Enter") { say(); $("msg").blur(); } return; } const k = e.key.toLowerCase(); keys[k] = true; if (k === " ") { e.preventDefault(); hop(); } if (k >= "1" && k <= "4") doEmote(+k - 1); if (k === "enter") $("msg").focus(); });
+addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = false)); addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+$("view").addEventListener("pointerdown", (e) => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; $("view").setPointerCapture(e.pointerId); });
+$("view").addEventListener("pointermove", (e) => { if (!drag || e.pointerId !== drag.id) return; yaw -= (e.clientX - drag.x) * 0.006; pitch = Math.max(0.2, Math.min(1.25, pitch + (e.clientY - drag.y) * 0.004)); drag.x = e.clientX; drag.y = e.clientY; });
+for (const ev of ["pointerup", "pointercancel"]) $("view").addEventListener(ev, () => (drag = null));
+{ const st = $("stick"), kn = $("knob"), set = (e) => { const r = st.getBoundingClientRect(); let x = (e.clientX - r.left - 55) / 40, y = (e.clientY - r.top - 55) / 40; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy = { x, y }; kn.style.transform = `translate(${x * 33}px,${y * 33}px)`; };
+  st.addEventListener("pointerdown", (e) => { st.setPointerCapture(e.pointerId); set(e); }); st.addEventListener("pointermove", (e) => { if (joy) set(e); }); for (const ev of ["pointerup", "pointercancel"]) st.addEventListener(ev, () => { joy = null; kn.style.transform = ""; }); }
+// ---------- the loop ----------
+let last = performance.now(), lastKick = 0, ballLast = performance.now(), ballLeft = 0, mine = false;
+// the ball runs on real time in fixed steps (so slow and fast devices agree); the last kicker also announces where it stopped
+function moveBall() { const now = performance.now(); ballLeft = Math.min(ballLeft + (now - ballLast) / 1000, 3); ballLast = now; let gone = 0; for (; ballLeft >= 1 / 60; ballLeft -= 1 / 60, gone += 1 / 60) stepBall(1 / 60); roll(gone);
+  if (mine && !ball.vx && !ball.vz) { mine = false; kickAt = Date.now(); if (room > 0) post(`!b ${ball.x.toFixed(2)} ${ball.z.toFixed(2)} 0 0`).catch(() => {}); } }
+function frame(dt, t) {
+  let x = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), z = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0); if (joy) { x = joy.x; z = joy.y; }
+  const len = Math.hypot(x, z), moving = len > 0.15;
+  if (moving) { if (sitting) sitting = null; const s = 8 * Math.min(1, len), dx = (x * Math.cos(yaw) + z * Math.sin(yaw)) / len, dz = (-x * Math.sin(yaw) + z * Math.cos(yaw)) / len; me.position.x += dx * s * dt; me.position.z += dz * s * dt; me.rotation.y = Math.atan2(dx, dz);
+    for (const [bx, bz, r] of blocks) { const ex = me.position.x - bx, ez = me.position.z - bz, d = Math.hypot(ex, ez); if (d < r + 0.6 && d > 0.001) { me.position.x = bx + ex / d * (r + 0.6); me.position.z = bz + ez / d * (r + 0.6); } }
+    const d = Math.hypot(me.position.x, me.position.z); if (d > 19) { me.position.x *= 19 / d; me.position.z *= 19 / d; } }
+  hopV -= 22 * dt; hopY = Math.max(0, hopY + hopV * dt); if (hopY <= 0) hopV = 0;
+  me.position.y = sitting ? 0.55 : hopY + (moving ? Math.abs(Math.sin(t * 9)) * 0.18 : 0);
+  // kick
+  const kx = ball.x - me.position.x, kz = ball.z - me.position.z, kd = Math.hypot(kx, kz);
+  if (kd < BR + 0.75 && hopY < 1.4 && !sitting && t - lastKick > 0.35 && (moving || hopY > 0)) { lastKick = t; const power = hopY > 0 ? 17 : 11; ball.vx = kx / (kd || 1) * power; ball.vz = kz / (kd || 1) * power; mine = true; kickAt = Date.now(); if (room > 0) post(`!b ${ball.x.toFixed(2)} ${ball.z.toFixed(2)} ${ball.vx.toFixed(2)} ${ball.vz.toFixed(2)}`).catch(() => {}); }
+  moveBall();
+  for (const o of Object.values(others)) { if (!o.g) continue; const dx = o.v.x - o.g.position.x, dz = o.v.z - o.g.position.z, d = Math.hypot(dx, dz), k = Math.min(1, dt * 8); o.g.position.x += dx * k; o.g.position.z += dz * k; if (typeof o.v.r === "number") o.g.rotation.y += ((o.v.r - o.g.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 10);
+    o.g.position.y = seats.some((s) => Math.hypot(s[0] - o.v.x, s[1] - o.v.z) < 0.05) ? 0.55 : d > 0.15 ? Math.abs(Math.sin(t * 9)) * 0.18 : 0; }
+  for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.age += dt; p.s.position.y = 4 + p.age * 0.5; p.s.material.opacity = Math.min(1, 2.6 - p.age); if (p.age > 2.6) { p.who.remove(p.s); pops.splice(i, 1); } }
+  drops.forEach((d, i) => { const q = (t * 0.7 + i / drops.length) % 1, a = i * 2.4; d.position.set(Math.cos(a) * q * 1.9, 3 + q * 1.6 - q * q * 3.8, Math.sin(a) * q * 1.9); });
+  flames.forEach((f, i) => { f.scale.setScalar(1 + Math.sin(t * 11 + i * 2) * 0.16); f.rotation.y = t * (1 + i); });
+  const seat = sitting || freeSeat(); $("sit").style.display = seat ? "" : "none"; $("sit").textContent = sitting ? "🧍 Stand" : "🪑 Sit";
+  const R = 13, head = new TH.Vector3(me.position.x, 1.5, me.position.z); camera.position.set(head.x + Math.sin(yaw) * Math.cos(pitch) * R, head.y + Math.sin(pitch) * R, head.z + Math.cos(yaw) * Math.cos(pitch) * R); camera.lookAt(head);
+  send();
+  const n = Object.keys(others).length + 1, text = room < 0 ? "🌷 Hangout · every room is full, you are on your own" : online ? `🌷 Hangout · Room ${room - 5} · ${n} here` : Date.now() - born < 7000 ? "Joining…" : "🌷 Hangout · can't reach the server, you are on your own"; if ($("top").textContent !== text) $("top").textContent = text;
+}
+function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; frame(dt, now / 1000); renderer.render(scene, camera); requestAnimationFrame(loop); }
+window.__hg = { get me() { return me; }, ball, others, seats, keys, get room() { return room; }, say, doEmote };
+poll(); requestAnimationFrame(loop);
+</script></body></html>

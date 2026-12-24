@@ -132,3 +132,8 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - Short, plain answers. Ask only when it really changes the result; otherwise pick a sensible default and say so.
 - Show a picture/preview before shipping anything visual. The owner changes their mind quickly: build on a branch first.
 - "Ship it" = go live. A request like "can we add X" for a normal player feature has been shipped after testing; risky or dev-only things wait.
+
+## Blipville: Hangout (3D social square, `hangout/`; on branch `hangout`, NOT live until the owner says ship it; then hidden unless asked to link it)
+- `hangout/index.html` (uses `../go/data.js` and `../defense/voxel.js`; added to `pages.yml`). Walk, hop, sit, kick a shared ball, four emotes, filtered chat, pick a Blip.
+- Uses the Hub's Firebase with no rule changes: `hub/rooms/6-9` (Frontiers uses 1-5). Ball kicks travel as chat messages `!b x z vx vz`.
+- Test with a faked database (route `*firebaseio.com` in Playwright), not the live one.

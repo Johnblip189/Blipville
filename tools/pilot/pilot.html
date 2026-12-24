@@ -1,0 +1,121 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c" width="960" height="540"></canvas>
+<script src="../../go/data.js"></script><script>
+"use strict";
+// Blipville pilot "The Wish": draw(t) paints the frame at t seconds. LINES / SFX are read by make.py for the sound.
+const g = c.getContext("2d"), D = window.BLIP_DATA.kinds; g.imageSmoothingEnabled = false;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (v) => { v = clamp(v); return v * v * (3 - 2 * v); }, lerp = (a, b, f) => a + (b - a) * f;
+const mix = (h, k, f) => "#" + [1, 3, 5].map((i) => Math.round(lerp(parseInt(h.slice(i, i + 2), 16), parseInt(k.slice(i, i + 2), 16), f)).toString(16).padStart(2, "0")).join("");
+const CAST = { Bun: ["Bun", 0, "#c9a8ff"], Blip: ["Blip", 3, "#8ac8ff"], Slime: ["Slime", 0, "#7affb8"], Yeti: ["Yeti", 0, "#e8f4ff"] };
+// eye: "" open, "blink", "shut", "happy", "sad", "wide"
+function blip(who, x, y, o = {}) {   // x = middle, y = the ground under its feet
+  const [kind, ci] = CAST[who], K = D[kind], col = K.colors[ci], s = o.s || 9, P = { o: col.o, b: col.b, l: col.l, p: col.p, e: col.e, k: "#1b1424", w: "#ffffff", r: "#d03a3a" };
+  P.B = mix(P.b, "#000000", 0.22); P["*"] = mix(P.b, "#ffffff", 0.55);
+  const rows = K.body.slice(); if (K.feet && K.feet.stand) rows.push(K.feet.stand);
+  g.save(); g.translate(x, y - (o.hop || 0)); g.rotate(o.rot || 0); g.scale(o.sx || 1, o.sy || 1); if (o.flip) g.scale(-1, 1);
+  const top = -rows.length * s, left = -8 * s;
+  rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === ".") return; let dx = 0; if (o.droop && j < 4) dx = (i < 8 ? -1 : 1) * (4 - j) * s * 0.5 * o.droop;
+    g.fillStyle = P[ch] || P.b; g.fillRect(left + i * s + dx, top + j * s + (o.droop && j < 4 ? (4 - j) * s * 0.6 * o.droop : 0), s + 0.5, s + 0.5); }));
+  const er = K.eyes, eye = o.eye || "";
+  for (const sx of [4, 10]) { const ex = left + sx * s, ey = top + er * s; g.fillStyle = P.e;
+    if (eye === "blink" || eye === "shut") g.fillRect(ex, ey + s, 2 * s, s * 0.6);
+    else if (eye === "happy") { g.fillRect(ex, ey + s, s * 0.6, s * 0.7); g.fillRect(ex + s * 0.5, ey + s * 0.4, s, s * 0.6); g.fillRect(ex + s * 1.4, ey + s, s * 0.6, s * 0.7); }
+    else { const h = eye === "sad" ? 1.4 : eye === "wide" ? 2.4 : 2, oy = eye === "sad" ? 0.6 : eye === "wide" ? -0.3 : 0; g.fillRect(ex, ey + oy * s, 2 * s, h * s); g.fillStyle = "#fff"; g.fillRect(ex, ey + oy * s, s, s); if (eye === "wide") g.fillRect(ex + s, ey + 1.1 * s, s * 0.6, s * 0.6); } }
+  g.restore();
+}
+const blinkAt = (t, seed) => ((t + seed) % 3.7 < 0.13 ? "blink" : "");
+function shadow(x, y, w) { g.fillStyle = "rgba(0,0,0,.22)"; g.beginPath(); g.ellipse(x, y + 4, w, w * 0.18, 0, 0, 7); g.fill(); }
+function R(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
+function sky(a, b) { const gr = g.createLinearGradient(0, 0, 0, 400); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(-200, -200, 1360, 940); }
+function cloud(x, y) { g.fillStyle = "rgba(255,255,255,.85)"; for (const [dx, dy, w, h] of [[0, 0, 90, 26], [18, -18, 50, 22], [50, -8, 60, 24]]) g.fillRect(x + dx, y + dy, w, h); }
+function hill(x, y, rx, ry, col) { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, Math.PI, 0); g.fill(); }
+function house(x, y, wall, roof, lit) { R(x, y - 90, 120, 90, wall); g.fillStyle = roof; g.beginPath(); g.moveTo(x - 14, y - 88); g.lineTo(x + 60, y - 150); g.lineTo(x + 134, y - 88); g.fill(); R(x + 48, y - 46, 26, 46, "#6a4226"); for (const wx of [14, 84]) R(x + wx, y - 66, 24, 22, lit ? "#ffe27a" : "#bfe4ff"); }
+function well(x, y) { R(x - 62, y - 56, 124, 56, "#8a8498"); for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) R(x - 62 + i * 31 + (r % 2) * 12, y - 56 + r * 19, 2, 19, "#6a6478"); for (let r = 1; r < 3; r++) R(x - 62, y - 56 + r * 19, 124, 2, "#6a6478");
+  R(x - 68, y - 66, 136, 12, "#a8a2b8"); R(x - 48, y - 64, 96, 6, "#2a2440"); for (const dx of [-58, 50]) R(x + dx, y - 150, 8, 86, "#7a5230"); g.fillStyle = "#c2483c"; g.beginPath(); g.moveTo(x - 80, y - 142); g.lineTo(x, y - 192); g.lineTo(x + 80, y - 142); g.fill(); }
+function village(night) {
+  if (night) { sky("#0d0a2a", "#3a2a6a"); for (let i = 0; i < 70; i++) R((i * 173) % 960, (i * 97) % 260, i % 7 ? 2 : 4, i % 7 ? 2 : 4, "rgba(255,255,255," + (i % 5 ? 0.6 : 1) + ")"); R(800, 60, 56, 56, "#fff3c0"); R(786, 52, 44, 44, "#1a1440"); }
+  else { sky("#7ac8ff", "#d8f2ff"); cloud(90, 90); cloud(640, 60); R(820, 50, 60, 60, "#ffe066"); }
+  hill(200, 400, 340, 140, night ? "#1f3a3a" : "#8fd07a"); hill(760, 400, 380, 120, night ? "#1a3236" : "#7ac468");
+  house(60, 392, night ? "#6a5a6a" : "#f4e2c0", night ? "#4a2a3a" : "#c2483c", night); house(780, 396, night ? "#5a5a72" : "#d8e8f4", night ? "#2a3054" : "#4a6ab0", night);
+  R(-200, 390, 1360, 350, night ? "#24482f" : "#5ab04a"); R(-200, 390, 1360, 8, night ? "#2f5a3a" : "#6cc45a");
+  for (let i = 0; i < 26; i++) { const x = (i * 211) % 960, y = 420 + (i * 57) % 110; R(x, y, 3, 8, night ? "#3a6a44" : "#3f8a36"); R(x - 2, y - 3, 7, 5, ["#ff8ab8", "#ffe066", "#fff", "#c89aff"][i % 4]); }
+}
+function coin(x, y, t, s = 1) { const w = Math.abs(Math.cos(t * 5)) * 20 * s + 5; g.fillStyle = "#b8860b"; g.beginPath(); g.ellipse(x, y, w, 20 * s, 0, 0, 7); g.fill(); g.fillStyle = "#ffd23a"; g.beginPath(); g.ellipse(x, y, w * 0.75, 15 * s, 0, 0, 7); g.fill(); R(x - 2, y - 7 * s, 4, 14 * s, "#fff1a8"); }
+function star(x, y, r, col) { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * 0.3 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); }
+// ---------- what is said, and every sound ----------
+const LINES = [   // [start, end, who, text]
+  [6.0, 9.2, "Bun", "One coin. One wish. No mistakes."], [9.6, 11.8, "Blip", "What are you wishing for?"], [12.2, 14.4, "Bun", "To be SPARKLY."],
+  [17.4, 18.8, "Bun", "..."], [19.0, 22.4, "Slime", "I wish for another one of those."],
+  [26.8, 30.0, "Blip", "How long have you had a chair in there?"], [30.4, 32.6, "Slime", "Since Tuesday."],
+  [38.6, 41.4, "Yeti", "I . . . found . . . this . . ."], [41.7, 43.0, "Bun", "YES!"], [43.4, 46.8, "Yeti", ". . . last . . . spring."],
+  [59.0, 61.6, "Blip", "Hey. You don't need to be sparkly."], [62.0, 64.0, "Bun", "You really mean that?"], [64.4, 67.2, "Blip", "Yeah. You're already a lot."],
+  [73.6, 75.4, "Slime", "Oh, neat."]];
+const SFX = [[3.6, "hop"], [4.3, "hop"], [5.0, "hop"], [14.8, "slide"], [15.9, "gulp"], [23.6, "shake"], [24.5, "drop"], [25.3, "drop"], [26.1, "thud"], [37.0, "step"], [38.0, "step"], [50.6, "whoosh"], [52.0, "plink"], [56.6, "sad"], [68.4, "fall"], [69.6, "bonk"], [71.0, "sparkle"], [72.8, "sparkle"], [78.0, "tada"]];
+const END = 84;
+const talking = (who, t) => LINES.some((l) => l[2] === who && t >= l[0] && t < l[0] + l[3].length * 0.045);
+const bob = (who, t) => (talking(who, t) ? Math.abs(Math.sin(t * 14)) * 9 : Math.sin(t * 2.5 + who.length) * 2);
+function bubble(t, pos) {
+  const l = LINES.find((q) => t >= q[0] && t < q[1]); if (!l) return; const [start, , who, text] = l, p = pos[who]; if (!p) return;
+  const shown = text.slice(0, Math.max(1, Math.floor((t - start) / 0.045))); g.font = "bold 28px 'DejaVu Sans', system-ui, sans-serif"; const w = g.measureText(text).width + 36;
+  const x = clamp(p[0] - w / 2, 12, 948 - w), y = clamp(p[1] - 58, 14, 470);
+  g.fillStyle = "#fff"; g.strokeStyle = "#2b1d3a"; g.lineWidth = 4; g.beginPath(); g.rect(x, y, w, 46); g.stroke(); g.fill();
+  g.beginPath(); g.moveTo(clamp(p[0] - 10, x + 8, x + w - 28), y + 44); g.lineTo(clamp(p[0], x + 16, x + w - 16), y + 60); g.lineTo(clamp(p[0] + 10, x + 28, x + w - 8), y + 44); g.fill();
+  R(x + 2, y + 24, 9, 4, CAST[who][2]); g.fillStyle = "#2b1d3a"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(shown, x + 18, y + 24);
+}
+function title(a, b, big) { g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.font = "bold " + big + "px 'DejaVu Sans', system-ui, sans-serif"; g.lineWidth = 16; g.strokeStyle = "#2b1d3a"; g.strokeText(a, 480, 200); g.fillStyle = "#ffd23a"; g.fillText(a, 480, 200);
+  g.font = "bold 34px 'DejaVu Sans', system-ui, sans-serif"; g.lineWidth = 10; g.strokeText(b, 480, 290); g.fillStyle = "#fff"; g.fillText(b, 480, 290); }
+// ---------- the scenes ----------
+function draw(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 960, 540); const pos = {}, G = 470;
+  const put = (who, x, y, o = {}) => { const s = o.s || 9; shadow(x, o.ground || y, s * 7); blip(who, x, y, { ...o, hop: (o.hop || 0) + bob(who, t), eye: o.eye || blinkAt(t, who.length) }); pos[who] = [x, y - (D[CAST[who][0]].body.length + 1) * s - (o.hop || 0)]; };
+  if (t < 3.4) {                                      // opening title
+    village(false); title("BLIPVILLE", "Episode 1: The Wish", 96); ["Bun", "Blip", "Slime", "Yeti"].forEach((w, i) => put(w, 210 + i * 180, G + 40, { hop: Math.abs(Math.sin(t * 4 + i)) * 24, eye: "happy", s: 8 }));
+  } else if (t < 23) {                                // 1: the well
+    village(false); well(480, 430);
+    const bx = lerp(-90, 300, ease((t - 3.4) / 2.2)), hop = t < 5.6 ? Math.abs(Math.sin((t - 3.4) * 4.5)) * 46 : 0;
+    put("Blip", 700, G, { eye: t > 16 && t < 19 ? "wide" : "" });
+    put("Bun", bx, G, { hop, eye: t > 16.2 && t < 19 ? "wide" : t > 12.2 && t < 14.6 ? "happy" : "" });
+    if (t < 14.8) coin(bx + 90, G - 120 - hop + Math.sin(t * 3) * 4, t);
+    if (t >= 14.8) { const sx = lerp(1050, 480, ease((t - 14.8) / 1)), eat = t > 15.8 && t < 16.3;
+      if (t < 15.9) coin(lerp(390, 480, ease((t - 15.2) / 0.7)), G - 120 + Math.sin(clamp((t - 15.2) / 0.7) * Math.PI) * -60, t);
+      put("Slime", sx, G + 14, { sx: eat ? 1.3 : 1, sy: eat ? 0.75 : 1, eye: eat || (t > 19 && t < 22.4) ? "happy" : "" }); }
+  } else if (t < 34.5) {                              // 2: shake the Slime
+    village(false); well(262, 430); const shaking = t < 26.4, k = shaking ? Math.sin(t * 34) * 16 : 0;
+    put("Blip", 790, G, { eye: t > 26.4 && t < 30.4 ? "wide" : "" });
+    put("Bun", 360 + k * 0.4, G, { eye: shaking ? "shut" : "" });
+    put("Slime", 510 + (shaking ? k : 90 * ease((t - 26.4) / 0.6)), shaking ? 330 : lerp(330, G + 14, ease((t - 26.4) / 0.5)), { sy: shaking ? -1 : 1, rot: shaking ? Math.sin(t * 34) * 0.12 : 0, ground: G, eye: t > 30.4 ? "happy" : "" });
+    if (shaking) pos.Slime = [510, 190];
+    const fall = (at, x, ground) => { if (t < at) return null; const f = clamp((t - at) / 0.55); return [lerp(510, x, f), lerp(320, ground, f * f), f]; };
+    let q = fall(24.5, 440, 505); if (q) { g.save(); g.translate(q[0], q[1]); g.rotate(q[2] * 4); R(-12, -34, 24, 40, "#fff"); R(-12, -4, 40, 20, "#fff"); R(-12, -28, 24, 7, "#e8506a"); R(-12, -15, 24, 7, "#e8506a"); g.restore(); }
+    q = fall(25.3, 585, 505); if (q) { g.save(); g.translate(q[0], q[1]); g.rotate(q[2] * 6.9); R(-4, -4, 9, 40, "#c8d0e0"); g.fillStyle = "#c8d0e0"; g.beginPath(); g.ellipse(0, -16, 13, 18, 0, 0, 7); g.fill(); g.restore(); }
+    q = fall(26.1, 680, 490); if (q) { const y = q[1]; R(q[0] - 36, y - 96, 10, 120, "#8a5a30"); R(q[0] - 36, y - 96, 56, 12, "#a06a38"); R(q[0] - 36, y - 68, 56, 10, "#a06a38"); R(q[0] - 36, y - 24, 72, 14, "#a06a38"); R(q[0] + 26, y - 14, 10, 38, "#8a5a30"); }
+  } else if (t < 49) {                                // 3: Yeti, very slowly
+    sky("#ffb87a", "#ffe8c0"); cloud(160, 100); R(120, 70, 66, 66, "#ff8a4a"); hill(720, 470, 560, 230, "#6aae52"); hill(180, 500, 420, 150, "#8ac868"); R(-200, 440, 1360, 300, "#5a9a46");
+    const yx = lerp(1060, 640, ease((t - 34.5) / 5)); put("Yeti", yx, G, { s: 10, hop: t < 39.5 ? Math.abs(Math.sin(t * 2.6)) * 10 : 0 });
+    coin(yx - 110, G - 90, t * 0.3); const jump = t > 41.7 && t < 43.2 ? Math.abs(Math.sin((t - 41.7) * 6)) * 70 : 0;
+    put("Bun", 270, G, { hop: jump, eye: t > 41.7 && t < 43.6 ? "happy" : t > 45.6 ? "wide" : "" }); put("Blip", 110, G, {});
+  } else if (t < 77.6) {                              // 4: the well at night
+    const stare = ease((t - 75.6) / 0.5); if (stare) { g.translate(lerp(330, 480, stare), lerp(410, 310, stare)); g.scale(1 + stare * 1.6, 1 + stare * 1.6); g.translate(-330, -410); }
+    village(true); well(480, 430); const sad = t > 56.4 && t < 67.2, droop = ease((t - 56.4) / 1) * (1 - ease((t - 64.8) / 1));
+    if (t > 50.6 && t < 52.1) { const f = (t - 50.6) / 1.4; coin(lerp(370, 480, clamp(f)), lerp(330, 372, f) - Math.sin(clamp(f) * Math.PI) * 190, t * 3, 0.8); }
+    const bonk = t > 69.6 && t < 70.2;
+    put("Blip", 660, G, { eye: t > 68.4 && t < 70 ? "wide" : "" });
+    put("Yeti", 850, G + 10, { s: 7, eye: t > 53 && t < 58 ? "shut" : "" });
+    put("Bun", 330, G, { droop, sy: bonk ? 0.7 : 1, sx: bonk ? 1.25 : 1, eye: stare ? "" : bonk ? "shut" : sad && t < 62 ? "sad" : t > 52.5 && t < 56.4 ? "shut" : "" });
+    put("Slime", 150, G + 14, { eye: t > 72.8 ? "happy" : "" });
+    if (t > 68.4 && t < 71) {                         // a gift from the sky
+      const f = clamp((t - 68.4) / 1.2), after = clamp((t - 69.6) / 0.9), gx = after ? lerp(330, 455, after) : 330, gy = after ? lerp(320, 450, after * after) - Math.sin(after * Math.PI) * 90 : lerp(-60, 320, f * f);
+      g.save(); g.translate(gx, gy); g.rotate(after * 2); R(-34, -34, 68, 60, "#e8506a"); R(-7, -34, 14, 60, "#ffd23a"); R(-39, -46, 78, 16, "#d8304a"); R(-7, -46, 14, 16, "#ffd23a"); R(-24, -58, 20, 13, "#ffd23a"); R(4, -58, 20, 13, "#ffd23a"); g.restore(); }
+    if (t > 71) { const f = ease((t - 71) / 1.8), x = lerp(455, 150, f), y = lerp(420, 340, f) - Math.sin(f * Math.PI) * 150;
+      if (t < 72.8) star(x, y, 20 + Math.sin(t * 20) * 5, "#fff6a8"); else for (let i = 0; i < 6; i++) { const a = t * 2.4 + i * 1.05; star(150 + Math.cos(a) * 95, 410 + Math.sin(a) * 60, 9 + Math.abs(Math.sin(t * 5 + i)) * 8, i % 2 ? "#fff6a8" : "#ffd23a"); } }
+    if (stare) { g.setTransform(1, 0, 0, 1, 0, 0); pos.Bun = null; }
+  } else {                                            // the end
+    village(true); title(t < 80.6 ? "BLIPVILLE" : "THE END", t < 80.6 ? "The Wish" : "Thanks for watching!", 96);
+    ["Bun", "Blip", "Slime", "Yeti"].forEach((w, i) => put(w, 210 + i * 180, G + 40, { hop: w === "Bun" ? 0 : Math.abs(Math.sin(t * 4 + i)) * 24, eye: w === "Bun" ? "" : "happy", s: 8 }));
+    if (t > 78) for (let i = 0; i < 6; i++) { const a = t * 2.4 + i * 1.05; star(570 + Math.cos(a) * 80, 470 + Math.sin(a) * 45, 8 + Math.abs(Math.sin(t * 5 + i)) * 6, "#fff6a8"); }
+  }
+  bubble(t, pos);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  for (const cut of [3.4, 23, 34.5, 49, 77.6]) { const d = Math.abs(t - cut); if (d < 0.35) R(0, 0, 960, 540, "rgba(10,6,20," + (1 - d / 0.35) + ")"); }
+  if (t > END - 1) R(0, 0, 960, 540, "rgba(10,6,20," + clamp(t - END + 1) + ")");
+}
+</script>

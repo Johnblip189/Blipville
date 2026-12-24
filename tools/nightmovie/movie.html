@@ -1,0 +1,147 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="960" height="540"></canvas>
+<script src="../../go/data.js"></script><script src="script.js"></script><script>
+"use strict";
+const g = c.getContext("2d"), D = window.BLIP_DATA.kinds; g.imageSmoothingEnabled = false;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (v) => { v = clamp(v); return v * v * (3 - 2 * v); }, lerp = (a, b, f) => a + (b - a) * f;
+const mix = (h, k, f) => "#" + [1, 3, 5].map((i) => Math.round(lerp(parseInt(h.slice(i, i + 2), 16), parseInt(k.slice(i, i + 2), 16), f)).toString(16).padStart(2, "0")).join("");
+const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+function glow(x, y, r, col) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, col.slice(0, 7) + "00"); R(x - r, y - r, 2 * r, 2 * r, gr); }
+function font(size) { g.font = `800 ${size}px 'DejaVu Sans', system-ui, sans-serif`; }
+function txt(s, x, y, size, color, align = "center", stroke) { font(size); g.textAlign = align; g.textBaseline = "middle"; if (stroke) { g.lineJoin = "round"; g.lineWidth = size * 0.18; g.strokeStyle = stroke; g.strokeText(s, x, y); } g.fillStyle = color; g.fillText(s, x, y); }
+const KIND = { Bun: "Bun", Bear: "Robo Bear", Bunny: "Robo Bunny", Hen: "Robo Hen", Fox: "Robo Fox", Blip: "Blip", Slime: "Slime", Yeti: "Yeti" }, CI = { Blip: 3 };
+const EDGE = { Bun: "#b890ff", Bear: "#4ab8ff", Bunny: "#4ae0a0", Hen: "#ff6a6a", Fox: "#ffa03a", Blip: "#6ab0ff", Slime: "#3ad880", Yeti: "#9ab8e0", Manager: "#8a8a9a", All: "#ff3a5a" };
+// ---------- turn the screenplay into a timeline ----------
+const SCENES = [], LINES = [], SFX = [], MOODS = []; let END = 0;
+for (const sc of MOVIE) {
+  const S = { ...sc, start: END, actors: {}, notes: [], fx: [] }; let t = END;
+  const add = (who, x, y, s, o) => (S.actors[who] = { from: t, to: 1e9, pos: [[t, x, y]], st: [[t, { ...o }]], s });
+  for (const [who, a] of Object.entries(sc.cast || {})) add(who, a[0], a[1], a[2], a[3]);
+  t += 0.35;
+  for (const b of sc.beats) {
+    if (Array.isArray(b)) { const d = b[1].length * 0.05 + 1.5; LINES.push([t, t + d, b[0], b[1]]); t += d + 0.2; }
+    else if (b.n) { const d = b.n.length * 0.045 + 1.8; S.notes.push([t, t + d, b.n]); t += d + 0.15; }
+    else if (b.w) t += b.w;
+    else if (b.mv) { const [who, x, secs, y] = b.mv, A = S.actors[who], last = A.pos[A.pos.length - 1]; A.pos.push([t, last[1], last[2]], [t + secs, x, y || last[2]]); }
+    else if (b.st) { const A = S.actors[b.st[0]]; A.st.push([t, { ...A.st[A.st.length - 1][1], ...b.st[1] }]); }
+    else if (b.add) add(...b.add);
+    else if (b.rm) S.actors[b.rm].to = t;
+    else if (b.fx) S.fx.push([b.fx, t]);
+    else if (b.s) SFX.push([t, b.s]);
+  }
+  S.end = END = t + 0.5; SCENES.push(S);
+  const m = MOODS[MOODS.length - 1]; if (m && m[2] === sc.mood) m[1] = END; else MOODS.push([S.start, END, sc.mood]);
+}
+// ---------- drawing a Blip ----------
+function blip(who, x, y, s, o) {                       // x = middle, y = the floor under its feet
+  const K = D[KIND[who]], col = K.colors[CI[who] || 0], dark = o.dark || 0, rows = K.body.slice(); if (K.feet && K.feet.stand) rows.push(K.feet.stand);
+  const left = x - 8 * s, top = y - rows.length * s;
+  rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === ".") return; const base = ch === "*" ? mix(col.b, "#ffffff", 0.55) : ch === "B" ? mix(col.b, "#000000", 0.22) : col[ch] || col.b; R(left + i * s, top + j * s, s + 0.6, s + 0.6, mix(base, "#06030f", dark)); }));
+  if (o.smile) { const m = top + (K.eyes + 4) * s; R(x - 4 * s, m, s, s, "#140a18"); R(x + 3 * s, m, s, s, "#140a18"); R(x - 3 * s, m + s, 6 * s, s * 1.6, "#140a18"); for (let i = 0; i < 5; i++) R(x - 2.8 * s + i * 1.2 * s, m + s, s * 0.8, s * 0.7, "#fff"); }
+  if (o.cap) { R(x - 5 * s, top - s * 0.6, 10 * s, s * 2.2, "#1f2a5a"); R(x - 6 * s, top + s * 1.4, 12 * s, s * 0.8, "#10163a"); R(x - s, top - s * 0.1, 2 * s, s * 1.2, "#ffd23a"); }
+  const eye = o.eyes || "";
+  for (const ex of [4, 10]) { const px = left + ex * s, py = top + K.eyes * s;
+    if (eye === "blink" || eye === "shut") { R(px, py + s * 0.9, 2 * s, s * 0.45, dark > 0.4 ? col.e : "#140a18"); continue; }
+    if (eye === "happy") { const lc = "#140a18"; R(px, py + s, s * 0.6, s * 0.7, lc); R(px + s * 0.5, py + s * 0.4, s, s * 0.6, lc); R(px + s * 1.4, py + s, s * 0.6, s * 0.7, lc); continue; }
+    if (dark > 0.4) glow(px + s, py + s, s * 3.4, col.e + "80");
+    R(px, py, 2 * s, eye === "wide" ? 2.4 * s : 2 * s, col.e); R(px, py, s, s, "#ffffff"); }
+}
+// ---------- sets ----------
+function room(wall, floor) { R(0, 0, 960, 540, wall); for (let x = 0; x < 960; x += 80) R(x, 0, 3, 400, "rgba(0,0,0,.18)"); R(0, 400, 960, 140, floor); for (let x = -40; x < 960; x += 120) R(x, 400, 60, 140, "rgba(0,0,0,.16)"); R(0, 396, 960, 6, "rgba(0,0,0,.4)"); }
+function doorway(x, open = "#030207") { R(x - 100, 130, 200, 270, "#6a5a8a"); R(x - 88, 142, 176, 258, open); }
+function desk() { R(300, 438, 360, 26, "#7a5230"); R(318, 464, 26, 76, "#5a3a22"); R(616, 464, 26, 76, "#5a3a22"); R(420, 372, 120, 66, "#2a2a3a"); R(428, 379, 104, 50, "#1a4a3a"); for (let i = 0; i < 5; i++) R(436, 386 + i * 9, 40 + ((i * 29) % 50), 3, "#5affb0"); R(570, 412, 22, 26, "#c2483c"); }
+function curtains(x0, w, top, h, sway) { for (let i = 0; i < 6; i++) { const lf = i < 3, x = lf ? x0 + i * 34 : x0 + w - 34 * (6 - i), k = sway * (lf ? i / 2 : -(5 - i) / 4); R(x + k, top, 36, h, i % 2 ? "#7a1a34" : "#96243f"); } R(x0 - 14, top - 16, w + 28, 34, "#6a1630"); }
+function diner(t, lit) {
+  R(0, 0, 960, 540, "#3a2038"); for (let x = 0; x < 960; x += 60) R(x, 0, 28, 330, "rgba(255,255,255,.035)"); R(0, 300, 960, 100, "#2a1a30");
+  R(30, 110, 440, 290, "#12081a"); curtains(30, 440, 110, 280, Math.sin(t * 1.4) * 2); R(20, 384, 470, 34, "#9a6a40"); R(20, 418, 470, 16, "#5a3a22");
+  const on = lit || Math.sin(t * 9) > -0.6; txt("GOLDIE'S", 705, 90, 54, on ? "#ffd23a" : "#6a5a30", "center", "#7a2a08"); if (on) glow(705, 90, 150, "#ffa03a30");
+  for (const x of [560, 750, 890]) { R(x - 60, 300, 120, 70, "#a82a44"); R(x - 46, 370, 92, 12, "#d8d0e0"); R(x - 6, 382, 12, 30, "#8a8a9a"); }
+  for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) R(i * 60, 434 + j * 53, 60, 53, (i + j) % 2 ? "#e8dcd0" : "#2a2030");
+}
+function street(t, S) {
+  const night = S.night; const gr = g.createLinearGradient(0, 0, 0, 420); gr.addColorStop(0, night ? "#0a0822" : "#ffb08a"); gr.addColorStop(1, night ? "#2a1a52" : "#ffe8c0"); R(0, 0, 960, 540, gr);
+  if (night) for (let i = 0; i < 60; i++) R((i * 173) % 960, (i * 97) % 220, 3, 3, "rgba(255,255,255,.6)"); else { R(820, 70, 62, 62, "#ff9a4a"); }
+  R(250, 150, 460, 290, night ? "#4a2a48" : "#c86a7a"); R(230, 130, 500, 36, "#2a1430"); R(330, 172, 300, 66, "#12081a");
+  txt("GOLDIE'S", 480, 206, 44, night && S.open && Math.sin(t * 9) < -0.3 ? "#5a4a28" : "#ffd23a", "center", "#7a2a08"); if (night) glow(480, 206, 190, "#ffa03a35");
+  for (const x of [280, 590]) { R(x, 264, 90, 90, night ? "#ffe27a" : "#bfe4ff"); R(x + 43, 264, 4, 90, "#3a1a30"); R(x, 307, 90, 4, "#3a1a30"); }
+  R(430, 270, 100, 170, "#5a3020"); R(512, 350, 10, 10, "#ffd23a"); R(0, 440, 960, 100, night ? "#1a1630" : "#8a7a8a"); R(0, 440, 960, 8, night ? "#3a3460" : "#b8a8b8");
+  if (S.rain) for (let i = 0; i < 120; i++) { const x = (i * 83 + t * 90) % 980, y = (i * 151 + t * 620) % 560; R(x, y, 2, 16, "rgba(170,200,255,.45)"); }
+}
+function town(t) {
+  const gr = g.createLinearGradient(0, 0, 0, 400); gr.addColorStop(0, "#7ac8ff"); gr.addColorStop(1, "#d8f2ff"); R(0, 0, 960, 540, gr); R(820, 50, 60, 60, "#ffe066");
+  for (const [x, y] of [[90, 90], [560, 60]]) { R(x, y, 90, 26, "#fff"); R(x + 18, y - 16, 50, 20, "#fff"); }
+  g.fillStyle = "#8fd07a"; g.beginPath(); g.ellipse(230, 400, 360, 150, 0, Math.PI, 0); g.fill(); g.fillStyle = "#7ac468"; g.beginPath(); g.ellipse(760, 400, 380, 120, 0, Math.PI, 0); g.fill();
+  for (const [x, wall, roof] of [[60, "#f4e2c0", "#c2483c"], [780, "#d8e8f4", "#4a6ab0"]]) { R(x, 300, 120, 92, wall); g.fillStyle = roof; g.beginPath(); g.moveTo(x - 14, 302); g.lineTo(x + 60, 240); g.lineTo(x + 134, 302); g.fill(); R(x + 48, 346, 26, 46, "#6a4226"); }
+  R(0, 390, 960, 150, "#5ab04a"); R(448, 330, 100, 60, "#8a8498"); R(440, 322, 116, 12, "#a8a2b8"); for (const x of [452, 536]) R(x, 260, 8, 64, "#7a5230"); g.fillStyle = "#c2483c"; g.beginPath(); g.moveTo(424, 266); g.lineTo(498, 222); g.lineTo(572, 266); g.fill();
+}
+function stageCam(t, sway) { R(0, 0, 960, 540, "#160a22"); R(140, 90, 680, 300, "#05030a"); curtains(130, 700, 90, 300, sway); R(70, 390, 820, 40, "#8a6038"); R(70, 430, 820, 110, "#4a3020"); glow(480, 370, 190, "#ffe9a840"); }
+function hall(day) { room(day ? "#e8c8a0" : "#14302c", day ? "#b89068" : "#10201e"); R(80, 90, 180, 130, day ? "#8a8a92" : "#5a6a6a"); R(92, 102, 156, 106, "#08080c"); for (let i = 0; i < 5; i++) R(92, 116 + i * 20, 156, 7, day ? "#7a7a82" : "#4a5a5a"); if (!day) { doorway(830, "#ffe9a8"); glow(830, 330, 330, "#ffe9a860"); } }
+function boxes(t, hum, open) { [150, 315, 480, 645, 810].forEach((x, i) => { const k = hum ? Math.sin(t * 46 + x) * 2.5 : 0, o = open !== null && t > open + i * 0.7; R(x - 62 + k, 272, 124, 100, "#9a7244"); R(x - 62 + k, 272, 124, 8, "#b88a58"); R(x - 50 + k, 312, 64, 22, "#e8dcc0"); for (let j = 0; j < 5; j++) R(x - 46 + j * 12 + k, 316 + (j % 2) * 6, 10, 9, "#2a1a10");
+  if (o) { R(x - 58 + k, 276, 116, 30, "#0a0506"); R(x - 96 + k, 250, 40, 26, "#b88a58"); R(x + 56 + k, 250, 40, 26, "#b88a58"); } else R(x - 8 + k, 272, 16, 100, "#c8b890"); }); }
+function paper(x, y, w, h, rot, lines) { g.save(); g.translate(x, y); g.rotate(rot); R(-w / 2, -h / 2, w, h, "#f4e8b8"); R(-50, -h / 2 - 14, 100, 30, "#d8d0c0"); lines.forEach(([s, size, col, dy]) => txt(s, 0, dy, size, col || "#2a1c38")); g.restore(); }
+function crowd(t, f) { const who = [["Blip", 0], ["Slime", 0], ["Yeti", 0]], kinds = ["Cat", "Frog", "Chick", "Pig", "Penguin", "Sprout", "Boo", "Panda", "Owl", "Fuzz"].filter((k) => D[k]);
+  for (let i = 0; i < 16; i++) { const x = 510 + (i % 6) * 78 + (i > 11 ? 40 : i > 5 ? 22 : 0), y = 452 + Math.floor(i / 6) * 44 + (1 - ease(f * 1.6 - i * 0.04)) * 200, hop = Math.abs(Math.sin(t * 7 + i * 1.7)) * 14, k = kinds[i % kinds.length], K = D[k], col = K.colors[i % K.colors.length], s = 4.6, rows = K.body;
+    rows.forEach((row, j) => [...row].forEach((ch, c2) => { if (ch !== ".") R(x - 8 * s + c2 * s, y - rows.length * s - hop + j * s, s + 0.6, s + 0.6, col[ch] || col.b); })); for (const ex of [4, 10]) { R(x - 8 * s + ex * s, y - rows.length * s - hop + K.eyes * s, 2 * s, 2 * s, col.e); R(x - 8 * s + ex * s, y - rows.length * s - hop + K.eyes * s, s, s, "#fff"); } } }
+// ---------- the movie ----------
+function draw(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 960, 540);
+  const S = SCENES.find((s) => t < s.end) || SCENES[SCENES.length - 1];
+  const fx = (name) => { let v = null; for (const [n, at] of S.fx) if (n === name && t >= at) v = at; return v; };
+  const last = (names) => { let best = null; for (const [n, at] of S.fx) if (names.includes(n) && t >= at) best = [n, at]; return best; };
+  if (S.set === "card") { R(0, 0, 960, 540, "#05030c"); txt(S.day, 480, 232, 82, "#ffd23a", "center", "#5a1a04"); txt(S.name, 480, 322, 38, "#c8ffe0"); }
+  else if (S.set === "black") R(0, 0, 960, 540, "#05030c");
+  else if (S.set === "diner") diner(t, S.keepCrowd);
+  else if (S.set === "office") { room("#2c2244", "#201830"); doorway(175); doorway(785); }
+  else if (S.set === "stage") stageCam(t, fx("sway") ? Math.sin(t * 2.6) * 18 : 0);
+  else if (S.set === "hall") hall(S.day);
+  else if (S.set === "backroom") { room("#1e2620", "#141a16"); boxes(t, fx("hum") && !fx("open"), fx("open")); }
+  else if (S.set === "street") street(t, S);
+  else town(t);
+  if (S.set === "office") desk();
+  if (fx("posters")) { const f = (t - fx("posters")) / 4; [[80, 330], [180, 250], [300, 320], [400, 200], [600, 300], [690, 210], [800, 330], [890, 260], [250, 420], [720, 430]].forEach(([x, y], i) => { if (f > i / 11) paper(x, y, 56, 70, ((i % 3) - 1) * 0.12, [["★", 22, "#c2483c", -8], ["SHOW!", 11, null, 18]]); }); }
+  if (fx("truck")) { const lv = fx("leave"), x = lerp(1150, 760, ease((t - fx("truck")) / 2)) + (lv ? ease((t - lv) / 3) * 520 : 0); R(x - 90, 250, 190, 150, "#7a8a9a"); R(x - 150, 310, 66, 90, "#c2483c"); R(x - 140, 322, 40, 30, "#bfe4ff"); txt("SCRAP", x + 6, 322, 30, "#1a1a2a"); for (const w of [-112, 40]) { g.fillStyle = "#14101c"; g.beginPath(); g.arc(x + w, 404, 28, 0, 7); g.fill(); } }
+  const dance = last(["dance", "still"]), dancing = dance && dance[0] === "dance";
+  const midnight = fx("midnight"), black = fx("black");
+  if (fx("dark")) R(0, 0, 960, 540, "rgba(3,1,10,.6)");
+  if (midnight && !fx("clearfx")) R(0, 0, 960, 540, "rgba(3,1,14,.5)");
+  if (fx("spot") || midnight) for (const x of [150, 310]) { g.fillStyle = "rgba(255,240,180,.13)"; g.beginPath(); g.moveTo(x - 20, 0); g.lineTo(x + 20, 0); g.lineTo(x + 110, 415); g.lineTo(x - 110, 415); g.fill(); }
+  const pos = {}, talking = (w) => LINES.some((l) => (l[2] === w || (l[2] === "All" && ["Bear", "Bunny", "Hen", "Fox"].includes(w))) && t >= l[0] && t < l[0] + l[3].length * 0.05);
+  const bow = fx("bow");
+  if (fx("crowd")) crowd(t, (t - fx("crowd")) / 2); else if (S.keepCrowd) crowd(t, 1);
+  Object.entries(S.actors).sort((a, b) => a[1].pos[0][2] - b[1].pos[0][2]).forEach(([who, A], idx) => {
+    if (t < A.from && A.from > S.start) return; if (t >= A.to) return;
+    let i = 0; while (i < A.pos.length - 1 && t >= A.pos[i + 1][0]) i++; const p = A.pos[i], q = A.pos[i + 1] || p, f = q === p ? 0 : clamp((t - p[0]) / Math.max(0.001, q[0] - p[0]));
+    const x = lerp(p[1], q[1], f), y = lerp(p[2], q[2], f), moving = f > 0 && f < 1 && (p[1] !== q[1] || p[2] !== q[2]);
+    let o = {}; for (const [at, st] of A.st) if (t >= at || at === A.st[0][0]) o = st;
+    const hop = talking(who) ? Math.abs(Math.sin(t * 14)) * 7 : moving ? Math.abs(Math.sin(t * 16)) * 14 : dancing && who !== "Bun" ? Math.abs(Math.sin(t * 6.5 + idx)) * 18 : Math.sin(t * 1.8 + who.length) * 2;
+    const dip = bow && who !== "Bun" ? Math.sin(clamp((t - bow) / 1.8) * Math.PI) * 26 : 0;
+    blip(who, x + (dancing && who !== "Bun" ? Math.sin(t * 3.25 + idx) * 8 : 0), y - hop + dip, A.s, { ...o, eyes: o.eyes || ((t + who.length * 1.3 + idx) % 3.9 < 0.13 ? "blink" : "") });
+    pos[who] = [x, y - (D[KIND[who]].body.length + 2) * A.s - hop];
+  });
+  if (fx("vent") && !fx("clear")) { glow(150, 150, 34, "#ff4a5a90"); glow(200, 150, 34, "#ff4a5a90"); if (t % 0.9 < 0.6) txt("skrrrk", 170 + Math.sin(t * 30) * 6, 252, 30, "#c8d8d0", "center", "#06100c"); }
+  if (fx("ear")) { const z = 1 + 0.6 * ease((t - fx("ear")) / 2); g.save(); g.translate(300, 420); g.scale(z, z); g.rotate(-0.5); ["..ooo...", ".ollloo.", "olpppllo", "olpppllo", "ollppllo", ".olpllo.", ".olllo..", "..o.oo.."].forEach((r, j) => [...r].forEach((ch, i) => ch !== "." && R(-40 + i * 10, -40 + j * 10, 10.6, 10.6, { o: "#3a2a3a", l: "#fff4e0", p: "#ff9fb8" }[ch]))); g.restore(); }
+  if (S.cam) { g.fillStyle = "rgba(40,120,80,.15)"; g.fillRect(0, 0, 960, 540); for (let y = 0; y < 540; y += 4) R(0, y, 960, 1, "rgba(0,0,0,.28)"); txt(S.cam, 30, 40, 24, "#c8ffe0", "left"); if (t % 1 < 0.6) { g.fillStyle = "#ff3a3a"; g.beginPath(); g.arc(908, 40, 10, 0, 7); g.fill(); } }
+  else if (S.clock) { R(806, 24, 130, 48, "#08060f"); txt(midnight ? "12:00" : S.clock, 871, 49, 28, midnight || S.clock === "12 AM" ? "#ff4a5a" : "#5affb0"); }
+  // close-ups of papers
+  const pop = last(["poster", "oldposter", "order", "clear"]);
+  if (pop && pop[0] === "poster") paper(480, 240, 420, 260, -0.03, [["NIGHT GUARD WANTED", 30, "#8a1a2a", -70], ["Goldie's Show Diner", 24, null, -20], ["Five nights. Good pay.", 22, null, 24], ["Must not scare easily.", 22, null, 62]]);
+  if (pop && pop[0] === "order") paper(480, 230, 440, 230, 0.03, [["SCRAP ORDER", 34, "#8a1a2a", -64], ["Four show robos", 26, null, -6], ["Friday, 6:00 AM", 26, null, 40]]);
+  if (pop && pop[0] === "oldposter") { paper(480, 240, 500, 330, -0.02, [["GOLDIE AND THE BAND", 30, "#8a1a2a", -125], ["Every night at eight!", 20, null, 130]]);
+    [-160, -80, 0, 80, 160].forEach((dx, i) => { const x = 480 + dx, y = 250 + (i % 2) * 14; g.fillStyle = "#6a5a4a"; g.beginPath(); g.ellipse(x, y, 34, 30, 0, 0, 7); g.fill(); if (i === 2) { R(x - 26, y - 52, 16, 26, "#6a5a4a"); R(x + 10, y - 52, 16, 26, "#6a5a4a"); } g.strokeStyle = "#f4e8b8"; g.lineWidth = 6; g.beginPath(); for (let k = 0; k < 7; k++) g.lineTo(x - 26 + k * 9, y - 12 + (k % 2) * 24); g.stroke(); }); }
+  if (fx("phone") && !fx("clear")) { R(34, 40, 120, 190, "#1a1424"); R(44, 56, 100, 130, "#3a5a8a"); txt("MANAGER", 94, 100, 15, "#fff"); txt("calling…", 94, 128, 14, "#c8ffe0"); g.fillStyle = "#3ae07a"; g.beginPath(); g.arc(94, 206, 14, 0, 7); g.fill(); pos.Manager = [180, 110]; }
+  if (fx("confetti")) for (let i = 0; i < 140; i++) R((i * 97 + Math.sin(t * 2 + i) * 30) % 960, ((i * 53 + t * 130) % 580) - 20, 7, 11, ["#ff5a7a", "#ffd23a", "#4ae0a0", "#4ab8ff", "#c89aff"][i % 5]);
+  if (fx("eyes")) { const f = ease((t - fx("eyes")) / 2.5); [[560, 300, "#ffd23a"], [650, 330, "#ff9fb8"], [730, 290, "#ffb03a"], [810, 325, "#5ab8ff"], [890, 295, "#5aff7a"]].forEach(([x, y, col], i) => { g.globalAlpha = clamp(f * 5 - i); R(x - 70, y - 40, 110, 90, "rgba(3,1,8,.75)"); glow(x - 15, y, 40, col + "70"); for (const dx of [-32, 2]) { R(x + dx, y - 8, 15, 15, col); R(x + dx, y - 8, 6, 6, "#fff"); } g.globalAlpha = 1; }); }
+  if (black) { R(0, 0, 960, 540, `rgba(2,1,6,${clamp((t - black) * 2)})`); if (t > black + 0.8) { const turn = 0.25 + 0.75 * Math.abs(Math.cos(Math.floor((t - black) / 0.4) * 0.65)); g.save(); g.translate(480, 250); glow(0, 0, 220, "#c8a04040"); R(-13, 10, 26, 150, "#c8a040"); g.scale(turn, 1); g.fillStyle = "#e0b850"; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(k * 68 + 66, -26); g.ellipse(k * 68, -26, 66, 58, 0, 0, 2 * Math.PI); g.moveTo(k * 68 + 30, -26); g.ellipse(k * 68, -26, 30, 26, 0, 0, 2 * Math.PI, true); g.fill("evenodd"); } R(-24, -44, 48, 62, "#e0b850"); g.restore(); } }
+  if (fx("title") && !fx("clear")) { txt("THE NIGHT SHIFT", 480, 80, 70, "#ffd23a", "center", "#7a2a08"); txt("Part 1: Goldie's Last Week", 480, 500, 30, "#c8ffe0", "center", "#06281a"); }
+  if (fx("end")) { const d = t - fx("end"); txt("END OF PART 1", 480, 220, 66, "#ffd23a", "center", "#7a2a08"); if (d > 2) txt("Who was in the boxes?", 480, 318, 32, "#c8ffe0"); if (d > 4) txt("A Blipville story", 480, 440, 22, "#9a8ac8"); }
+  // speech and story text
+  const l = LINES.find((q) => t >= q[0] && t < q[1]);
+  if (l) { const [start, , who, text] = l, p = pos[who] || (who === "All" ? [480, 110] : who === "Manager" ? [180, 120] : [480, 110]); let size = who === "All" ? 26 : 22; font(size); while (g.measureText(text).width > 890) font(--size);
+    const w = g.measureText(text).width + 34, x = clamp(p[0] - w / 2, 12, 948 - w), y = clamp(p[1] - 60, 38, 420), edge = EDGE[who];
+    font(15); const nw = g.measureText(who.toUpperCase()).width + 18; R(x, y - 26, nw, 26, edge); txt(who.toUpperCase(), x + 9, y - 12, 15, "#12081c", "left");
+    R(x - 4, y - 4, w + 8, 50, edge); R(x, y, w, 42, "#fff"); if (who !== "All" && who !== "Manager") { g.fillStyle = edge; g.beginPath(); g.moveTo(clamp(p[0] - 11, x, x + w - 22), y + 45); g.lineTo(clamp(p[0], x + 11, x + w - 11), y + 59); g.lineTo(clamp(p[0] + 11, x + 22, x + w), y + 45); g.fill(); }
+    font(size); g.fillStyle = "#1c1030"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(text.slice(0, Math.max(1, Math.floor((t - start) / 0.04))), x + 17, y + 22); }
+  const n = S.notes.find((q) => t >= q[0] && t < q[1]);
+  if (n) { g.globalAlpha = Math.min(1, (t - n[0]) * 3, (n[1] - t) * 3); R(0, 484, 960, 56, "rgba(5,3,12,.9)"); let size = 22; font(size); while (g.measureText(n[2]).width > 920) font(--size); txt(n[2], 480, 513, size, "#f4e8b8"); g.globalAlpha = 1; }
+  const edge = Math.min(t - S.start, S.end - t); if (edge < 0.3) R(0, 0, 960, 540, `rgba(0,0,0,${1 - edge / 0.3})`);
+}
+</script>

@@ -1,0 +1,115 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="960" height="540"></canvas>
+<script src="../../go/data.js"></script><script>
+"use strict";
+// The Night Shift, Part 1: "Nobody on the Stage". draw(t) paints the frame at t seconds; make.py reads LINES / SFX for the sound.
+const g = c.getContext("2d"), D = window.BLIP_DATA.kinds; g.imageSmoothingEnabled = false;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (v) => { v = clamp(v); return v * v * (3 - 2 * v); }, lerp = (a, b, f) => a + (b - a) * f;
+const mix = (h, k, f) => "#" + [1, 3, 5].map((i) => Math.round(lerp(parseInt(h.slice(i, i + 2), 16), parseInt(k.slice(i, i + 2), 16), f)).toString(16).padStart(2, "0")).join("");
+const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+function glow(x, y, r, col) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, col.slice(0, 7) + "00"); R(x - r, y - r, 2 * r, 2 * r, gr); }
+const CAST = { Bear: "#4ab8ff", Bunny: "#7affb8", Hen: "#ff7a7a", Fox: "#ffb04a" };
+// o: s size, dark 0..1, eyes "" | "off" | "blink" | "wide" | "shut", smile, look (-1..1), flip, hop
+function robo(who, x, y, o = {}) {                     // x = middle, y = the floor under its feet
+  const K = D["Robo " + who], col = K.colors[0], s = o.s || 10, dark = o.dark || 0, rows = K.body.slice(); if (K.feet && K.feet.stand) rows.push(K.feet.stand);
+  const left = x - 8 * s, top = y - rows.length * s - (o.hop || 0);
+  rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === ".") return; const base = ch === "*" ? mix(col.b, "#ffffff", 0.55) : ch === "B" ? mix(col.b, "#000000", 0.22) : col[ch] || col.b;
+    R(left + (o.flip ? 15 - i : i) * s, top + j * s, s + 0.6, s + 0.6, mix(base, "#06030f", dark)); }));
+  if (o.smile) { const m = top + (K.eyes + 4) * s; R(x - 4 * s, m, s, s, "#140a18"); R(x + 3 * s, m, s, s, "#140a18"); R(x - 3 * s, m + s, 6 * s, s * 1.6, "#140a18"); for (let i = 0; i < 5; i++) R(x - 2.8 * s + i * 1.2 * s, m + s, s * 0.8, s * 0.7, "#fff"); }
+  const eye = o.eyes || ""; if (eye === "off") return;
+  for (const ex of [4, 10]) { const px = left + ex * s + (o.look || 0) * s * 0.4, py = top + K.eyes * s;
+    if (eye === "blink" || eye === "shut") { R(px, py + s * 0.9, 2 * s, s * 0.45, dark > 0.4 ? col.e : "#140a18"); continue; }
+    if (dark > 0.4) glow(px + s, py + s, s * 3.4, col.e + "80");
+    const h = eye === "wide" ? 2.4 * s : 2 * s; R(px, py, 2 * s, h, col.e); const light = parseInt(col.e.slice(1, 3), 16) * 0.3 + parseInt(col.e.slice(3, 5), 16) * 0.59 > 150; R(px, py, s, s, light ? "#ffffff" : "#ffffff"); }
+}
+const blinkAt = (t, k) => ((t + k) % 3.9 < 0.13 ? "blink" : "");
+function font(size, weight = 800) { g.font = `${weight} ${size}px 'DejaVu Sans', system-ui, sans-serif`; }
+function txt(s, x, y, size, color, align = "center", stroke) { font(size); g.textAlign = align; g.textBaseline = "middle"; if (stroke) { g.lineJoin = "round"; g.lineWidth = size * 0.18; g.strokeStyle = stroke; g.strokeText(s, x, y); } g.fillStyle = color; g.fillText(s, x, y); }
+// ---------- what is said, what the story tells, and every sound ----------
+const LINES = [   // [start, end, who, text]
+  [19, 23, "Bear", "Welcome to the stage. I was built to take it over."], [23.5, 28, "Bear", "I was told to smile. So I smile at everything. Even the dark."],
+  [30, 34.5, "All", "NOBODY MAY BE ON THE STAGE AFTER MIDNIGHT."],
+  [50, 52.5, "Bunny", "Please leave it on."], [53.5, 57, "Bunny", "Is it wrong to want to be seen?"],
+  [69.5, 71, "Hen", "One door."], [72, 73.5, "Hen", "Two doors."], [74.8, 76, "Hen", "Three."], [78.3, 80.3, "Hen", ". . . Four."], [81, 84, "Hen", "Every night there is one more."],
+  [101, 104, "Fox", "They hum when I get close."], [113, 116, "Fox", ". . . Who let them out?"],
+  [123, 126.5, "Bear", "You're on the stage."]];
+const NOTES = [   // the story text along the bottom
+  [8.6, 12, "The last guard left you a note."], [35.5, 40.5, "You check the stage camera. Nobody there. So why is the curtain moving?"],
+  [44.8, 49.5, "Something is scraping in the vent. Bunny is not coming for you. Bunny is running from it."], [59, 64.5, "Morning. A torn ear under the vent. A lamb's ear. None of your crew is a lamb."],
+  [70, 76, "Your office has two doors."], [86.5, 91.5, "The old floor plan. The stage used to be somewhere else: right where your desk is."],
+  [96.5, 100.5, "Fox runs straight past your door, to the back room."], [108.5, 112.5, "All five boxes. Empty."], [117.5, 122, "Midnight. All four turn to look at you."]];
+const SFX = [[1, "boom"], [12.2, "card"], [16.2, "power"], [17.6, "thud"], [28.6, "bell"], [35, "static"], [40.8, "card"], [44, "scrape"], [46.5, "scrape"], [48.3, "run"], [58.5, "static"], [64.8, "card"], [74.8, "creak"], [78.3, "creak"], [78.4, "thud"], [85, "paper"], [92.3, "card"], [94.5, "run"], [99.5, "hum"], [105, "rip"], [106.2, "rip"], [107.4, "rip"], [108, "thud"], [118, "bell"], [119.5, "thud"], [122, "stop"], [127.5, "wind"], [128.5, "tick"], [129.3, "tick"], [130.1, "tick"], [131, "boom"]];
+const END = 139;
+const talking = (who, t) => LINES.some((l) => (l[2] === who || l[2] === "All") && t >= l[0] && t < l[0] + l[3].length * 0.045);
+const bob = (who, t) => (talking(who, t) ? Math.abs(Math.sin(t * 14)) * 7 : Math.sin(t * 1.8 + who.length) * 2);
+function bubble(t, pos) {
+  const l = LINES.find((q) => t >= q[0] && t < q[1]); if (!l) return; const [start, , who, text] = l, p = pos[who] || [480, 90];
+  font(who === "All" ? 28 : 24); const w = g.measureText(text).width + 34, x = clamp(p[0] - w / 2, 12, 948 - w), y = clamp(p[1] - 62, 12, 440), edge = CAST[who] || "#ff3a5a";
+  R(x - 4, y - 4, w + 8, 52, edge); R(x, y, w, 44, "#fff"); if (who !== "All") { g.fillStyle = edge; g.beginPath(); g.moveTo(p[0] - 11, y + 47); g.lineTo(p[0], y + 61); g.lineTo(p[0] + 11, y + 47); g.fill(); }
+  g.fillStyle = "#1c1030"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(text.slice(0, Math.max(1, Math.floor((t - start) / 0.045))), x + 17, y + 23);
+}
+function note(t) { const n = NOTES.find((q) => t >= q[0] && t < q[1]); if (!n) return; const a = Math.min(1, (t - n[0]) * 3, (n[1] - t) * 3); g.globalAlpha = a; R(0, 474, 960, 66, "rgba(5,3,12,.88)");
+  let size = 22; font(size, 800); while (g.measureText(n[2]).width > 920) font(--size); txt(n[2], 480, 508, size, "#f4e8b8"); g.globalAlpha = 1; }
+// ---------- sets ----------
+function room(wall, floor) { R(0, 0, 960, 540, wall); for (let x = 0; x < 960; x += 80) R(x, 0, 3, 400, "rgba(0,0,0,.18)"); R(0, 400, 960, 140, floor); for (let x = -40; x < 960; x += 120) R(x, 400, 60, 140, "rgba(0,0,0,.16)"); R(0, 396, 960, 6, "rgba(0,0,0,.4)"); }
+function doorway(x, open = "#030207", frame = "#6a5a8a", a = 1) { g.globalAlpha = a; R(x - 100, 130, 200, 270, frame); R(x - 88, 142, 176, 258, open); g.globalAlpha = 1; }
+function desk() { R(300, 438, 360, 26, "#7a5230"); R(318, 464, 26, 76, "#5a3a22"); R(616, 464, 26, 76, "#5a3a22"); R(420, 372, 120, 66, "#2a2a3a"); R(428, 379, 104, 50, "#1a4a3a"); for (let i = 0; i < 5; i++) R(436, 386 + i * 9, 40 + ((i * 29) % 50), 3, "#5affb0"); R(570, 412, 22, 26, "#c2483c"); }
+function clock(s, col = "#5affb0") { R(806, 24, 130, 48, "#08060f"); txt(s, 871, 49, 28, col); }
+function dim(a) { R(0, 0, 960, 540, `rgba(3,1,10,${a})`); }
+function cam(label, t) { for (let y = 0; y < 540; y += 4) R(0, y, 960, 1, "rgba(0,0,0,.28)"); R(0, ((t * 90) % 640) - 60, 960, 36, "rgba(190,255,220,.05)"); txt(label, 30, 40, 24, "#c8ffe0", "left"); if (t % 1 < 0.6) { g.fillStyle = "#ff3a3a"; g.beginPath(); g.arc(908, 40, 10, 0, 7); g.fill(); } txt("REC", 884, 41, 22, "#fff", "right"); }
+function card(t, at, night, name) { if (t < at || t >= at + 3) return false; R(0, 0, 960, 540, "#05030c"); g.globalAlpha = Math.min(1, (t - at) * 3, (at + 3 - t) * 3); txt(night, 480, 224, 76, "#ffd23a", "center", "#5a1a04"); txt(name, 480, 310, 36, "#c8ffe0"); g.globalAlpha = 1; return true; }
+function stage(t) { R(0, 0, 960, 540, "#160a22"); const sway = Math.sin(t * 2.4) * 16 * clamp((t - 36.5) / 2);
+  R(140, 90, 680, 300, "#05030a"); for (let i = 0; i < 6; i++) { const lf = i < 3, x = lf ? 110 + i * 52 : 690 + (i - 3) * 52, k = lf ? sway * (i / 2) : -sway * ((5 - i) / 2) * 0.2; R(x + k, 70, 56, 330, i % 2 ? "#7a1a34" : "#96243f"); }
+  R(90, 60, 780, 46, "#6a1630"); for (let i = 0; i < 13; i++) R(90 + i * 60, 106, 60, 14, i % 2 ? "#6a1630" : "#841d38"); R(70, 390, 820, 40, "#8a6038"); R(70, 430, 820, 110, "#4a3020");
+  glow(480, 370, 190, "#ffe9a840"); }
+function boxAt(x, y, open, hum, t) { const k = hum ? Math.sin(t * 46 + x) * 2.5 * hum : 0; R(x - 62 + k, y - 100, 124, 100, "#9a7244"); R(x - 62 + k, y - 100, 124, 8, "#b88a58"); R(x - 50 + k, y - 60, 64, 22, "#e8dcc0"); for (let i = 0; i < 5; i++) R(x - 46 + i * 12 + k, y - 56 + (i % 2) * 6, 10, 9, "#2a1a10");
+  if (open) { R(x - 58 + k, y - 96, 116, 30, "#0a0506"); R(x - 96 + k, y - 122, 40, 26, "#b88a58"); R(x + 56 + k, y - 122, 40, 26, "#b88a58"); } else R(x - 8 + k, y - 100, 16, 100, "#c8b890"); }
+function plan(t) { R(0, 0, 960, 540, "#0e2a4a"); for (let x = 0; x < 960; x += 40) R(x, 0, 1, 540, "rgba(255,255,255,.08)"); for (let y = 0; y < 540; y += 40) R(0, y, 960, 1, "rgba(255,255,255,.08)");
+  g.strokeStyle = "#cfe8ff"; g.lineWidth = 4; const box = (x, y, w, h, s) => { g.strokeRect(x, y, w, h); txt(s, x + w / 2, y + 24, 20, "#cfe8ff"); };
+  box(130, 90, 260, 180, "STAGE (NEW)"); box(570, 90, 260, 180, "BACK ROOM"); box(350, 300, 260, 150, "OFFICE"); box(130, 300, 180, 150, "EAST HALL");
+  R(436, 366, 88, 44, "rgba(207,232,255,.25)"); txt("desk", 480, 389, 18, "#cfe8ff");
+  const f = ease((t - 87.5) / 1.5); if (f) { g.globalAlpha = f; g.strokeStyle = "#ff4a5a"; g.lineWidth = 6; g.setLineDash([14, 9]); g.strokeRect(384, 344, 192, 90); g.setLineDash([]); g.save(); g.translate(480, 390); g.rotate(-0.12); txt("OLD STAGE", 0, 0, 40, "#ff5a6a", "center", "#1a0408"); g.restore(); g.globalAlpha = 1; } }
+// ---------- the episode ----------
+function draw(t) {
+  g.clearRect(0, 0, 960, 540); const pos = {};
+  const put = (who, x, y, o = {}) => { const s = o.s || 10; robo(who, x, y, { ...o, hop: (o.hop || 0) + bob(who, t), eyes: o.eyes !== undefined ? o.eyes : blinkAt(t, who.length) }); pos[who] = [x, y - (D["Robo " + who].body.length + 1) * s - (o.hop || 0)]; };
+  const four = (y, s, o) => ["Bear", "Hen", "Bunny", "Fox"].forEach((w, i) => put(w, 135 + i * 230, y, { s, ...o(w, i) }));
+  if (t < 5) { R(0, 0, 960, 540, "#05030c"); glow(480, 260, 420, "#3a1a7a70");
+    four(500, 9, (w, i) => ({ dark: 0.85, eyes: t > 1 + i * 0.45 ? blinkAt(t, i) : "off" })); txt("THE NIGHT SHIFT", 480, 150, 72, "#ffd23a", "center", "#7a2a08"); txt("Part 1: Nobody on the Stage", 480, 230, 30, "#c8ffe0", "center", "#06281a");
+  } else if (t < 12) { room("#2a1c38", "#1c1228"); R(0, 0, 960, 540, "rgba(0,0,0,.35)"); const f = ease((t - 5) / 1.2); g.save(); g.translate(480, lerp(700, 262, f)); g.rotate(-0.04); R(-290, -170, 580, 340, "#f4e8b8"); R(-60, -188, 120, 36, "#d8d0c0");
+    txt("They have one rule.", 0, -40, 40, "#2a1c38"); if (t > 7.4) txt("Don't ask who it's for.", 0, 40, 40, "#8a1a2a"); g.restore();
+  } else if (card(t, 12, "NIGHT 1", "The Smile")) {
+  } else if (t < 29) { room("#2c2244", "#201830"); doorway(175); doorway(785); const off = ease((t - 16) / 0.3); clock(t < 24 ? "11 PM" : "11 PM");
+    desk(); if (off) dim(0.62 * off); if (t > 17.6) put("Bear", 785, 408, { s: 11, smile: true, dark: t > 19 ? 0.18 : 0.6, eyes: t > 23.5 && t < 28 ? "wide" : "" }); if (t > 16 && t < 17.6) dim(0.6);
+  } else if (t < 35) { R(0, 0, 960, 540, "#07040f"); glow(480, 330, 520, "#7a1a3a55"); clock("12 AM", "#ff4a5a"); four(430, 11, (w) => ({ dark: 0.3, smile: w === "Bear", eyes: t > 29.5 ? "wide" : "off" }));
+  } else if (t < 41) { stage(t); g.save(); g.fillStyle = "rgba(40,120,80,.16)"; g.fillRect(0, 0, 960, 540); g.restore(); cam("CAM 1 · STAGE", t);
+  } else if (card(t, 41, "NIGHT 2", "The Scraping")) {
+  } else if (t < 58) { room("#14302c", "#10201e"); doorway(830, "#ffe9a8", "#6a8a7a"); glow(830, 330, 330, "#ffe9a870");
+    R(80, 90, 180, 130, "#5a6a6a"); R(92, 102, 156, 106, "#040606"); for (let i = 0; i < 5; i++) R(92, 116 + i * 20, 156, 7, "#4a5a5a");
+    if (t > 44 && t < 49 && t % 0.9 < 0.6) { txt("skrrrk", 170 + Math.sin(t * 30) * 6, 252, 30, "#c8d8d0", "center", "#06100c"); glow(150, 150, 30, "#ff4a5a90"); glow(200, 150, 30, "#ff4a5a90"); }
+    const run = ease((t - 48.3) / 1.3); if (t > 45.5) put("Bunny", lerp(-120, 690, run), 448, { s: 11, hop: run > 0 && run < 1 ? Math.abs(Math.sin(t * 16)) * 40 : 0, eyes: t < 52.5 ? "wide" : blinkAt(t, 2), look: t < 50 ? -1 : 0 });
+    dim(run >= 1 ? 0.1 : 0.34);
+  } else if (t < 65) { room("#e8c8a0", "#b89068"); R(80, 90, 180, 130, "#8a8a92"); R(92, 102, 156, 106, "#1a1a20"); for (let i = 0; i < 5; i++) R(92, 116 + i * 20, 156, 7, "#7a7a82");
+    const z = 1 + 0.5 * ease((t - 59.5) / 2); g.save(); g.translate(230, 410); g.scale(z, z); g.rotate(-0.5); const ear = ["..ooo...", ".ollloo.", "olpppllo", "olpppllo", "ollppllo", ".olpllo.", ".olllo..", "..o.oo.."]; ear.forEach((r, j) => [...r].forEach((ch, i) => ch !== "." && R(-40 + i * 10, -40 + j * 10, 10.6, 10.6, { o: "#3a2a3a", l: "#fff4e0", p: "#ff9fb8" }[ch]))); g.restore();
+    txt("6 AM", 871, 49, 28, "#3a2410");
+  } else if (card(t, 65, "NIGHT 3", "The Count")) {
+  } else if (t < 85) { room("#2c2244", "#201830"); clock("2 AM");
+    const lit = (at) => (t >= at ? "#3a1a5a" : "#030207"); const third = ease((t - 74.8) / 1.2), fourth = ease((t - 78.3) / 0.6);
+    doorway(110, lit(69.5)); doorway(850, lit(72)); if (third) doorway(362, "#3a1a5a", "#8a2a4a", third * 0.9); if (fourth) doorway(598, "#5a0f24", "#c22a4a", fourth);
+    desk(); put("Hen", t < 85 ? 250 : 250, 500, { s: 8, eyes: t > 78.3 ? "wide" : blinkAt(t, 1), look: t < 72 ? -1 : t < 74.8 ? 1 : 0 }); dim(0.22);
+  } else if (t < 92.5) { plan(t);
+  } else if (card(t, 92.5, "NIGHT 4", "The Boxes")) {
+  } else if (t < 100) { room("#2c2244", "#201830"); doorway(175); doorway(785); desk(); const f = clamp((t - 96) / 1.4); if (t > 95.6) put("Fox", lerp(120, 1090, f), 408, { s: 10, hop: Math.abs(Math.sin(t * 17)) * 26, flip: false, look: 1 }); dim(0.45);
+  } else if (t < 117) { room("#1e2620", "#141a16"); const hum = t > 101 && t < 105 ? clamp((t - 101) * 2) : 0; const xs = [150, 315, 480, 645, 810], open = [105, 106.2, 107.4, 108, 108.4];
+    xs.forEach((x, i) => boxAt(x, 372, t > open[i], hum, t)); const step = t < 105 ? 0 : clamp((t - 105) / 3.4) * 4; put("Fox", lerp(xs[0], xs[4], step / 4), 500, { s: 9, eyes: t > 108.5 ? "wide" : blinkAt(t, 3), dark: 0.12 }); dim(0.2); cam("CAM 5 · BACK ROOM", t);
+  } else if (t < 122.5) { R(0, 0, 960, 540, "#07040f"); clock("12 AM", "#ff4a5a"); glow(480, 340, 520, "#4a1a6a55"); four(430, 11, (w) => ({ dark: 0.35, smile: w === "Bear" && t < 119.5, eyes: t > 118.4 ? "wide" : "off" }));
+  } else if (t < 127) { const z = 1 + 0.35 * ease((t - 122.5) / 3); R(0, 0, 960, 540, "#07040f"); glow(480, 330, 460, "#7a0f2a66"); g.save(); g.translate(480, 330); g.scale(z, z); g.translate(-480, -330); put("Bear", 480, 450, { s: 16, dark: 0.3, eyes: "wide" }); g.restore(); pos.Bear = [480, 120];
+  } else if (t < 133) { R(0, 0, 960, 540, "#020106");                  // something behind your chair
+    if (t > 127.5) { const step = Math.floor(Math.max(0, t - 127.5) / 0.4) * 0.5, a = ease((t - 127.5) / 2); g.globalAlpha = a; g.save(); g.translate(480, 250); glow(0, 0, 220, "#c8a04040"); const turn = 0.25 + 0.75 * Math.abs(Math.cos(step * 1.3));   // a wind-up key, turning
+      R(-13, 10, 26, 150, "#c8a040"); R(-30, 150, 60, 22, "#8a6a20"); g.save(); g.scale(turn, 1); g.fillStyle = "#e0b850"; for (const k of [-1, 1]) { g.beginPath(); g.ellipse(k * 68, -26, 66, 58, 0, 0, 7); g.ellipse(k * 68, -26, 30, 26, 0, 0, 7, true); g.fill("evenodd"); } R(-24, -44, 48, 62, "#e0b850"); g.restore(); g.restore(); g.globalAlpha = 1; }
+    for (const [at, i] of [[128.5, 0], [129.3, 1], [130.1, 2]]) if (t > at) txt("tick...", 270 + i * 210, 470, 34, "#f4e8b8");
+  } else { R(0, 0, 960, 540, "#05030c"); txt("END OF PART 1", 480, 220, 66, "#ffd23a", "center", "#7a2a08"); if (t > 134.5) txt("Who was in the boxes?", 480, 316, 32, "#c8ffe0"); }
+  bubble(t, pos); note(t);
+  for (const cut of [5, 12, 15, 29, 35, 41, 44, 58, 65, 68, 85, 92.5, 95.5, 100, 117, 122.5, 127, 133]) { const d = Math.abs(t - cut); if (d < 0.25) dim(1 - d / 0.25); }
+  if (t > END - 1.2) dim(clamp((t - END + 1.2) / 1.2));
+}
+</script>

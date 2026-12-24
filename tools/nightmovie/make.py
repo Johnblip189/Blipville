@@ -5,7 +5,7 @@ import array, base64, json, math, os, random, subprocess, sys, wave
 here = os.path.dirname(os.path.abspath(__file__)); out = os.path.abspath(sys.argv[1]); work = os.path.dirname(out); FPS = 24
 JS = r"""
 const {chromium}=require('playwright');const {spawn}=require('child_process');const fs=require('fs');
-(async()=>{const [page,mode,out,fps,...times]=process.argv.slice(1);const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:960,height:540}});
+(async()=>{const [page,mode,out,fps,...times]=process.argv.slice(1);const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:960,height:640}});
 p.on('pageerror',e=>{console.error('ERR',e.message);process.exit(1)});await p.goto('file://'+page);
 const info=await p.evaluate(()=>({LINES,SFX,END,MOODS}));
 if(mode==='info'){console.log(JSON.stringify(info));}

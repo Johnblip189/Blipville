@@ -1,5 +1,7 @@
 ## 🎄 Blipville 2.0: The Christmas Update
 
+> **Dec 24 (web):** 🛡️ New game: [Blipville: Defense](https://johnblip189.github.io/Blipville/defense/), a 3D tower defense where your Blips are the towers. Three maps, 20 waves, and a lobby you walk around in. 🏰
+>
 > **Dec 22 (web):** 🎄 The website is decorated for Christmas: snow, twinkling lights and Santa hats on the banner Blips (on the main page, the wiki and the update log, until Jan 6). 🎅
 >
 > **2.0.2:** 🔄 The Windows app now installs updates by itself in the background (a pet tells you, and it restarts in a moment). Don't want that? Right-click a pet → 🔄 Updates → untick "Install updates without asking".

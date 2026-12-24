@@ -4,13 +4,18 @@ import base64, json, os, struct, sys, uuid, zlib
 
 kind, out = sys.argv[1], sys.argv[2]
 src = open(os.path.join(os.path.dirname(__file__), "..", "go", "data.js")).read()
-K = json.loads(src[src.index("{"):src.rindex("}") + 1])["kinds"][kind]
+KINDS = json.loads(src[src.index("{"):src.rindex("}") + 1])["kinds"]
+cabin = open(os.path.join(os.path.dirname(__file__), "..", "frontiers", "cabin.js")).read()     # PumpkinHare + WitchSheep live here
+KINDS.update(json.JSONDecoder().raw_decode(cabin, cabin.index("K = {") + 4)[0])
+K = KINDS[kind]
 P = K["colors"][0]
 rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 mix = lambda a, b, f: tuple(round(x * (1 - f) + y * f) for x, y in zip(a, b))
 COL = {"o": rgb(P["o"]), "b": rgb(P["b"]), "l": rgb(P["l"]), "p": rgb(P["p"]), "B": mix(rgb(P["b"]), (0, 0, 0), .25),
        "*": mix(rgb(P["b"]), (255, 255, 255), .5), "k": (27, 20, 36), "w": (255, 255, 255), "r": (208, 58, 58),
        "eye": rgb(P["e"]), "shine": (255, 255, 255)}
+for c in ("B", "k", "w", "r"):              # a Blip with its own colour for these keeps it
+    if c in P: COL[c] = rgb(P[c])
 names = list(COL)
 
 def png(w, h, px):  # px(x, y) -> (r, g, b, a)
@@ -23,6 +28,8 @@ def swatch(x, y):
     return COL[names[i]] + (255,) if i < len(names) else (0, 0, 0, 0)
 
 rows = [r for r in K["body"]] + [K["feet"]["stand"]]
+for y in (K["eyes"], K["eyes"] + 1):          # art that already draws its eyes: clear them, so blinking works
+    rows[y] = "".join("b" if (i in (4, 5, 10, 11) and ch in "*w") else ch for i, ch in enumerate(rows[y]))
 H, W, S = len(rows), 16, 1.25            # S = model units per sprite pixel (32 units = 2 blocks)
 filled = lambda x, y: 0 <= y < H and 0 <= x < W and rows[y][x] != "."
 def depth(x, y):                          # thicker in the middle, like the 3D Blips in Frontiers
@@ -58,7 +65,7 @@ for y in range(H):
         if same(x, y - 1): hide.append("up")
         if same(x, y + 1): hide.append("down")
         ch = rows[y][x]
-        parts[part].append(cube(x, y, -min(n, 5) / 2, n / 2, ch if ch in COL else "b", hide, "b" if ch in "lp*" else None))
+        parts[part].append(cube(x, y, -min(n, 5) / 2, n / 2, ch if ch in COL else "b", hide, "b" if ch not in "obB" else None))
 
 # the eyes: a 2x2 block at columns 4-5 and 10-11, one shine pixel top-left, sitting just in front of the face
 er = K["eyes"]

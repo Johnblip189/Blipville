@@ -16,6 +16,8 @@ button{border:0;border-radius:12px;padding:10px 14px;font-weight:800;background:
 #log div{background:rgba(20,12,40,.82);border-radius:10px;padding:4px 9px;margin-top:4px;width:fit-content;max-width:100%;word-break:break-word;font-weight:700}
 #say{position:fixed;left:136px;bottom:14px;display:flex;gap:6px}
 #say input{width:min(220px,30vw);border:0;border-radius:10px;padding:8px 10px;font-size:15px}
+#count{position:fixed;top:44px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:20px;color:#ffd23a;display:none;pointer-events:none}
+#count.big{top:18%;font-size:min(6.2vw,56px);background:none;text-shadow:0 0 6px #1b1030,0 3px 0 #7a2f8a}
 #stick{position:fixed;left:14px;bottom:14px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.16);touch-action:none}
 #knob{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.75)}
 #pick{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,6,25,.7);z-index:9}
@@ -24,10 +26,11 @@ button{border:0;border-radius:12px;padding:10px 14px;font-weight:800;background:
 </style></head><body>
 <div id="view"></div>
 <div id="top" class="box">Joining…</div>
+<div id="count" class="box"></div>
 <div id="side"><button id="swap">🐾 My Blip</button></div>
 <div id="chat"><div id="log"></div></div>
 <div id="say"><input id="msg" maxlength="80" placeholder="Say something…" autocomplete="off"><button id="send">Say</button></div>
-<div id="act"><button id="sit" style="display:none">🪑 Sit</button><button id="jump">⤴ Hop</button></div>
+<div id="act"><button id="boom" style="display:none">🎆 Firework</button><button id="sit" style="display:none">🪑 Sit</button><button id="jump">⤴ Hop</button></div>
 <div id="emo"></div>
 <div id="stick"><div id="knob"></div></div>
 <div id="pick"><div class="box"></div></div>
@@ -41,9 +44,12 @@ const TH = THREE, D = window.BLIP_DATA, $ = (id) => document.getElementById(id);
 const PICKS = ["Blip", "Bun", "Slime", "Yeti", "Owl", "Jellyfish", "Panda", "Unicorn", "Sprout", "Boo", "Fuzz", "Spike", "Cat", "Capybara", "Axolotl"].filter((k) => D.kinds[k]);
 let myKind = "Bun", myColor = 0;
 try { const s = JSON.parse(localStorage.getItem("blipville-hangout") || "null"); if (s && D.kinds[s.k]) { myKind = s.k; myColor = s.c | 0; } } catch (e) {}
+// ---------- New Year party: on by itself from Dec 31 to Jan 2 (?party=1 / ?party=0 to force it; ?left=10 rehearses midnight) ----------
+const Q = new URLSearchParams(location.search), NOW = new Date(), PARTY = Q.get("party") === "0" ? false : Q.has("party") || Q.has("left") || (NOW.getMonth() === 11 && NOW.getDate() === 31) || (NOW.getMonth() === 0 && NOW.getDate() <= 2);
+const NEWYEAR = Q.has("left") ? Date.now() + +Q.get("left") * 1000 : new Date(NOW.getMonth() === 0 ? NOW.getFullYear() : NOW.getFullYear() + 1, 0, 1).getTime(), YEAR = new Date(Q.has("left") ? (NOW.getFullYear() + 1) + "-06-01" : NEWYEAR).getFullYear();
 // ---------- the world ----------
 const scene = new TH.Scene(); scene.background = new TH.Color("#ffb98a"); scene.fog = new TH.Fog("#ffb98a", 32, 72);
-const camera = new TH.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 200);
+const camera = new TH.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 400);
 const renderer = new TH.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true; $("view").appendChild(renderer.domElement);
 addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 scene.add(new TH.HemisphereLight("#fff0e0", "#5a6a8a", 0.75));
@@ -92,10 +98,47 @@ function stepBall(dt) {
   for (const [x, z, r] of blocks) { const dx = ball.x - x, dz = ball.z - z, dd = Math.hypot(dx, dz), min = r + BR; if (dd < min && dd > 0.001) { const nx = dx / dd, nz = dz / dd, v = ball.vx * nx + ball.vz * nz; if (v < 0) { ball.vx -= 1.8 * v * nx; ball.vz -= 1.8 * v * nz; } ball.x = x + nx * min; ball.z = z + nz * min; } }
 }
 const roll = (dt) => { const v = Math.hypot(ball.vx, ball.vz); if (v > 0.01) ballMesh.rotateOnWorldAxis(new TH.Vector3(ball.vz / v, 0, -ball.vx / v), v * dt / BR); ballMesh.position.set(ball.x, BR, ball.z); };
+// ---------- night sky and fireworks ----------
+const HUES = ["#ff5a7a", "#ffd23a", "#6ad8ff", "#8aff7a", "#c89aff", "#ff9a3a", "#ffffff"], bursts = [], rockets = [];
+let flash = null;
+if (PARTY) {
+  scene.background.set("#161240"); scene.fog.color.set("#161240");
+  scene.children.find((o) => o.isHemisphereLight).intensity = 0.62; sun.color.set("#c0c8ff"); sun.intensity = 0.25;
+  const at = []; for (let i = 0; i < 500; i++) { const a = rnd() * 6.283, h = 0.04 + rnd() * 1.4; at.push(Math.cos(a) * Math.cos(h) * 190, Math.sin(h) * 190, Math.sin(a) * Math.cos(h) * 190); }
+  const g = new TH.BufferGeometry(); g.setAttribute("position", new TH.Float32BufferAttribute(at, 3)); scene.add(new TH.Points(g, new TH.PointsMaterial({ color: "#fff4d0", size: 1.6, sizeAttenuation: false, fog: false })));
+  flash = new TH.PointLight("#ffffff", 0, 80); flash.position.set(0, 14, 0); scene.add(flash);
+}
+// a rocket goes up from (x, z), then bursts
+function firework(x, z, hue, height) { if (!PARTY || rockets.length > 14) return; const m = new TH.Mesh(new TH.BoxGeometry(0.25, 0.9, 0.25), new TH.MeshBasicMaterial({ color: "#ffe6a0", fog: false })); m.position.set(x, 1, z); scene.add(m); rockets.push({ m, top: height || 11 + Math.random() * 9, hue }); }
+function burst(x, y, z, hue) {
+  const N = 110, pos = new Float32Array(N * 3), vel = [], two = Math.random() < 0.35 ? (hue + 1 + Math.floor(Math.random() * 5)) % HUES.length : hue, col = [], a = new TH.Color(HUES[hue]), b = new TH.Color(HUES[two]);
+  for (let i = 0; i < N; i++) { const u = Math.random() * 2 - 1, th = Math.random() * 6.283, q = Math.sqrt(1 - u * u), inner = i % 3 === 0, v = inner ? 4 + Math.random() : 8 + Math.random() * 1.5, c = inner ? b : a; vel.push(q * Math.cos(th) * v, u * v, q * Math.sin(th) * v); pos.set([x, y, z], i * 3); col.push(c.r, c.g, c.b); }
+  const g = new TH.BufferGeometry(); g.setAttribute("position", new TH.BufferAttribute(pos, 3)); g.setAttribute("color", new TH.Float32BufferAttribute(col, 3));
+  const pts = new TH.Points(g, new TH.PointsMaterial({ size: 0.55, vertexColors: true, transparent: true, fog: false, depthWrite: false, blending: TH.AdditiveBlending })); pts.frustumCulled = false; scene.add(pts); bursts.push({ pts, vel, age: 0 });
+  flash.color.set(HUES[hue]); flash.position.set(x * 0.5, 14, z * 0.5); flash.intensity = 1.1;
+}
+let nextShow = 0;
+function fireworks(dt, t) {
+  const left = NEWYEAR - Date.now(), big = left <= 0 && left > -600000;                       // ten minutes of everything after midnight
+  if (t > nextShow) { nextShow = t + (big ? 0.25 + Math.random() * 0.3 : left > 0 && left < 60000 ? 1.2 : 2.5 + Math.random() * 2.5);
+    const a = Math.random() * 6.283, facing = Math.random() < 0.65 ? yaw + Math.PI + (Math.random() - 0.5) * 1.4 : null, r = 22 + Math.random() * 22;          // mostly in front of you
+    firework(facing === null ? Math.cos(a) * r : me.position.x + Math.sin(facing) * r, facing === null ? Math.sin(a) * r : me.position.z + Math.cos(facing) * r, Math.floor(Math.random() * HUES.length)); }
+  for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.m.position.y += 17 * dt; if (r.m.position.y >= r.top) { burst(r.m.position.x, r.top, r.m.position.z, r.hue); scene.remove(r.m); r.m.geometry.dispose(); r.m.material.dispose(); rockets.splice(i, 1); } }
+  for (let i = bursts.length - 1; i >= 0; i--) { const b = bursts[i], p = b.pts.geometry.attributes.position, drag = Math.exp(-1.4 * dt); b.age += dt;
+    for (let j = 0; j < b.vel.length; j += 3) { b.vel[j] *= drag; b.vel[j + 1] = b.vel[j + 1] * drag - 4 * dt; b.vel[j + 2] *= drag; p.array[j] += b.vel[j] * dt; p.array[j + 1] += b.vel[j + 1] * dt; p.array[j + 2] += b.vel[j + 2] * dt; }
+    p.needsUpdate = true; b.pts.material.opacity = Math.min(1, (2.2 - b.age) * 1.2); if (b.age > 2.2) { scene.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose(); bursts.splice(i, 1); } }
+  flash.intensity *= Math.exp(-5 * dt);
+  const c = $("count"), s = Math.ceil(left / 1000), two = (n) => String(n).padStart(2, "0");
+  const text = left > 0 ? (s <= 10 ? String(s) : `⏳ ${YEAR} in ${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`) : `🎉 HAPPY NEW YEAR ${YEAR}! 🎉`;
+  c.style.display = left > 86400000 ? "none" : "block"; c.classList.toggle("big", (left > 0 && s <= 10) || big); if (c.textContent !== text) c.textContent = text;
+}
 // ---------- Blips ----------
 function label(text, color) { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const g = c.getContext("2d"); g.font = "800 34px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 8; g.strokeStyle = "#1b1030"; g.strokeText(text, 128, 32); g.fillStyle = color || "#fff"; g.fillText(text, 128, 32);
   const s = new TH.Sprite(new TH.SpriteMaterial({ map: new TH.CanvasTexture(c), depthTest: false })); s.scale.set(3, 0.75, 1); s.position.y = 3; return s; }
-function makeBlip(kind, color, name, mine) { const g = new TH.Group(), body = makeBlipBase(D.kinds[kind] ? kind : "Blip", color | 0, {}); body.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.add(body); g.add(label(name, mine ? "#ffd23a" : "#fff")); g.userData = { k: kind, c: color, body }; scene.add(g); return g; }
+function makeBlip(kind, color, name, mine) { const g = new TH.Group(), body = makeBlipBase(D.kinds[kind] ? kind : "Blip", color | 0, {}); body.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.add(body); const tagSprite = label(name, mine ? "#ffd23a" : "#fff"); g.add(tagSprite);
+  if (PARTY) { const rows = D.kinds[D.kinds[kind] ? kind : "Blip"].body, crown = Math.max(0, rows.findIndex((r) => r[7] !== "." || r[8] !== ".")), top = (rows.length - crown + 1) * 0.17, hue = HUES[[...String(name)].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 6];   // party hat, sat on the middle of the head
+    [1, 0.82, 0.64, 0.46, 0.28].forEach((w, i) => box(w, 0.2, w, i % 2 ? "#ffffff" : hue, 0, top + 0.08 + i * 0.2, 0, body)); box(0.34, 0.34, 0.34, "#ffd23a", 0, top + 1.2, 0, body); tagSprite.position.y = Math.max(3, top + 1.85); }
+  g.userData = { k: kind, c: color, body }; scene.add(g); return g; }
 function emoGrid(i) {                                // our own 12x12 pixel emotes: wave, heart, sparkle, laugh
   const g = Array.from({ length: 12 }, () => Array(12).fill(null)), put = (x, y, c) => { if (x >= 0 && x < 12 && y >= 0 && y < 12) g[y][x] = c; }, rect = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c); };
   if (i === 0) { const sk = "#ffd9a0", sh = "#e0a86a"; rect(2, 1, 3, 5, sk); rect(4, 0, 5, 5, sk); rect(6, 0, 7, 5, sk); rect(8, 1, 9, 5, sk); rect(2, 5, 9, 9, sk); rect(3, 10, 8, 10, sk); rect(0, 6, 1, 8, sk); for (const x of [3, 5, 7]) rect(x, 2, x, 4, sh); rect(4, 9, 8, 10, sh); }
@@ -110,6 +153,9 @@ function emote(who, i) { const tex = new TH.CanvasTexture(emoCanvas[i]); tex.mag
 // ---------- me ----------
 const myName = () => myKind.slice(0, 9) + " " + tag; const tag = 10 + Math.floor(Math.random() * 90);
 let me = makeBlip(myKind, myColor, myName(), true); me.position.set((Math.random() - 0.5) * 6, 0, 7 + Math.random() * 3); me.rotation.y = Math.PI;
+let boomed = 0;
+function boom() { if (!PARTY || Date.now() - boomed < 1500) return; boomed = Date.now(); const a = yaw + Math.PI + (Math.random() - 0.5) * 0.8, x = +(me.position.x + Math.sin(a) * 14).toFixed(1), z = +(me.position.z + Math.cos(a) * 14).toFixed(1), h = Math.floor(Math.random() * HUES.length); firework(x, z, h, 10); if (room > 0) post(`!f ${x} ${z} ${h}`).catch(() => {}); }
+if (PARTY) { $("boom").style.display = ""; $("boom").onclick = boom; }
 let hopY = 0, hopV = 0, sitting = null, emoteStr = "", emoteN = 0, force = true;
 const hop = () => { if (hopY <= 0) { sitting = null; hopV = 7; } };
 $("jump").onclick = hop;
@@ -162,10 +208,11 @@ let kickAt = 0;
 function seeChat(all) {
   const list = Object.entries(all).filter(([, v]) => v && typeof v.m === "string").sort((a, b) => a[1].t - b[1].t);
   for (const [k, v] of list) {
-    const age = Date.now() - v.t, isKick = v.m.startsWith("!b ");
-    if (age > (isKick ? 60000 : 600000)) { call(`/${room}/chat/${k}.json`, { method: "DELETE" }).catch(() => {}); continue; }
+    const age = Date.now() - v.t, isBoom = v.m.startsWith("!f "), isKick = v.m.startsWith("!b ");
+    if (age > (isKick || isBoom ? 60000 : 600000)) { call(`/${room}/chat/${k}.json`, { method: "DELETE" }).catch(() => {}); continue; }
     if (seen.has(k)) continue; seen.add(k);
-    if (isKick) { if (v.n === myName() || v.t <= kickAt) continue; const a = v.m.slice(3).split(" ").map(Number); if (a.length !== 4 || !a.every((n) => Math.abs(n) <= 40)) continue; kickAt = v.t; mine = false; [ball.x, ball.z, ball.vx, ball.vz] = a; for (let i = Math.min(Math.max(age, 0), 6000) / 1000; i > 0; i -= 1 / 30) stepBall(1 / 60 * 2); }
+    if (isBoom) { const [x, z, h] = v.m.slice(3).split(" ").map(Number); if (v.n !== myName() && age < 8000 && Math.abs(x) <= 60 && Math.abs(z) <= 60 && HUES[h]) firework(x, z, h, 10); }
+    else if (isKick) { if (v.n === myName() || v.t <= kickAt) continue; const a = v.m.slice(3).split(" ").map(Number); if (a.length !== 4 || !a.every((n) => Math.abs(n) <= 40)) continue; kickAt = v.t; mine = false; [ball.x, ball.z, ball.vx, ball.vz] = a; for (let i = Math.min(Math.max(age, 0), 6000) / 1000; i > 0; i -= 1 / 30) stepBall(1 / 60 * 2); }
     else if (age < 90000 && v.n !== myName()) show(v.n, v.m);
   }
 }
@@ -175,8 +222,8 @@ function say() { const t = clean($("msg").value.trim()).replace(/^!+/, ""); if (
 $("send").onclick = say;
 addEventListener("pagehide", () => { if (room > 0) fetch(`${DB}/${room}/players/${id}.json`, { method: "DELETE", keepalive: true }); });
 // ---------- controls ----------
-const keys = {}; let yaw = 0, pitch = 0.55, drag = null, joy = null;
-addEventListener("keydown", (e) => { if (e.target === $("msg")) { if (e.key === "Enter") { say(); $("msg").blur(); } return; } const k = e.key.toLowerCase(); keys[k] = true; if (k === " ") { e.preventDefault(); hop(); } if (k >= "1" && k <= "4") doEmote(+k - 1); if (k === "enter") $("msg").focus(); });
+const keys = {}; let yaw = 0, pitch = PARTY ? 0.24 : 0.55, drag = null, joy = null;
+addEventListener("keydown", (e) => { if (e.target === $("msg")) { if (e.key === "Enter") { say(); $("msg").blur(); } return; } const k = e.key.toLowerCase(); keys[k] = true; if (k === " ") { e.preventDefault(); hop(); } if (k >= "1" && k <= "4") doEmote(+k - 1); if (k === "f") boom(); if (k === "enter") $("msg").focus(); });
 addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = false)); addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
 $("view").addEventListener("pointerdown", (e) => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; $("view").setPointerCapture(e.pointerId); });
 $("view").addEventListener("pointermove", (e) => { if (!drag || e.pointerId !== drag.id) return; yaw -= (e.clientX - drag.x) * 0.006; pitch = Math.max(0.2, Math.min(1.25, pitch + (e.clientY - drag.y) * 0.004)); drag.x = e.clientX; drag.y = e.clientY; });
@@ -208,8 +255,9 @@ function frame(dt, t) {
   drops.forEach((d, i) => { const q = (t * 0.7 + i / drops.length) % 1, a = i * 2.4; d.position.set(Math.cos(a) * q * 1.9, 3 + q * 1.6 - q * q * 3.8, Math.sin(a) * q * 1.9); });
   flames.forEach((f, i) => { f.scale.setScalar(1 + Math.sin(t * 11 + i * 2) * 0.16); f.rotation.y = t * (1 + i); });
   const seat = sitting || freeSeat(); $("sit").style.display = seat ? "" : "none"; $("sit").textContent = sitting ? "🧍 Stand" : "🪑 Sit";
-  const R = 13, head = new TH.Vector3(me.position.x, 1.5, me.position.z); camera.position.set(head.x + Math.sin(yaw) * Math.cos(pitch) * R, head.y + Math.sin(pitch) * R, head.z + Math.cos(yaw) * Math.cos(pitch) * R); camera.lookAt(head);
+  const R = 13, head = new TH.Vector3(me.position.x, 1.5, me.position.z); camera.position.set(head.x + Math.sin(yaw) * Math.cos(pitch) * R, head.y + Math.sin(pitch) * R, head.z + Math.cos(yaw) * Math.cos(pitch) * R); camera.lookAt(head.x, head.y + (PARTY ? Math.max(0, 0.6 - pitch) * 11 : 0), head.z);
   for (const g of nearTrees) g.visible = Math.hypot(g.position.x - camera.position.x, g.position.z - camera.position.z) > 8 && !between(g.position, head);
+  if (PARTY) fireworks(dt, t);
   send();
   const n = Object.keys(others).length + 1, text = room < 0 ? "🌷 Hangout · every room is full, you are on your own" : online ? `🌷 Hangout · Room ${room - 5} · ${n} here` : Date.now() - born < 7000 ? "Joining…" : "🌷 Hangout · can't reach the server, you are on your own"; if ($("top").textContent !== text) $("top").textContent = text;
 }

@@ -137,3 +137,4 @@ lost when a session moves. If you learn a rule or a workaround, add it here. Nev
 - `hangout/index.html` (uses `../go/data.js` and `../defense/voxel.js`; added to `pages.yml`). Walk, hop, sit, kick a shared ball, four emotes, filtered chat, pick a Blip.
 - Uses the Hub's Firebase with no rule changes: `hub/rooms/6-9` (Frontiers uses 1-5). Ball kicks travel as chat messages `!b x z vx vz`.
 - Test with a faked database (route `*firebaseio.com` in Playwright), not the live one.
+- **New Year party**: on by itself Dec 31 to Jan 2 (device clock): night sky, fireworks, countdown, party hats, a Firework button (shared as chat `!f x z hue`). `?party=1` / `?party=0` forces it, `?left=10` rehearses midnight.
